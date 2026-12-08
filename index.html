@@ -191,7 +191,7 @@ function dtSort(a,b){return String(a).localeCompare(String(b))}
    ex: "k3lear":{r:"Capitaine / Joueur",photo:"/photos/k3lear.jpg",x:"https://x.com/…",twitch:"https://twitch.tv/…",youtube:"",instagram:"",tiktok:"",discord:"pseudo"} */
 /* Ordre d'affichage des joueurs : clé = id du pôle, valeur = pseudos en minuscules dans l'ordre voulu. */
 var ORDER={"roster_academique":["air0z","natsøø","aotiik"]};
-var PLAYERS={"natsøø":{photo:"/photos/natsoo.jpg"}};
+var PLAYERS={"natsøø":{photo:"/photos/natsoo.jpg",c:"FR"},"air0z":{c:"BE"},"aotiik":{c:"FR"},"taro":{c:"MQ"},"ghosttinhoo":{c:"MA"},"k3lear":{c:"FR"}};
 /* Badge à côté du titre d'un roster : clé = id du pôle. icon = chemin d'une image (ex "/img/ssl.png") ou vide pour l'étoile par défaut. */
 var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:"/img/ssl.png"},"roster_academique":{t:"Supersonic Legend · 2100 MMR",icon:"/img/ssl.png"}};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
@@ -237,7 +237,7 @@ function render(D){
     var out=[],seen={};
     var add=function(n,extra){var k=String(n||"").toLowerCase();if(!k)return;var cfg=PLAYERS[k]||{};
       if(seen[k]){if(extra)for(var z in extra)if(extra[z]&&!seen[k][z])seen[k][z]=extra[z];return}
-      var o={n:n,r:cfg.r||"Joueur",photo:cfg.photo||"/photos/"+k.replace(/[^a-z0-9]+/g,"")+".jpg",x:cfg.x,twitch:cfg.twitch,youtube:cfg.youtube,instagram:cfg.instagram,tiktok:cfg.tiktok,discord:cfg.discord};
+      var o={n:n,r:cfg.r||"Joueur",c:cfg.c,photo:cfg.photo||"/photos/"+k.replace(/[^a-z0-9]+/g,"")+".jpg",x:cfg.x,twitch:cfg.twitch,youtube:cfg.youtube,instagram:cfg.instagram,tiktok:cfg.tiktok,discord:cfg.discord};
       if(extra)for(var z2 in extra)if(extra[z2])o[z2]=extra[z2];
       seen[k]=o;out.push(o)};
     (D.members||[]).filter(function(m){return m.pole===p.id&&!isStaff(m)}).forEach(function(m){add(m.pseudo)});
