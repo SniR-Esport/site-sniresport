@@ -127,6 +127,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
 .dbar{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#d99c0f)}
 .dch{font-size:20px;margin:26px 0 12px}.dch small{color:var(--mu);font-weight:500;font-size:14px}
+.dcd{color:var(--mu);margin:-6px 0 12px;font-size:14px}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
@@ -434,7 +435,8 @@ function route(){
 /* Cartes SniRDecks : ajoutées à la main ici.
    q = common | uncommon | rare | vrare | ultra | legendary | mythic
    ex: {id:"carte1",n:"Nom de la carte",r:"Sous-titre",q:"rare",photo:"/cards/carte1.jpg",c:"FR"} */
-var DECK_CATS=["Réf SniR"];   /* catégories de la collection, dans l'ordre d'affichage (champ cat de chaque carte) */
+var DECK_CATS=["Réf SniR","SniR Members","SniR Legends","SniR Events","SniR OldMembers"];
+var DECK_CAT_DESC={"SniR Legends":"Les membres qui ont marqué l'histoire de la SniR"};   /* catégories de la collection, dans l'ordre d'affichage (champ cat de chaque carte) */
 var DECK_CARDS=[
   {id:"ca-snir",n:"Ca SniR ?",r:"Réf SniR",cat:"Réf SniR",q:"common"},
   {id:"salopette",n:"Salopette",r:"Réf SniR",cat:"Réf SniR",q:"common"},
@@ -498,9 +500,11 @@ function dkCollView(){
   var bar=el("div","dbar"),fill=el("i");fill.style.width=Math.round(got/DECK.length*100)+"%";bar.appendChild(fill);st.appendChild(bar);box.appendChild(st);
   var cats=DECK_CATS.slice();DECK.forEach(function(c){var k=c.cat||"Autres";if(cats.indexOf(k)<0)cats.push(k)});
   cats.forEach(function(k){
-    var list=DECK.filter(function(c){return (c.cat||"Autres")===k});if(!list.length)return;
+    var list=DECK.filter(function(c){return (c.cat||"Autres")===k});
     var have=list.filter(function(c){return DS.c[c.id]>0}).length;
     var h=el("h3","dch",k);h.appendChild(el("small",null," "+have+" / "+list.length));box.appendChild(h);
+    if(DECK_CAT_DESC[k])box.appendChild(el("div","dcd",DECK_CAT_DESC[k]));
+    if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
     list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
       var n=DS.c[c.id]||0;g.appendChild(dkCard(c,{locked:!n,count:n}))});
