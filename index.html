@@ -104,6 +104,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .cat{margin-bottom:38px}.ph .tag{display:inline-block;margin-top:4px}.ph .sub{margin:0}.card>h3{margin:0 0 10px;font-size:17px}.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ch h3{margin:0;font-size:21px}.ch .logo{width:38px;height:38px}
 .pal .pyr{margin-bottom:26px}.pal h3{font-size:22px;margin:0 0 10px}.prow{display:flex;align-items:center;gap:16px;padding:14px 16px;margin-bottom:8px;border:1px solid var(--bd);border-radius:14px;background:var(--bg2);color:var(--tx)}a.prow:hover{border-color:var(--ac)}
 .pplace{flex:none;min-width:64px;text-align:center;padding:6px 10px;border-radius:999px;border:1px solid var(--bd);font-weight:800;font-size:14px}.pplace.gold{background:#d99c0f;border-color:#d99c0f;color:#0b1020}
+.pbr{margin-left:auto;flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--bd);font-size:14px;font-weight:600;color:var(--tx)}.pbr:hover{border-color:var(--ac)}
 .ptx{display:flex;flex-direction:column;gap:2px}.ptx small{color:var(--mu)}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
@@ -194,8 +195,8 @@ function dtSort(a,b){return String(a).localeCompare(String(b))}
    ex: "k3lear":{r:"Capitaine / Joueur",photo:"/photos/k3lear.jpg",x:"https://x.com/…",twitch:"https://twitch.tv/…",youtube:"",instagram:"",tiktok:"",discord:"pseudo"} */
 /* Ordre d'affichage des joueurs : clé = id du pôle, valeur = pseudos en minuscules dans l'ordre voulu. */
 /* Palmarès : une ligne par résultat. place = "1er", "2e", "Top 4"... ; roster et lien (https) facultatifs.
-   ex: {y:2026,comp:"Nom du tournoi",place:"1er",roster:"Roster Esport",note:"",url:""} */
-var PALMARES=[];
+   ex: {y:2026,comp:"Nom du tournoi",place:"1er",date:"1 janvier 2026",prize:"500 €",players:["a","b","c"],roster:"",note:"",url:"lien du bracket"} */
+var PALMARES=[{y:2026,comp:"Ternois Games Cup 2026",place:"Top 3",date:"23 octobre 2026",prize:"600 €",players:["Yukoko","xanox","Yubii"],url:"https://challonge.com/fr/TGC2026"}];
 var ORDER={"roster_academique":["air0z","natsøø","aotiik"]};
 /* Casters (affichés sous les rosters Rocket League). photo par défaut : /photos/<pseudo>.jpg */
 var CASTERS=[{n:"Pineappl",c:"FR",x:"https://x.com/itspineappl",twitch:"https://www.twitch.tv/pineapplrl"},{n:"Faudy",c:"FR",tiktok:"https://www.tiktok.com/@faudyhno",twitch:"https://www.twitch.tv/faudy_cast"}];
@@ -406,11 +407,14 @@ function renderPalmares(){
   Object.keys(ys).sort(function(a,b){return b-a}).forEach(function(y){
     var sec=el("div","pyr");sec.appendChild(el("h3",null,y));
     ys[y].forEach(function(r){
-      var u=r.url?safeUrl(r.url):"";var row=el(u?"a":"div","prow");if(u){row.href=u;row.target="_blank";row.rel="noopener noreferrer"}
+      var row=el("div","prow");
       var pl=el("span","pplace"+(/^1/.test(r.place)?" gold":""),r.place||"");row.appendChild(pl);
       var tx=el("span","ptx");tx.appendChild(el("b",null,r.comp));
-      var sub=[r.roster,r.note].filter(Boolean).join(" · ");if(sub)tx.appendChild(el("small",null,sub));
-      row.appendChild(tx);sec.appendChild(row)});
+      var meta=[r.date,r.prize,r.roster,r.note].filter(Boolean);if(meta.length)tx.appendChild(el("small",null,meta.join(" · ")));
+      if(r.players&&r.players.length)tx.appendChild(el("small",null,"Roster : "+[].concat(r.players).join(", ")));
+      row.appendChild(tx);
+      var u=r.url?safeUrl(r.url):"";if(u){var a=el("a","pbr","Bracket");a.href=u;a.target="_blank";a.rel="noopener noreferrer";row.appendChild(a)}
+      sec.appendChild(row)});
     box.appendChild(sec)});
 }
 renderPalmares();
