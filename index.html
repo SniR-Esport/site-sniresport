@@ -190,7 +190,7 @@ function dtSort(a,b){return String(a).localeCompare(String(b))}
    ex: "k3lear":{r:"Capitaine / Joueur",photo:"/photos/k3lear.jpg",x:"https://x.com/…",twitch:"https://twitch.tv/…",youtube:"",instagram:"",tiktok:"",discord:"pseudo"} */
 var PLAYERS={};
 /* Badge à côté du titre d'un roster : clé = id du pôle. icon = chemin d'une image (ex "/img/ssl.png") ou vide pour l'étoile par défaut. */
-var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:"/img/ssl.png"}};
+var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:"/img/ssl.png"},"roster_academique":{t:"Supersonic Legend · 2100 MMR",icon:"/img/ssl.png"}};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
 function flagSvg(){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';return f}
 function photoEl(src,box,ini){
