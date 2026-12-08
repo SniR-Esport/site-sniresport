@@ -17,8 +17,11 @@ header .wrap{display:flex;align-items:center;gap:18px;height:60px}
 .brand{font-weight:800;font-size:18px;letter-spacing:.3px}
 .brand b{color:var(--ac)}
 nav{display:flex;gap:4px;margin-left:auto;align-items:center}
-nav a{padding:8px 12px;border-radius:8px;color:var(--mu);font-size:14px}
+nav a{padding:8px 14px;border-radius:8px;color:var(--mu);font-size:14px;white-space:nowrap}
 nav a:hover{color:var(--tx);background:var(--bg2)}
+nav a.on{color:#fff;background:rgba(109,139,255,.18)}
+.page{display:none}.page.on{display:block}
+.pghead{padding:44px 0 0}
 .btn{display:inline-block;padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:600;font-size:14px;border:0;cursor:pointer}
 .btn.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx)}
 .hero{padding:72px 0 48px;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(109,139,255,.18),transparent 60%)}
@@ -56,32 +59,29 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .tabs button{background:var(--card);border:1px solid var(--bd);color:var(--mu);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
 .tabs button.on{color:#fff;border-color:var(--ac);background:rgba(109,139,255,.18)}
 footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:14px;text-align:center}
-@media(max-width:640px){nav a.h{display:none}.dt{min-width:74px}.sc{font-size:17px}}
+@media(max-width:640px){header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:6px;gap:6px}nav{order:3;width:100%;margin:0;overflow-x:auto}.hb{margin-left:auto}.dt{min-width:74px}.sc{font-size:17px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="#top">SniR <b>Esport</b></a>
-  <nav>
-    <a class="h" href="#equipes">Équipes</a>
-    <a class="h" href="#matchs">Prochains matchs</a>
-    <a class="h" href="#resultats">Résultats</a>
-    <a class="btn" href="/app/">Espace membres</a>
+  <a class="brand" href="#accueil">SniR <b>Esport</b></a>
+  <nav id="nav">
+    <a href="#accueil" data-p="accueil">Accueil</a>
+    <a href="#histoire" data-p="histoire">Histoire</a>
+    <a href="#effectif" data-p="effectif">Effectif</a>
+    <a href="#palmares" data-p="palmares">Palmarès</a>
   </nav>
+  <a class="btn hb" href="/app/">Espace membres</a>
 </div></header>
 
 <main id="top">
+<div class="page on" id="p-accueil">
   <div class="hero"><div class="wrap">
     <h1>SniR <span>Esport</span></h1>
     <p id="intro">Association esport. Retrouve nos équipes, nos prochains matchs et nos résultats.</p>
-    <a class="btn" href="#equipes">Découvrir les équipes</a>
+    <a class="btn" href="#effectif">Découvrir l'effectif</a>
     <a class="btn ghost" href="/app/" style="margin-left:8px">Espace membres</a>
   </div></div>
-
-  <section id="equipes"><div class="wrap">
-    <h2>Nos équipes</h2><p class="sub">Les pôles de l'association et leurs joueurs.</p>
-    <div class="grid" id="teams"><div class="empty">Chargement…</div></div>
-  </div></section>
 
   <section id="matchs"><div class="wrap">
     <h2>Prochains matchs</h2><p class="sub">Matchs et scrims à venir.</p>
@@ -93,6 +93,28 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
     <div class="tabs" id="tabs"></div>
     <div id="res"><div class="empty">Chargement…</div></div>
   </div></section>
+</div>
+
+<div class="page" id="p-histoire">
+  <section><div class="wrap">
+    <h2>Notre histoire</h2><p class="sub">Comment SniR Esport est née et ce qui nous anime.</p>
+    <div class="empty" id="histoire">Cette page sera bientôt complétée.</div>
+  </div></section>
+</div>
+
+<div class="page" id="p-effectif">
+  <section><div class="wrap">
+    <h2>Effectif</h2><p class="sub">Les pôles de l'association et leurs joueurs.</p>
+    <div class="grid" id="teams"><div class="empty">Chargement…</div></div>
+  </div></section>
+</div>
+
+<div class="page" id="p-palmares">
+  <section><div class="wrap">
+    <h2>Palmarès</h2><p class="sub">Les titres et performances de l'association.</p>
+    <div class="empty" id="palmares">Le palmarès sera bientôt publié.</div>
+  </div></section>
+</div>
 </main>
 
 <footer><div class="wrap">© SniR Esport · <a href="/app/" style="text-decoration:underline">Espace membres</a></div></footer>
@@ -187,6 +209,14 @@ function render(D){
   mk("","Tous");tops.forEach(function(p){mk(p.id,p.name)});
   draw();
 }
+
+function route(){
+  var h=(location.hash||"#accueil").slice(1);if(!$("p-"+h))h="accueil";
+  Array.prototype.forEach.call(document.querySelectorAll(".page"),function(p){p.className="page"+(p.id==="p-"+h?" on":"")});
+  Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.dataset.p===h?"on":""});
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);route();
 
 fetch(URL_+"/rest/v1/rpc/public_site",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
