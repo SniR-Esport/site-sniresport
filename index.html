@@ -436,7 +436,7 @@ function route(){
 /* Cartes SniRDecks : ajoutées à la main ici.
    q = common | uncommon | rare | vrare | ultra | legendary | mythic
    ex: {id:"carte1",n:"Nom de la carte",r:"Sous-titre",q:"rare",photo:"/cards/carte1.jpg",c:"FR"} */
-var DECK_CATS=["Réf SniR","SniR Members","SniR Legends","SniR Events","SniR OldMembers","SniR Teams"];
+var DECK_CATS=["Réf SniR","SniR Members","SniR Legends","SniR Events","SniR OldMembers","SniR Teams","SniR OldTeams"];
 var DECK_CAT_DESC={"SniR Legends":"Les membres qui ont marqué l'histoire de la SniR"};   /* catégories de la collection, dans l'ordre d'affichage (champ cat de chaque carte) */
 var DECK_CARDS=[
   {id:"ca-snir",n:"Ca SniR ?",r:"Réf SniR",cat:"Réf SniR",q:"legendary"},
@@ -481,7 +481,9 @@ var DECK_CARDS=[
   {id:"member-faudy",n:"Faudy",r:"SniR Members",cat:"SniR Members",q:"common",c:"FR",photo:"/photos/faudy.jpg"},
   {id:"member-taro",n:"Taro",r:"SniR Members",cat:"SniR Members",q:"common",c:"MQ"},
   {id:"member-k3lear",n:"k3lear",r:"SniR Members",cat:"SniR Members",q:"common",c:"FR"},
-  {id:"member-ghosttinhoo",n:"Ghosttinhoo",r:"SniR Members",cat:"SniR Members",q:"common",c:"MA"}
+  {id:"member-ghosttinhoo",n:"Ghosttinhoo",r:"SniR Members",cat:"SniR Members",q:"common",c:"MA"},
+  {id:"oldteam-1",n:"Airoz / Natsoo / Preda",r:"SniR OldTeams",cat:"SniR OldTeams",q:"common"},
+  {id:"oldteam-2",n:"Airoz / Nastoo / Bount",r:"SniR OldTeams",cat:"SniR OldTeams",q:"common"}
 ];
 var RAR={common:{l:"Commune",w:55},uncommon:{l:"Peu commune",w:20},rare:{l:"Rare",w:13},vrare:{l:"Très rare",w:7},ultra:{l:"Ultra rare",w:3},legendary:{l:"Légendaire",w:1.6},mythic:{l:"Mythique",w:0.4}};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
