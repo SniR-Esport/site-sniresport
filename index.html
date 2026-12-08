@@ -353,15 +353,6 @@ function render(D){
     }
   });
 
-  /* cartes SniRDecks : staff + joueurs + casters */
-  (function(){var pool=[],ids={};
-    var add=function(n,r,q,photo,c){var id=dkId(n);if(ids[id])return;ids[id]=1;pool.push({id:id,n:n,r:r,q:q,photo:photo,c:c})};
-    STAFF.forEach(function(m){add(m.n,m.r,"legendary",m.p,m.c)});
-    tops.forEach(function(p){if(!/rocket/i.test(p.name))return;
-      kids(p.id).forEach(function(k){playersOf(k).forEach(function(x){add(x.n,"Joueur · "+k.name,DECK_RARITY[k.id]||"common",x.photo,x.c)})})});
-    CASTERS.forEach(function(c){add(c.n,"Caster","rare",c.photo||"/photos/"+dkId(c.n).replace(/[^a-z0-9]+/g,"")+".jpg",c.c)});
-    buildDeck(pool)})();
-
   /* cartes d'accueil de l'effectif */
   var H=$("hub");H.textContent="";
   var card=function(key,title,desc,img,go){
@@ -439,7 +430,10 @@ function route(){
   window.scrollTo(0,0);
 }
 /* ---------- SniRDecks ---------- */
-var DECK_RARITY={"roster_esport":"vrare","roster_academique":"rare"};   /* pôle -> rareté ; autres pôles : commune */
+/* Cartes SniRDecks : ajoutées à la main ici.
+   q = common | uncommon | rare | vrare | ultra | legendary | mythic
+   ex: {id:"carte1",n:"Nom de la carte",r:"Sous-titre",q:"rare",photo:"/cards/carte1.jpg",c:"FR"} */
+var DECK_CARDS=[];
 var RAR={common:{l:"Commune",w:40},uncommon:{l:"Peu commune",w:25},rare:{l:"Rare",w:15},vrare:{l:"Très rare",w:9},ultra:{l:"Ultra rare",w:6},legendary:{l:"Légendaire",w:3.5},mythic:{l:"Mythique",w:1.5}};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
 var DECK=[],DS={c:{}};
@@ -518,7 +512,7 @@ function renderPalmares(){
     box.appendChild(sec)});
 }
 renderPalmares();
-window.addEventListener("hashchange",function(){route();effView();decksView()});route();decksView();
+window.addEventListener("hashchange",function(){route();effView();decksView()});route();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
 
 fetch(URL_+"/rest/v1/rpc/public_site",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
