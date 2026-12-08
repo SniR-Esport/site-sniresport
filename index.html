@@ -188,7 +188,7 @@ function dtSort(a,b){return String(a).localeCompare(String(b))}
 
 /* Infos joueurs à compléter : clé = pseudo en minuscules.
    ex: "k3lear":{r:"Capitaine / Joueur",photo:"/photos/k3lear.jpg",x:"https://x.com/…",twitch:"https://twitch.tv/…",youtube:"",instagram:"",tiktok:"",discord:"pseudo"} */
-var PLAYERS={};
+var PLAYERS={"natsøø":{photo:"/photos/natsoo.jpg"}};
 /* Badge à côté du titre d'un roster : clé = id du pôle. icon = chemin d'une image (ex "/img/ssl.png") ou vide pour l'étoile par défaut. */
 var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:"/img/ssl.png"},"roster_academique":{t:"Supersonic Legend · 2100 MMR",icon:"/img/ssl.png"}};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
