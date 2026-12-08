@@ -111,7 +111,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dbtn{padding:14px 34px;border-radius:14px;border:0;font:700 17px inherit;font-family:inherit;color:#0b1020;background:linear-gradient(135deg,#f2c14e,#d99c0f);cursor:pointer;box-shadow:0 8px 24px rgba(217,156,15,.3)}.dbtn:hover{filter:brightness(1.08)}.dbtn:disabled{opacity:.5;cursor:default}
 .dbtn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
 .drow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px;perspective:1200px}
-.dcw{width:210px;aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);cursor:pointer}.dcw.flip{transform:rotateY(180deg)}
+.dcw{width:176px;aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);cursor:pointer}.dcw.flip{transform:rotateY(180deg)}
 .dcw>.dback,.dcw>.dc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.dcw>.dc{transform:rotateY(180deg)}
 .dback{border-radius:16px;border:1px solid #d99c0f;background:radial-gradient(circle at 50% 40%,#17306b,#0a1230 70%);display:grid;place-items:center;font:800 54px/1 inherit;color:#d99c0f;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .dc{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid var(--rc,#6b7280);background:#0a1230;box-shadow:0 0 0 0 var(--rc),0 8px 22px rgba(0,0,0,.45)}
@@ -466,17 +466,17 @@ function dkOpenView(){
   var box=$("dk-open");box.textContent="";
   if(!DECK.length){box.appendChild(el("div","empty","Les cartes arrivent bientôt."));return}
   var pk=el("div","dpack"),row=el("div","drow"),btn=el("button","dbtn","Ouvrir un deck");btn.type="button";
-  var info=el("div","dnote","Chaque deck contient 3 cartes.");
+  var info=el("div","dnote","Chaque deck contient 5 cartes.");
   btn.onclick=function(){
     btn.disabled=true;row.textContent="";
-    var cards=[dkDraw(),dkDraw(),dkDraw()],seen={};
+    var cards=[],seen={};for(var z=0;z<5;z++)cards.push(dkDraw());
     cards.forEach(function(c,i){
       var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;
       var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew}));
       w.onclick=function(){w.classList.add("flip")};row.appendChild(w);
-      setTimeout(function(){w.classList.add("flip")},500+i*650)});
+      setTimeout(function(){w.classList.add("flip")},500+i*550)});
     dsSave();
-    setTimeout(function(){btn.disabled=false;btn.textContent="Ouvrir un autre deck"},500+3*650);
+    setTimeout(function(){btn.disabled=false;btn.textContent="Ouvrir un autre deck"},500+5*550);
   };
   pk.appendChild(btn);pk.appendChild(row);pk.appendChild(info);
   pk.appendChild(el("div","dnote","Ta collection est enregistrée dans ce navigateur."));box.appendChild(pk)}
