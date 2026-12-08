@@ -116,13 +116,12 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dback{border-radius:16px;border:1px solid #d99c0f;background:radial-gradient(circle at 50% 40%,#17306b,#0a1230 70%);display:grid;place-items:center;font:800 54px/1 inherit;color:#d99c0f;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .dc{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid var(--rc,#6b7280);background:#0a1230;box-shadow:0 0 0 0 var(--rc),0 8px 22px rgba(0,0,0,.45)}
 .dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}.dc img.fb{object-position:center bottom}
-.dc .dov{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 12px;background:linear-gradient(transparent,rgba(5,8,20,.92))}
+.dc .dov{position:absolute;left:0;right:0;bottom:0;padding:56px 12px 12px;background:linear-gradient(transparent,rgba(5,8,20,.85) 45%,rgba(5,8,20,.97))}
 .dc .dr{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rc)}.dc .dn{font-size:21px;font-weight:800;color:#fff}.dc .dk{font-size:12px;color:#c3c9d8}
 .dc .pf{position:absolute;top:10px;right:10px}.dc .pf .flag{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .dc .dnew{position:absolute;top:10px;left:10px;background:#22c55e;color:#04210f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
 .dc .dx{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px}
-.dc.r-rare{--rc:#3b82f6}.dc.r-epic{--rc:#a855f7}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 26px rgba(242,184,34,.55),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
-.dc.r-epic{box-shadow:0 0 20px rgba(168,85,247,.4),0 8px 22px rgba(0,0,0,.45)}
+.dc.r-uncommon{--rc:#22c55e}.dc.r-rare{--rc:#3b82f6}.dc.r-vrare{--rc:#a855f7;box-shadow:0 0 16px rgba(168,85,247,.35),0 8px 22px rgba(0,0,0,.45)}.dc.r-ultra{--rc:#ec4899;box-shadow:0 0 22px rgba(236,72,153,.5),0 8px 22px rgba(0,0,0,.45)}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 28px rgba(242,184,34,.6),0 8px 22px rgba(0,0,0,.45)}.dc.r-mythic{--rc:#22d3ee;box-shadow:0 0 34px rgba(34,211,238,.7),0 0 70px rgba(34,211,238,.25),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
 .dc.locked{--rc:#2a3350;background:#0d1226;box-shadow:none}.dc .dq{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 inherit;font-family:inherit;color:#2a3350}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
@@ -440,9 +439,9 @@ function route(){
   window.scrollTo(0,0);
 }
 /* ---------- SniRDecks ---------- */
-var DECK_RARITY={"roster_esport":"epic","roster_academique":"rare"};   /* pôle -> rareté ; autres pôles : commune */
-var RAR={common:{l:"Commune",w:60},rare:{l:"Rare",w:25},epic:{l:"Épique",w:12},legendary:{l:"Légendaire",w:3}};
-var ROR=["legendary","epic","rare","common"];
+var DECK_RARITY={"roster_esport":"vrare","roster_academique":"rare"};   /* pôle -> rareté ; autres pôles : commune */
+var RAR={common:{l:"Commune",w:40},uncommon:{l:"Peu commune",w:25},rare:{l:"Rare",w:15},vrare:{l:"Très rare",w:9},ultra:{l:"Ultra rare",w:6},legendary:{l:"Légendaire",w:3.5},mythic:{l:"Mythique",w:1.5}};
+var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
 var DECK=[],DS={c:{}};
 try{var _v=JSON.parse(localStorage.getItem("snir_decks_v1")||"null");if(_v&&_v.c)DS=_v}catch(e){}
 function dsSave(){try{localStorage.setItem("snir_decks_v1",JSON.stringify(DS))}catch(e){}}
