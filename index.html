@@ -126,6 +126,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
 .dbar{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#d99c0f)}
+.dch{font-size:20px;margin:26px 0 12px}.dch small{color:var(--mu);font-weight:500;font-size:14px}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
@@ -433,7 +434,8 @@ function route(){
 /* Cartes SniRDecks : ajoutées à la main ici.
    q = common | uncommon | rare | vrare | ultra | legendary | mythic
    ex: {id:"carte1",n:"Nom de la carte",r:"Sous-titre",q:"rare",photo:"/cards/carte1.jpg",c:"FR"} */
-var DECK_CARDS=[];
+var DECK_CATS=["Réf SniR"];   /* catégories de la collection, dans l'ordre d'affichage (champ cat de chaque carte) */
+var DECK_CARDS=[{id:"ca-snir",n:"Ca SniR ?",r:"Réf SniR",cat:"Réf SniR",q:"common"}];
 var RAR={common:{l:"Commune",w:40},uncommon:{l:"Peu commune",w:25},rare:{l:"Rare",w:15},vrare:{l:"Très rare",w:9},ultra:{l:"Ultra rare",w:6},legendary:{l:"Légendaire",w:3.5},mythic:{l:"Mythique",w:1.5}};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
 var DECK=[],DS={c:{}};
@@ -479,10 +481,16 @@ function dkCollView(){
   var got=DECK.filter(function(c){return DS.c[c.id]>0}).length;
   var st=el("div","dstat");var t=el("span");t.appendChild(el("b",null,got+" / "+DECK.length));t.appendChild(document.createTextNode(" cartes"));st.appendChild(t);
   var bar=el("div","dbar"),fill=el("i");fill.style.width=Math.round(got/DECK.length*100)+"%";bar.appendChild(fill);st.appendChild(bar);box.appendChild(st);
-  var g=el("div","dgrid");
-  DECK.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
-    var n=DS.c[c.id]||0;g.appendChild(dkCard(c,{locked:!n,count:n}))});
-  box.appendChild(g)}
+  var cats=DECK_CATS.slice();DECK.forEach(function(c){var k=c.cat||"Autres";if(cats.indexOf(k)<0)cats.push(k)});
+  cats.forEach(function(k){
+    var list=DECK.filter(function(c){return (c.cat||"Autres")===k});if(!list.length)return;
+    var have=list.filter(function(c){return DS.c[c.id]>0}).length;
+    var h=el("h3","dch",k);h.appendChild(el("small",null," "+have+" / "+list.length));box.appendChild(h);
+    var g=el("div","dgrid");
+    list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
+      var n=DS.c[c.id]||0;g.appendChild(dkCard(c,{locked:!n,count:n}))});
+    box.appendChild(g)});
+}
 function decksView(){
   var h=(location.hash||"").slice(1).split("/");if(h[0]!=="sniredecks")return;
   var sub=h[1]==="collection"?"collection":"ouvrir";
