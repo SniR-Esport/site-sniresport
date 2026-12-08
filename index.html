@@ -127,6 +127,8 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
 .dbar{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#d99c0f)}
+.drar{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 8px}.drc{--rc:#9ca3af;display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;background:rgba(15,19,36,.9);border:1px solid var(--bd);font-size:14px;font-weight:700;color:var(--tx)}.drd{width:10px;height:10px;border-radius:50%;background:var(--rc);flex:none}
+.drc.r-uncommon{--rc:#22c55e}.drc.r-rare{--rc:#3b82f6}.drc.r-vrare{--rc:#a855f7}.drc.r-ultra{--rc:#ec4899}.drc.r-legendary{--rc:#f2b822}.drc.r-mythic{--rc:#22d3ee}
 .dch{font-size:20px;margin:26px 0 12px}.dch small{color:var(--mu);font-weight:500;font-size:14px}
 .dcd{color:var(--mu);margin:-6px 0 12px;font-size:14px}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
@@ -517,6 +519,7 @@ var DECK_CARDS=[
   {id:"old-nolvex",n:"Nolvex",r:"SniR OldMembers",cat:"SniR OldMembers",q:"common"}
 ];
 var RAR={common:{l:"Commune",w:55},uncommon:{l:"Peu commune",w:20},rare:{l:"Rare",w:13},vrare:{l:"Très rare",w:7},ultra:{l:"Ultra rare",w:3},legendary:{l:"Légendaire",w:1.6},mythic:{l:"Mythique",w:0.4}};
+var RAB={common:"C",uncommon:"PC",rare:"R",vrare:"SR",ultra:"UR",legendary:"L",mythic:"M"};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
 var DECK=[],DS={c:{}};
 try{var _v=JSON.parse(localStorage.getItem("snir_decks_v1")||"null");if(_v&&_v.c)DS=_v}catch(e){}
@@ -561,6 +564,13 @@ function dkCollView(){
   var got=DECK.filter(function(c){return DS.c[c.id]>0}).length;
   var st=el("div","dstat");var t=el("span");t.appendChild(el("b",null,got+" / "+DECK.length));t.appendChild(document.createTextNode(" cartes"));st.appendChild(t);
   var bar=el("div","dbar"),fill=el("i");fill.style.width=Math.round(got/DECK.length*100)+"%";bar.appendChild(fill);st.appendChild(bar);box.appendChild(st);
+  var rb=el("div","drar");
+  ROR.slice().reverse().forEach(function(q){
+    var tot=DECK.filter(function(c){return c.q===q}).length;if(!tot)return;
+    var own=DECK.filter(function(c){return c.q===q&&DS.c[c.id]>0}).length;
+    var ch=el("div","drc r-"+q);ch.title=RAR[q].l;ch.appendChild(el("i","drd"));
+    ch.appendChild(el("span",null,RAB[q]+" "+own+"/"+tot));rb.appendChild(ch)});
+  box.appendChild(rb);
   var cats=DECK_CATS.slice();DECK.forEach(function(c){var k=c.cat||"Autres";if(cats.indexOf(k)<0)cats.push(k)});
   cats.forEach(function(k){
     var list=DECK.filter(function(c){return (c.cat||"Autres")===k});
