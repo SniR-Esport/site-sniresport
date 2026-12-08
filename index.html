@@ -113,7 +113,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .drow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:56px 0 30px;perspective:1200px}
 .dstage{position:relative;width:100%;max-width:560px;height:290px;margin:50px auto 24px}.dstage.dpile,.dstage.dact{cursor:pointer}.dtease .dback{border-color:var(--rc);animation:dteasec 1.1s ease-in-out infinite!important}
 @keyframes dteasec{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 22px var(--rc),0 0 0 var(--rc)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 55px var(--rc),0 0 90px var(--rc)}}
-.dready .dback{animation:dglow 1.3s ease-in-out infinite}@keyframes dglow{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 rgba(217,156,15,0)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 30px rgba(217,156,15,.75)}}.dslot{width:176px;aspect-ratio:3/4;position:absolute;left:50%;top:6px;margin-left:-88px;perspective:1200px;will-change:transform}.dcw{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1)}.dcw.flip{transform:rotateY(180deg)}
+@keyframes dglow{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 rgba(217,156,15,0)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 30px rgba(217,156,15,.75)}}.dslot{width:176px;aspect-ratio:3/4;position:absolute;left:50%;top:6px;margin-left:-88px;perspective:1200px;will-change:transform}.dcw{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1)}.dcw.flip{transform:rotateY(180deg)}
 .dcw>.dback,.dcw>.dc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.dcw>.dc{transform:rotateY(180deg)}
 .dback{border-radius:16px;border:1px solid #d99c0f;background:radial-gradient(circle at 50% 40%,#17306b,#0a1230 70%);display:grid;place-items:center;font:800 54px/1 inherit;color:#d99c0f;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .dc{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid var(--rc,#6b7280);background:#0a1230;box-shadow:0 0 0 0 var(--rc),0 8px 22px rgba(0,0,0,.45)}
@@ -656,7 +656,7 @@ function dkOpenView(){
     var a=sl.animate([{transform:Tf(from)},{transform:Tf(to)}],{duration:dur,easing:o.ease||"cubic-bezier(.3,.7,.2,1)",delay:o.delay||0,fill:"both"});
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
   btn.onclick=async function(){
-    btn.disabled=true;row.textContent="";info.textContent="";SND.start();
+    btn.disabled=true;row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     var cards=[],seen={};for(var z=0;z<5;z++)cards.push(dkDraw());
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
@@ -731,8 +731,22 @@ function dkOpenView(){
     var order=slots.slice();   /* du dessous au dessus */
     var busy=false;
     row.classList.add("dpile");info.textContent="Clique sur la pile pour revoir tes cartes.";
+    var spread=false,piled=null;
+    rcp.hidden=false;
+    rcp.onclick=async function(){
+      if(busy)return;busy=true;SND.swoosh();
+      if(!spread){
+        spread=true;rcp.textContent="Remettre en pile";row.classList.add("dspread");
+        piled=slots.map(function(sl){return sl._t});
+        var avail=Math.max(300,pk.clientWidth-20),sc=Math.min(1,avail/(5*190)),step=190*sc;
+        await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},520,{delay:i*70})}));
+      }else{
+        spread=false;rcp.textContent="Récap des cartes";row.classList.remove("dspread");
+        await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,piled[i],480,{delay:i*40})}));
+      }
+      busy=false};
     row.onclick=async function(){
-      if(busy)return;busy=true;
+      if(busy||spread)return;busy=true;
       var top=order.pop(),t0=top._t;
       await go(top,{x:230,y:-10,r:12,s:1},260);
       order.forEach(function(sl,i){sl.style.zIndex=30+i+1});top.style.zIndex=29;order.unshift(top);
@@ -742,8 +756,9 @@ function dkOpenView(){
   };
   var sb=el("button","dbtn sec");sb.type="button";sb.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
   var sbl=function(){sb.textContent=SND.on()?"Son : activé":"Son : désactivé"};sbl();sb.onclick=function(){SND.toggle();sbl()};
+  var rcp=el("button","dbtn sec","Récap des cartes");rcp.type="button";rcp.hidden=true;rcp.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
   var skip=el("button","dbtn sec","Tout révéler");skip.type="button";skip.hidden=true;skip.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
-  pk.appendChild(btn);pk.appendChild(sb);pk.appendChild(skip);pk.appendChild(row);pk.appendChild(info);
+  pk.appendChild(btn);pk.appendChild(sb);pk.appendChild(skip);pk.appendChild(rcp);pk.appendChild(row);pk.appendChild(info);
   pk.appendChild(el("div","dnote","Ta collection est enregistrée dans ce navigateur."));box.appendChild(pk)}
 function dkCollView(){
   var box=$("dk-coll");box.textContent="";
