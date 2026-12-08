@@ -437,6 +437,48 @@ function route(){
   Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.dataset.p===h?"on":""});
   window.scrollTo(0,0);
 }
+/* ---------- Sons (synthétisés, aucun fichier) ---------- */
+var SND=(function(){
+  var ctx=null,out=null,muted=false;
+  try{muted=localStorage.getItem("snir_snd")==="0"}catch(e){}
+  function init(){
+    if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+      try{ctx=new AC();var m=ctx.createGain();m.gain.value=.9;
+        /* petite réverbération : deux échos filtrés */
+        var d=ctx.createDelay(.5);d.delayTime.value=.17;var fb=ctx.createGain();fb.gain.value=.32;var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+        m.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);var wet=ctx.createGain();wet.gain.value=.5;lp.connect(wet);
+        out=ctx.createGain();m.connect(out);wet.connect(out);out.connect(ctx.destination);out._in=m}catch(e){ctx=null;return false}}
+    if(ctx.state==="suspended")ctx.resume();return true}
+  function bus(){return out._in}
+  function tone(f,t,dur,o){o=o||{};var os=ctx.createOscillator(),g=ctx.createGain();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t);
+    if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+    var v=o.v==null?.2:o.v;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.a||.012));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    os.connect(g);g.connect(bus());os.start(t);os.stop(t+dur+.05)}
+  function noise(t,dur,o){o=o||{};var n=Math.max(1,Math.floor(ctx.sampleRate*dur)),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+    var src=ctx.createBufferSource();src.buffer=b;var f=ctx.createBiquadFilter();f.type=o.type||"bandpass";f.frequency.setValueAtTime(o.f||2500,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+dur);f.Q.value=o.q||1.2;
+    var g=ctx.createGain();g.gain.value=o.v==null?.3:o.v;src.connect(f);f.connect(g);g.connect(bus());src.start(t)}
+  var N=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760,2093];   /* gamme pentatonique */
+  var api={
+    on:function(){return !muted},
+    toggle:function(){muted=!muted;try{localStorage.setItem("snir_snd",muted?"0":"1")}catch(e){}if(!muted&&init())api.flip();return !muted},
+    start:function(){return !muted&&init()},
+    shuffle:function(){if(muted||!ctx)return;var t=ctx.currentTime;for(var i=0;i<5;i++){noise(t+i*.055,.05,{f:3600+Math.random()*1800,q:.9,v:.22})}},
+    swoosh:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.22,{f:700,to:3800,q:.8,v:.22})},
+    flip:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.07,{f:5200,q:.7,v:.35});tone(150,t,.12,{type:"triangle",to:70,v:.25})},
+    thud:function(){if(muted||!ctx)return;var t=ctx.currentTime;tone(120,t,.14,{type:"sine",to:60,v:.3});noise(t,.05,{f:900,q:.6,v:.15})},
+    reveal:function(q){
+      if(muted||!ctx)return;var t=ctx.currentTime+.1;
+      var steps={common:[0],uncommon:[0,2],rare:[0,2,4],vrare:[0,2,4,5],ultra:[0,2,4,5,7],legendary:[0,2,4,5,7,9],mythic:[0,2,4,5,7,9,10]}[q]||[0];
+      var gap=q==="common"?0:q==="uncommon"?.09:.075;
+      steps.forEach(function(k,i){var f=N[k];tone(f,t+i*gap,.55+i*.05,{type:"triangle",v:.2});tone(f*2,t+i*gap,.4,{type:"sine",v:.08})});
+      var end=t+steps.length*gap;
+      if(q==="rare"||q==="vrare"||q==="ultra"||q==="legendary"||q==="mythic"){tone(N[steps[steps.length-1]]*2,end,.9,{type:"sine",v:.12})}
+      if(q==="ultra"||q==="legendary"||q==="mythic"){for(var j=0;j<(q==="ultra"?4:9);j++)tone(2200+Math.random()*2600,end-.05+j*.06,.25,{type:"sine",v:.05})}
+      if(q==="legendary"||q==="mythic"){tone(N[0]/2,t,1.4,{type:"sawtooth",v:.07,a:.05});tone(N[2]/2,t,1.4,{type:"sawtooth",v:.05,a:.05});noise(t,.7,{f:600,to:6000,q:.7,v:.18})}
+      if(q==="mythic"){tone(110,t,2.2,{type:"sine",to:220,v:.22,a:.2});tone(N[4],end,1.8,{type:"triangle",v:.14});tone(N[6],end+.05,1.8,{type:"triangle",v:.12});noise(end,1.1,{f:3000,to:9000,q:.6,v:.12})}
+    }
+  };
+  return api})();
 /* ---------- SniRDecks ---------- */
 /* Cartes SniRDecks : ajoutées à la main ici.
    q = common | uncommon | rare | vrare | ultra | legendary | mythic
@@ -558,7 +600,7 @@ function dkOpenView(){
     var a=sl.animate([{transform:Tf(from)},{transform:Tf(to)}],{duration:dur,easing:o.ease||"cubic-bezier(.3,.7,.2,1)",delay:o.delay||0,fill:"both"});
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
   btn.onclick=async function(){
-    btn.disabled=true;row.textContent="";info.textContent="";
+    btn.disabled=true;row.textContent="";info.textContent="";SND.start();
     var cards=[],seen={};for(var z=0;z<5;z++)cards.push(dkDraw());
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
@@ -578,9 +620,11 @@ function dkOpenView(){
       /* 1. les cartes arrivent de partout et se rangent en tas */
       var base=slots.map(function(sl){return sl._t});
       slots.forEach(function(sl,i){sl._t={x:rnd(-300,300),y:rnd(-90,90),r:rnd(-40,40),s:.9};sl.style.transform=Tf(sl._t)});
+      SND.swoosh();
       await Promise.all(slots.map(function(sl,i){return go(sl,base[i],560,{delay:i*60})}));
       /* 2. mélange : les cartes se croisent et se redistribuent plusieurs fois */
       for(var k=0;k<4;k++){
+        SND.shuffle();
         await Promise.all(slots.map(function(sl,i){
           var t={x:-off+rnd(-120,120),y:rnd(-50,50),r:rnd(-28,28),s:rnd(.96,1.06)};
           sl.style.zIndex=Math.floor(rnd(1,19));
@@ -595,6 +639,7 @@ function dkOpenView(){
       var q=cards[i].q,sl=slots[i],w=ws[i];
       var big=q==="legendary"||q==="mythic",mid=q==="ultra"||q==="vrare"||q==="rare";
       sl.style.zIndex=100;
+      SND.swoosh();
       await go(sl,{x:0,y:-14,r:0,s:1.1},can?380:1);
       if(big&&can){
         var fl=el("div","dflash");fl.style.setProperty("--rc",RCOL[q]);document.body.appendChild(fl);
@@ -602,7 +647,7 @@ function dkOpenView(){
         (function(f){setTimeout(function(){f.remove()},950)})(fl);
         await wait(260);
       }
-      w.classList.add("flip");
+      w.classList.add("flip");SND.flip();SND.reveal(q);
       if(can&&(big||mid)){
         var bu=el("div","dburst");sl.appendChild(bu);
         bu.animate([{transform:"scale(.5)",opacity:.9},{transform:"scale("+(big?2.6:1.9)+")",opacity:0}],{duration:big?900:650,easing:"ease-out"});
@@ -611,7 +656,7 @@ function dkOpenView(){
       }
       await wait(can?(big?1500:1000):420);
       sl.style.zIndex=30+i;
-      await go(sl,{x:pileR+rnd(-5,5),y:rnd(-3,3)-i*1.5,r:rnd(-5,5),s:1},can?420:1);
+      await go(sl,{x:pileR+rnd(-5,5),y:rnd(-3,3)-i*1.5,r:rnd(-5,5),s:1},can?420:1);SND.thud();
     }
     /* 4. la pile des cartes ouvertes revient au centre ; un clic la feuillette */
     if(can)await Promise.all(slots.map(function(sl,i){return go(sl,{x:rnd(-4,4),y:-i*1.5,r:rnd(-4,4),s:1},560,{delay:i*30})}));
@@ -627,7 +672,9 @@ function dkOpenView(){
       order.forEach(function(sl,i){sl.style.zIndex=30+i});busy=false};
     btn.disabled=false;btn.textContent="Ouvrir un autre deck";
   };
-  pk.appendChild(btn);pk.appendChild(row);pk.appendChild(info);
+  var sb=el("button","dbtn sec");sb.type="button";sb.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
+  var sbl=function(){sb.textContent=SND.on()?"Son : activé":"Son : désactivé"};sbl();sb.onclick=function(){SND.toggle();sbl()};
+  pk.appendChild(btn);pk.appendChild(sb);pk.appendChild(row);pk.appendChild(info);
   pk.appendChild(el("div","dnote","Ta collection est enregistrée dans ce navigateur."));box.appendChild(pk)}
 function dkCollView(){
   var box=$("dk-coll");box.textContent="";
