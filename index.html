@@ -102,6 +102,9 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .badge .bi{width:16px;height:16px;flex:none}.badge img{height:18px;width:auto;flex:none;margin:-3px 0 -3px -4px}
 .back{display:inline-block;margin-bottom:18px;color:var(--mu);font-size:14px}.back:hover{color:var(--tx)}
 .cat{margin-bottom:38px}.ph .tag{display:inline-block;margin-top:4px}.ph .sub{margin:0}.card>h3{margin:0 0 10px;font-size:17px}.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ch h3{margin:0;font-size:21px}.ch .logo{width:38px;height:38px}
+.pal .pyr{margin-bottom:26px}.pal h3{font-size:22px;margin:0 0 10px}.prow{display:flex;align-items:center;gap:16px;padding:14px 16px;margin-bottom:8px;border:1px solid var(--bd);border-radius:14px;background:var(--bg2);color:var(--tx)}a.prow:hover{border-color:var(--ac)}
+.pplace{flex:none;min-width:64px;text-align:center;padding:6px 10px;border-radius:999px;border:1px solid var(--bd);font-weight:800;font-size:14px}.pplace.gold{background:#d99c0f;border-color:#d99c0f;color:#0b1020}
+.ptx{display:flex;flex-direction:column;gap:2px}.ptx small{color:var(--mu)}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tabs button{background:var(--card);border:1px solid var(--bd);color:var(--mu);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
@@ -190,6 +193,9 @@ function dtSort(a,b){return String(a).localeCompare(String(b))}
 /* Infos joueurs à compléter : clé = pseudo en minuscules.
    ex: "k3lear":{r:"Capitaine / Joueur",photo:"/photos/k3lear.jpg",x:"https://x.com/…",twitch:"https://twitch.tv/…",youtube:"",instagram:"",tiktok:"",discord:"pseudo"} */
 /* Ordre d'affichage des joueurs : clé = id du pôle, valeur = pseudos en minuscules dans l'ordre voulu. */
+/* Palmarès : une ligne par résultat. place = "1er", "2e", "Top 4"... ; roster et lien (https) facultatifs.
+   ex: {y:2026,comp:"Nom du tournoi",place:"1er",roster:"Roster Esport",note:"",url:""} */
+var PALMARES=[];
 var ORDER={"roster_academique":["air0z","natsøø","aotiik"]};
 /* Casters (affichés sous les rosters Rocket League). photo par défaut : /photos/<pseudo>.jpg */
 var CASTERS=[{n:"Pineappl",c:"FR",x:"https://x.com/itspineappl",twitch:"https://www.twitch.tv/pineapplrl"},{n:"Faudy",c:"FR",tiktok:"https://www.tiktok.com/@faudyhno",twitch:"https://www.twitch.tv/faudy_cast"}];
@@ -392,6 +398,22 @@ function route(){
   Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.dataset.p===h?"on":""});
   window.scrollTo(0,0);
 }
+function renderPalmares(){
+  var box=$("palmares");if(!box)return;
+  if(!PALMARES.length){return}
+  box.textContent="";box.className="pal";
+  var ys={};PALMARES.forEach(function(r){(ys[r.y]=ys[r.y]||[]).push(r)});
+  Object.keys(ys).sort(function(a,b){return b-a}).forEach(function(y){
+    var sec=el("div","pyr");sec.appendChild(el("h3",null,y));
+    ys[y].forEach(function(r){
+      var u=r.url?safeUrl(r.url):"";var row=el(u?"a":"div","prow");if(u){row.href=u;row.target="_blank";row.rel="noopener noreferrer"}
+      var pl=el("span","pplace"+(/^1/.test(r.place)?" gold":""),r.place||"");row.appendChild(pl);
+      var tx=el("span","ptx");tx.appendChild(el("b",null,r.comp));
+      var sub=[r.roster,r.note].filter(Boolean).join(" · ");if(sub)tx.appendChild(el("small",null,sub));
+      row.appendChild(tx);sec.appendChild(row)});
+    box.appendChild(sec)});
+}
+renderPalmares();
 window.addEventListener("hashchange",function(){route();effView()});route();
 
 fetch(URL_+"/rest/v1/rpc/public_site",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
