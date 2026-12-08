@@ -106,6 +106,28 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .pplace{flex:none;min-width:64px;text-align:center;padding:6px 10px;border-radius:999px;border:1px solid var(--bd);font-weight:800;font-size:14px}.pplace.gold{background:#d99c0f;border-color:#d99c0f;color:#0b1020}
 .pbr{margin-left:auto;flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--bd);font-size:14px;font-weight:600;color:var(--tx)}.pbr:hover{border-color:var(--ac)}
 .ptx{display:flex;flex-direction:column;gap:2px}.ptx small{color:var(--mu)}
+.dtabs{display:flex;gap:8px;margin:6px 0 22px}.dtabs a{padding:9px 20px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);font-weight:600}.dtabs a.on{background:var(--bg2);color:var(--tx);border-color:var(--ac)}
+.dpack{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0}
+.dbtn{padding:14px 34px;border-radius:14px;border:0;font:700 17px inherit;font-family:inherit;color:#0b1020;background:linear-gradient(135deg,#f2c14e,#d99c0f);cursor:pointer;box-shadow:0 8px 24px rgba(217,156,15,.3)}.dbtn:hover{filter:brightness(1.08)}.dbtn:disabled{opacity:.5;cursor:default}
+.dbtn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.drow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px;perspective:1200px}
+.dcw{width:210px;aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);cursor:pointer}.dcw.flip{transform:rotateY(180deg)}
+.dcw>.dback,.dcw>.dc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.dcw>.dc{transform:rotateY(180deg)}
+.dback{border-radius:16px;border:1px solid #d99c0f;background:radial-gradient(circle at 50% 40%,#17306b,#0a1230 70%);display:grid;place-items:center;font:800 54px/1 inherit;color:#d99c0f;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.dc{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid var(--rc,#6b7280);background:#0a1230;box-shadow:0 0 0 0 var(--rc),0 8px 22px rgba(0,0,0,.45)}
+.dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}.dc img.fb{object-position:center bottom}
+.dc .dov{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 12px;background:linear-gradient(transparent,rgba(5,8,20,.92))}
+.dc .dr{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rc)}.dc .dn{font-size:21px;font-weight:800;color:#fff}.dc .dk{font-size:12px;color:#c3c9d8}
+.dc .pf{position:absolute;top:10px;right:10px}.dc .pf .flag{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.dc .dnew{position:absolute;top:10px;left:10px;background:#22c55e;color:#04210f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
+.dc .dx{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px}
+.dc.r-rare{--rc:#3b82f6}.dc.r-epic{--rc:#a855f7}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 26px rgba(242,184,34,.55),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
+.dc.r-epic{box-shadow:0 0 20px rgba(168,85,247,.4),0 8px 22px rgba(0,0,0,.45)}
+.dc.locked{--rc:#2a3350;background:#0d1226;box-shadow:none}.dc .dq{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 inherit;font-family:inherit;color:#2a3350}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
+.dbar{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#d99c0f)}
+.dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tabs button{background:var(--card);border:1px solid var(--bd);color:var(--mu);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
@@ -171,8 +193,10 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 </div>
 <div class="page" id="p-sniredecks">
   <section><div class="wrap">
-    <h2>SniRDecks</h2><p class="sub">Le jeu de cartes SniR Esport.</p>
-    <div class="empty">SniRDecks arrive bientôt.</div>
+    <h2>SniRDecks</h2><p class="sub">Ouvre des decks, découvre les cartes SniR Esport et complète ta collection.</p>
+    <div class="dtabs"><a href="#sniredecks/ouvrir" data-d="ouvrir">Ouvrir</a><a href="#sniredecks/collection" data-d="collection">Collection</a></div>
+    <div id="dk-open"></div>
+    <div id="dk-coll" hidden></div>
   </div></section>
 </div>
 </main>
@@ -330,6 +354,15 @@ function render(D){
     }
   });
 
+  /* cartes SniRDecks : staff + joueurs + casters */
+  (function(){var pool=[],ids={};
+    var add=function(n,r,q,photo,c){var id=dkId(n);if(ids[id])return;ids[id]=1;pool.push({id:id,n:n,r:r,q:q,photo:photo,c:c})};
+    STAFF.forEach(function(m){add(m.n,m.r,"legendary",m.p,m.c)});
+    tops.forEach(function(p){if(!/rocket/i.test(p.name))return;
+      kids(p.id).forEach(function(k){playersOf(k).forEach(function(x){add(x.n,"Joueur · "+k.name,DECK_RARITY[k.id]||"common",x.photo,x.c)})})});
+    CASTERS.forEach(function(c){add(c.n,"Caster","rare",c.photo||"/photos/"+dkId(c.n).replace(/[^a-z0-9]+/g,"")+".jpg",c.c)});
+    buildDeck(pool)})();
+
   /* cartes d'accueil de l'effectif */
   var H=$("hub");H.textContent="";
   var card=function(key,title,desc,img,go){
@@ -406,6 +439,67 @@ function route(){
   Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.dataset.p===h?"on":""});
   window.scrollTo(0,0);
 }
+/* ---------- SniRDecks ---------- */
+var DECK_RARITY={"roster_esport":"epic","roster_academique":"rare"};   /* pôle -> rareté ; autres pôles : commune */
+var RAR={common:{l:"Commune",w:60},rare:{l:"Rare",w:25},epic:{l:"Épique",w:12},legendary:{l:"Légendaire",w:3}};
+var ROR=["legendary","epic","rare","common"];
+var DECK=[],DS={c:{}};
+try{var _v=JSON.parse(localStorage.getItem("snir_decks_v1")||"null");if(_v&&_v.c)DS=_v}catch(e){}
+function dsSave(){try{localStorage.setItem("snir_decks_v1",JSON.stringify(DS))}catch(e){}}
+function dkId(n){return String(n).toLowerCase()}
+function dkCard(c,o){
+  o=o||{};var d=el("div","dc r-"+c.q+(o.locked?" locked":""));
+  if(o.locked){d.appendChild(el("div","dq","?"));return d}
+  photoEl(c.photo,d,(c.n||"?").charAt(0));
+  var fl=flagFor(c.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);d.appendChild(pf)}
+  var v=el("div","dov");v.appendChild(el("div","dr",RAR[c.q].l));v.appendChild(el("div","dn",c.n));v.appendChild(el("div","dk",c.r));d.appendChild(v);
+  if(o.isNew)d.appendChild(el("div","dnew","NOUVEAU"));
+  if(o.count>1)d.appendChild(el("div","dx","×"+o.count));
+  return d}
+function dkDraw(){
+  var have={};DECK.forEach(function(c){have[c.q]=1});
+  var tot=0;ROR.forEach(function(q){if(have[q])tot+=RAR[q].w});
+  var r=Math.random()*tot,q="common";
+  for(var i=0;i<ROR.length;i++){if(!have[ROR[i]])continue;r-=RAR[ROR[i]].w;if(r<0){q=ROR[i];break}}
+  var pool=DECK.filter(function(c){return c.q===q});return pool[Math.floor(Math.random()*pool.length)]}
+function dkOpenView(){
+  var box=$("dk-open");box.textContent="";
+  if(!DECK.length){box.appendChild(el("div","empty","Les cartes arrivent bientôt."));return}
+  var pk=el("div","dpack"),row=el("div","drow"),btn=el("button","dbtn","Ouvrir un deck");btn.type="button";
+  var info=el("div","dnote","Chaque deck contient 3 cartes.");
+  btn.onclick=function(){
+    btn.disabled=true;row.textContent="";
+    var cards=[dkDraw(),dkDraw(),dkDraw()],seen={};
+    cards.forEach(function(c,i){
+      var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;
+      var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew}));
+      w.onclick=function(){w.classList.add("flip")};row.appendChild(w);
+      setTimeout(function(){w.classList.add("flip")},500+i*650)});
+    dsSave();
+    setTimeout(function(){btn.disabled=false;btn.textContent="Ouvrir un autre deck"},500+3*650);
+  };
+  pk.appendChild(btn);pk.appendChild(row);pk.appendChild(info);
+  pk.appendChild(el("div","dnote","Ta collection est enregistrée dans ce navigateur."));box.appendChild(pk)}
+function dkCollView(){
+  var box=$("dk-coll");box.textContent="";
+  if(!DECK.length){box.appendChild(el("div","empty","Les cartes arrivent bientôt."));return}
+  var got=DECK.filter(function(c){return DS.c[c.id]>0}).length;
+  var st=el("div","dstat");var t=el("span");t.appendChild(el("b",null,got+" / "+DECK.length));t.appendChild(document.createTextNode(" cartes"));st.appendChild(t);
+  var bar=el("div","dbar"),fill=el("i");fill.style.width=Math.round(got/DECK.length*100)+"%";bar.appendChild(fill);st.appendChild(bar);box.appendChild(st);
+  var g=el("div","dgrid");
+  DECK.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
+    var n=DS.c[c.id]||0;g.appendChild(dkCard(c,{locked:!n,count:n}))});
+  box.appendChild(g)}
+function decksView(){
+  var h=(location.hash||"").slice(1).split("/");if(h[0]!=="sniredecks")return;
+  var sub=h[1]==="collection"?"collection":"ouvrir";
+  Array.prototype.forEach.call(document.querySelectorAll(".dtabs a"),function(a){a.className=a.dataset.d===sub?"on":""});
+  $("dk-open").hidden=sub!=="ouvrir";$("dk-coll").hidden=sub!=="collection";
+  if(sub==="collection")dkCollView();}
+function buildDeck(cards){
+  DECK=cards;
+  /* nettoyage : ignorer les cartes qui n'existent plus */
+  if($("dk-open")){dkOpenView();decksView()}}
 function renderPalmares(){
   var box=$("palmares");if(!box)return;
   if(!PALMARES.length){return}
@@ -425,7 +519,7 @@ function renderPalmares(){
     box.appendChild(sec)});
 }
 renderPalmares();
-window.addEventListener("hashchange",function(){route();effView()});route();
+window.addEventListener("hashchange",function(){route();effView();decksView()});route();decksView();
 
 fetch(URL_+"/rest/v1/rpc/public_site",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
