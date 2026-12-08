@@ -554,6 +554,8 @@ function dkOpenView(){
   btn.onclick=async function(){
     btn.disabled=true;row.textContent="";info.textContent="";
     var cards=[],seen={};for(var z=0;z<5;z++)cards.push(dkDraw());
+    /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
+    cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
     var slots=[],ws=[];
     cards.forEach(function(c){
       var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;
