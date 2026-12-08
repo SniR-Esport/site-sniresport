@@ -103,6 +103,10 @@ function mkDb(client){
   }
   function collRef(c){
     return {
+      add:function(d){
+        var id="";try{var u=new Uint8Array(10);crypto.getRandomValues(u);id=Array.prototype.map.call(u,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}catch(e){id=String(Date.now())+Math.floor(Math.random()*1e6)}
+        return client.from("docs").insert({collection:c,id:id,data:d,updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error;return docRef(c+"/"+id)})
+      },
       onSnapshot:function(ok,bad){
         var m=new Map(),stop=function(){},dead=false;
         var emit=function(){ok({docs:Array.from(m.entries()).map(function(e){return {id:e[0],data:function(){return e[1]}}})})};
