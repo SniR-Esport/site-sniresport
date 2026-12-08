@@ -148,6 +148,7 @@ body{padding-bottom:88px}
 <section id="v"></section>
 </main>
 <div id="sw"></div>
+<dialog id="dkd" class="wd2"><div id="dkb"></div></dialog>
 <dialog id="dlg" onclose="this.classList.remove('wd');this.classList.remove('wd2')"><form method="dialog" id="fm" onsubmit="return false"><div id="fb"></div><div class="act" id="fa"></div></form></dialog>
 <script>
 let db=null,poles=[],members=[],events=[],avail=[],links=[],goals=[],results=[],teams=[],scOrd="desc",scRange="all",view="P",q="",flt="",cur=null,dt="S",who="",wk="",day=0,myId="",adm=false,big=false,reqs=[],ready=false,sw=false,org=false;
@@ -224,6 +225,91 @@ function formPole(p,par){
   },
     p&&(async()=>{for(const m of polesOf(p.id))await db.doc("members/"+m.id).update({pole:""});for(const k of poles.filter(k=>k.parent===p.id))await db.doc("poles/"+k.id).update({parent:""});await db.doc("poles/"+p.id).delete()}));
 }
+
+/* ===== Éditeur SniRDecks (admin) ===== */
+let dkc=null,dkd=null;
+const DK_R=[["common","Commune"],["uncommon","Peu commune"],["rare","Rare"],["vrare","Très rare"],["ultra","Ultra rare"],["legendary","Légendaire"],["mythic","Mythique"]];
+const DK_C=[["","—"],["FR","France"],["BE","Belgique"],["MA","Maroc"],["MQ","Martinique"]];
+const DK_DEF={common:55,uncommon:20,rare:13,vrare:7,ultra:3,legendary:1.6,mythic:.4};
+let dkF="";
+function dkOpen(){
+  const c=dkc&&Array.isArray(dkc.cards)?dkc:{cats:[],cards:[],rates:{}};
+  dkd=JSON.parse(JSON.stringify({cats:c.cats||[],cards:c.cards||[],rates:{...DK_DEF,...(c.rates||{})}}));dkF="";
+  dkRender();$("#dkd").showModal();
+}
+function dkRender(keep){
+  const d=dkd,dlg=$("#dkd"),y=dlg.scrollTop;
+  const tot=DK_R.reduce((a,r)=>a+(+d.rates[r[0]]||0),0);
+  const cats=d.cats.map(c=>c.n);
+  const list=d.cards.map((c,i)=>[c,i]).filter(([c])=>!dkF||c.cat===dkF);
+  $("#dkb").innerHTML=`<h2>SniRDecks — cartes du site public</h2>
+  <h3 style="font-size:14px;margin:16px 0 6px">Taux de drop (%)</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px">${DK_R.map(r=>`<div><label style="margin:0">${r[1]}</label><input type="number" step="0.1" min="0" data-dk="rate" data-k="${r[0]}" value="${esc(d.rates[r[0]])}"></div>`).join("")}</div>
+  <div class="mut" id="dkTot" style="margin-top:6px">Total : ${Math.round(tot*100)/100} % ${Math.abs(tot-100)>.01?"(le total n’est pas 100 : les taux sont recalculés proportionnellement)":""}</div>
+  <h3 style="font-size:14px;margin:18px 0 6px">Catégories</h3>
+  ${d.cats.map((c,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center"><input data-dk="cat" data-i="${i}" data-f="n" value="${esc(c.n)}" placeholder="Nom" style="flex:1 1 40%"><input data-dk="cat" data-i="${i}" data-f="d" value="${esc(c.d||"")}" placeholder="Description (facultatif)" style="flex:1 1 50%"><button data-dk="catUp" data-i="${i}">↑</button><button data-dk="catDn" data-i="${i}">↓</button><button class="dg" data-dk="catDel" data-i="${i}">✕</button></div>`).join("")||`<div class="mut">Aucune catégorie.</div>`}
+  <button data-dk="catAdd">+ Ajouter une catégorie</button>
+  <h3 style="font-size:14px;margin:18px 0 6px">Cartes (${d.cards.length})</h3>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select id="dkF" data-dk="filter" style="max-width:260px"><option value="">Toutes les catégories</option>${cats.map(n=>`<option value="${esc(n)}"${n===dkF?" selected":""}>${esc(n)}</option>`).join("")}</select><button data-dk="cardAdd">+ Ajouter une carte</button></div>
+  ${list.map(([c,i])=>`<div class="card" style="padding:10px;margin-bottom:8px"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+    <div style="width:56px;height:74px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);overflow:hidden;flex:none">${c.photo?`<img src="${esc(c.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">`:""}</div>
+    <div style="flex:1 1 260px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px">
+      <input data-dk="card" data-i="${i}" data-f="n" value="${esc(c.n)}" placeholder="Nom de la carte">
+      <input data-dk="card" data-i="${i}" data-f="r" value="${esc(c.r||"")}" placeholder="Sous-titre">
+      <select data-dk="card" data-i="${i}" data-f="cat"><option value="">(sans catégorie)</option>${cats.map(n=>`<option value="${esc(n)}"${n===c.cat?" selected":""}>${esc(n)}</option>`).join("")}</select>
+      <select data-dk="card" data-i="${i}" data-f="q">${DK_R.map(r=>`<option value="${r[0]}"${r[0]===c.q?" selected":""}>${r[1]}</option>`).join("")}</select>
+      <select data-dk="card" data-i="${i}" data-f="c">${DK_C.map(r=>`<option value="${r[0]}"${r[0]===(c.c||"")?" selected":""}>${r[1]}</option>`).join("")}</select>
+      <div style="display:flex;gap:6px;align-items:center"><input type="file" accept="image/*" data-dk="photo" data-i="${i}" style="flex:1;min-width:0">${c.photo?`<button data-dk="photoDel" data-i="${i}">Retirer</button>`:""}</div>
+    </div>
+    <button class="dg" data-dk="cardDel" data-i="${i}">✕</button></div></div>`).join("")||`<div class="mut">Aucune carte.</div>`}
+  <div class="act"><span id="dkS" class="mut" style="flex:1"></span><button data-dk="cancel">Annuler</button><button class="pri" data-dk="save">Enregistrer</button></div>`;
+  if(keep)dlg.scrollTop=y;
+}
+async function dkPhoto(i,file){
+  const st=$("#dkS");st.textContent="Envoi de la photo…";
+  try{
+    const A=await claude.use("assets");if(!A)throw new Error("indisponible");
+    let blob=file;
+    try{const bm=await createImageBitmap(file),r=Math.min(1,700/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(),"image/jpeg",.85))}catch(e){if(file.size>3e6)throw new Error("image trop lourde")}
+    const up=await A.upload(blob);dkd.cards[i].photo="/_blob/"+up.id;dkRender(1);$("#dkS").textContent="Photo ajoutée (pense à enregistrer).";
+  }catch(e){st.textContent="La photo n’a pas pu être envoyée.";}
+}
+async function dkSave(){
+  const st=$("#dkS"),d=dkd;
+  const names=d.cats.map(c=>(c.n||"").trim());
+  if(names.some(n=>!n)||new Set(names).size!==names.length){st.textContent="Chaque catégorie doit avoir un nom différent.";return}
+  if(d.cards.some(c=>!(c.n||"").trim())){st.textContent="Chaque carte doit avoir un nom.";return}
+  const cards=d.cards.map(c=>({id:c.id,n:c.n.trim(),r:(c.r||"").trim(),cat:c.cat||"",q:c.q||"common",...(c.c?{c:c.c}:{}),...(c.photo?{photo:c.photo}:{})}));
+  const rates={};DK_R.forEach(r=>{rates[r[0]]=Math.max(0,+d.rates[r[0]]||0)});
+  st.textContent="Enregistrement…";
+  try{await db.doc("sniredecks/config").set({cats:d.cats.map(c=>({n:c.n.trim(),d:(c.d||"").trim()})),cards,rates});$("#dkd").close()}catch(e){st.textContent="Enregistrement impossible."}
+}
+document.addEventListener("input",e=>{
+  const t=e.target;if(!dkd||!t.dataset||!t.dataset.dk)return;const k=t.dataset.dk,i=+t.dataset.i;
+  if(k==="rate"){dkd.rates[t.dataset.k]=t.value;const tot=DK_R.reduce((a,r)=>a+(+dkd.rates[r[0]]||0),0);$("#dkTot").textContent="Total : "+Math.round(tot*100)/100+" %"+(Math.abs(tot-100)>.01?" (le total n’est pas 100 : les taux sont recalculés proportionnellement)":"")}
+  else if(k==="cat"){const c=dkd.cats[i];if(t.dataset.f==="n"){const old=c.n;c.n=t.value;if(dkF===old)dkF=t.value;dkd.cards.forEach(x=>{if(x.cat===old)x.cat=t.value})}else c.d=t.value}
+  else if(k==="card"&&t.tagName==="INPUT")dkd.cards[i][t.dataset.f]=t.value;
+});
+document.addEventListener("change",e=>{
+  const t=e.target;if(!dkd||!t.dataset||!t.dataset.dk)return;const k=t.dataset.dk,i=+t.dataset.i;
+  if(k==="card"&&t.tagName==="SELECT")dkd.cards[i][t.dataset.f]=t.value;
+  else if(k==="filter"){dkF=t.value;dkRender()}
+  else if(k==="photo"&&t.files[0])dkPhoto(i,t.files[0]);
+  else if(k==="cat"&&t.dataset.f==="n")dkRender(1);
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-dk]");if(!t||!dkd||!$("#dkd").contains(t))return;const k=t.dataset.dk,i=+t.dataset.i;
+  if(t.tagName==="INPUT"||t.tagName==="SELECT")return;
+  if(k==="cancel")$("#dkd").close();
+  else if(k==="save")dkSave();
+  else if(k==="catAdd"){dkd.cats.push({n:"Nouvelle catégorie",d:""});dkRender(1)}
+  else if(k==="catUp"&&i>0){[dkd.cats[i-1],dkd.cats[i]]=[dkd.cats[i],dkd.cats[i-1]];dkRender(1)}
+  else if(k==="catDn"&&i<dkd.cats.length-1){[dkd.cats[i+1],dkd.cats[i]]=[dkd.cats[i],dkd.cats[i+1]];dkRender(1)}
+  else if(k==="catDel"){const n=dkd.cats[i].n;if(dkd.cards.some(c=>c.cat===n)){$("#dkS").textContent="Impossible : cette catégorie contient des cartes. Déplace ou supprime-les d’abord."}else{dkd.cats.splice(i,1);dkRender(1)}}
+  else if(k==="cardAdd"){dkd.cards.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:"Nouvelle carte",r:"",cat:dkF||(dkd.cats[0]&&dkd.cats[0].n)||"",q:"common"});dkRender(1);const l=$("#dkd").querySelectorAll('[data-f="n"][data-dk="card"]');if(l.length){const x=l[l.length-1];x.focus();x.select();x.scrollIntoView({block:"center"})}}
+  else if(k==="cardDel"){if(t.dataset.sure){dkd.cards.splice(i,1);dkRender(1)}else{t.dataset.sure="1";t.textContent="Confirmer ?";}}
+  else if(k==="photoDel"){delete dkd.cards[i].photo;dkRender(1)}
+});
 function renderSettings(){
   const roots=poles.filter(x=>!poles.some(y=>y.id===x.parent)).sort((a,b)=>String(a.name).localeCompare(String(b.name),"fr"));
   const row=(x,ind)=>`<li style="align-items:center;padding-left:${ind?28:0}px"><span style="display:flex;align-items:center;gap:10px">${poleLogo(x)}<b>${esc(x.name)}</b><span class="mut">${polesOf(x.id).length} membre${polesOf(x.id).length>1?"s":""}${x.lead?" · "+esc(x.lead):""}</span></span><span style="display:flex;gap:6px">${ind?"":`<button data-a="newSub" data-id="${esc(x.id)}">+ Sous-pôle</button>`}<button data-a="editP" data-id="${esc(x.id)}">Modifier</button></span></li>`;
@@ -231,6 +317,7 @@ function renderSettings(){
   h+=roots.length?`<div class="card"><ul>${roots.map(r=>row(r,0)+kidsOf(r.id).map(k=>row(k,1)).join("")).join("")}</ul></div>`:`<div class="empty card">Aucun pôle pour l’instant.</div>`;
   h+=`<h2 style="font-size:15px;margin:22px 0 8px">Portraits des agents (Valorant)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Choisis plusieurs images d’un coup : chaque fichier doit porter le nom de l’agent (jett.png, sage.png, kayo.png…). Les agents sans portrait gardent leur pastille colorée.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="agF" type="file" accept="image/*" multiple style="flex:1 1 220px"><button class="pri" data-a="agImp">Importer</button></div><div id="agS" class="mut" style="margin-top:6px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${VAGENTS.map(n=>{const ok=!!agMap()[agKey(n)];return `<span class="tag" style="${ok?"":"opacity:.45"}">${ok?"✓ ":""}${esc(n)}</span>`}).join("")}</div></div>`;
   h+=`<h2 style="font-size:15px;margin:22px 0 8px">Images des maps (Valorant)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Choisis plusieurs images d’un coup : chaque fichier doit porter le nom de la map (bind.png, haven.jpg, sunset.png…). Elles s’affichent sous le nom de la map dans les matchs.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="mpF" type="file" accept="image/*" multiple style="flex:1 1 220px"><button class="pri" data-a="mpImp">Importer</button></div><div id="mpS" class="mut" style="margin-top:6px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${VMAPS.map(n=>{const ok=!!mapLoc()[mapKey(n)];return `<span class="tag" style="${ok?"":"opacity:.45"}">${ok?"✓ ":""}${esc(n)}</span>`}).join("")}</div></div>
+  <h2 style="font-size:15px;margin:22px 0 8px">SniRDecks (jeu de cartes du site public)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute des catégories et des cartes, change les raretés, les photos et les pourcentages de drop. Les changements apparaissent sur le site public après l’enregistrement.</div><button class="pri" data-a="dkEdit">Ouvrir l’éditeur de cartes</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">Membres</h2>`+renderMembers();
   return h;
 }
@@ -928,7 +1015,7 @@ document.addEventListener("click",e=>{
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
   else if(a==="req"){const g=k=>document.getElementById(k).value.trim(),p=g("rq-p"),d=g("rq-d");if(p&&d&&myId)db.doc("requests/"+myId).set({pseudo:p,discord:d,email:g("rq-m"),at:Date.now()}).catch(()=>{$("#sync").textContent="Envoi impossible."})}
-  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
+  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
   else if(a==="wkPrev"||a==="wkNext"){wk=ymd(addD(new Date(wk+"T12:00"),a==="wkNext"?7:-7));render()}
   else if(a==="wkNow"){wk=ymd(monday(new Date()));day=(new Date().getDay()+6)%7;render()}
   else if(a==="newM")formMember();else if(a==="editM")formMember(members.find(m=>m.id===id));
@@ -945,6 +1032,7 @@ $("#tP").onclick=()=>{view="P";render()};$("#tM").onclick=()=>{view="M";render()
     try{const u=window.claude&&await claude.use("user");if(u){myId=await u.id();adm=!!(await u.isOwner())}}catch(e){}
     if(!db){$("#sync").textContent="Connecte-toi pour accéder aux données.";return}
     const sub=(c,set)=>db.collection(c).onSnapshot(s=>{done=true;clearTimeout(timer);set(s.docs.map(d=>({id:d.id,...d.data()})));$("#sync").textContent="Synchronisé";render()},()=>{$("#sync").textContent="Accès refusé aux données.";if(c==="members"){noAcc=true;render()}});
+    try{db.doc("sniredecks/config").onSnapshot(d=>{dkc=d&&d.data?d.data():null},()=>{})}catch(e){}
     sub("poles",v=>poles=v.sort((a,b)=>String(a.name).localeCompare(String(b.name),"fr")));
     sub("members",v=>{members=v;ready=true});sub("events",v=>events=v);if(adm)sub("requests",v=>reqs=v);else if(myId)db.doc("requests/"+myId).onSnapshot(d=>{const x=d&&d.data?d.data():null;reqs=x?[{id:myId,...x}]:[];render()},()=>{});sub("links",v=>links=v);sub("goals",v=>goals=v);sub("scrimres",v=>results=v);sub("valmatch",v=>valm=v);sub("teaminfo",v=>teams=v);sub("avail",v=>avail=v);
   }catch(e){$("#sync").textContent="Données indisponibles."}
