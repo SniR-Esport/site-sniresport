@@ -98,7 +98,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .mx{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(5,7,12,.7);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .rost{margin-bottom:30px}.rh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.rost h4{margin:0;font-size:22px;letter-spacing:-.01em}
 .badge{display:inline-flex;align-items:center;gap:7px;border:1px solid #fff;color:#fff;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.badge img,.badge .bi{width:16px;height:16px;flex:none}
+.badge .bi{width:16px;height:16px;flex:none}.badge img{height:24px;width:auto;flex:none;margin:-4px 0 -4px -6px}
 .back{display:inline-block;margin-bottom:18px;color:var(--mu);font-size:14px}.back:hover{color:var(--tx)}
 .cat{margin-bottom:38px}.ph .tag{display:inline-block;margin-top:4px}.ph .sub{margin:0}.card>h3{margin:0 0 10px;font-size:17px}.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ch h3{margin:0;font-size:21px}.ch .logo{width:38px;height:38px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
@@ -190,7 +190,7 @@ function dtSort(a,b){return String(a).localeCompare(String(b))}
    ex: "k3lear":{r:"Capitaine / Joueur",photo:"/photos/k3lear.jpg",x:"https://x.com/…",twitch:"https://twitch.tv/…",youtube:"",instagram:"",tiktok:"",discord:"pseudo"} */
 var PLAYERS={};
 /* Badge à côté du titre d'un roster : clé = id du pôle. icon = chemin d'une image (ex "/img/ssl.png") ou vide pour l'étoile par défaut. */
-var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:""}};
+var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:"/img/ssl.png"}};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
 function flagSvg(){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';return f}
 function photoEl(src,box,ini){
