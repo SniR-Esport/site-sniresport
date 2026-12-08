@@ -436,7 +436,7 @@ function route(){
 /* Cartes SniRDecks : ajoutées à la main ici.
    q = common | uncommon | rare | vrare | ultra | legendary | mythic
    ex: {id:"carte1",n:"Nom de la carte",r:"Sous-titre",q:"rare",photo:"/cards/carte1.jpg",c:"FR"} */
-var DECK_CATS=["Réf SniR","SniR Members","SniR Legends","SniR Events","SniR OldMembers"];
+var DECK_CATS=["Réf SniR","SniR Members","SniR Legends","SniR Events","SniR OldMembers","SniR Teams"];
 var DECK_CAT_DESC={"SniR Legends":"Les membres qui ont marqué l'histoire de la SniR"};   /* catégories de la collection, dans l'ordre d'affichage (champ cat de chaque carte) */
 var DECK_CARDS=[
   {id:"ca-snir",n:"Ca SniR ?",r:"Réf SniR",cat:"Réf SniR",q:"common"},
@@ -462,7 +462,14 @@ var DECK_CARDS=[
   {id:"old-wars",n:"wars",r:"SniR OldMembers",cat:"SniR OldMembers",q:"common"},
   {id:"old-tenss",n:"tenss",r:"SniR OldMembers",cat:"SniR OldMembers",q:"common"},
   {id:"old-mayto",n:"Mayto",r:"SniR OldMembers",cat:"SniR OldMembers",q:"common"},
-  {id:"old-valga",n:"Valga",r:"SniR OldMembers",cat:"SniR OldMembers",q:"common"}
+  {id:"old-valga",n:"Valga",r:"SniR OldMembers",cat:"SniR OldMembers",q:"common"},
+  {id:"team-akyyra-yukoko-wylew",n:"Akyyra / Yukoko / Wylew",r:"SniR Teams",cat:"SniR Teams",q:"common"},
+  {id:"team-akyyra-yukoko-skillz",n:"Akyyra / Yukoko / Skillz",r:"SniR Teams",cat:"SniR Teams",q:"common"},
+  {id:"team-yukoko-xanox-yubii",n:"Yukoko / xanox / Yubii",r:"SniR Teams",cat:"SniR Teams",q:"common"},
+  {id:"team-akyyra-yukoko-fleikoo",n:"Akyyra / Yukoko / Fleikoo",r:"SniR Teams",cat:"SniR Teams",q:"common"},
+  {id:"team-taro-ghosttinhoo-k3lear",n:"Taro / Ghosttinhoo / k3lear",r:"SniR Teams",cat:"SniR Teams",q:"common"},
+  {id:"team-mayto-wars-exotix",n:"Mayto / wars / Exotix",r:"SniR Teams",cat:"SniR Teams",q:"common"},
+  {id:"team-mayto-wars-shiny",n:"Mayto / wars / Shiny",r:"SniR Teams",cat:"SniR Teams",q:"common"}
 ];
 var RAR={common:{l:"Commune",w:40},uncommon:{l:"Peu commune",w:25},rare:{l:"Rare",w:15},vrare:{l:"Très rare",w:9},ultra:{l:"Ultra rare",w:6},legendary:{l:"Légendaire",w:3.5},mythic:{l:"Mythique",w:1.5}};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
