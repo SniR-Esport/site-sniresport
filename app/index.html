@@ -236,7 +236,7 @@ const DK_DEF={common:55,uncommon:20,rare:13,vrare:7,ultra:3,legendary:1.6,mythic
 let dkF="";
 function dkOpen(){
   const c=dkc&&Array.isArray(dkc.cards)&&dkc.cards.length?dkc:DK_SEED;
-  dkd=JSON.parse(JSON.stringify({cats:c.cats||[],cards:c.cards||[],rates:{...DK_DEF,...(c.rates||{})}}));dkF="";
+  dkd=JSON.parse(JSON.stringify({cats:c.cats||[],cards:c.cards||[],rates:{...DK_DEF,...(c.rates||{})},shiny:c.shiny==null?3:c.shiny}));dkF="";
   dkRender();$("#dkd").showModal();
 }
 function dkRender(keep){
@@ -248,6 +248,7 @@ function dkRender(keep){
   <h3 style="font-size:14px;margin:16px 0 6px">Taux de drop (%)</h3>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px">${DK_R.map(r=>`<div><label style="margin:0">${r[1]}</label><input type="number" step="0.1" min="0" data-dk="rate" data-k="${r[0]}" value="${esc(d.rates[r[0]])}"></div>`).join("")}</div>
   <div class="mut" id="dkTot" style="margin-top:6px">Total : ${Math.round(tot*100)/100} % ${Math.abs(tot-100)>.01?"(le total n’est pas 100 : les taux sont recalculés proportionnellement)":""}</div>
+  <div style="margin-top:10px;max-width:200px"><label style="margin:0">Chance carte brillante (%)</label><input type="number" step="0.1" min="0" max="100" data-dk="shiny" value="${esc(d.shiny)}"></div>
   <h3 style="font-size:14px;margin:18px 0 6px">Catégories</h3>
   ${d.cats.map((c,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center"><input data-dk="cat" data-i="${i}" data-f="n" value="${esc(c.n)}" placeholder="Nom" style="flex:1 1 40%"><input data-dk="cat" data-i="${i}" data-f="d" value="${esc(c.d||"")}" placeholder="Description (facultatif)" style="flex:1 1 50%"><button data-dk="catUp" data-i="${i}">↑</button><button data-dk="catDn" data-i="${i}">↓</button><button class="dg" data-dk="catDel" data-i="${i}">✕</button></div>`).join("")||`<div class="mut">Aucune catégorie.</div>`}
   <button data-dk="catAdd">+ Ajouter une catégorie</button>
@@ -284,10 +285,11 @@ async function dkSave(){
   const cards=d.cards.map(c=>({id:c.id,n:c.n.trim(),r:(c.r||"").trim(),cat:c.cat||"",q:c.q||"common",...(c.c?{c:c.c}:{}),...(c.photo?{photo:c.photo}:{})}));
   const rates={};DK_R.forEach(r=>{rates[r[0]]=Math.max(0,+d.rates[r[0]]||0)});
   st.textContent="Enregistrement…";
-  try{await db.doc("sniredecks/config").set({cats:d.cats.map(c=>({n:c.n.trim(),d:(c.d||"").trim()})),cards,rates});$("#dkd").close()}catch(e){st.textContent="Enregistrement impossible."}
+  try{await db.doc("sniredecks/config").set({cats:d.cats.map(c=>({n:c.n.trim(),d:(c.d||"").trim()})),cards,rates,shiny:Math.min(100,Math.max(0,+d.shiny||0))});$("#dkd").close()}catch(e){st.textContent="Enregistrement impossible."}
 }
 document.addEventListener("input",e=>{
   const t=e.target;if(!dkd||!t.dataset||!t.dataset.dk)return;const k=t.dataset.dk,i=+t.dataset.i;
+  if(k==="shiny"){dkd.shiny=t.value;return}
   if(k==="rate"){dkd.rates[t.dataset.k]=t.value;const tot=DK_R.reduce((a,r)=>a+(+dkd.rates[r[0]]||0),0);$("#dkTot").textContent="Total : "+Math.round(tot*100)/100+" %"+(Math.abs(tot-100)>.01?" (le total n’est pas 100 : les taux sont recalculés proportionnellement)":"")}
   else if(k==="cat"){const c=dkd.cats[i];if(t.dataset.f==="n"){const old=c.n;c.n=t.value;if(dkF===old)dkF=t.value;dkd.cards.forEach(x=>{if(x.cat===old)x.cat=t.value})}else c.d=t.value}
   else if(k==="card"&&t.tagName==="INPUT")dkd.cards[i][t.dataset.f]=t.value;

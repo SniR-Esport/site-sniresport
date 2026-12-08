@@ -125,6 +125,11 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc .dx{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px}
 .dc.r-uncommon{--rc:#22c55e}.dc.r-rare{--rc:#3b82f6}.dc.r-vrare{--rc:#a855f7;box-shadow:0 0 16px rgba(168,85,247,.35),0 8px 22px rgba(0,0,0,.45)}.dc.r-ultra{--rc:#ec4899;box-shadow:0 0 22px rgba(236,72,153,.5),0 8px 22px rgba(0,0,0,.45)}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 28px rgba(242,184,34,.6),0 8px 22px rgba(0,0,0,.45)}.dc.r-mythic{--rc:#22d3ee;box-shadow:0 0 34px rgba(34,211,238,.7),0 0 70px rgba(34,211,238,.25),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
 .dc.locked{--rc:#2a3350;background:#0d1226;box-shadow:none}.dcl .dcap{margin-top:7px;text-align:center;font-size:12px;line-height:1.25;color:#8a93ad}
+.dc.shiny{box-shadow:0 0 14px 2px rgba(253,230,138,.6),0 0 26px rgba(168,85,247,.35),0 8px 22px rgba(0,0,0,.45)}
+.dc .dfoil{position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:color-dodge;opacity:.55;background:linear-gradient(115deg,transparent 15%,#ff6ec7 30%,#ffe36e 42%,#6effc4 54%,#6ec7ff 66%,#c46eff 78%,transparent 90%);background-size:250% 250%;animation:foil 3.2s linear infinite}
+@keyframes foil{0%{background-position:0% 50%}100%{background-position:250% 50%}}
+.dc .dsh{position:absolute;top:34px;left:10px;z-index:3;background:linear-gradient(90deg,#fde68a,#f9a8d4,#a5f3fc);color:#1a1033;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px}
+.dc .dxs{position:absolute;top:10px;left:50px;z-index:3;background:linear-gradient(90deg,#fde68a,#f9a8d4);color:#1a1033;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px}
 .dc .dq{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 inherit;font-family:inherit;color:#2a3350}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
@@ -472,6 +477,7 @@ var SND=(function(){
     shuffle:function(){if(muted||!ctx)return;var t=ctx.currentTime;for(var i=0;i<4;i++)noise(t+i*.07,.09,{f:1100+Math.random()*700,q:.6,v:.11,curve:2})},
     swoosh:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.3,{f:350,to:1500,q:.5,v:.09,curve:1})},
     flip:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.07,{f:1900,q:.5,v:.17,curve:2});tone(210,t,.12,{to:120,v:.16,lp:900})},
+    shiny:function(){if(muted||!ctx)return;var t=ctx.currentTime+.25;[1046.5,1318.5,1568,2093,2637].forEach(function(f,i){tone(f,t+i*.07,.7,{v:.05,lp:5000})})},
     thud:function(){if(muted||!ctx)return;var t=ctx.currentTime;tone(95,t,.18,{to:60,v:.2,lp:500});noise(t,.06,{f:600,q:.5,v:.1})},
     rumble:function(dur){if(muted||!ctx)return;var t=ctx.currentTime;tone(48,t,dur,{to:92,v:.22,a:dur*.7,lp:300});noise(t,dur,{f:140,to:520,q:.6,v:.12,curve:.2});pad([65.4,98],t,dur+.5,.05,dur*.8)},
     reveal:function(q){
@@ -622,18 +628,20 @@ var DECK_CARDS=[
 var RAR={common:{l:"Commune",w:55},uncommon:{l:"Peu commune",w:20},rare:{l:"Rare",w:13},vrare:{l:"Très rare",w:7},ultra:{l:"Ultra rare",w:3},legendary:{l:"Légendaire",w:1.6},mythic:{l:"Mythique",w:0.4}};
 var RAB={common:"C",uncommon:"PC",rare:"R",vrare:"SR",ultra:"UR",legendary:"L",mythic:"M"};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
-var DECK=[],DS={c:{}};
-try{var _v=JSON.parse(localStorage.getItem("snir_decks_v1")||"null");if(_v&&_v.c)DS=_v}catch(e){}
+var DECK=[],DS={c:{},s:{}},SHINY=3;
+try{var _v=JSON.parse(localStorage.getItem("snir_decks_v1")||"null");if(_v&&_v.c){DS=_v;if(!DS.s)DS.s={}}}catch(e){}
 function dsSave(){try{localStorage.setItem("snir_decks_v1",JSON.stringify(DS))}catch(e){}}
 function dkId(n){return String(n).toLowerCase()}
 function dkCard(c,o){
-  o=o||{};var d=el("div","dc r-"+c.q+(o.locked?" locked":""));
+  o=o||{};var d=el("div","dc r-"+c.q+(o.locked?" locked":"")+(o.shiny?" shiny":""));
   if(o.locked){d.appendChild(el("div","dq","?"));return d}
   photoEl(c.photo,d,(c.n||"?").charAt(0));
   var fl=flagFor(c.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);d.appendChild(pf)}
   var v=el("div","dov");v.appendChild(el("div","dr",RAR[c.q].l));v.appendChild(el("div","dn",c.n));v.appendChild(el("div","dk",c.r));d.appendChild(v);
+  if(o.shiny){d.appendChild(el("div","dfoil"));d.appendChild(el("div","dsh","✦ BRILLANTE"))}
   if(o.isNew)d.appendChild(el("div","dnew","NOUVEAU"));
   if(o.count>1)d.appendChild(el("div","dx","×"+o.count));
+  if(o.scount)d.appendChild(el("div","dxs","✦"+o.scount));
   return d}
 function dkDraw(){
   var have={};DECK.forEach(function(c){have[c.q]=1});
@@ -657,14 +665,14 @@ function dkOpenView(){
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
   btn.onclick=async function(){
     btn.disabled=true;row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
-    var cards=[],seen={};for(var z=0;z<5;z++)cards.push(dkDraw());
+    var cards=[],seen={};for(var z=0;z<5;z++){var dc=dkDraw();cards.push({id:dc.id,n:dc.n,r:dc.r,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:Math.random()*100<SHINY})}
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
     var slots=[],ws=[];
     cards.forEach(function(c,i){
-      var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;
+      var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1;
       var sl=el("div","dslot");sl.style.setProperty("--rc",RCOL[c.q]);sl.style.zIndex=20-i;
-      var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew}));
+      var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew,shiny:c.shiny}));
       sl.appendChild(w);row.appendChild(sl);slots.push(sl);ws.push(w)});
     dsSave();
     var can=!!slots[0].animate;   /* animation voulue : jouée même si l'appareil réduit les animations */
@@ -712,6 +720,7 @@ function dkOpenView(){
       else if(can&&tier===2)await fxBuildLegendary(sl,wait);
       else if(can&&tier===1)await wait(250);
       sl.classList.remove("dtease");w.classList.add("flip");SND.flip();SND.reveal(q);
+      if(cards[i].shiny){SND.shiny();if(can){fxBanner("✦ BRILLANTE ✦","#fde68a",34,1800);if(tier===0)fxExplode("ultra",sl)}}
       if(can){
         if(tier>0)fxExplode(q,sl);
         if(mid){var bu=el("div","dburst");sl.appendChild(bu);bu.animate([{transform:"scale(.5)",opacity:.9},{transform:"scale(1.9)",opacity:0}],{duration:650,easing:"ease-out"});(function(b){setTimeout(function(){b.remove()},700)})(bu)}
@@ -730,7 +739,7 @@ function dkOpenView(){
     if(can)await Promise.all(slots.map(function(sl,i){return go(sl,{x:rnd(-4,4),y:-i*1.5,r:rnd(-4,4),s:1},560,{delay:i*30})}));
     var order=slots.slice();   /* du dessous au dessus */
     var busy=false;
-    row.classList.add("dpile");info.textContent="Clique sur la pile pour revoir tes cartes.";
+    row.classList.add("dpile");info.textContent="Clique sur la pile pour étaler tes 5 cartes.";
     var spread=false,piled=null;
     rcp.hidden=false;
     rcp.onclick=async function(){
@@ -745,13 +754,7 @@ function dkOpenView(){
         await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,piled[i],480,{delay:i*40})}));
       }
       busy=false};
-    row.onclick=async function(){
-      if(busy||spread)return;busy=true;
-      var top=order.pop(),t0=top._t;
-      await go(top,{x:230,y:-10,r:12,s:1},260);
-      order.forEach(function(sl,i){sl.style.zIndex=30+i+1});top.style.zIndex=29;order.unshift(top);
-      await go(top,{x:t0.x,y:t0.y,r:t0.r,s:1},260);
-      order.forEach(function(sl,i){sl.style.zIndex=30+i});busy=false};
+    row.onclick=function(){if(!busy&&!spread)rcp.onclick()};
     btn.disabled=false;btn.textContent="Ouvrir un autre deck";
   };
   var sb=el("button","dbtn sec");sb.type="button";sb.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
@@ -782,7 +785,7 @@ function dkCollView(){
     if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
     list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
-      var n=DS.c[c.id]||0;var cd=dkCard(c,{locked:!n,count:n});if(n){g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
+      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,count:n,shiny:ns>0,scount:ns});if(n){g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
 }
 function decksView(){
@@ -823,6 +826,7 @@ function applyDeckCfg(cfg){
   var cards=[],ids={};cfg.cards.forEach(function(c){if(!c)return;var n=str(c.n,120);if(!n)return;var id=str(c.id,80)||dkId(n);if(ids[id])return;ids[id]=1;
     cards.push({id:id,n:n,r:str(c.r,80),cat:str(c.cat,60),q:RAR[c.q]?c.q:"common",c:FLAGS[c.c]?c.c:"",photo:/^\/(?!\/)/.test(c.photo||"")?c.photo:""})});
   if(cfg.rates)Object.keys(RAR).forEach(function(k){var v=Number(cfg.rates[k]);if(isFinite(v)&&v>=0)RAR[k].w=v});
+  if(cfg.shiny!=null){var sv=Number(cfg.shiny);if(isFinite(sv)&&sv>=0&&sv<=100)SHINY=sv}
   DECK_CATS=cats;DECK_CAT_DESC=desc;buildDeck(cards);
 }
 fetch(URL_+"/rest/v1/rpc/public_decks",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
