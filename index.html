@@ -67,7 +67,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .hc .go{color:var(--ac);font-weight:600;font-size:14px}
 .pgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(200px,230px))}
 .pc{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;text-align:center}
-.pim{height:230px;background:#0c111b;display:grid;place-items:center;overflow:hidden}
+.pim{height:230px;background:#0c111b;position:relative;overflow:hidden}
 .pim img{width:100%;height:100%;object-fit:cover;object-position:center top}
 .pim b{font-size:72px;color:var(--ac)}
 .pbd{padding:14px 12px 18px}
@@ -77,6 +77,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .pgrid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(190px,250px))}
 .pk{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:1px solid var(--bd);background:linear-gradient(160deg,#1b2236,#0c111b);cursor:pointer;padding:0;text-align:left;color:var(--tx);font:inherit;transition:transform .15s,border-color .15s}
 .pk:hover,.pk:focus-visible{transform:translateY(-3px);border-color:var(--ac);outline:none}
+.fb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 .pk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .pk .ini{position:absolute;inset:0 0 30% 0;display:grid;place-items:center;font-size:84px;font-weight:800;color:rgba(109,139,255,.55)}
 .pk .ov{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(5,7,12,.92) 8%,rgba(5,7,12,.6) 55%,transparent)}
@@ -193,7 +194,7 @@ var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:""}};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
 function flagSvg(){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';return f}
 function photoEl(src,box,ini){
-  var ph=el("div","ini",ini);box.appendChild(ph);
+  var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.png";box.appendChild(ph);
   if(src){var i=el("img");i.alt="";i.style.display="none";i.onload=function(){ph.style.display="none";i.style.display="block"};i.src=src;box.appendChild(i)}
 }
 function closeModal(){$("modal").className="modal"}
@@ -247,7 +248,7 @@ function render(D){
   var gs=cat("Staff",null,"staff");gs.className="pgrid";
   var person=function(m){
     var c=el("div","pc"),im=el("div","pim");
-    var ph=el("b",null,(m.n||"?").charAt(0).toUpperCase());im.appendChild(ph);
+    var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.png";im.appendChild(ph);
     if(m.p){var i=el("img");i.alt="";i.onload=function(){ph.style.display="none";i.style.display="block"};i.style.display="none";i.src=m.p;im.appendChild(i)}
     c.appendChild(im);var bd=el("div","pbd");
     var nm=el("div","nm");nm.appendChild(el("h3",null,m.n));
