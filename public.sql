@@ -11,4 +11,5 @@ language sql stable security definer set search_path=public as $$
     'valo', coalesce((select jsonb_agg(jsonb_build_object('pole',data->>'pole','date',data->>'date','time',data->>'time','opp',data->>'opp','oppLogo',data->>'oppLogo','type',data->>'type','map',data->>'map','rounds',data->>'rounds','aw',data->'aw','al',data->'al','dw',data->'dw','dl',data->'dl','ts',data->'ts','tt',data->'tt','players',(select coalesce(jsonb_agg(pp->>'name'),'[]'::jsonb) from jsonb_array_elements(coalesce(data->'players','[]'::jsonb)) pp))) from docs where collection='valmatch'),'[]'::jsonb)
   );
 $$;
+grant usage on schema public to anon;
 grant execute on function public.public_site() to anon, authenticated;

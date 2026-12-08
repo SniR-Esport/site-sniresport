@@ -233,7 +233,11 @@ window.addEventListener("hashchange",route);route();
 fetch(URL_+"/rest/v1/rpc/public_site",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
  .then(render)
- .catch(function(){["teams","next","res"].forEach(function(i){var b=$(i);b.textContent="";b.appendChild(el("div","empty","Les informations ne sont pas disponibles pour le moment."))})});
+ .catch(function(){
+   render({poles:[],members:[],trk:{},events:[],scrims:[],valo:[]});
+   var n=el("div","empty","Les autres informations ne sont pas disponibles pour le moment.");n.style.marginBottom="18px";
+   var t=$("teams");t.insertBefore(n,t.firstChild);
+ });
 })();
 </script>
 </body>
