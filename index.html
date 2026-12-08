@@ -71,9 +71,9 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .pim img{width:100%;height:100%;object-fit:cover;object-position:center top}
 .pim b{font-size:72px;color:var(--ac)}
 .pbd{padding:14px 12px 18px}
-.pbd h3{margin:0 0 1px;font-size:18px;line-height:1.2}
+.pbd .nm{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:1px}.pbd h3{margin:0;font-size:18px;line-height:1.2}
 .pbd .sub{margin:0;font-size:14px;line-height:1.25}
-.pbd .tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:0;background:none;padding:0}.flag{width:24px;height:16px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.pbd .tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:0;background:none;padding:0}.flag{width:22px;height:15px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
 .back{display:inline-block;margin-bottom:18px;color:var(--mu);font-size:14px}.back:hover{color:var(--tx)}
 .cat{margin-bottom:38px}.ph .tag{display:inline-block;margin-top:4px}.ph .sub{margin:0}.card>h3{margin:0 0 10px;font-size:17px}.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ch h3{margin:0;font-size:21px}.ch .logo{width:38px;height:38px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
@@ -190,7 +190,10 @@ function render(D){
     var c=el("div","pc"),im=el("div","pim");
     var ph=el("b",null,(m.n||"?").charAt(0).toUpperCase());im.appendChild(ph);
     if(m.p){var i=el("img");i.alt="";i.onload=function(){ph.style.display="none";i.style.display="block"};i.style.display="none";i.src=m.p;im.appendChild(i)}
-    c.appendChild(im);var bd=el("div","pbd");bd.appendChild(el("h3",null,m.n));bd.appendChild(el("div","sub",m.r));if(m.c){var t=el("div","tag");if(m.c==="France"){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';t.appendChild(f);t.title=m.c}else t.appendChild(document.createTextNode(m.c));bd.appendChild(t)}c.appendChild(bd);return c;
+    c.appendChild(im);var bd=el("div","pbd");
+    var nm=el("div","nm");nm.appendChild(el("h3",null,m.n));
+    if(m.c==="France"){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.setAttribute("aria-label",m.c);f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';nm.appendChild(f)}
+    bd.appendChild(nm);bd.appendChild(el("div","sub",m.r));c.appendChild(bd);return c;
   };
   STAFF.forEach(function(m){gs.appendChild(person(m))});
   /* Un bloc par jeu */
