@@ -65,6 +65,15 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .hc h3{margin:0 0 6px;font-size:20px}
 .hc p{margin:0 0 14px;color:var(--mu);font-size:14px}
 .hc .go{color:var(--ac);font-weight:600;font-size:14px}
+.pgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(200px,230px))}
+.pc{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;text-align:center}
+.pim{height:230px;background:#0c111b;display:grid;place-items:center;overflow:hidden}
+.pim img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.pim b{font-size:72px;color:var(--ac)}
+.pbd{padding:14px 12px 18px}
+.pbd h3{margin:0 0 4px;font-size:18px}
+.pbd .sub{margin:0;font-size:14px}
+.pbd .tag{display:inline-block;margin-top:8px}
 .back{display:inline-block;margin-bottom:18px;color:var(--mu);font-size:14px}.back:hover{color:var(--tx)}
 .cat{margin-bottom:38px}.ph .tag{display:inline-block;margin-top:4px}.ph .sub{margin:0}.card>h3{margin:0 0 10px;font-size:17px}.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ch h3{margin:0;font-size:21px}.ch .logo{width:38px;height:38px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
@@ -173,14 +182,17 @@ function render(D){
   var cat=function(title,lg,key){var d=el("div","cat");d.dataset.key=key;var h=el("div","ch");if(lg)h.appendChild(lg);h.appendChild(el("h3",null,title));d.appendChild(h);var g=el("div","grid");d.appendChild(g);T.appendChild(d);return g};
   /* Staff (liste fixe : modifiable ici) */
   var STAFF=[
-    {n:"WerTag",r:"Président",c:"France"},
-    {n:"nzh",r:"Vice Président",c:"France"}
+    {n:"WerTag",r:"Président",c:"France",p:"/photos/wertag.jpg"},
+    {n:"nzh",r:"Vice Président",c:"France",p:"/photos/nzh.jpg"}
   ];
-  var gs=cat("Staff",null,"staff");
-  STAFF.forEach(function(m){
-    var c=el("div","card"),h=el("div","ph");h.appendChild(logo(null,m.n));
-    var w=el("div");w.appendChild(el("h3",null,m.n));w.appendChild(el("div","sub",m.r));if(m.c)w.appendChild(el("div","tag",m.c));h.appendChild(w);c.appendChild(h);gs.appendChild(c);
-  });
+  var gs=cat("Staff",null,"staff");gs.className="pgrid";
+  var person=function(m){
+    var c=el("div","pc"),im=el("div","pim");
+    var ph=el("b",null,(m.n||"?").charAt(0).toUpperCase());im.appendChild(ph);
+    if(m.p){var i=el("img");i.alt="";i.onload=function(){ph.style.display="none";i.style.display="block"};i.style.display="none";i.src=m.p;im.appendChild(i)}
+    c.appendChild(im);var bd=el("div","pbd");bd.appendChild(el("h3",null,m.n));bd.appendChild(el("div","sub",m.r));if(m.c)bd.appendChild(el("div","tag",m.c));c.appendChild(bd);return c;
+  };
+  STAFF.forEach(function(m){gs.appendChild(person(m))});
   /* Un bloc par jeu */
   tops.forEach(function(p){
     var g=cat(p.name,logo(p.logo,p.name),p.id);
