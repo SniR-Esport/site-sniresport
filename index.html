@@ -80,6 +80,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .fb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 .pk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .pk .ini{position:absolute;inset:0 0 30% 0;display:grid;place-items:center;font-size:84px;font-weight:800;color:rgba(109,139,255,.55)}
+.pk .pf{position:absolute;top:10px;right:10px;z-index:2;display:flex}.pk .pf .flag{width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5)}
 .pk .ov{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(5,7,12,.92) 8%,rgba(5,7,12,.6) 55%,transparent)}
 .pk .ov .rl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aab3c8}
 .pk .ov .pn{font-size:24px;font-weight:800;line-height:1.15;word-break:break-word}
@@ -192,6 +193,12 @@ var PLAYERS={"natsøø":{photo:"/photos/natsoo.jpg"}};
 /* Badge à côté du titre d'un roster : clé = id du pôle. icon = chemin d'une image (ex "/img/ssl.png") ou vide pour l'étoile par défaut. */
 var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:"/img/ssl.png"},"roster_academique":{t:"Supersonic Legend · 2100 MMR",icon:"/img/ssl.png"}};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
+var FLAGS={FR:'<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>',
+MQ:'<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>',
+BE:'<rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fill="#fdda24"/><rect x="2" width="1" height="2" fill="#ef3340"/>',
+MA:'<rect width="3" height="2" fill="#c1272d"/><path d="M1.5 .55l.2.62-.52-.38h.64l-.52.38z" fill="none" stroke="#006233" stroke-width=".07"/>'};
+function flagCode(c){var v=String(c||"").toUpperCase();if(v==="FRANCE")return"FR";return FLAGS[v]?v:""}
+function flagFor(c){var k=flagCode(c);if(!k)return null;var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML=FLAGS[k];return f}
 function flagSvg(){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';return f}
 function photoEl(src,box,ini){
   var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.jpg";box.appendChild(ph);
@@ -265,6 +272,7 @@ function render(D){
       var playerCard=function(x){
         var b=el("button","pk");b.type="button";photoEl(x.photo,b,(x.n||"?").charAt(0).toUpperCase());
         var ov=el("div","ov");ov.appendChild(el("div","rl",x.r||"Joueur"));ov.appendChild(el("div","pn",x.n));b.appendChild(ov);
+        var fl=flagFor(x.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);b.appendChild(pf)}
         b.onclick=function(){openPlayer(x)};return b;
       };
       ks.forEach(function(k){
