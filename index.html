@@ -561,8 +561,7 @@ function dkOpenView(){
       var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew}));
       sl.appendChild(w);row.appendChild(sl);slots.push(sl);ws.push(w)});
     dsSave();
-    var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var can=!reduce&&slots[0].animate;
+    var can=!!slots[0].animate;   /* animation voulue : jouée même si l'appareil réduit les animations */
     var rc=row.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
     var dx=slots.map(function(sl){var r=sl.getBoundingClientRect();return cx-(r.left+r.width/2)});
     var T=function(x,y,rot,sc){return "translate("+x+"px,"+y+"px) rotate("+rot+"deg) scale("+(sc||1)+")"};
