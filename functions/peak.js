@@ -15,7 +15,7 @@ export async function onRequestGet({request}){
     const j=await r.json(),seg=(j&&j.data&&j.data.segments)||[];
     const pk=s=>{const v=s&&s.stats&&s.stats.peakRating&&Number(s.stats.peakRating.value);return Number.isFinite(v)?v:0};
     const ranked=seg.filter(s=>s.type==="playlist");
-    const s3=ranked.find(s=>/standard 3v3/i.test((s.metadata&&s.metadata.name)||""));
+    const s3=ranked.find(s=>/doubles 2v2/i.test((s.metadata&&s.metadata.name)||""));
     let mmr=pk(s3);
     if(!mmr)mmr=Math.max(0,...ranked.filter(s=>/ranked/i.test((s.metadata&&s.metadata.name)||"")).map(pk));
     return mmr?J({mmr:Math.round(mmr)}):J({error:"peak introuvable"},404);
