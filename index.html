@@ -198,7 +198,7 @@ var PLAYERS={"natsøø":{photo:"/photos/natsoo.jpg",c:"FR"},"air0z":{c:"BE"},"ao
 var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:"/img/ssl.png"},"roster_academique":{t:"Supersonic Legend · 2100 MMR",icon:"/img/ssl.png"}};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
 var FLAGS={FR:'<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>',
-MQ:'<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>',
+MQ:'<rect width="3" height="2" fill="#0a3ea1"/><path d="M1.5 0v2M0 1h3" stroke="#fff" stroke-width=".14"/><g fill="none" stroke="#fff" stroke-width=".07" stroke-linecap="round"><path d="M.25 .5c.3-.25.6.25.9-.05"/><path d="M1.85 .5c.3-.25.6.25.9-.05"/><path d="M.25 1.55c.3-.25.6.25.9-.05"/><path d="M1.85 1.55c.3-.25.6.25.9-.05"/></g>',
 BE:'<rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fill="#fdda24"/><rect x="2" width="1" height="2" fill="#ef3340"/>',
 MA:'<rect width="3" height="2" fill="#c1272d"/><path d="M1.5 .55l.2.62-.52-.38h.64l-.52.38z" fill="none" stroke="#006233" stroke-width=".07"/>'};
 function flagCode(c){var v=String(c||"").toUpperCase();if(v==="FRANCE")return"FR";return FLAGS[v]?v:""}
