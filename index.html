@@ -122,7 +122,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc .dnew{position:absolute;top:10px;left:10px;background:#22c55e;color:#04210f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
 .dc .dx{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px}
 .dc.r-uncommon{--rc:#22c55e}.dc.r-rare{--rc:#3b82f6}.dc.r-vrare{--rc:#a855f7;box-shadow:0 0 16px rgba(168,85,247,.35),0 8px 22px rgba(0,0,0,.45)}.dc.r-ultra{--rc:#ec4899;box-shadow:0 0 22px rgba(236,72,153,.5),0 8px 22px rgba(0,0,0,.45)}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 28px rgba(242,184,34,.6),0 8px 22px rgba(0,0,0,.45)}.dc.r-mythic{--rc:#22d3ee;box-shadow:0 0 34px rgba(34,211,238,.7),0 0 70px rgba(34,211,238,.25),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
-.dc.locked{--rc:#2a3350;background:#0d1226;box-shadow:none}.dc.locked .dn{color:#8a93ad;font-size:16px}
+.dc.locked{--rc:#2a3350;background:#0d1226;box-shadow:none}.dcl .dcap{margin-top:7px;text-align:center;font-size:12px;line-height:1.25;color:#8a93ad}
 .dc .dq{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 inherit;font-family:inherit;color:#2a3350}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
@@ -524,7 +524,7 @@ function dsSave(){try{localStorage.setItem("snir_decks_v1",JSON.stringify(DS))}c
 function dkId(n){return String(n).toLowerCase()}
 function dkCard(c,o){
   o=o||{};var d=el("div","dc r-"+c.q+(o.locked?" locked":""));
-  if(o.locked){d.appendChild(el("div","dq","?"));var lv=el("div","dov");lv.appendChild(el("div","dn",c.n));d.appendChild(lv);return d}
+  if(o.locked){d.appendChild(el("div","dq","?"));return d}
   photoEl(c.photo,d,(c.n||"?").charAt(0));
   var fl=flagFor(c.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);d.appendChild(pf)}
   var v=el("div","dov");v.appendChild(el("div","dr",RAR[c.q].l));v.appendChild(el("div","dn",c.n));v.appendChild(el("div","dk",c.r));d.appendChild(v);
@@ -570,7 +570,7 @@ function dkCollView(){
     if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
     list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
-      var n=DS.c[c.id]||0;g.appendChild(dkCard(c,{locked:!n,count:n}))});
+      var n=DS.c[c.id]||0;var cd=dkCard(c,{locked:!n,count:n});if(n){g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
 }
 function decksView(){
