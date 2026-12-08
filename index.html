@@ -111,7 +111,9 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dbtn{padding:14px 34px;border-radius:14px;border:0;font:700 17px inherit;font-family:inherit;color:#0b1020;background:linear-gradient(135deg,#f2c14e,#d99c0f);cursor:pointer;box-shadow:0 8px 24px rgba(217,156,15,.3)}.dbtn:hover{filter:brightness(1.08)}.dbtn:disabled{opacity:.5;cursor:default}
 .dbtn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
 .drow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:56px 0 30px;perspective:1200px}
-.dstage{position:relative;width:100%;max-width:560px;height:290px;margin:50px auto 24px}.dstage.dpile,.dstage.dact{cursor:pointer}.dready .dback{animation:dglow 1.3s ease-in-out infinite}@keyframes dglow{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 rgba(217,156,15,0)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 30px rgba(217,156,15,.75)}}.dslot{width:176px;aspect-ratio:3/4;position:absolute;left:50%;top:6px;margin-left:-88px;perspective:1200px;will-change:transform}.dcw{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1)}.dcw.flip{transform:rotateY(180deg)}
+.dstage{position:relative;width:100%;max-width:560px;height:290px;margin:50px auto 24px}.dstage.dpile,.dstage.dact{cursor:pointer}.dtease .dback{border-color:var(--rc);animation:dteasec 1.1s ease-in-out infinite!important}
+@keyframes dteasec{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 22px var(--rc),0 0 0 var(--rc)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 55px var(--rc),0 0 90px var(--rc)}}
+.dready .dback{animation:dglow 1.3s ease-in-out infinite}@keyframes dglow{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 rgba(217,156,15,0)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 30px rgba(217,156,15,.75)}}.dslot{width:176px;aspect-ratio:3/4;position:absolute;left:50%;top:6px;margin-left:-88px;perspective:1200px;will-change:transform}.dcw{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1)}.dcw.flip{transform:rotateY(180deg)}
 .dcw>.dback,.dcw>.dc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.dcw>.dc{transform:rotateY(180deg)}
 .dback{border-radius:16px;border:1px solid #d99c0f;background:radial-gradient(circle at 50% 40%,#17306b,#0a1230 70%);display:grid;place-items:center;font:800 54px/1 inherit;color:#d99c0f;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .dc{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid var(--rc,#6b7280);background:#0a1230;box-shadow:0 0 0 0 var(--rc),0 8px 22px rgba(0,0,0,.45)}
@@ -700,7 +702,7 @@ function dkOpenView(){
       var q=cards[i].q,sl=slots[i],w=ws[i];
       var fa=null;
       var tier=q==="mythic"?3:q==="legendary"?2:q==="ultra"?1:0,mid=q==="rare"||q==="vrare";
-      sl.classList.add("dready");
+      sl.classList.add("dready");if(tier>0)sl.classList.add("dtease");
       info.textContent=auto?"":"Clique sur la carte du dessus pour la retourner ("+(i+1)+"/"+cards.length+")";
       await waitClick(0,300);
       sl.classList.remove("dready");info.textContent="";
@@ -709,7 +711,7 @@ function dkOpenView(){
       if(can&&tier===3)await fxBuildMythic(sl,wait);
       else if(can&&tier===2)await fxBuildLegendary(sl,wait);
       else if(can&&tier===1)await wait(250);
-      w.classList.add("flip");SND.flip();SND.reveal(q);
+      sl.classList.remove("dtease");w.classList.add("flip");SND.flip();SND.reveal(q);
       if(can){
         if(tier>0)fxExplode(q,sl);
         if(mid){var bu=el("div","dburst");sl.appendChild(bu);bu.animate([{transform:"scale(.5)",opacity:.9},{transform:"scale(1.9)",opacity:0}],{duration:650,easing:"ease-out"});(function(b){setTimeout(function(){b.remove()},700)})(bu)}
