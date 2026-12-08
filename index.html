@@ -194,7 +194,7 @@ var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:""}};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
 function flagSvg(){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';return f}
 function photoEl(src,box,ini){
-  var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.png";box.appendChild(ph);
+  var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.jpg";box.appendChild(ph);
   if(src){var i=el("img");i.alt="";i.style.display="none";i.onload=function(){ph.style.display="none";i.style.display="block"};i.src=src;box.appendChild(i)}
 }
 function closeModal(){$("modal").className="modal"}
@@ -248,7 +248,7 @@ function render(D){
   var gs=cat("Staff",null,"staff");gs.className="pgrid";
   var person=function(m){
     var c=el("div","pc"),im=el("div","pim");
-    var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.png";im.appendChild(ph);
+    var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.jpg";im.appendChild(ph);
     if(m.p){var i=el("img");i.alt="";i.onload=function(){ph.style.display="none";i.style.display="block"};i.style.display="none";i.src=m.p;im.appendChild(i)}
     c.appendChild(im);var bd=el("div","pbd");
     var nm=el("div","nm");nm.appendChild(el("h3",null,m.n));
