@@ -81,7 +81,6 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .pk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .pk .ini{position:absolute;inset:0 0 30% 0;display:grid;place-items:center;font-size:84px;font-weight:800;color:rgba(109,139,255,.55)}
 .pk .pf{position:absolute;top:10px;right:10px;z-index:2;display:flex}.pk .pf .flag{width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5)}
-.pk .soc{display:flex;gap:8px;margin-top:10px}.pk .soc a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;transition:background .15s}.pk .soc a:hover{background:var(--ac)}.pk .soc svg{width:15px;height:15px}
 .pk .ov{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(5,7,12,.92) 8%,rgba(5,7,12,.6) 55%,transparent)}
 .pk .ov .rl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aab3c8}
 .pk .ov .pn{font-size:24px;font-weight:800;line-height:1.15;word-break:break-word}
@@ -95,7 +94,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .mbox h3{margin:0;font-size:26px;display:flex;align-items:center;gap:8px}
 .mbox .mr{color:var(--mu);margin:2px 0 14px}
 .mbox .lk{display:flex;flex-wrap:wrap;gap:8px}
-.mbox .lk a,.mbox .lk span{padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--bg2);font-size:14px}
+.mbox .lk a,.mbox .lk button,.mbox .lk span{padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--bg2);font-size:14px;color:var(--tx);font-family:inherit}.mbox .lk a,.mbox .lk button{display:grid;place-items:center;width:42px;height:42px;padding:0;cursor:pointer}.mbox .lk svg{width:20px;height:20px}
 .mbox .lk a:hover{border-color:var(--ac)}
 .mx{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(5,7,12,.7);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .rost{margin-bottom:30px}.rh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.rost h4{margin:0;font-size:22px;letter-spacing:-.01em}
@@ -204,13 +203,16 @@ BE:'<rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fil
 MA:'<rect width="3" height="2" fill="#c1272d"/><path d="M1.5 .55l.2.62-.52-.38h.64l-.52.38z" fill="none" stroke="#006233" stroke-width=".07"/>'};
 function flagCode(c){var v=String(c||"").toUpperCase();if(v==="FRANCE")return"FR";return FLAGS[v]?v:""}
 function flagFor(c){var k=flagCode(c);if(!k)return null;var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML=FLAGS[k];return f}
-var SOC=[["twitch","Twitch","twitch.tv","M4 2L2.5 6v14H8v3h3l3-3h4l5-5V2zM20 14l-3 3h-5l-3 3v-3H6V4h14zM17 7h-2v6h2zM12 7h-2v6h2z"],
-["tiktok","TikTok","tiktok.com","M16.6 2h-3.1v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.2a6 6 0 1 0 5.2 6V8.6a7.4 7.4 0 0 0 4.3 1.4V6.9a4.3 4.3 0 0 1-4.3-4.9z"],
-["x","X (Twitter)","x.com","M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.2 22H2l7.7-8.8L1.5 2h6.8l4.7 6.2zM17.8 20h1.8L6.7 3.9H4.8z"]];
-function socials(x){var w=null;SOC.forEach(function(d){var u=safeUrl(x[d[0]],d[2]);if(!u&&d[0]==="x")u=safeUrl(x.x,"twitter.com");if(!u)return;
-  if(!w)w=el("div","soc");var a=el("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.title=d[1];a.setAttribute("aria-label",d[1]);
-  a.onclick=function(e){e.stopPropagation()};a.onkeydown=function(e){e.stopPropagation()};
-  var sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 24 24");sv.innerHTML='<path d="'+d[3]+'" fill="currentColor"/>';a.appendChild(sv);w.appendChild(a)});return w}
+var ICONS={
+tracker:'<path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" fill="currentColor"/>',
+startgg:'<path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 1 1.7V7zm12 0h-1v2.7A2 2 0 0 0 18 8z" fill="currentColor"/>',
+x:'<path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.2 22H2l7.7-8.8L1.5 2h6.8l4.7 6.2zM17.8 20h1.8L6.7 3.9H4.8z" fill="currentColor"/>',
+twitch:'<path d="M4 2L2.5 6v14H8v3h3l3-3h4l5-5V2zM20 14l-3 3h-5l-3 3v-3H6V4h14zM17 7h-2v6h2zM12 7h-2v6h2z" fill="currentColor"/>',
+youtube:'<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2C.5 9.1.5 12 .5 12s0 2.900.5 4.800a3 3 0 0 0 2.100 2.100c1.900.5 8.900.5 8.900.5s7 0 8.900-.5a3 3 0 0 0 2.100-2.100c.5-1.900.5-4.800.5-4.800s0-2.900-.5-4.800zM9.700 15.100V8.900l5.400 3.100z" fill="currentColor"/>',
+instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>',
+tiktok:'<path d="M16.6 2h-3.1v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.2a6 6 0 1 0 5.2 6V8.6a7.4 7.4 0 0 0 4.3 1.4V6.9a4.3 4.3 0 0 1-4.3-4.9z" fill="currentColor"/>',
+discord:'<path d="M20.300 4.400A19 19 0 0 0 15.700 3l-.2.400a17 17 0 0 1 4 1.900 14 14 0 0 0-15 0 17 17 0 0 1 4-1.900L8.300 3a19 19 0 0 0-4.600 1.400C.800 8.700 0 13 .300 17.200a19 19 0 0 0 5.700 2.900l1.200-2a12 12 0 0 1-1.900-.9l.5-.4a13.500 13.500 0 0 0 11.600 0l.5.400a12 12 0 0 1-1.900.9l1.200 2a19 19 0 0 0 5.700-2.900c.4-4.900-.8-9.200-3.400-12.800zM8.500 14.600c-1.100 0-2-1-2-2.200s.9-2.200 2-2.200 2 1 2 2.200-.9 2.200-2 2.200zm7 0c-1.100 0-2-1-2-2.200s.9-2.200 2-2.200 2 1 2 2.200-.9 2.200-2 2.200z" fill="currentColor"/>'};
+function icoEl(k){var sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 24 24");sv.innerHTML=ICONS[k];return sv}
 function flagSvg(){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';return f}
 function photoEl(src,box,ini){
   var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.jpg";box.appendChild(ph);
@@ -224,9 +226,10 @@ function openPlayer(x){
   var mb=el("div","mb"),h=el("h3",null,x.n);if(x.c==="FR"||x.c==="France")h.appendChild(flagSvg());mb.appendChild(h);
   mb.appendChild(el("div","mr",x.r||"Joueur"));
   var lk=el("div","lk"),n=0;
-  [["Tracker",x.tracker],["Start.gg",x.startgg],["X",x.x],["Twitch",x.twitch],["YouTube",x.youtube],["Instagram",x.instagram],["TikTok",x.tiktok]].forEach(function(l){
-    var u=safeUrl(l[1]);if(!u)return;var a=el("a",null,l[0]);a.href=u;a.target="_blank";a.rel="noopener noreferrer";lk.appendChild(a);n++});
-  if(x.discord){lk.appendChild(el("span",null,"Discord : "+x.discord));n++}
+  [["Tracker","tracker",x.tracker],["Start.gg","startgg",x.startgg],["X","x",x.x],["Twitch","twitch",x.twitch],["YouTube","youtube",x.youtube],["Instagram","instagram",x.instagram],["TikTok","tiktok",x.tiktok]].forEach(function(l){
+    var u=safeUrl(l[2]);if(!u)return;var a=el("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.title=l[0];a.setAttribute("aria-label",l[0]);a.appendChild(icoEl(l[1]));lk.appendChild(a);n++});
+  if(x.discord){var d=el("button");d.type="button";d.title="Discord : "+x.discord+" (cliquer pour copier)";d.setAttribute("aria-label","Discord : "+x.discord);d.appendChild(icoEl("discord"));
+    d.onclick=function(){try{navigator.clipboard.writeText(x.discord);d.title="Pseudo Discord copié : "+x.discord}catch(e){}};lk.appendChild(d);n++}
   if(!n)lk.appendChild(el("span",null,"Réseaux bientôt disponibles"));
   mb.appendChild(lk);b.appendChild(mb);
   $("modal").className="modal on";cl.focus();
