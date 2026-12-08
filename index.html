@@ -285,7 +285,7 @@ function render(D){
       var playerCard=function(x){
         var b=el("div","pk");b.tabIndex=0;b.setAttribute("role","button");photoEl(x.photo,b,(x.n||"?").charAt(0).toUpperCase());
         var ov=el("div","ov");ov.appendChild(el("div","rl",x.r||"Joueur"));ov.appendChild(el("div","pn",x.n));
-        var so=socials(x);if(so)ov.appendChild(so);b.appendChild(ov);
+        b.appendChild(ov);
         var fl=flagFor(x.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);b.appendChild(pf)}
         b.onclick=function(){openPlayer(x)};b.onkeydown=function(e){if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlayer(x)}};return b;
       };
