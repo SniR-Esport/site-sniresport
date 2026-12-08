@@ -191,6 +191,8 @@ function dtSort(a,b){return String(a).localeCompare(String(b))}
    ex: "k3lear":{r:"Capitaine / Joueur",photo:"/photos/k3lear.jpg",x:"https://x.com/…",twitch:"https://twitch.tv/…",youtube:"",instagram:"",tiktok:"",discord:"pseudo"} */
 /* Ordre d'affichage des joueurs : clé = id du pôle, valeur = pseudos en minuscules dans l'ordre voulu. */
 var ORDER={"roster_academique":["air0z","natsøø","aotiik"]};
+/* Casters (affichés sous les rosters Rocket League). photo par défaut : /photos/<pseudo>.jpg */
+var CASTERS=[{n:"Pineappl"},{n:"Faudy"}];
 var PLAYERS={"natsøø":{photo:"/photos/natsoo.jpg",c:"FR"},"air0z":{c:"BE"},"aotiik":{c:"FR"},"taro":{c:"MQ"},"ghosttinhoo":{c:"MA"},"k3lear":{c:"FR"}};
 /* Badge à côté du titre d'un roster : clé = id du pôle. icon = chemin d'une image (ex "/img/ssl.png") ou vide pour l'étoile par défaut. */
 var BADGES={"roster_esport":{t:"Supersonic Legend · 2400 MMR",icon:"/img/ssl.png"},"roster_academique":{t:"Supersonic Legend · 2100 MMR",icon:"/img/ssl.png"}};
@@ -291,6 +293,11 @@ function render(D){
         else blk.appendChild(el("div","sub","Effectif bientôt présenté."));
         g.appendChild(blk);
       });
+      if(CASTERS.length){var cb=el("div","rost"),ch=el("div","rh");ch.appendChild(el("h4",null,"Casters"));cb.appendChild(ch);
+        var cg=el("div","pgrid2");CASTERS.forEach(function(c){var k=c.n.toLowerCase();
+          var o={n:c.n,r:"Caster",photo:c.photo||"/photos/"+k.replace(/[^a-z0-9]+/g,"")+".jpg",c:c.c,x:c.x,twitch:c.twitch,youtube:c.youtube,instagram:c.instagram,tiktok:c.tiktok,discord:c.discord};
+          cg.appendChild(playerCard(o))});
+        cb.appendChild(cg);g.appendChild(cb)}
     }else{
       ks.forEach(function(k){var c=el("div","card");c.appendChild(el("h3",null,k.name));c.appendChild(el("div","sub","Effectif bientôt présenté."));g.appendChild(c)});
       if(!ks.length)g.appendChild(el("div","empty","Effectif bientôt présenté."));
