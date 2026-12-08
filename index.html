@@ -117,7 +117,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid var(--rc,#6b7280);background:#0a1230;box-shadow:0 0 0 0 var(--rc),0 8px 22px rgba(0,0,0,.45)}
 .dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}.dc img.fb{object-position:center bottom}
 .dc .dov{position:absolute;left:0;right:0;bottom:0;padding:56px 12px 12px;background:linear-gradient(transparent,rgba(5,8,20,.85) 45%,rgba(5,8,20,.97))}
-.dc .dr{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rc)}.dc .dn{font-size:21px;font-weight:800;color:#fff}.dc .dk{font-size:12px;color:#c3c9d8}
+.dc .dr{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rc)}.dc .dn{font-size:18px;line-height:1.15;font-weight:800;color:#fff}.dc .dk{font-size:12px;color:#c3c9d8}
 .dc .pf{position:absolute;top:10px;right:10px}.dc .pf .flag{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .dc .dnew{position:absolute;top:10px;left:10px;background:#22c55e;color:#04210f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
 .dc .dx{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px}
@@ -435,7 +435,18 @@ function route(){
    q = common | uncommon | rare | vrare | ultra | legendary | mythic
    ex: {id:"carte1",n:"Nom de la carte",r:"Sous-titre",q:"rare",photo:"/cards/carte1.jpg",c:"FR"} */
 var DECK_CATS=["Réf SniR"];   /* catégories de la collection, dans l'ordre d'affichage (champ cat de chaque carte) */
-var DECK_CARDS=[{id:"ca-snir",n:"Ca SniR ?",r:"Réf SniR",cat:"Réf SniR",q:"common"}];
+var DECK_CARDS=[
+  {id:"ca-snir",n:"Ca SniR ?",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"salopette",n:"Salopette",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"palmier-de-cite",n:"Palmier de cité",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"je-quitte-la-snir-je-reviens-dans-la-snir",n:"Je quitte la SniR, je reviens dans la SniR",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"gros-ventre",n:"Gros ventre",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"en-estii",n:"En estii",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"dents-en-avant",n:"Dents en avant",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"porte-plainte-pour-usurpation-d-identite",n:"Porte plainte pour usurpation d'identité",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"mal-alpha",n:"Mal alpha",r:"Réf SniR",cat:"Réf SniR",q:"common"},
+  {id:"tu-m-as-appelle-grognasse",n:"Tu m'as appellé grognasse ?",r:"Réf SniR",cat:"Réf SniR",q:"common"}
+];
 var RAR={common:{l:"Commune",w:40},uncommon:{l:"Peu commune",w:25},rare:{l:"Rare",w:15},vrare:{l:"Très rare",w:9},ultra:{l:"Ultra rare",w:6},legendary:{l:"Légendaire",w:3.5},mythic:{l:"Mythique",w:1.5}};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
 var DECK=[],DS={c:{}};
