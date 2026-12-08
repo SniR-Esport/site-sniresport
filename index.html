@@ -81,6 +81,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .pk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .pk .ini{position:absolute;inset:0 0 30% 0;display:grid;place-items:center;font-size:84px;font-weight:800;color:rgba(109,139,255,.55)}
 .pk .pf{position:absolute;top:10px;right:10px;z-index:2;display:flex}.pk .pf .flag{width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5)}
+.pk .soc{display:flex;gap:8px;margin-top:10px}.pk .soc a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;transition:background .15s}.pk .soc a:hover{background:var(--ac)}.pk .soc svg{width:15px;height:15px}
 .pk .ov{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(5,7,12,.92) 8%,rgba(5,7,12,.6) 55%,transparent)}
 .pk .ov .rl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aab3c8}
 .pk .ov .pn{font-size:24px;font-weight:800;line-height:1.15;word-break:break-word}
@@ -203,6 +204,13 @@ BE:'<rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fil
 MA:'<rect width="3" height="2" fill="#c1272d"/><path d="M1.5 .55l.2.62-.52-.38h.64l-.52.38z" fill="none" stroke="#006233" stroke-width=".07"/>'};
 function flagCode(c){var v=String(c||"").toUpperCase();if(v==="FRANCE")return"FR";return FLAGS[v]?v:""}
 function flagFor(c){var k=flagCode(c);if(!k)return null;var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML=FLAGS[k];return f}
+var SOC=[["twitch","Twitch","twitch.tv","M4 2L2.5 6v14H8v3h3l3-3h4l5-5V2zM20 14l-3 3h-5l-3 3v-3H6V4h14zM17 7h-2v6h2zM12 7h-2v6h2z"],
+["tiktok","TikTok","tiktok.com","M16.6 2h-3.1v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .8.1V9.2a6 6 0 1 0 5.2 6V8.6a7.4 7.4 0 0 0 4.3 1.4V6.9a4.3 4.3 0 0 1-4.3-4.9z"],
+["x","X (Twitter)","x.com","M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.2 22H2l7.7-8.8L1.5 2h6.8l4.7 6.2zM17.8 20h1.8L6.7 3.9H4.8z"]];
+function socials(x){var w=null;SOC.forEach(function(d){var u=safeUrl(x[d[0]],d[2]);if(!u&&d[0]==="x")u=safeUrl(x.x,"twitter.com");if(!u)return;
+  if(!w)w=el("div","soc");var a=el("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.title=d[1];a.setAttribute("aria-label",d[1]);
+  a.onclick=function(e){e.stopPropagation()};a.onkeydown=function(e){e.stopPropagation()};
+  var sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 24 24");sv.innerHTML='<path d="'+d[3]+'" fill="currentColor"/>';a.appendChild(sv);w.appendChild(a)});return w}
 function flagSvg(){var f=document.createElementNS("http://www.w3.org/2000/svg","svg");f.setAttribute("viewBox","0 0 3 2");f.setAttribute("class","flag");f.innerHTML='<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>';return f}
 function photoEl(src,box,ini){
   var ph=el("img","fb");ph.alt="";ph.src="/photos/maillot.jpg";box.appendChild(ph);
@@ -275,10 +283,11 @@ function render(D){
     if(/rocket/i.test(p.name)&&ks.length){
       g.className="rlist";
       var playerCard=function(x){
-        var b=el("button","pk");b.type="button";photoEl(x.photo,b,(x.n||"?").charAt(0).toUpperCase());
-        var ov=el("div","ov");ov.appendChild(el("div","rl",x.r||"Joueur"));ov.appendChild(el("div","pn",x.n));b.appendChild(ov);
+        var b=el("div","pk");b.tabIndex=0;b.setAttribute("role","button");photoEl(x.photo,b,(x.n||"?").charAt(0).toUpperCase());
+        var ov=el("div","ov");ov.appendChild(el("div","rl",x.r||"Joueur"));ov.appendChild(el("div","pn",x.n));
+        var so=socials(x);if(so)ov.appendChild(so);b.appendChild(ov);
         var fl=flagFor(x.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);b.appendChild(pf)}
-        b.onclick=function(){openPlayer(x)};return b;
+        b.onclick=function(){openPlayer(x)};b.onkeydown=function(e){if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlayer(x)}};return b;
       };
       ks.forEach(function(k){
         var blk=el("div","rost"),rh=el("div","rh");rh.appendChild(el("h4",null,k.name));
