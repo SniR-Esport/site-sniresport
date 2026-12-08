@@ -110,8 +110,8 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dpack{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0}
 .dbtn{padding:14px 34px;border-radius:14px;border:0;font:700 17px inherit;font-family:inherit;color:#0b1020;background:linear-gradient(135deg,#f2c14e,#d99c0f);cursor:pointer;box-shadow:0 8px 24px rgba(217,156,15,.3)}.dbtn:hover{filter:brightness(1.08)}.dbtn:disabled{opacity:.5;cursor:default}
 .dbtn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
-.drow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px;perspective:1200px}
-.dcw{width:176px;aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);cursor:pointer}.dcw.flip{transform:rotateY(180deg)}
+.drow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:56px 0 30px;perspective:1200px}
+.dslot{width:176px;aspect-ratio:3/4;position:relative;perspective:1200px}.dcw{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1)}.dcw.flip{transform:rotateY(180deg)}
 .dcw>.dback,.dcw>.dc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.dcw>.dc{transform:rotateY(180deg)}
 .dback{border-radius:16px;border:1px solid #d99c0f;background:radial-gradient(circle at 50% 40%,#17306b,#0a1230 70%);display:grid;place-items:center;font:800 54px/1 inherit;color:#d99c0f;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .dc{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid var(--rc,#6b7280);background:#0a1230;box-shadow:0 0 0 0 var(--rc),0 8px 22px rgba(0,0,0,.45)}
@@ -131,6 +131,9 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .drc.r-uncommon{--rc:#22c55e}.drc.r-rare{--rc:#3b82f6}.drc.r-vrare{--rc:#a855f7}.drc.r-ultra{--rc:#ec4899}.drc.r-legendary{--rc:#f2b822}.drc.r-mythic{--rc:#22d3ee}
 .dch{font-size:20px;margin:26px 0 12px}.dch small{color:var(--mu);font-weight:500;font-size:14px}
 .dcd{color:var(--mu);margin:-6px 0 12px;font-size:14px}
+.dflash{position:fixed;inset:0;z-index:50;pointer-events:none;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--rc) 55%,transparent),transparent 65%)}
+.dburst{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:3px solid var(--rc);box-shadow:0 0 30px var(--rc),inset 0 0 30px var(--rc);pointer-events:none;z-index:5}
+.dslot.dhit{z-index:3}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
@@ -545,16 +548,65 @@ function dkOpenView(){
   if(!DECK.length){box.appendChild(el("div","empty","Les cartes arrivent bientôt."));return}
   var pk=el("div","dpack"),row=el("div","drow"),btn=el("button","dbtn","Ouvrir un deck");btn.type="button";
   var info=el("div","dnote","Chaque deck contient 5 cartes.");
-  btn.onclick=function(){
-    btn.disabled=true;row.textContent="";
+  var RCOL={common:"#9ca3af",uncommon:"#22c55e",rare:"#3b82f6",vrare:"#a855f7",ultra:"#ec4899",legendary:"#f2b822",mythic:"#22d3ee"};
+  var rnd=function(a,b){return a+Math.random()*(b-a)};
+  var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+  btn.onclick=async function(){
+    btn.disabled=true;row.textContent="";info.textContent="";
     var cards=[],seen={};for(var z=0;z<5;z++)cards.push(dkDraw());
-    cards.forEach(function(c,i){
+    var slots=[],ws=[];
+    cards.forEach(function(c){
       var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;
+      var sl=el("div","dslot");sl.style.setProperty("--rc",RCOL[c.q]);
       var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew}));
-      w.onclick=function(){w.classList.add("flip")};row.appendChild(w);
-      setTimeout(function(){w.classList.add("flip")},500+i*550)});
+      sl.appendChild(w);row.appendChild(sl);slots.push(sl);ws.push(w)});
     dsSave();
-    setTimeout(function(){btn.disabled=false;btn.textContent="Ouvrir un autre deck"},500+5*550);
+    var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var can=!reduce&&slots[0].animate;
+    var rc=row.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
+    var dx=slots.map(function(sl){var r=sl.getBoundingClientRect();return cx-(r.left+r.width/2)});
+    var T=function(x,y,rot,sc){return "translate("+x+"px,"+y+"px) rotate("+rot+"deg) scale("+(sc||1)+")"};
+    if(can){
+      info.textContent="Mélange des cartes…";
+      /* 1. les cartes se rassemblent en tas */
+      await Promise.all(slots.map(function(sl,i){return sl.animate([{transform:T(0,0,0)},{transform:T(dx[i],0,rnd(-3,3))}],{duration:520,easing:"cubic-bezier(.6,0,.2,1)",fill:"forwards",delay:i*40}).finished}));
+      /* 2. mélange : chaque carte part dans tous les sens, plusieurs fois */
+      var rounds=4;
+      await Promise.all(slots.map(function(sl,i){
+        var kf=[{transform:T(dx[i],0,0)}];
+        for(var k=0;k<rounds;k++)kf.push({transform:T(dx[i]+rnd(-130,130),rnd(-50,50),rnd(-25,25),rnd(.95,1.06)),zIndex:Math.floor(rnd(1,9))});
+        kf.push({transform:T(dx[i],0,rnd(-2,2))});
+        return sl.animate(kf,{duration:1500,easing:"ease-in-out",fill:"forwards",delay:i*35}).finished}));
+      await wait(150);
+      /* 3. le tas s'étale en éventail puis en ligne */
+      info.textContent="";
+      await Promise.all(slots.map(function(sl,i){return sl.animate([{transform:T(dx[i],0,0)},{transform:T(dx[i]*.35,-18,(i-2)*7)},{transform:T(0,0,0)}],{duration:700,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards",delay:i*80}).finished}));
+      slots.forEach(function(sl){sl.getAnimations().forEach(function(a){a.cancel()})});
+      await wait(250);
+    }
+    /* 4. ouverture une à une */
+    for(var i=0;i<cards.length;i++){
+      var q=cards[i].q,sl=slots[i],w=ws[i];
+      var big=q==="legendary"||q==="mythic",mid=q==="ultra"||q==="vrare"||q==="rare";
+      if(big&&can){
+        var fl=el("div","dflash");fl.style.setProperty("--rc",RCOL[q]);document.body.appendChild(fl);
+        fl.animate([{opacity:0},{opacity:.85},{opacity:0}],{duration:900,easing:"ease-out"}).finished.then(function(){}).catch(function(){});
+        (function(f){setTimeout(function(){f.remove()},950)})(fl);
+        await wait(280);
+      }
+      w.classList.add("flip");
+      if(can&&(big||mid)){
+        var bu=el("div","dburst");sl.appendChild(bu);
+        bu.animate([{transform:"scale(.5)",opacity:.9},{transform:"scale("+(big?2.6:1.9)+")",opacity:0}],{duration:big?900:650,easing:"ease-out"}).finished.then(function(){}).catch(function(){});
+        (function(b){setTimeout(function(){b.remove()},950)})(bu);
+        sl.animate(big?[{transform:"scale(1)"},{transform:"scale(1.14) rotate(-2deg)"},{transform:"scale(1.06) rotate(1.5deg)"},{transform:"scale(1)"}]:[{transform:"scale(1)"},{transform:"scale(1.07)"},{transform:"scale(1)"}],{duration:big?800:450,delay:250,easing:"ease-out"});
+        if(big)sl.classList.add("dhit");
+      }
+      (function(w){w.onclick=null})(w);
+      await wait(can?(big?1100:700):420);
+    }
+    ws.forEach(function(w){w.style.cursor="default"});
+    btn.disabled=false;btn.textContent="Ouvrir un autre deck";
   };
   pk.appendChild(btn);pk.appendChild(row);pk.appendChild(info);
   pk.appendChild(el("div","dnote","Ta collection est enregistrée dans ce navigateur."));box.appendChild(pk)}
