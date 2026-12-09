@@ -862,16 +862,18 @@ function renderPalmares(){
 }
 renderPalmares();
 /* ---------- SNIR TOURNAMENT ---------- */
+function tnLogo(u){u=String(u||"");return /^\/_blob\/[A-Za-z0-9]+$/.test(u)||/^img\/[\w.\-]+$/.test(u)?u:"img/snir-tournament.png"}
 var TOURNOIS=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",logo:"img/snir-tournament.png",status:"fin"}];
-(function(){var box=$("tn-list");if(!box)return;box.textContent="";
+function tnList(){var box=$("tn-list");if(!box)return;box.textContent="";
   [["cours","En cours","Aucun tournoi en cours pour le moment."],["fin","Terminés","Aucun tournoi terminé."]].forEach(function(g){
     var sec=el("div","tns");sec.appendChild(el("h3","tnh",g[1]));
     var list=TOURNOIS.filter(function(t){return (t.status||"fin")===g[0]}),grid=el("div","tng");
     if(!list.length){sec.appendChild(el("div","empty",g[2]))}
     else{list.forEach(function(t){
-      var c=el("a","tn"),im=document.createElement("img");c.href="#tournament/"+t.id;im.src=t.logo;im.alt="";im.loading="lazy";c.appendChild(im);
+      var c=el("a","tn"),im=document.createElement("img");c.href="#tournament/"+t.id;im.src=tnLogo(t.logo);im.alt="";im.loading="lazy";c.appendChild(im);
       var b=el("div");b.appendChild(el("h3",null,t.name));if(t.date)b.appendChild(el("div","tf",t.date));b.appendChild(el("span","tb "+g[0],g[0]==="fin"?"Terminé":"En cours"));c.appendChild(b);grid.appendChild(c)});sec.appendChild(grid)}
-    box.appendChild(sec)})})();
+    box.appendChild(sec)})}
+tnList();
 var TN_TABS=[["apercu","Vue d'ensemble"],["phases","Phases"],["matchs","Matchs"],["participants","Participants"],["regles","Règles"]];
 function tnView(){
   var h=(location.hash||"").slice(1).split("/");if(h[0]!=="tournament")return;
@@ -881,7 +883,7 @@ function tnView(){
   list.hidden=true;hd.hidden=true;det.hidden=false;det.textContent="";
   var tab=TN_TABS.some(function(x){return x[0]===h[2]})?h[2]:"apercu";
   var back=el("a","tnb","← Tous les tournois");back.href="#tournament";det.appendChild(back);
-  var top=el("div","tnt"),im=document.createElement("img");im.src=t.logo;im.alt="";top.appendChild(im);
+  var top=el("div","tnt"),im=document.createElement("img");im.src=tnLogo(t.logo);im.alt="";top.appendChild(im);
   var tx=el("div");tx.appendChild(el("h2",null,t.name));if(t.date)tx.appendChild(el("div","tnd",t.date));tx.appendChild(el("div","tnst",(t.status||"fin")==="fin"?"Passé":"En cours"));top.appendChild(tx);det.appendChild(top);
   var tabs=el("div","tntabs");TN_TABS.forEach(function(x){var a=el("a",x[0]===tab?"on":"",x[1]);a.href="#tournament/"+t.id+(x[0]==="apercu"?"":"/"+x[0]);tabs.appendChild(a)});det.appendChild(tabs);
   var box=el("div","tnbox");det.appendChild(box);
@@ -1040,7 +1042,7 @@ function renderHist(h){var sec=$("histoire-s"),B=$("histB");if(!sec||!B)return;B
   apply();setTimeout(apply,300);window.addEventListener("resize",function(){apply()});
 }
 fetch(URL_+"/rest/v1/rpc/public_results",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
- .then(function(r){return r.ok?r.json():null}).then(function(v){PUBRES=(v&&Array.isArray(v.items))?v.items:[];PUBUS=(v&&v.us)||null;PUBGL=(v&&v.gl)||{};PUBGC=(v&&v.gc)||{};renderHist(v&&v.history);if(window._redrawRes)window._redrawRes()}).catch(function(){});
+ .then(function(r){return r.ok?r.json():null}).then(function(v){PUBRES=(v&&Array.isArray(v.items))?v.items:[];PUBUS=(v&&v.us)||null;PUBGL=(v&&v.gl)||{};PUBGC=(v&&v.gc)||{};renderHist(v&&v.history);if(v&&Array.isArray(v.tournois)){var tsx=function(x,n){return typeof x==="string"?x.slice(0,n):""};TOURNOIS=v.tournois.filter(function(t){return t&&typeof t.name==="string"&&t.name}).map(function(t,i){return{id:tsx(t.id,40)||"t"+i,name:tsx(t.name,120),format:tsx(t.format,80),date:tsx(t.date,80),status:t.status==="cours"?"cours":"fin",logo:tnLogo(t.logo),about:tsx(t.about,3000),rules:tsx(t.rules,6000),participants:Array.isArray(t.participants)?t.participants.slice(0,200).map(function(n){return tsx(n,80)}).filter(Boolean):[]}});tnList();tnView()}if(window._redrawRes)window._redrawRes()}).catch(function(){});
 
 fetch(URL_+"/rest/v1/rpc/public_site",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})

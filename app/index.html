@@ -235,8 +235,10 @@ function formPole(p,par){
 
 /* ---- Résultats publics (Paramètres) ---- */
 let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""};
-async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""}}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
-const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist});
+const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",status:"fin",logo:"img/snir-tournament.png",about:"",rules:"",participants:[]}];
+let rsTn=TN_DEFAULT;
+async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
+const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,tournois:rsTn});
 async function rsUp(file){
   const A=await claude.use("assets");if(!A)throw new Error("assets");
   let blob=file;
@@ -249,6 +251,23 @@ async function histOpen(){
   openForm("Notre histoire",[{k:"ht",l:"Titre de la section",v:rsHist.title||"Notre histoire"},{k:"hx",l:"Texte. Chapitre : « # DATE | Titre » ; paragraphe : ligne vide entre deux ; **gras** ; anecdote : « > texte » ; fin : « ~ texte »",type:"textarea",rows:18,v:rsHist.text||HIST_DEFAULT}],async d=>{
     rsHist={title:d.ht,text:d.hx};await rsWrite(rsi,rsUs,rsGl,rsGc);
   });
+}
+async function tnForm(t){
+  await rsLoad();
+  const logoNow=t?t.logo||"":"";
+  openForm(t?"Modifier le tournoi":"Nouveau tournoi",[
+    {k:"tn_nm",l:"Nom du tournoi",v:t&&t.name},{k:"tn_fm",l:"Format (ex. All-Rank 3v3)",v:t&&t.format},{k:"tn_dt",l:"Dates (ex. 7 mars 2026 - 8 mars 2026)",v:t&&t.date},
+    {k:"tn_st",l:"Statut",type:"select",v:(t&&t.status)||"cours",o:[["cours","En cours"],["fin","Terminé"]]},
+    {k:"tn_lg",l:"Logo (image)",type:"file"},
+    {k:"tn_ab",l:"Présentation (onglet Vue d’ensemble)",type:"textarea",rows:4,v:t&&t.about},
+    {k:"tn_pa",l:"Participants (un par ligne)",type:"textarea",rows:6,v:t&&(t.participants||[]).join("\n")},
+    {k:"tn_ru",l:"Règles",type:"textarea",rows:8,v:t&&t.rules}],
+  async d=>{
+    const f=$("#tn_lg").files[0];let logo=logoNow;if(f)logo=await rsUp(f);
+    const o={id:t?t.id:"t"+Date.now().toString(36),name:d.tn_nm,format:d.tn_fm,date:d.tn_dt,status:d.tn_st==="fin"?"fin":"cours",logo,about:d.tn_ab,rules:d.tn_ru,participants:String(d.tn_pa||"").split("\n").map(x=>x.trim()).filter(Boolean)};
+    rsTn=t?rsTn.map(x=>x.id===t.id?o:x):[...rsTn,o];
+    await rsWrite(rsi,rsUs,rsGl,rsGc);render();
+  },t&&(async()=>{rsTn=rsTn.filter(x=>x.id!==t.id);await rsWrite(rsi,rsUs,rsGl,rsGc);render()}));
 }
 async function rsOpen(){await rsLoad();rsRender();$("#rsd").showModal()}
 function rsRender(){
@@ -418,12 +437,13 @@ function renderSettings(){
   let S=`  <h2 style="font-size:15px;margin:4px 0 8px">Notre histoire (Accueil)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Le texte s’affiche sous les résultats sur l’Accueil du site public. Laisse-le vide pour masquer la section.</div><button class="pri" data-a="histEdit">Modifier l’histoire</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">Résultats du site public</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute ou supprime les résultats affichés sur l’Accueil du site public (les scrims n’y sont plus affichés).</div><button class="pri" data-a="rsEdit">Gérer les résultats</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">SniRDecks (jeu de cartes du site public)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute des catégories et des cartes, change les raretés, les photos et les pourcentages de drop. Les changements apparaissent sur le site public après l’enregistrement.</div><button class="pri" data-a="dkEdit">Ouvrir l’éditeur de cartes</button></div>`;
-  if(stab!=="pub"&&stab!=="priv")stab="pub";
+  if(!["pub","priv","tn"].includes(stab))stab="pub";
   if(!["poles","valo","mem"].includes(ptab))ptab="poles";
   const seg=(act,items,cur)=>items.map(t=>`<button data-a="${act}" data-id="${t[0]}"${t[0]===cur?' class="pri"':""}>${t[1]}</button>`).join("");
-  const top=`<div style="display:flex;gap:8px;margin:6px 0 4px">${seg("stab",[["pub","🌐 Public"],["priv","🔒 Privé"]],stab).replace(/<button /g,'<button style="flex:1;padding:12px;font-size:15px" ')}</div><div class="mut" style="font-size:12px;margin-bottom:14px">${stab==="pub"?"Tout ce que la communauté voit sur le site public.":"Tout ce que seuls les membres de l’espace interne voient."}</div>`;
+  const top=`<div style="display:flex;gap:8px;margin:6px 0 4px">${seg("stab",[["pub","🌐 Public"],["tn","🏆 Tournois"],["priv","🔒 Privé"]],stab).replace(/<button /g,'<button style="flex:1;padding:12px;font-size:15px" ')}</div><div class="mut" style="font-size:12px;margin-bottom:14px">${stab==="pub"?"Tout ce que la communauté voit sur le site public.":stab==="tn"?"Les tournois affichés sur la page SNIR TOURNAMENT du site public.":"Tout ce que seuls les membres de l’espace interne voient."}</div>`;
   let body;
-  if(stab==="pub")body=S;
+  const TNB=`<div class="act" style="justify-content:flex-start;margin:4px 0 12px"><button class="pri" data-a="tnAdd">+ Ajouter un tournoi</button></div>`+(rsTn.length?rsTn.map(t=>`<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:8px;padding:12px">${t.logo?`<img src="${esc(t.logo)}" style="width:44px;height:44px;object-fit:contain">`:""}<div style="flex:1;min-width:0"><b>${esc(t.name)}</b><div class="mut" style="font-size:12px">${esc([t.date,t.status==="cours"?"En cours":"Terminé"].filter(Boolean).join(" · "))}</div></div><button data-a="tnEdit" data-id="${esc(t.id)}">Modifier</button></div>`).join(""):`<div class="empty card">Aucun tournoi pour l’instant.</div>`);
+  if(stab==="pub")body=S;else if(stab==="tn")body=TNB;
   else body=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--bd)">${seg("ptab",[["poles","Pôles"],["valo","Valorant"],["mem","Membres"]],ptab)}</div>`+(ptab==="poles"?P:ptab==="valo"?V:`<h2 style="font-size:15px;margin:4px 0 8px">Membres</h2>`+renderMembers());
   return `<div class="bar"><button data-a="back">← Retour</button></div><h2 style="margin-bottom:6px">Paramètres</h2>`+top+`<div style="border-top:1px solid var(--bd);padding-top:16px">`+body+`</div>`;
 }
@@ -1111,7 +1131,7 @@ document.addEventListener("click",e=>{
   if(sw&&!e.target.closest("#sw")){sw=false;render()}const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.dataset.a,id=t.dataset.id;
   if(a==="newP")formPole();else if(a==="editP")formPole(poles.find(p=>p.id===id));else if(a==="newSub")formPole(null,id);
-  else if(a==="open"){cur=id;view="D";dt="S";who="";wk=ymd(monday(new Date()));day=(new Date().getDay()+6)%7;render()}else if(a==="back"){view="P";render()}else if(a==="stab"){stab=id;render()}else if(a==="ptab"){ptab=id;render()}else if(a==="tab"){dt=id;render()}
+  else if(a==="open"){cur=id;view="D";dt="S";who="";wk=ymd(monday(new Date()));day=(new Date().getDay()+6)%7;render()}else if(a==="back"){view="P";render()}else if(a==="stab"){stab=id;if(id==="tn"){rsLoad().then(render)}else render()}else if(a==="ptab"){ptab=id;render()}else if(a==="tab"){dt=id;render()}
   else if(a==="newEv")formEvent();else if(a==="editEv")formEvent(events.find(x=>x.id===id));else if(a==="claim"&&myId)db.doc("members/"+id).update({uid:myId});else if(a==="unlink"&&isP())db.doc("members/"+id).update({uid:""});else if(a==="plan"){const[di,hx]=id.split("-");planEvent(+di,+hx)}else if(a==="planEdit")formEvent(events.find(x=>x.id===id));else if(a==="big"){big=!big;render()}
   else if(a==="sw"){sw=!sw;render()}
   else if(a==="swp"){sw=false;if(id){cur=id;view="D";dt="S";who="";wk=ymd(monday(new Date()));day=(new Date().getDay()+6)%7}else view="P";render()}
@@ -1125,7 +1145,7 @@ document.addEventListener("click",e=>{
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
   else if(a==="req"){const g=k=>document.getElementById(k).value.trim(),p=g("rq-p"),d=g("rq-d");if(p&&d&&myId)db.doc("requests/"+myId).set({pseudo:p,discord:d,email:g("rq-m"),at:Date.now()}).catch(()=>{$("#sync").textContent="Envoi impossible."})}
-  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
+  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnForm(null);else if(a==="tnEdit")tnForm(rsTn.find(x=>x.id===id));else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
   else if(a==="wkPrev"||a==="wkNext"){wk=ymd(addD(new Date(wk+"T12:00"),a==="wkNext"?7:-7));render()}
   else if(a==="wkNow"){wk=ymd(monday(new Date()));day=(new Date().getDay()+6)%7;render()}
   else if(a==="newM")formMember();else if(a==="editM")formMember(members.find(m=>m.id===id));
