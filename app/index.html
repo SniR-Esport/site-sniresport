@@ -529,10 +529,10 @@ async function tnForm(t){
   document.addEventListener("dragstart",ev=>{const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(!r)return;drag=r;r.style.opacity=".4";ev.dataTransfer.effectAllowed="move";try{ev.dataTransfer.setData("text/plain",r.dataset.sid)}catch(e){}raf=requestAnimationFrame(loop)});
   document.addEventListener("dragover",ev=>{if(!drag)return;my=ev.clientY;const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(r){ev.preventDefault();clr();if(r!==drag)r.classList.add("ovr")}});
   document.addEventListener("dragend",()=>{if(drag)drag.style.opacity="";drag=null;cancelAnimationFrame(raf);clr()});
-  document.addEventListener("drop",async ev=>{if(!drag||!TP)return;const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(!r||r===drag){return}ev.preventDefault();const from=drag.dataset.sid,to=r.dataset.sid;drag.style.opacity="";drag=null;cancelAnimationFrame(raf);clr();
+  document.addEventListener("drop",async ev=>{if(!drag||!TP)return;const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(!r||r===drag){return}ev.preventDefault();const sS=sc(drag),sT=sS.scrollTop,sW=window.scrollY,from=drag.dataset.sid,to=r.dataset.sid;drag.style.opacity="";drag=null;cancelAnimationFrame(raf);clr();
     await rsLoad();const T=rsTn.find(x=>x.id===TP.id);if(!T)return;const arr=[...(T.teams||[])],i=arr.findIndex(x=>x.id===from),j=arr.findIndex(x=>x.id===to);if(i<0||j<0)return;const [t]=arr.splice(i,1);arr.splice(j,0,t);T.teams=arr;
     try{(T.phases||[]).forEach((_,k)=>tnEnsure(T,k))}catch(e){}
-    try{await rsWrite(rsi,rsUs,rsGl,rsGc);render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw()});
+    try{await rsWrite(rsi,rsUs,rsGl,rsGc);render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw();const s2=sc(document.querySelector("#tnp .sdr"));[s2,sS].forEach(x=>{if(x)x.scrollTop=sT});window.scrollTo(0,sW)});
 })();
 async function tmMove(id,dir){
   const[ti,mi]=id.split("|");await rsLoad();const T=rsTn.find(x=>x.id===ti);if(!T)return;
