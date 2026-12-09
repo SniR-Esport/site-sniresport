@@ -18,6 +18,7 @@ function loadClient(){
     s.onerror=function(){rej(new Error("sdk"))};
     document.head.appendChild(s);
   });
+  window.__sbP=clientP;
   return clientP;
 }
 
