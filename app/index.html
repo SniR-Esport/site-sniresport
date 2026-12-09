@@ -191,7 +191,7 @@ function renderMembers(){
     .sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr"));
   let h=`<div class="bar"><input id="q" placeholder="Rechercher un membre…" value="${esc(q)}"><select id="f"><option value="">Tous les pôles</option>${poles.filter(p=>fullV()||p.id===myPole()).map(p=>`<option value="${esc(p.id)}"${flt===p.id?" selected":""}>${esc(poleName(p.id))}</option>`).join("")}</select><button class="pri" data-a="newM">+ Membre</button></div>`;
   if(!list.length)return h+`<div class="empty card">Aucun membre à afficher.</div>`;
-  h+=`<div class="card tw"><table><tr><th>Pseudo</th><th>Nom</th><th>Pôle</th><th>Accès</th><th>Contact</th><th></th></tr>`;
+  h+=`<div class="card tw"><table><tr><th>Pseudo</th><th>Nom</th><th>Accès</th><th>Rôle</th><th>Contact</th><th></th></tr>`;
   for(const m of list)h+=`<tr><td><b>${esc(m.pseudo)}</b>${m.email?`<br><span class="mut">${esc(m.email)}</span>`:""}${canManage()&&!m.uid&&m.code?`<br><span class="tag" title="Code d’accès personnel">🔑 ${esc(m.code)}</span>`:""}</td><td>${esc(m.name)}</td><td><span class="tag">${esc(poleName(m.pole))}</span></td><td>${esc(rolesTxt(m))}</td><td>${esc(m.contact)}</td><td><button data-a="editM" data-id="${esc(m.id)}">Modifier</button>${lnk(m)}</td></tr>`;
   h+=`</table></div>`;
   const hid=[...polesOf(cur)].filter(m=>avHid().includes(m.id));
@@ -428,8 +428,8 @@ function renderSettings(){
 function formMember(m){if(hasR(m,"Président")&&!isP())return;
   openForm(m?"Modifier le membre":"Nouveau membre",[
     {k:"pseudo",l:"Pseudo",v:m&&m.pseudo},{k:"name",l:"Prénom / nom",v:m&&m.name},
-    {k:"pole",l:"Pôle",type:"select",v:m&&m.pole,o:[["","Sans pôle"],...poles.map(p=>[p.id,poleName(p.id)])]},
-    {k:"h_acc",type:"head",l:"Accès"},...roleOpts(m).map(r=>({k:"r_"+r,l:r,type:"check",v:m?hasR(m,r):r==="Joueur"})),{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (à saisir avec le code pour accéder au site)",t:"email",v:m&&m.email},{k:"code",l:"Code d’accès personnel (à lui donner pour qu’il accède au site)",v:(m&&m.code)||genCode()}],
+    {k:"pole",l:"Accès",type:"select",v:m&&m.pole,o:[["","Sans pôle"],...poles.map(p=>[p.id,poleName(p.id)])]},
+    {k:"h_acc",type:"head",l:"Rôle"},...roleOpts(m).map(r=>({k:"r_"+r,l:r,type:"check",v:m?hasR(m,r):r==="Joueur"})),{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (à saisir avec le code pour accéder au site)",t:"email",v:m&&m.email},{k:"code",l:"Code d’accès personnel (à lui donner pour qu’il accède au site)",v:(m&&m.code)||genCode()}],
     d=>{const o={...d},ro=roleOpts(m).filter(r=>d["r_"+r]==="1");Object.keys(o).forEach(k=>{if(/^r_|^h_/.test(k))delete o[k]});if(!ro.length)ro.push("Joueur");o.roles=ro;o.role=ROLES.find(r=>ro.includes(r))||ro[0];return m?db.doc("members/"+m.id).update(o):db.collection("members").add(o)},
     m&&(()=>db.doc("members/"+m.id).delete()));
 }
