@@ -1071,7 +1071,7 @@ function tnView(){
   det.classList.add("wide");
   var back=el("a","tnb","← Tous les tournois");back.href="#tournament";det.appendChild(back);
   var top=el("div","tnt"),im=document.createElement("img");im.src=tnLogo(t.logo);im.alt="";top.appendChild(im);
-  var tx=el("div");tx.appendChild(el("h2",null,t.name));if(t.date||t.hour)tx.appendChild(el("div","tnd",(t.date||"")+(t.date&&t.hour?" · ":"")+(t.hour||"")));if(t.cash&&(t.cash.top1||t.cash.top2||t.cash.top3||t.cash.mvp)){var cw=el("div","tnc");[["top1","🥇 Top 1"],["top2","🥈 Top 2"],["top3","🥉 Top 3"],["mvp","⭐ MVP"]].forEach(function(k){if(t.cash[k[0]]){var s2=el("span",null,k[1]+" : ");s2.appendChild(el("b",null,tnEur(t.cash[k[0]])));cw.appendChild(s2)}});tx.appendChild(cw)}tx.appendChild(el("div","tnst",(t.status||"fin")==="fin"?"Passé":"En cours"));top.appendChild(tx);det.appendChild(top);
+  var tx=el("div");tx.appendChild(el("h2",null,t.name));if(t.date||t.hour)tx.appendChild(el("div","tnd",(t.date||"")+(t.date&&t.hour?" · ":"")+(t.hour||"")));tx.appendChild(el("div","tnst",(t.status||"fin")==="fin"?"Passé":"En cours"));top.appendChild(tx);det.appendChild(top);
   var tabs=el("div","tntabs");TN_TABS.forEach(function(x){var a=el("a",x[0]===tab?"on":"",x[1]);a.href="#tournament/"+t.id+(x[0]==="apercu"?"":"/"+x[0]);tabs.appendChild(a)});det.appendChild(tabs);
   var box=el("div","tnbox");det.appendChild(box);
   function rows(arr){arr.forEach(function(r){var d=el("div","tnrow");d.appendChild(el("span","tnk",r[0]));d.appendChild(el("span",null,r[1]));box.appendChild(d)})}
