@@ -438,7 +438,7 @@ function render(D){
       var tt=el("div","mt");tt.appendChild(el("h4",null,x.title||("vs "+(x.opp||"Adversaire"))));if(x.sub)tt.appendChild(el("div","ms",x.sub));c.appendChild(tt);
       var bd=el("div","mb2"),row=function(nm,sc,win,lg){var r=el("div","mr2"+(win?" win":""));var n=el("span","mn");var im=bimg(lg,nm,"mli");if(im)n.appendChild(im);n.appendChild(document.createTextNode(nm));r.appendChild(n);r.appendChild(el("span","msc",String(sc)));bd.appendChild(r)};
       row((x.usName||(PUBUS&&PUBUS.name)||"SNIR").toUpperCase(),x.us,x.o==="w",x.usLogo||(PUBUS&&PUBUS.logo));row((x.opp||"Adversaire").toUpperCase(),x.th,x.o==="l",x.logo);c.appendChild(bd);
-      c.appendChild(el("div","mf",(dLbl(x.date).replace(/\.$/,"")+(x.time?" · "+hLbl(x.time):"")).toUpperCase()));
+      c.appendChild(el("div","mf",(dLbl(x.date).replace(/\.$/,"")+(x.time?" · "+String(x.time).replace(":","H"):"")).toUpperCase()));
       grid.appendChild(c);
     });
     wrap.appendChild(grid);
