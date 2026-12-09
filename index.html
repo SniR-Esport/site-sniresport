@@ -431,9 +431,9 @@ function render(D){
     drawTabs();box.textContent="";
     var L=R.filter(function(x){return !filt||x.game===filt});
     if(!L.length){box.appendChild(el("div","empty","Aucun résultat pour le moment."));return}
-    var pages=Math.ceil(L.length/PER);if(pg>=pages)pg=pages-1;if(pg<0)pg=0;
+    var mx=Math.max(0,L.length-PER);if(pg>mx)pg=mx;if(pg<0)pg=0;
     var wrap=el("div","mwrap"),grid=el("div","mgrid");
-    L.slice(pg*PER,pg*PER+PER).forEach(function(x){
+    L.slice(pg,pg+PER).forEach(function(x){
       var c=el("div","mc "+x.o),hd=el("div","mh");
       var mg=el("span","mg"),gi=bimg((PUBGL||{})[x.game],x.game,"mgi");if(gi)mg.appendChild(gi);if(/^#[0-9a-f]{6}$/i.test((PUBGC||{})[x.game]||""))mg.style.color=PUBGC[x.game];mg.appendChild(document.createTextNode(x.game||"SniR"));hd.appendChild(mg);hd.appendChild(el("span","mo",x.o==="w"?"VICTOIRE":x.o==="l"?"DÉFAITE":"ÉGALITÉ"));c.appendChild(hd);
       var tt=el("div","mt");tt.appendChild(el("h4",null,x.title||("vs "+(x.opp||"Adversaire"))));if(x.sub)tt.appendChild(el("div","ms",x.sub));c.appendChild(tt);
@@ -445,9 +445,9 @@ function render(D){
     wrap.appendChild(grid);
     var arrow=function(cls,txt,lbl,d){var bt=el("button","marr "+cls,txt);bt.type="button";bt.setAttribute("aria-label",lbl);bt.onclick=function(){pg+=d;draw()};wrap.appendChild(bt)};
     if(pg>0)arrow("l","‹","Résultats plus récents",-1);
-    if(pg<pages-1)arrow("r","›","Résultats plus anciens",1);
+    if(pg<mx)arrow("r","›","Résultats plus anciens",1);
     box.appendChild(wrap);
-    if(pages>1)box.appendChild(el("div","mpg","Page "+(pg+1)+" / "+pages));
+    if(L.length>PER)box.appendChild(el("div","mpg","Résultats "+(pg+1)+" à "+Math.min(L.length,pg+PER)+" sur "+L.length));
   }
   window._redrawRes=function(){buildR();draw()};
   buildR();draw();
