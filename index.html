@@ -895,7 +895,7 @@ function tnCtx(t){var M={},T={},num=function(v){return v===""||v==null||isNaN(+v
   if(!ok)return null;list.sort(function(p,q){return q.p-p.p||q.gd-p.gd||q.gw-p.gw||p.ix-q.ix});return list}
 var QS={};function qres(s){var p=s.split(":"),ph=+p[1],g=+p[2],rk=+p[3],key=ph+":"+g;if(!(key in QS))QS[key]=qstand(ph,g);var st=QS[key];return st&&st[rk-1]?st[rk-1].t:null}
  return{M:M,T:T,slot:slot,win:win,lab:lab,num:num,ml:ml}}
-function tnChamp(t){var ph=t.phases||[],pi=ph.length-1;if(pi<0)return null;var c=tnCtx(t),k=ph[pi],cf=(t.phcfg&&t.phcfg[pi])||{},pre="p"+pi+"_",ms=(t.matches||[]).filter(function(m){return m.ph===pi}),w;
+function tnChamp(t,pi0){var ph=t.phases||[],pi=pi0==null?ph.length-1:pi0;if(pi<0||pi>=ph.length)return null;var c=tnCtx(t),k=ph[pi],cf=(t.phcfg&&t.phcfg[pi])||{},pre="p"+pi+"_",ms=(t.matches||[]).filter(function(m){return m.ph===pi}),w;
  var real=function(x){return x&&x!=="bye"?x:null};
  if(k==="se"||k==="de"){var wb=ms.filter(function(m){return m.u==="w"});if(!wb.length)return null;var mr=Math.max.apply(null,wb.map(function(m){return m.r}));var f=wb.filter(function(m){return m.r===mr})[0];
   if(k==="se")return real(c.win(f,false));
@@ -986,7 +986,7 @@ function tnStructure(box,t){
       var ql=tnQualInfo(t,i);if(ql.length){var lg=el("div","qlg qlb");lg.appendChild(el("b",null,"Qualification"));lg.appendChild(el("div","qld","La couleur du numéro indique où l’équipe se qualifie selon sa place au classement du groupe."));var li=el("div","qll");ql.forEach(function(x){var it=el("div","qli");it.appendChild(tnQualBox([x],x.a,""));it.lastChild.style.minWidth="10px";it.lastChild.style.height="10px";it.appendChild(document.createTextNode(" Top "+(x.a===x.b?x.a:x.a+" à "+x.b)+" - "+x.text));li.appendChild(it)});lg.appendChild(li);sec.appendChild(lg)}}
     else{var P=2;while(P<N)P*=2;if((t.matches||[]).some(function(m){return m.ph===i})){var on=false,est=null,bt=el("button","estb"),nt=el("div","estn","Estimation basée uniquement sur le seeding des équipes : ce n’est pas un résultat."),hold=el("div");bt.type="button";
         var draw=function(){hold.textContent="";if(on&&!est)est=tnEstim(t);hold.appendChild(on?tnTreeP(est.t,i,est.cx):tnTreeP(t,i,cx));bt.className="estb"+(on?" on":"");bt.textContent=on?"✕ Masquer la prévision":"🔮 Prévision des gagnants";nt.style.display=on?"":"none"};
-        bt.onclick=function(){on=!on;draw()};sec.appendChild(bt);sec.appendChild(nt);sec.appendChild(hold);draw()}
+        bt.onclick=function(){on=!on;draw()};if(!tnChamp(t,i)){sec.appendChild(bt);sec.appendChild(nt)}sec.appendChild(hold);draw()}
       else sec.appendChild(tnBracket(P,known,tm,k==="de"?(c.gf||"double"):"none",k==="de",cx,"p"+i+"_"))}
   })}
 function tnTeamEl(L,w,right){var s=el("span","txt"+(right?" r":"")+(w&&L.t&&w===L.t?" bw":"")+(L.t?"":" tbd")),lg=null,nm=el("span",null,L.n);
