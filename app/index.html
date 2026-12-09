@@ -358,6 +358,7 @@ function tnNorm(md,B,pc){md.gm=md.gm||[];if(!(B>0)||pc.fmt==="none"){md.gm=md.gm
   while(md.gm.length>target){var ix=-1;for(var q=md.gm.length-1;q>=0;q--)if(!full(md.gm[q])){ix=q;break}if(ix<0)break;md.gm.splice(ix,1)}
   while(md.gm.length<target)md.gm.push({a:"",b:""})}
 function tnRk(m){return m.rk||String(m.lb||"").replace(/^Groupe \d+ · /,"")}
+function tnZero(m){var em=function(v){return v===""||v==null};(m.gm||[]).forEach(function(g){if(em(g.a)!==em(g.b)){if(em(g.a))g.a=0;else g.b=0}});if(em(m.sa)!==em(m.sb)){if(em(m.sa))m.sa=0;else m.sb=0}}
 function tnDerive(m){if(m.gm&&m.gm.length){var x=0,y=0,pl=0;m.gm.forEach(function(g){if(g.a!==""&&g.b!==""&&g.a!=null&&g.b!=null){pl++;if(g.a>g.b)x++;else if(g.b>g.a)y++}});if(pl){m.sa=x;m.sb=y}}}
 async function tnpOpen(id,sec){await rsLoad();const t=id?rsTn.find(x=>x.id===id):null;TP={id:t?t.id:"",sec:t?(sec||"ov"):"set",tab:"gen",msg:"",d:JSON.parse(JSON.stringify(t||{id:"",name:"",format:"",date:"",hour:"",status:"cours",logo:"",about:"",rules:"",teams:[],phases:[],cash:{}}))};tnpDraw()}
 function tnpDraw(){
@@ -463,7 +464,7 @@ async function tnpClick(ev){
   if(k==="mback"){TP.mm=null;TP.md=null;TP.msg="";tnpDraw();return}
   if(k==="mgadd"){TP.md.gm=TP.md.gm||[];TP.md.gm.push({a:"",b:""});tnpDraw();return}
   if(k==="mgdel"){TP.md.gm.splice(+id,1);tnDerive(TP.md);tnpDraw();return}
-  if(k==="msave"||k==="msavex"){const L=live(),m=(L.matches||[]).find(x=>x.id===TP.mm);if(!m)return;tnDerive(TP.md);Object.assign(m,{a:TP.md.a,b:TP.md.b,sa:TP.md.sa,sb:TP.md.sb,dt:TP.md.dt||"",bo:TP.md.bo||0,gm:(TP.md.gm||[]).filter(x=>x.a!==""||x.b!=="")});TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};tnpSync(L);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Enregistré";if(k==="msavex"){TP.mm=null;TP.md=null;TP.msg=""}tnpDraw();render()}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
+  if(k==="msave"||k==="msavex"){const L=live(),m=(L.matches||[]).find(x=>x.id===TP.mm);if(!m)return;tnZero(TP.md);tnDerive(TP.md);Object.assign(m,{a:TP.md.a,b:TP.md.b,sa:TP.md.sa,sb:TP.md.sb,dt:TP.md.dt||"",bo:TP.md.bo||0,gm:(TP.md.gm||[]).filter(x=>x.a!==""||x.b!=="")});TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};tnpSync(L);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Enregistré";if(k==="msavex"){TP.mm=null;TP.md=null;TP.msg=""}tnpDraw();render()}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
   if(k==="mgen"){const L=live();if(!L)return;const i=+id,has=(L.matches||[]).some(m=>m.ph===i);if(has&&t.dataset.c!=="1"){t.dataset.c="1";t.textContent="Confirmer ? (les scores seront effacés)";return}
     try{L.matches=[...(L.matches||[]).filter(m=>m.ph!==i),...tnGenPhase(L,i)];tnpSync(L);await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Matchs générés";tnpDraw();render()}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
   if(k==="medit"){const L=live(),m=L&&(L.matches||[]).find(x=>x.id===id);if(m){TP.mm=id;TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};TP.msg="";tnpDraw()}return}
