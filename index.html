@@ -925,6 +925,7 @@ function profOut(B){
 }
 function profEdit(B){
   var u=ME.user.user_metadata||{},user=ME.user;
+  var hasPw=(user.identities||[]).some(function(i){return i.provider==="email"})||((user.app_metadata&&user.app_metadata.providers)||[]).indexOf("email")>=0||!!u.has_pw;
   var bk=el("button","plink","← Retour au profil");bk.type="button";bk.style.marginBottom="4px";bk.onclick=function(){ME.view="main";ME.recov=false;profView()};B.appendChild(bk);
   if(ME.recov){var rc=el("div","psec","Tu peux définir un nouveau mot de passe ci-dessous.");B.appendChild(rc)}
   var s1=pSec(B,"Informations");
@@ -935,12 +936,12 @@ function profEdit(B){
   var ne=pField(fm2,"Nouvel e-mail","email","","email"),m2=pMsg(fm2);
   pBtn(fm2,"Valider",function(b){var e=ne.value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return m2("E-mail invalide.");b.disabled=true;pFlag();sbLoad().then(function(c){return c.auth.updateUser({email:e},{emailRedirectTo:location.origin+"/"})}).then(function(r){b.disabled=false;m2(r.error?pErr(r.error):"Un e-mail de confirmation a été envoyé (vérifie l'ancienne et la nouvelle adresse).",!r.error)}).catch(function(x){b.disabled=false;m2(pErr(x))})});
   var s3=s2;
-  var tg3=pBtn(s3,"Changer le mot de passe",function(){fm3.style.display=fm3.style.display==="none"?"":"none"}),fm3=el("div");fm3.style.display="none";s3.appendChild(fm3);
+  var tg3=pBtn(s3,hasPw?"Changer le mot de passe":"Ajouter un mot de passe",function(){fm3.style.display=fm3.style.display==="none"?"":"none"}),fm3=el("div");fm3.style.display="none";s3.appendChild(fm3);
   var p1=pField(fm3,"Nouveau mot de passe","password","","new-password"),p2=pField(fm3,"Confirmer","password","","new-password"),m3=pMsg(fm3);
-  pBtn(fm3,"Valider",function(b){if(p1.value.length<8)return m3("Mot de passe trop court (8 caractères min.).");if(p1.value!==p2.value)return m3("Les mots de passe ne correspondent pas.");b.disabled=true;sbLoad().then(function(c){return c.auth.updateUser({password:p1.value})}).then(function(r){b.disabled=false;if(r.error)return m3(pErr(r.error));p1.value=p2.value="";ME.recov=false;m3("Mot de passe modifié.",true)}).catch(function(x){b.disabled=false;m3(pErr(x))})});
+  pBtn(fm3,"Valider",function(b){if(p1.value.length<8)return m3("Mot de passe trop court (8 caractères min.).");if(p1.value!==p2.value)return m3("Les mots de passe ne correspondent pas.");b.disabled=true;sbLoad().then(function(c){return c.auth.updateUser({password:p1.value,data:{has_pw:true}})}).then(function(r){b.disabled=false;if(r.error)return m3(pErr(r.error));p1.value=p2.value="";ME.recov=false;if(r.data&&r.data.user)ME.user=r.data.user;m3(hasPw?"Mot de passe modifié.":"Mot de passe ajouté.",true)}).catch(function(x){b.disabled=false;m3(pErr(x))})});
   if(ME.recov)fm3.style.display="";
   var ids=user.identities||[],dis=ids.filter(function(i){return i.provider==="discord"})[0],s4=pSec(B,"Connexions");
-  var l1=el("div","pm","E-mail / mot de passe : "+(ids.some(function(i){return i.provider==="email"})?"activé":"non activé (utilise « Changer le mot de passe » ci-dessus)"));s4.appendChild(l1);
+  var l1=el("div","pm","E-mail / mot de passe : "+(hasPw?"activé":"non activé (utilise « Ajouter un mot de passe » ci-dessus)"));s4.appendChild(l1);
   var l2=el("div","pm","Discord : "+(dis?"associé"+(dis.identity_data&&(dis.identity_data.full_name||dis.identity_data.name)?" ("+(dis.identity_data.full_name||dis.identity_data.name)+")":""):"non associé"));s4.appendChild(l2);
   var m4=pMsg(s4);
   if(dis){pBtn(s4,"Dissocier Discord",function(b){if(ids.length<2)return m4("Impossible : Discord est ta seule méthode de connexion. Ajoute d'abord un e-mail et un mot de passe.");b.disabled=true;sbLoad().then(function(c){return c.auth.unlinkIdentity(dis)}).then(function(r){if(r.error){b.disabled=false;return m4(pErr(r.error))}return sbLoad().then(function(c){return c.auth.refreshSession()}).then(function(){return meLoad()}).then(function(){ME.view="edit";profView()})}).catch(function(x){b.disabled=false;m4(pErr(x))})},"pout")}
