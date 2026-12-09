@@ -186,11 +186,6 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
     <a class="btn ghost" href="/app/" style="margin-left:8px">Espace membres</a>
   </div></div>
 
-  <section id="matchs"><div class="wrap">
-    <h2>Prochains matchs</h2><p class="sub">Matchs et scrims à venir.</p>
-    <div id="next"><div class="empty">Chargement…</div></div>
-  </div></section>
-
   <section id="resultats"><div class="wrap">
     <h2>Résultats</h2><p class="sub">Les derniers matchs de l'association.</p>
     <div class="tabs" id="tabs"></div>
@@ -400,18 +395,6 @@ function render(D){
     card(p.id,p.name,desc,img,"Voir l'effectif");
   });
   effView();
-
-  /* prochains matchs */
-  var today=new Date();today.setHours(0,0,0,0);
-  var ev=(D.events||[]).filter(function(e){var d=pd(e.date);return d&&d>=today&&!/day\s*off/i.test(e.title||"")}).sort(function(a,b){return dtSort(a.date+(a.time||""),b.date+(b.time||""))}).slice(0,12);
-  var N=$("next");N.textContent="";
-  if(!ev.length)N.appendChild(el("div","empty","Aucun match programmé pour le moment."));
-  ev.forEach(function(e){
-    var r=el("div","row"+(e.cancel?" cx":"")),dt=el("div","dt");dt.appendChild(el("b",null,dLbl(e.date)));dt.appendChild(document.createTextNode(hLbl(e.time)+(e.end?" – "+hLbl(e.end):"")));
-    var mid=el("div","mid"),t=el("div","t",(e.title||"Match")+(e.opp?" vs "+e.opp:e.tname?" · "+e.tname:""));
-    var pn=byId[e.pole];mid.appendChild(t);if(pn)mid.appendChild(el("div","s",pn.name));
-    r.appendChild(dt);r.appendChild(mid);if(e.cancel)r.appendChild(el("span","tag","Annulé"));N.appendChild(r);
-  });
 
   /* résultats : saisis à la main dans l'espace membres (Paramètres) ; les scrims ne sont pas publics */
   var R=[],filt="",pg=0,PER=4,box=$("res"),tabs=$("tabs");
