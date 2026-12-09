@@ -956,8 +956,9 @@ function tnSheet(cx,m){var t=TNCUR||{},sw=tnSw(m),X=sw?m.b:m.a,Y=sw?m.a:m.b,A=cx
   var meta=el("div","msm");meta.appendChild(el("span",null,done?"Terminé":"À venir"));if(when)meta.appendChild(el("b",null,when));if(bo)meta.appendChild(el("span",null,"BO"+bo));hd.appendChild(meta);inn.appendChild(hd);
   var card=el("div","msx"),tabs=el("div","mstb"),t1=el("a","on","Manches"),t2=el("a",null,"Rosters"),body=el("div","msbd");t1.href=t2.href="javascript:void 0";tabs.appendChild(t1);tabs.appendChild(t2);card.appendChild(tabs);card.appendChild(body);inn.appendChild(card);
   var tbl=function(a,b,ra,rb,wa2,wb2){var tb=el("div","mtb"),h=el("div","mtr mth");h.appendChild(el("span",null,"Nom"));h.appendChild(el("span",null,"Résultat"));tb.appendChild(h);[[A,ra,wa2],[B,rb,wb2]].forEach(function(p){var r=el("div","mtr"+(p[2]?" bw":"")),n=el("span","mtn"),lg=p[0].t&&p[0].t.logo&&/^(https:\/\/|img\/|\/)/.test(p[0].t.logo)?p[0].t.logo:"";if(lg){var im=document.createElement("img");im.src=lg;im.alt="";n.appendChild(im)}n.appendChild(document.createTextNode(p[0].n));r.appendChild(n);r.appendChild(el("span",null,p[1]));tb.appendChild(r)});return tb};
-  var showM=function(){body.textContent="";var gm=(m.gm||[]).map(function(g){return sw?{a:g.b,b:g.a}:{a:g.a,b:g.b}}),nb=Math.max(gm.length,0);
-    if(!nb){var bn=parseInt(bo,10);if(bn>0)nb=bn}
+  var showM=function(){body.textContent="";var gm=(m.gm||[]).map(function(g){return sw?{a:g.b,b:g.a}:{a:g.a,b:g.b}}),nb=0;gm.forEach(function(g,j){if(g.a!==""&&g.b!==""&&g.a!=null&&g.b!=null)nb=j+1});
+    var tot=(cx.num(sa)||0)+(cx.num(sb)||0);if(!ff&&tot>nb)nb=tot;
+    if(!nb&&!ff&&!done){var bn=parseInt(bo,10);if(bn>0)nb=bn}
     if(!nb){body.appendChild(el("div","empty","Pas encore de détail des manches."));return}
     for(var i=0;i<nb;i++){var g=gm[i]||{a:"",b:""},fin=g.a!==""&&g.b!==""&&g.a!=null&&g.b!=null,x=+g.a,y=+g.b;var sec=el("div","mgs");sec.appendChild(el("h4",null,"Manche "+(i+1)));var st=el("div","mgt");st.appendChild(el("small",null,"Statut"));st.appendChild(el("div",null,fin?"Terminée":"En attente"));sec.appendChild(st);
       sec.appendChild(tbl(A,B,fin?String(g.a):"",fin?String(g.b):"",fin&&x>y,fin&&y>x));body.appendChild(sec)}};
