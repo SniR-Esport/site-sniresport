@@ -45,7 +45,7 @@ dialog.wd2{width:min(980px,96vw)}
 #tnp .sb{width:270px;flex:none;background:var(--card);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow:auto}
 #tnp .sb .bk{padding:18px 20px;color:var(--mut);cursor:pointer;border-bottom:1px solid var(--bd);font-size:14px}
 #tnp .sb .tc{display:flex;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--bd)}#tnp .sb .tc img{width:40px;height:40px;object-fit:contain}#tnp .sb .tc b{display:block;font-size:15px;line-height:1.2}#tnp .sb .tc span{font-size:12px;color:var(--mut)}
-#tnp .sb a{color:var(--tx);display:block;padding:13px 20px;cursor:pointer;font-weight:600;font-size:15px;border-left:3px solid transparent}#tnp .sb a:hover{background:var(--bg)}#tnp .sb a.on{color:var(--ac);border-left-color:var(--ac);background:var(--bg)}#tnp .sb a.off{opacity:.45;cursor:default}
+#tnp .sb a{color:var(--tx);display:block;padding:13px 20px;cursor:pointer;font-weight:600;font-size:15px;border-left:3px solid transparent}#tnp .sb a:hover{background:var(--bg)}#tnp .sb a.sub{padding:9px 20px 9px 38px;font-weight:500;font-size:14px}#tnp .sb a.on{color:var(--ac);border-left-color:var(--ac);background:var(--bg)}#tnp .sb a.off{opacity:.45;cursor:default}
 #tnp .mn{flex:1;overflow:auto;padding:34px 5vw}
 #tnp .pn{background:var(--card);border:1px solid var(--bd);border-radius:12px;max-width:1100px;margin:0 auto 20px}
 #tnp .tb{display:flex;gap:6px;border-bottom:1px solid var(--bd);padding:0 18px}#tnp .tb a{padding:16px 18px;text-decoration:none;cursor:pointer;color:var(--mut);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}#tnp .tb a.on{color:var(--ac);border-color:var(--ac)}
@@ -287,14 +287,48 @@ const PHT=[["gr","Groupes","Groupes « round-robin »"],["sw","Suisse","Système
 /* ---- Page de gestion d'un tournoi (plein écran) ---- */
 let TP=null;
 const tpv=id=>{const e=document.getElementById(id);return e?e.value.trim():null};
-function tnpGrab(){if(!TP)return;const d=TP.d,m={tp_nm:"name",tp_fm:"format",tp_dt:"date",tp_hr:"hour",tp_st:"status",tp_ab:"about",tp_ru:"rules"};Object.entries(m).forEach(([i,k])=>{const v=tpv(i);if(v!==null)d[k]=v});d.cash=d.cash||{};[["tp_c1","top1"],["tp_c2","top2"],["tp_c3","top3"],["tp_c4","mvp"]].forEach(([i,k])=>{const v=tpv(i);if(v!==null)d.cash[k]=v});document.querySelectorAll("#tnp [data-ph]").forEach(s=>{d.phases[+s.dataset.ph]=s.value});if(TP.ph!=null){d.phcfg=d.phcfg||[];const c=d.phcfg[TP.ph]=d.phcfg[TP.ph]||{},nm=tpv("tp_pn"),sz=tpv("tp_ps"),gp=tpv("tp_pg");if(nm!==null)c.name=nm;if(sz!==null)c.size=Math.max(1,Math.min(48,parseInt(sz,10)||0))||"";if(gp!==null)c.groups=Math.max(1,Math.min(16,parseInt(gp,10)||0))||"";const gf=tpv("tp_gf");if(gf!==null)c.gf=gf}}
+function tnpGrab(){if(!TP)return;const d=TP.d,m={tp_nm:"name",tp_fm:"format",tp_dt:"date",tp_hr:"hour",tp_st:"status",tp_ab:"about",tp_ru:"rules"};Object.entries(m).forEach(([i,k])=>{const v=tpv(i);if(v!==null)d[k]=v});d.cash=d.cash||{};[["tp_c1","top1"],["tp_c2","top2"],["tp_c3","top3"],["tp_c4","mvp"]].forEach(([i,k])=>{const v=tpv(i);if(v!==null)d.cash[k]=v});document.querySelectorAll("#tnp [data-ph]").forEach(s=>{d.phases[+s.dataset.ph]=s.value});if(TP.ph!=null){d.phcfg=d.phcfg||[];const c=d.phcfg[TP.ph]=d.phcfg[TP.ph]||{},nm=tpv("tp_pn"),sz=tpv("tp_ps"),gp=tpv("tp_pg");if(nm!==null)c.name=nm;if(sz!==null)c.size=Math.max(1,Math.min(48,parseInt(sz,10)||0))||"";if(gp!==null)c.groups=Math.max(1,Math.min(16,parseInt(gp,10)||0))||"";const gf=tpv("tp_gf");if(gf!==null)c.gf=gf;const bo=tpv("tp_bo");if(bo!==null)c.bo=parseInt(bo,10)||0}}
+
+function tnCtx(t){var M={},T={},num=function(v){return v===""||v==null||isNaN(+v)?null:+v};(t.matches||[]).forEach(function(m){M[m.id]=m});(t.teams||[]).forEach(function(x){if(x.id)T[x.id]=x});
+ function slot(s){if(!s)return null;if(s==="bye")return"bye";var k=s.charAt(0),id=s.slice(2);if(k==="t")return T[id]||null;return win(M[id],k==="l")}
+ function win(m,lo){if(!m)return null;var a=slot(m.a),b=slot(m.b);if(a==="bye"&&b==="bye")return"bye";if(a==="bye")return lo?"bye":b;if(b==="bye")return lo?"bye":a;if(!a||!b)return null;var x=num(m.sa),y=num(m.sb);if(x==null||y==null||x===y)return null;return((x>y)!==lo)?a:b}
+ function lab(s){var r=slot(s);if(r==="bye")return{n:"Exempt",bye:1};if(r)return{n:r.name,t:r};if(s&&s.charAt(0)!=="t"){var mm=M[s.slice(2)];if(mm)return{n:(s.charAt(0)==="l"?"Perdant":"Vainqueur")+" #"+mm.n}}return{n:"À déterminer"}}
+ return{M:M,T:T,slot:slot,win:win,lab:lab,num:num}}
+function tnChamp(t){var ph=t.phases||[],pi=ph.length-1;if(pi<0)return null;var c=tnCtx(t),k=ph[pi],cf=(t.phcfg&&t.phcfg[pi])||{},pre="p"+pi+"_",ms=(t.matches||[]).filter(function(m){return m.ph===pi}),w;
+ var real=function(x){return x&&x!=="bye"?x:null};
+ if(k==="se"||k==="de"){var wb=ms.filter(function(m){return m.u==="w"});if(!wb.length)return null;var mr=Math.max.apply(null,wb.map(function(m){return m.r}));var f=wb.filter(function(m){return m.r===mr})[0];
+  if(k==="se")return real(c.win(f,false));
+  var g1=c.M[pre+"gf1"];if(!g1||cf.gf==="none")return real(c.win(f,false));w=c.win(g1,false);if(!w)return null;if(cf.gf!=="double")return real(w);var g2=c.M[pre+"gf2"];if(w===c.slot(g1.a))return real(w);return g2?real(c.win(g2,false)):null}
+ return null}
+
+function tnSeedOrder(n){var a=[1];while(a.length<n){var m=a.length*2,b=[];a.forEach(function(x){b.push(x);b.push(m+1-x)});a=b}return a}
+function tnGenPhase(t,pi){
+  var k=t.phases[pi],c=(t.phcfg&&t.phcfg[pi])||{},first=pi===0,teams=t.teams||[],out=[],n=0,pre="p"+pi+"_";
+  var tm=first?teams.slice(0,c.size||teams.length):[],N=Math.max(c.size||tm.length||teams.length,2);
+  var add=function(id,o){o.id=pre+id;o.ph=pi;o.n=++n;o.sa="";o.sb="";o.a0=o.a;o.b0=o.b;out.push(o)};
+  if(k==="gr"||k==="rr"){var G=k==="rr"?1:Math.max(1,c.groups||2),gs=[],g;for(g=0;g<G;g++)gs.push([]);
+    var cnt=first?tm.length:N;for(var s=0;s<cnt;s++){var row=Math.floor(s/G),gi=row%2===0?s%G:G-1-(s%G);gs[gi].push(first?"t:"+tm[s].id:"")}
+    gs.forEach(function(arr,g){var L=arr.slice();if(L.length%2)L.push(null);var m=L.length;for(var r=0;r<m-1;r++){for(var j=0;j<m/2;j++){var x=L[j],y=L[m-1-j];if(x!==null&&y!==null)add("g"+g+"r"+(r+1)+"m"+j,{u:"g",g:g,r:r+1,lb:(k==="rr"?"":"Groupe "+String.fromCharCode(65+g)+" · ")+"Tour "+(r+1),a:x,b:y})}L.splice(1,0,L.pop())}});
+    return out}
+  var P=2;while(P<N)P*=2;var kk=Math.round(Math.log(P)/Math.LN2),dbl=k==="de",pf=dbl?"Winners · ":"",ord=tnSeedOrder(P);
+  var wn=function(r){return r===kk?"Finale":r===kk-1?"Demi-finales":r===kk-2?"Quarts de finale":"Tour "+r},sd=function(x){return first?(tm[x-1]?"t:"+tm[x-1].id:"bye"):""};
+  for(var i=0;i<P;i+=2)add("w1-"+(i/2),{u:"w",r:1,lb:pf+wn(1),a:sd(ord[i]),b:sd(ord[i+1])});
+  for(var r=2;r<=kk;r++)for(var j=0;j<P/Math.pow(2,r);j++)add("w"+r+"-"+j,{u:"w",r:r,lb:pf+wn(r),a:"w:"+pre+"w"+(r-1)+"-"+(2*j),b:"w:"+pre+"w"+(r-1)+"-"+(2*j+1)});
+  if(dbl){var gf=c.gf||"double";
+    if(kk>=2){var prev=[],q;for(var p=1;p<=kk-1;p++){var ids=[],cn=p===1?P/4:prev.length/2,rr=2*p-1;
+      for(q=0;q<cn;q++){var o=p===1?{a:"l:"+pre+"w1-"+(2*q),b:"l:"+pre+"w1-"+(2*q+1)}:{a:"w:"+pre+"l"+(rr-1)+"-"+(2*q),b:"w:"+pre+"l"+(rr-1)+"-"+(2*q+1)};o.u="l";o.r=rr;o.lb="Losers · Tour "+rr;add("l"+rr+"-"+q,o);ids.push(q)}
+      prev=ids;rr=2*p;for(q=0;q<ids.length;q++)add("l"+rr+"-"+q,{u:"l",r:rr,lb:"Losers · Tour "+rr,a:"w:"+pre+"l"+(rr-1)+"-"+q,b:"l:"+pre+"w"+(p+1)+"-"+q});
+      prev=ids}}
+    if(gf!=="none"){var lbf=kk>=2?"w:"+pre+"l"+(2*(kk-1))+"-0":"l:"+pre+"w1-0";add("gf1",{u:"gf",r:1,lb:"Grande finale",a:"w:"+pre+"w"+kk+"-0",b:lbf});if(gf==="double")add("gf2",{u:"gf",r:2,lb:"Grande finale · Reset",a:"w:"+pre+"w"+kk+"-0",b:lbf})}}
+  return out}
 async function tnpOpen(id,sec){await rsLoad();const t=id?rsTn.find(x=>x.id===id):null;TP={id:t?t.id:"",sec:t?(sec||"ov"):"set",tab:"gen",msg:"",d:JSON.parse(JSON.stringify(t||{id:"",name:"",format:"",date:"",hour:"",status:"cours",logo:"",about:"",rules:"",teams:[],phases:[],cash:{}}))};tnpDraw()}
 function tnpDraw(){
   let P=document.getElementById("tnp");
   if(!TP){if(P)P.remove();return}
   if(!P){P=document.createElement("div");P.id="tnp";document.body.appendChild(P);P.addEventListener("click",tnpClick)}
   const d=TP.d,live=rsTn.find(x=>x.id===TP.id),teams=(live&&live.teams)||[],saved=!!live,e=esc;
-  const nav=[["ov","Vue d’ensemble"],["set","Paramètres"],["st","Structure"],["pa","Participants"+(saved?" ("+teams.length+")":"")]];
+  const nav=[["ov","Vue d’ensemble"],["set","Paramètres"],["st","Structure"],["pa","Participants"+(saved?" ("+teams.length+")":"")],["ma","Matchs"]];
+  const subNav=TP.sec==="ma"?[["ov","Vue d’ensemble"],...(d.phases||[]).map((k,i)=>[String(i),(i+1)+". "+((((d.phcfg||[])[i]||{}).name)||(PHT.find(p=>p[0]===k)||[,"?"])[1])])]:[];
   const fld=(i,l,v,ph)=>`<div><label>${l}</label><input id="${i}" value="${e(v||"")}"${ph?` placeholder="${e(ph)}"`:""}></div>`;
   let body="";
   const upd=`<div style="padding-top:18px"><button class="pri" data-k="save">${saved?"Mettre à jour":"Créer le tournoi"}</button>${TP.msg?`<span class="okm">${e(TP.msg)}</span>`:""}${saved&&isP()?`<button class="dg" data-k="del" style="float:right">Supprimer</button>`:""}</div>`;
@@ -311,30 +345,56 @@ function tnpDraw(){
     const tabs=[["gen","Général"],["adv","Avancé"],["pl","Placement"],["mt","Paramètres de match"]];
     const de=ty==="de"||ty==="se";
     const gen=de?`<div class="g2" style="padding-top:14px"><div><label>Numéro</label><input value="${i+1}" disabled></div><div><label>Taille <span class="mut">(48 max)</span></label><input id="tp_ps" type="number" min="1" max="48" value="${e(c.size||"")}"></div><div><label>Nom <span class="mut">(30 caractères maximum)</span></label><input id="tp_pn" maxlength="30" value="${e(c.name||pt[1])}"></div><div>${ty==="de"?`<label>Activer la Grande Finale ?</label><select id="tp_gf">${[["none","Aucune"],["simple","Simple"],["double","Double"]].map(o=>`<option value="${o[0]}"${(c.gf||"double")===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select>`:""}</div>`:`<div class="g2" style="padding-top:14px"><div><label>Numéro</label><input value="${i+1}" disabled></div><div><label>Taille <span class="mut">(48 max)</span></label><input id="tp_ps" type="number" min="1" max="48" value="${e(c.size||"")}"></div><div><label>Nom <span class="mut">(30 caractères maximum)</span></label><input id="tp_pn" maxlength="30" value="${e(c.name||pt[1])}"></div><div><label>Nombre de groupes</label><input id="tp_pg" type="number" min="1" max="16" value="${e(c.groups||"")}"></div></div>`;
-    body=`<h1>${e(c.name||pt[1])} <small>${e(pt[2])}</small></h1><div class="pn"><div class="tb">${tabs.map(t=>`<a data-k="ptab" data-id="${t[0]}" class="${(TP.ptab||"gen")===t[0]?"on":""}">${t[1]}</a>`).join("")}</div><div class="bd">${(TP.ptab||"gen")==="gen"?gen:`<p class="mut" style="padding:18px 0">Bientôt disponible.</p>`}<div style="padding-top:18px;display:flex;gap:10px;align-items:center"><button data-k="phback">Retour</button><button class="pri" data-k="phsave">Mettre à jour</button>${TP.msg?`<span class="okm">${e(TP.msg)}</span>`:""}</div></div></div>`;
+    body=`<h1>${e(c.name||pt[1])} <small>${e(pt[2])}</small></h1><div class="pn"><div class="tb">${tabs.map(t=>`<a data-k="ptab" data-id="${t[0]}" class="${(TP.ptab||"gen")===t[0]?"on":""}">${t[1]}</a>`).join("")}</div><div class="bd">${(TP.ptab||"gen")==="gen"?gen:(TP.ptab==="mt"?`<div class="g2" style="padding-top:14px"><div><label>Format des matchs par défaut (Best of)</label><select id="tp_bo">${[[0,"Non défini"],[1,"BO1"],[3,"BO3"],[5,"BO5"],[7,"BO7"]].map(o=>`<option value="${o[0]}"${(c.bo||0)===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select><div class="mut" style="font-size:12px;margin-top:6px">Chaque match peut ensuite avoir son propre format dans Matchs.</div></div></div>`:`<p class="mut" style="padding:18px 0">Bientôt disponible.</p>`)}<div style="padding-top:18px;display:flex;gap:10px;align-items:center"><button data-k="phback">Retour</button><button class="pri" data-k="phsave">Mettre à jour</button>${TP.msg?`<span class="okm">${e(TP.msg)}</span>`:""}</div></div></div>`;
   }else if(TP.sec==="st"){
     const ph=d.phases||[];
     body=`<h1>Structure <small>${ph.length}/10</small></h1><div class="phs">${ph.map((k,i)=>`<div class="ph"><div class="n">${i+1}. ${e((((d.phcfg||[])[i]||{}).name)||(PHT.find(p=>p[0]===k)||[,"?"])[1])}</div>${k==="gr"||k==="de"||k==="se"?`<a data-k="phcfg" data-id="${i}" style="color:var(--ac);cursor:pointer;font-weight:600">Configurer</a>`:""}<select data-ph="${i}">${PHT.map(p=>`<option value="${p[0]}"${p[0]===k?" selected":""}>${e(p[2])}</option>`).join("")}</select><button class="dg" data-k="phdel" data-id="${i}">Retirer</button></div>`).join("")}${ph.length<10?`<div class="ph add" data-k="phadd"><b>+</b>Créer une nouvelle phase</div>`:""}</div><div style="max-width:1100px;margin:8px auto">${upd}</div>`;
+  }else if(TP.sec==="ma"){
+    const ms=(live&&live.matches)||[],cx=tnCtx({teams,matches:ms}),pn=i=>((((d.phcfg||[])[i]||{}).name)||(PHT.find(p=>p[0]===(d.phases||[])[i])||[,"?"])[1]);
+    const row=m=>{const A=cx.lab(m.a),B=cx.lab(m.b),w=cx.win(m,false);if(A.bye||B.bye)return"";const sc=(cx.num(m.sa)==null?"–":m.sa)+" - "+(cx.num(m.sb)==null?"–":m.sb);return `<div class="row"><b style="width:44px;color:var(--mut);font-size:12px">#${m.n}</b><span style="flex:1;text-align:right;${w&&A.t&&w===A.t?"font-weight:700":""}">${e(A.n)}</span><b style="width:80px;text-align:center">${sc}</b><span style="flex:1;${w&&B.t&&w===B.t?"font-weight:700":""}">${e(B.n)}</span><span class="mut" style="width:120px;font-size:12px">${e([m.dt,m.bo?"BO"+m.bo:""].filter(Boolean).join(" · "))}</span><button data-k="medit" data-id="${e(m.id)}">Modifier</button></div>`};
+    if(TP.mp==null||TP.mp==="ov"){
+      body=`<h1>Matchs</h1>`+((d.phases||[]).length?`<div class="phs">`+(d.phases||[]).map((k,i)=>{const L=ms.filter(m=>m.ph===i&&!(cx.lab(m.a).bye||cx.lab(m.b).bye)),pl=L.filter(m=>cx.win(m,false)).length;return `<div class="ph"><div class="n">${i+1}. ${e(pn(i))}</div><div class="mut">${L.length?L.length+" matchs · "+pl+" joués":"Aucun match"}</div><button class="${L.length?"":"pri"}" data-k="mph" data-id="${i}">${L.length?"Gérer les matchs":"Ouvrir"}</button></div>`}).join("")+`</div>`:`<p class="mut">Définis d’abord la structure du tournoi.</p>`);
+    }else{
+      const i=+TP.mp,L=ms.filter(m=>m.ph===i),gk=[],gm={};L.forEach(m=>{const kx=m.lb||"Matchs";if(!gm[kx]){gm[kx]=[];gk.push(kx)}gm[kx].push(m)});
+      body=`<h1>${e(pn(i))} <small>Matchs</small></h1><div class="pn"><div class="bd"><div style="padding:16px 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pri" data-k="mgen" data-id="${i}">${L.length?"Régénérer les matchs":"Générer les matchs"}</button><span class="mut" style="font-size:12px">${L.length?"Régénérer efface les scores de cette phase.":"Crée les matchs à partir de la structure (groupes ou bracket)."}</span>${TP.msg?`<span class="okm">${e(TP.msg)}</span>`:""}</div>${gk.map(kx=>`<h2 style="font-size:15px;margin:18px 0 4px">${e(kx)}</h2>`+gm[kx].map(row).join("")).join("")}</div></div>`;
+    }
   }else{
     body=`<h1>Participants <small>${teams.length}</small></h1><div class="pn"><div class="bd">${saved?`<div style="padding:16px 0 4px"><button class="pri" data-k="tmAdd">+ Ajouter une équipe</button><span class="mut" style="font-size:12px;margin-left:10px">L’ordre = le seed (#1 = meilleur). Utilise ↑ ↓ pour classer.</span></div>`+teams.map((m,ix)=>`<div class="row"><b style="width:36px;color:var(--ac)">#${ix+1}</b>${m.logo?`<img src="${e(m.logo)}" style="width:32px;height:32px;object-fit:contain">`:""}<div style="flex:1;min-width:0"><b>${e(m.name)}</b>${m.tag?` <span class="tag">${e(m.tag)}</span>`:""}<div class="mut" style="font-size:12px">${e((m.players||[]).map(p=>p.pseudo).filter(Boolean).join(", "))}</div></div><button data-k="tmUp" data-id="${e(m.id)}"${ix===0?" disabled":""}>↑</button><button data-k="tmDown" data-id="${e(m.id)}"${ix===teams.length-1?" disabled":""}>↓</button><button data-k="tmEdit" data-id="${e(m.id)}">Modifier</button></div>`).join(""):`<p class="mut" style="padding:16px 0">Crée d’abord le tournoi (Paramètres) avant d’ajouter des équipes.</p>`}</div></div>`;
   }
-  P.innerHTML=`<div class="sb"><div class="bk" data-k="close">‹ Tournois</div><div class="tc">${d.logo?`<img src="${e(d.logo)}">`:""}<div><b>${e(d.name||"Nouveau tournoi")}</b><span>${e(d.format||"Rocket League")}</span></div></div>${nav.map(n=>`<a data-k="sec" data-id="${n[0]}" class="${TP.sec===n[0]?"on":""}${!saved&&n[0]!=="set"?" off":""}">${e(n[1])}</a>`).join("")}</div><div class="mn">${body}</div>`;
+  P.innerHTML=`<div class="sb"><div class="bk" data-k="close">‹ Tournois</div><div class="tc">${d.logo?`<img src="${e(d.logo)}">`:""}<div><b>${e(d.name||"Nouveau tournoi")}</b><span>${e(d.format||"Rocket League")}</span></div></div>${nav.map(n=>`<a data-k="sec" data-id="${n[0]}" class="${TP.sec===n[0]?"on":""}${!saved&&n[0]!=="set"?" off":""}">${e(n[1])}</a>`+(n[0]==="ma"?subNav.map(s=>`<a data-k="mph" data-id="${s[0]}" class="sub${String(TP.mp||"ov")===s[0]?" on":""}">${e(s[1])}</a>`).join(""):"")).join("")}</div><div class="mn">${body}</div>`;
 }
 async function tnpSave(keep){
   const live=()=>rsTn.find(x=>x.id===TP.id);{
     const d=TP.d;if(!d.name){TP.tab="gen";TP.sec="set";TP.ph=null;tnpDraw();const i=document.getElementById("tp_nm");if(i){i.style.borderColor="var(--dg)";i.focus()}return}
     try{const f=document.getElementById("tp_lg")&&document.getElementById("tp_lg").files[0];if(f)d.logo=await rsUp(f);
-      const old=live(),o={...d,id:old?old.id:"t"+Date.now().toString(36),teams:old?old.teams||[]:[],status:(d.winner||d.status==="fin")?"fin":"cours",phases:(d.phases||[]).filter(Boolean),phcfg:(d.phcfg||[]).slice(0,(d.phases||[]).length)};
+      const old=live(),o={...d,id:old?old.id:"t"+Date.now().toString(36),teams:old?old.teams||[]:[],matches:old?old.matches||[]:[],winner:old?old.winner||"":"",status:(d.winner||d.status==="fin")?"fin":"cours",phases:(d.phases||[]).filter(Boolean),phcfg:(d.phcfg||[]).slice(0,(d.phases||[]).length)};
       rsTn=old?rsTn.map(x=>x.id===o.id?o:x):[...rsTn,o];await rsWrite(rsi,rsUs,rsGl,rsGc);TP.id=o.id;TP.d={...o};TP.msg="✓ Enregistré";tnpDraw();render()
     }catch(e){$("#sync").textContent="Enregistrement impossible."}
   }
 }
+function tnpSync(L){const ch=tnChamp(L);if(ch){L.winner=ch.name;L.status="fin"}else if(L.winner){L.winner="";L.status="cours"}if(TP&&TP.d){TP.d.winner=L.winner||"";TP.d.status=L.status}}
+function tnpMatchForm(mid){
+  const L=rsTn.find(x=>x.id===TP.id),m=(L.matches||[]).find(x=>x.id===mid);if(!m)return;
+  const cx=tnCtx(L),opt=(cur,orig)=>{const o=[];if(orig&&orig.charAt(0)!=="t"&&orig!=="bye")o.push([orig,"Auto : "+cx.lab(orig).n]);if(!orig)o.push(["","Auto : à déterminer"]);if(orig==="bye")o.push(["bye","Exempt"]);(L.teams||[]).forEach(t=>o.push(["t:"+t.id,t.name]));if(!o.some(x=>x[0]===cur))o.unshift([cur,cx.lab(cur).n]);return o};
+  const ob=(m.a0!=null?m.a0:m.a),obb=(m.b0!=null?m.b0:m.b);
+  openForm("Match #"+m.n+" · "+(m.lb||""),[
+    {k:"mf_bo",l:"Format (Best of)",type:"select",v:String(m.bo||0),o:[["0","Par défaut de la phase"],["1","BO1"],["3","BO3"],["5","BO5"],["7","BO7"]]},
+    {k:"mf_a",l:"Équipe A",type:"select",v:m.a,o:opt(m.a,ob)},{k:"mf_sa",l:"Score équipe A",t:"number",v:m.sa},
+    {k:"mf_b",l:"Équipe B",type:"select",v:m.b,o:opt(m.b,obb)},{k:"mf_sb",l:"Score équipe B",t:"number",v:m.sb},
+    {k:"mf_dt",l:"Date / heure (ex. 7 mars 18h00)",v:m.dt}],
+  async d=>{const nn=v=>{v=parseInt(v,10);return Number.isFinite(v)&&v>=0?v:""};
+    m.bo=parseInt(d.mf_bo,10)||0;m.a=d.mf_a;m.b=d.mf_b;m.sa=nn(d.mf_sa);m.sb=nn(d.mf_sb);m.dt=d.mf_dt||"";
+    tnpSync(L);await rsWrite(rsi,rsUs,rsGl,rsGc);tnpDraw();render()})}
 async function tnpClick(ev){
   const t=ev.target.closest("[data-k]");if(!t||!TP)return;const k=t.dataset.k,id=t.dataset.id;tnpGrab();
   const live=()=>rsTn.find(x=>x.id===TP.id);
   if(k==="close"){TP=null;tnpDraw();render();return}
   if(k==="sec"){if(!live()&&id!=="set")return;TP.sec=id;TP.ph=null;TP.msg="";tnpDraw();return}
   if(k==="tab"){TP.tab=id;TP.msg="";tnpDraw();return}
+  if(k==="mph"){TP.sec="ma";TP.mp=id;TP.msg="";tnpDraw();return}
+  if(k==="mgen"){const L=live();if(!L)return;const i=+id,has=(L.matches||[]).some(m=>m.ph===i);if(has&&t.dataset.c!=="1"){t.dataset.c="1";t.textContent="Confirmer ? (les scores seront effacés)";return}
+    try{L.matches=[...(L.matches||[]).filter(m=>m.ph!==i),...tnGenPhase(L,i)];tnpSync(L);await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Matchs générés";tnpDraw();render()}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
+  if(k==="medit"){tnpMatchForm(id);return}
   if(k==="phadd"){TP.d.phases.push("gr");(TP.d.phcfg=TP.d.phcfg||[]).push({});tnpDraw();return}
   if(k==="phcfg"){TP.ph=+id;TP.ptab="gen";TP.msg="";tnpDraw();return}
   if(k==="ptab"){TP.ptab=id;tnpDraw();return}
