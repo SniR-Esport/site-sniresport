@@ -46,6 +46,7 @@ dialog.wd2{width:min(980px,96vw)}
 #tnp .sb .bk{padding:18px 20px;color:var(--mut);cursor:pointer;border-bottom:1px solid var(--bd);font-size:14px}
 #tnp .sb .tc{display:flex;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--bd)}#tnp .sb .tc img{width:40px;height:40px;object-fit:contain}#tnp .sb .tc b{display:block;font-size:15px;line-height:1.2}#tnp .sb .tc span{font-size:12px;color:var(--mut)}
 #tnp .sb a{color:var(--tx);display:block;padding:13px 20px;cursor:pointer;font-weight:600;font-size:15px;border-left:3px solid transparent}#tnp .sb a:hover{background:var(--bg)}#tnp .sdr.ovr{box-shadow:0 -3px 0 var(--ac)}
+#tnp .sdr.ovb{box-shadow:0 3px 0 var(--ac)}
 #tnp .pkb{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;min-width:0}
 #tnp .pkb img,.pki img{width:22px;height:22px;object-fit:contain;flex:none}
 .pkl{width:22px;height:22px;flex:none;border-radius:4px;background:rgba(255,255,255,.06)}
@@ -524,13 +525,13 @@ async function tnForm(t){
 /* seeding: glisser-déposer */
 (function(){let drag=null,raf=0,my=0;
   const sc=n=>{while(n&&n!==document.body){const s=getComputedStyle(n).overflowY;if((s==="auto"||s==="scroll")&&n.scrollHeight>n.clientHeight)return n;n=n.parentElement}return document.scrollingElement};
-  const clr=()=>document.querySelectorAll("#tnp .sdr.ovr").forEach(x=>x.classList.remove("ovr"));
+  const clr=()=>document.querySelectorAll("#tnp .sdr.ovr,#tnp .sdr.ovb").forEach(x=>x.classList.remove("ovr","ovb"));
   const loop=()=>{if(!drag)return;const s=sc(drag),r=s===document.scrollingElement?{top:0,bottom:innerHeight}:s.getBoundingClientRect();if(my<r.top+70)s.scrollTop-=Math.max(4,(r.top+70-my)/3);else if(my>r.bottom-70)s.scrollTop+=Math.max(4,(my-(r.bottom-70))/3);raf=requestAnimationFrame(loop)};
   document.addEventListener("dragstart",ev=>{const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(!r)return;drag=r;r.style.opacity=".4";ev.dataTransfer.effectAllowed="move";try{ev.dataTransfer.setData("text/plain",r.dataset.sid)}catch(e){}raf=requestAnimationFrame(loop)});
-  document.addEventListener("dragover",ev=>{if(!drag)return;my=ev.clientY;const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(r){ev.preventDefault();clr();if(r!==drag)r.classList.add("ovr")}});
+  document.addEventListener("dragover",ev=>{if(!drag)return;my=ev.clientY;const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(r){ev.preventDefault();clr();if(r!==drag){const b=r.getBoundingClientRect(),af=ev.clientY>b.top+b.height/2;r.classList.add(af?"ovb":"ovr")}}});
   document.addEventListener("dragend",()=>{if(drag)drag.style.opacity="";drag=null;cancelAnimationFrame(raf);clr()});
-  document.addEventListener("drop",async ev=>{if(!drag||!TP)return;const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(!r||r===drag){return}ev.preventDefault();const sS=sc(drag),sT=sS.scrollTop,sW=window.scrollY,from=drag.dataset.sid,to=r.dataset.sid;drag.style.opacity="";drag=null;cancelAnimationFrame(raf);clr();
-    await rsLoad();const T=rsTn.find(x=>x.id===TP.id);if(!T)return;const arr=[...(T.teams||[])],i=arr.findIndex(x=>x.id===from),j=arr.findIndex(x=>x.id===to);if(i<0||j<0)return;const [t]=arr.splice(i,1);arr.splice(j,0,t);T.teams=arr;
+  document.addEventListener("drop",async ev=>{if(!drag||!TP)return;const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(!r||r===drag){return}ev.preventDefault();const rb=r.getBoundingClientRect(),after=ev.clientY>rb.top+rb.height/2,sS=sc(drag),sT=sS.scrollTop,sW=window.scrollY,from=drag.dataset.sid,to=r.dataset.sid;drag.style.opacity="";drag=null;cancelAnimationFrame(raf);clr();
+    await rsLoad();const T=rsTn.find(x=>x.id===TP.id);if(!T)return;const arr=[...(T.teams||[])],i=arr.findIndex(x=>x.id===from),j=arr.findIndex(x=>x.id===to);if(i<0||j<0)return;const [t]=arr.splice(i,1);let j2=arr.findIndex(x=>x.id===to);if(after)j2++;arr.splice(j2,0,t);T.teams=arr;
     try{(T.phases||[]).forEach((_,k)=>tnEnsure(T,k))}catch(e){}
     try{await rsWrite(rsi,rsUs,rsGl,rsGc);render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw();const s2=sc(document.querySelector("#tnp .sdr"));[s2,sS].forEach(x=>{if(x)x.scrollTop=sT});window.scrollTo(0,sW)});
 })();
