@@ -913,7 +913,7 @@ function tnStructure(box,t){
     sec.appendChild(el("h3",null,(i+1)+". "+(c.name||PHN[k][0])));sec.appendChild(el("div","tpsd",PHN[k][1]+(c.size?" · "+c.size+" équipes":"")));
     var tm=first?teams.slice(0,c.size||teams.length):[],N=Math.max(c.size||tm.length||teams.length,2);
     if(k==="gr"||k==="rr"){var G=k==="rr"?1:Math.max(1,c.groups||2),gs=[],g;for(g=0;g<G;g++)gs.push([]);
-      var cnt=first?tm.length:N;for(var s2=0;s2<cnt;s2++){var row=Math.floor(s2/G),gi=row%2===0?s2%G:G-1-(s2%G);gs[gi].push({seed:s2+1,team:first?tm[s2]:null})}
+      var cnt=c.size||(first?tm.length:N);for(var s2=0;s2<cnt;s2++){var row=Math.floor(s2/G),gi=row%2===0?s2%G:G-1-(s2%G);gs[gi].push({seed:s2+1,team:first?tm[s2]||null:null})}
       var gp=el("div","gpg");gs.forEach(function(arr,gi2){var cd=el("div","gpc");cd.appendChild(el("b",null,G===1?"Classement":"Groupe "+(gi2+1)));
         var st=arr.map(function(x){return{x:x,w:0,l:0}});var by={};st.forEach(function(r){if(r.x.team)by[r.x.team.id]=r});
         (t.matches||[]).forEach(function(m){if(m.ph!==i||m.g!==gi2)return;var wv=cx.win(m,false);if(!wv||wv==="bye")return;var A=cx.slot(m.a),B=cx.slot(m.b);var lv=wv===A?B:A;if(by[wv.id])by[wv.id].w++;if(lv&&lv!=="bye"&&by[lv.id])by[lv.id].l++});
