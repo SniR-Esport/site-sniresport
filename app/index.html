@@ -302,18 +302,19 @@ function tnChamp(t){var ph=t.phases||[],pi=ph.length-1;if(pi<0)return null;var c
   var g1=c.M[pre+"gf1"];if(!g1||cf.gf==="none")return real(c.win(f,false));w=c.win(g1,false);if(!w)return null;if(cf.gf!=="double")return real(w);var g2=c.M[pre+"gf2"];if(w===c.slot(g1.a))return real(w);return g2?real(c.win(g2,false)):null}
  return null}
 
+function tnPlace(L,i){var c=(L.phcfg&&L.phcfg[i])||{},tl=L.teams||[],N=c.size||(i===0?tl.length:0),P=c.place,out=[];for(var s=0;s<N;s++){var t=null;if(P){var id=P[s];if(id)for(var q=0;q<tl.length;q++)if(tl[q].id===id)t=tl[q]}else if(i===0)t=tl[s]||null;out.push(t)}return out}
 function tnSeedOrder(n){var a=[1];while(a.length<n){var m=a.length*2,b=[];a.forEach(function(x){b.push(x);b.push(m+1-x)});a=b}return a}
 function tnGenPhase(t,pi){
   var k=t.phases[pi],c=(t.phcfg&&t.phcfg[pi])||{},first=pi===0,teams=t.teams||[],out=[],n=0,pre="p"+pi+"_";
-  var tm=first?teams.slice(0,c.size||teams.length):[],N=Math.max(c.size||tm.length||teams.length,2);
+  var tm=tnPlace(t,pi),N=Math.max(c.size||tm.length||teams.length,2);
   var add=function(id,o){o.id=pre+id;o.ph=pi;o.n=++n;o.sa="";o.sb="";o.a0=o.a;o.b0=o.b;out.push(o)};
   if(k==="gr"||k==="rr"){var G=k==="rr"?1:Math.max(1,c.groups||2),gs=[],g;for(g=0;g<G;g++)gs.push([]);
-    var cnt=c.size||(first?tm.length:N);for(var s=0;s<cnt;s++){var row=Math.floor(s/G),gi=row%2===0?s%G:G-1-(s%G);gs[gi].push(first&&tm[s]?"t:"+tm[s].id:"")}
+    var cnt=c.size||(first?tm.length:N);for(var s=0;s<cnt;s++){var row=Math.floor(s/G),gi=row%2===0?s%G:G-1-(s%G);gs[gi].push(tm[s]?"t:"+tm[s].id:"")}
     gs.forEach(function(arr,g){var L=arr.slice();if(L.length%2)L.push(null);var m=L.length,rounds=[];for(var r=0;r<m-1;r++){var pr=[];for(var j=0;j<m/2;j++){var x=L[j],y=L[m-1-j];if(x!==null&&y!==null)pr.push([x,y])}rounds.push(pr);L.splice(1,0,L.pop())}
       for(var leg=0;leg<(c.rr==="double"?2:1);leg++)rounds.forEach(function(pr,r){var rn=r+1+leg*(m-1);pr.forEach(function(p,j){add("g"+g+"r"+rn+"m"+j,{u:"g",g:g,r:rn,lb:(k==="rr"?"":"Groupe "+(g+1)+" · ")+"Round "+rn,a:leg?p[1]:p[0],b:leg?p[0]:p[1]})})})});
     return out}
   var P=2;while(P<N)P*=2;var kk=Math.round(Math.log(P)/Math.LN2),dbl=k==="de",pf=dbl?"Winners · ":"",ord=tnSeedOrder(P);
-  var wn=function(r){return r===kk?"Finale":r===kk-1?"Demi-finales":r===kk-2?"Quarts de finale":"Tour "+r},sd=function(x){return first?(tm[x-1]?"t:"+tm[x-1].id:"bye"):""};
+  var wn=function(r){return r===kk?"Finale":r===kk-1?"Demi-finales":r===kk-2?"Quarts de finale":"Tour "+r},sd=function(x){return tm[x-1]?"t:"+tm[x-1].id:((first&&!c.place)||x>N?"bye":"")};
   for(var i=0;i<P;i+=2)add("w1-"+(i/2),{u:"w",r:1,lb:pf+wn(1),a:sd(ord[i]),b:sd(ord[i+1])});
   for(var r=2;r<=kk;r++)for(var j=0;j<P/Math.pow(2,r);j++)add("w"+r+"-"+j,{u:"w",r:r,lb:pf+wn(r),a:"w:"+pre+"w"+(r-1)+"-"+(2*j),b:"w:"+pre+"w"+(r-1)+"-"+(2*j+1)});
   if(dbl){var gf=c.gf||"double";
@@ -330,8 +331,8 @@ function tnStand(L,i,g,cx){cx=cx||tnCtx(L);var ms=(L.matches||[]).filter(functio
   ms.forEach(function(m){var w=cx.win(m,false);if(!w||w==="bye")return;var A=cx.slot(m.a),B=cx.slot(m.b),lo=w===A?B:A;by[w.id].w++;by[w.id].p+=3;if(lo&&lo!=="bye"&&by[lo.id])by[lo.id].l++;var x=cx.num(m.sa),y=cx.num(m.sb);if(x!=null&&y!=null){by[A.id].gw+=x;by[A.id].gl+=y;by[B.id].gw+=y;by[B.id].gl+=x}});
   list.sort(function(p,q){return q.p-p.p||(q.gw-q.gl)-(p.gw-p.gl)||q.gw-p.gw||p.ix-q.ix});return list}
 function tnGroupIds(L,i){var o={};(L.matches||[]).forEach(function(m){if(m.ph===i&&m.g!=null)o[m.g]=1});return Object.keys(o).map(Number).sort(function(a,b){return a-b})}
-function tnEnsure(L,i){var k=L.phases[i];if(k!=="gr"&&k!=="rr")return false;var nw=tnGenPhase(L,i),old={},ch=false;(L.matches||[]).forEach(function(m){if(m.ph===i)old[m.id]=m});
-  var out=nw.map(function(m){var o=old[m.id];if(o&&o.a0===m.a0&&o.b0===m.b0&&o.n===m.n&&o.lb===m.lb)return o;ch=true;if(o){m.sa=o.sa;m.sb=o.sb;m.gm=o.gm;m.dt=o.dt;m.bo=o.bo}return m});
+function tnEnsure(L,i){var k=L.phases[i],isG=k==="gr"||k==="rr",old={},ch=false;(L.matches||[]).forEach(function(m){if(m.ph===i)old[m.id]=m});if(!isG&&!Object.keys(old).length)return false;var nw=tnGenPhase(L,i);
+  var out=nw.map(function(m){var o=old[m.id];if(o&&o.a0===m.a0&&o.b0===m.b0&&o.n===m.n&&o.lb===m.lb)return o;ch=true;if(o){m.dt=o.dt;m.bo=o.bo}return m});
   if(Object.keys(old).length!==out.length)ch=true;if(ch)L.matches=(L.matches||[]).filter(function(m){return m.ph!==i}).concat(out);return ch}
 function tnNorm(md,B,pc){md.gm=md.gm||[];if(!(B>0)||pc.fmt==="none"){md.gm=md.gm.filter(function(g){return g.a!==""||g.b!==""});return}
   var need=Math.ceil(B/2),auto=pc.auto!==false,full=function(g){return g.a!==""&&g.b!==""&&g.a!=null&&g.b!=null},done=md.gm.filter(full),wa=0,wb=0;done.forEach(function(g){if(g.a>g.b)wa++;else if(g.b>g.a)wb++});
@@ -347,7 +348,7 @@ function tnpDraw(){
   if(!TP){if(P)P.remove();return}
   if(!P){P=document.createElement("div");P.id="tnp";document.body.appendChild(P);P.addEventListener("click",tnpClick)}
   const d=TP.d,live=rsTn.find(x=>x.id===TP.id),teams=(live&&live.teams)||[],saved=!!live,e=esc;
-  const nav=[["ov","Vue d’ensemble"],["set","Paramètres"],["st","Structure"],["pa","Participants"+(saved?" ("+teams.length+")":"")],["se","Seeding"],["ma","Matchs"]];
+  const nav=[["ov","Vue d’ensemble"],["set","Paramètres"],["st","Structure"],["pa","Participants"+(saved?" ("+teams.length+")":"")],["se","Seeding"],["pl","Placement"],["ma","Matchs"]];
   const subNav=TP.sec==="ma"?[["ov","Vue d’ensemble"],...(d.phases||[]).map((k,i)=>[String(i),(i+1)+". "+((((d.phcfg||[])[i]||{}).name)||(PHT.find(p=>p[0]===k)||[,"?"])[1])])]:[];
   const fld=(i,l,v,ph)=>`<div><label>${l}</label><input id="${i}" value="${e(v||"")}"${ph?` placeholder="${e(ph)}"`:""}></div>`;
   let body="";
@@ -397,6 +398,19 @@ function tnpDraw(){
       const i=+TP.mp,L=ms.filter(m=>m.ph===i),gk=[],gm={};L.forEach(m=>{const kx=m.lb||"Matchs";if(!gm[kx]){gm[kx]=[];gk.push(kx)}gm[kx].push(m)});
       body=`<h1>${e(pn(i))} <small>Matchs</small></h1><div class="pn"><div class="bd"><div style="padding:16px 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pri" data-k="mgen" data-id="${i}">${L.length?"Régénérer les matchs":"Générer les matchs"}</button><span class="mut" style="font-size:12px">${L.length?"Régénérer efface les scores de cette phase.":"Crée les matchs à partir de la structure (groupes ou bracket)."}</span>${TP.msg?`<span class="okm">${e(TP.msg)}</span>`:""}</div>${gk.map(kx=>`<h2 style="font-size:15px;margin:18px 0 4px">${e(kx)}</h2>`+gm[kx].map(row).join("")).join("")}</div></div>`;
     }
+  }else if(TP.sec==="pl"){
+    const ph=d.phases||[];
+    if(!ph.length)body=`<h1>Placement</h1><p class="mut">Définis d’abord la structure du tournoi.</p>`;
+    else{
+      const i=Math.min(+TP.pp||0,ph.length-1),c=(d.phcfg||[])[i]||{},k=ph[i],pl=tnPlace({teams,phases:d.phases,phcfg:d.phcfg},i),N=pl.length,GG=k==="rr"?1:Math.max(1,c.groups||2),manual=!!c.place;
+      const tabs=ph.length>1?`<div class="tb" style="border:0;padding:0;margin:0 0 14px">${ph.map((kk,ix)=>`<a data-k="pph" data-id="${ix}" class="${ix===i?"on":""}">${e(((d.phcfg||[])[ix]||{}).name||(PHT.find(p=>p[0]===kk)||[,"?"])[1])}</a>`).join("")}</div>`:"";
+      const sel=s=>`<select data-k="plc" data-id="${s}" style="flex:1">${`<option value="">— Libre —</option>`+teams.map((t,ix)=>`<option value="${e(t.id)}"${pl[s]&&pl[s].id===t.id?" selected":""}>${e(t.name)} (#${ix+1})</option>`).join("")}</select>`;
+      let inner="";
+      if(!N)inner=`<p class="mut">Définis la taille de la phase (Structure → Configurer) pour placer les équipes.</p>`;
+      else if(k==="gr"||k==="rr"){const gs=Array.from({length:GG},()=>[]);for(let s=0;s<N;s++){const r=Math.floor(s/GG),gi=r%2===0?s%GG:GG-1-(s%GG);gs[gi].push(s)}
+        inner=`<div class="gpg">${gs.map((arr,g)=>`<div class="gpc" style="cursor:default"><h3>Groupe ${g+1}</h3>${arr.map(s=>`<div class="gl"><span class="mut" style="width:28px;font-size:12px">${s+1}</span>${sel(s)}</div>`).join("")}</div>`).join("")}</div>`}
+      else{let P=2;while(P<N)P*=2;const ord=tnSeedOrder(P),rows=[];for(let q=0;q<P;q+=2){const x=ord[q],y=ord[q+1];rows.push(`<div class="gpc" style="cursor:default"><h3 style="font-size:15px">Match ${q/2+1}</h3>${[x,y].map(z=>z<=N?`<div class="gl"><span class="mut" style="width:28px;font-size:12px">${z}</span>${sel(z-1)}</div>`:`<div class="gl"><span class="mut" style="width:28px;font-size:12px">${z}</span><span class="mut">Exempt</span></div>`).join("")}</div>`)}inner=`<div class="gpg">${rows.join("")}</div>`}
+      body=`<h1>Placement</h1>${tabs}<div class="mut" style="max-width:1100px;margin:0 auto 14px;font-size:13px">Place les équipes à la main ${k==="gr"||k==="rr"?"dans leurs groupes":"dans le bracket"}. ${manual?"Placement manuel actif.":"Par défaut, le placement suit le seeding."} ${manual?`<button data-k="plreset" style="margin-left:8px">Revenir au seeding</button>`:""}</div>${inner}${TP.msg?`<div class="okm" style="max-width:1100px;margin:14px auto 0">${e(TP.msg)}</div>`:""}`}
   }else if(TP.sec==="se"){
     body=`<h1>Seeding <small>${teams.length}</small></h1><div class="pn"><div class="bd">${saved?`<div style="padding:16px 0 4px"><span class="mut" style="font-size:13px">Classe les équipes avec ↑ ↓ : #1 = meilleur seed. Le seed sert à répartir les groupes et à placer le bracket.</span></div>`+teams.map((m,ix)=>`<div class="row"><b style="width:36px;color:var(--ac)">#${ix+1}</b>${m.logo?`<img src="${e(m.logo)}" style="width:32px;height:32px;object-fit:contain">`:""}<div style="flex:1;min-width:0"><b>${e(m.name)}</b>${m.tag?` <span class="tag">${e(m.tag)}</span>`:""}<div class="mut" style="font-size:12px">${e((m.players||[]).map(p=>p.pseudo).filter(Boolean).join(", "))}</div></div><button data-k="tmUp" data-id="${e(m.id)}"${ix===0?" disabled":""}>↑</button><button data-k="tmDown" data-id="${e(m.id)}"${ix===teams.length-1?" disabled":""}>↓</button></div>`).join(""):`<p class="mut" style="padding:16px 0">Crée d’abord le tournoi (Paramètres) avant de faire le seeding.</p>`}</div></div>`;
   }else{
@@ -420,6 +434,8 @@ async function tnpClick(ev){
   if(k==="close"){TP=null;tnpDraw();render();return}
   if(k==="sec"){if(!live()&&id!=="set")return;TP.sec=id;TP.ph=null;TP.mg=null;TP.mm=null;TP.md=null;TP.msg="";tnpDraw();return}
   if(k==="tab"){TP.tab=id;TP.msg="";tnpDraw();return}
+  if(k==="pph"){TP.pp=+id;TP.msg="";tnpDraw();return}
+  if(k==="plreset"){const L=live(),i=Math.min(+TP.pp||0,(TP.d.phases||[]).length-1);if(L&&L.phcfg&&L.phcfg[i]){delete L.phcfg[i].place;if(TP.d.phcfg&&TP.d.phcfg[i])delete TP.d.phcfg[i].place;tnEnsure(L,i);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Placement remis sur le seeding";render()}catch(e){$("#sync").textContent="Enregistrement impossible."}}tnpDraw();return}
   if(k==="mph"){TP.sec="ma";TP.mp=id;TP.mg=null;TP.mm=null;TP.md=null;TP.msg="";const L=live();if(L&&id!=="ov"&&tnEnsure(L,+id)){try{await rsWrite(rsi,rsUs,rsGl,rsGc)}catch(e){$("#sync").textContent="Enregistrement impossible."}}tnpDraw();return}
   if(k==="mset"){TP.mset=!TP.mset;tnpDraw();return}
   if(k==="mgrp"){TP.mg=+id;tnpDraw();return}
@@ -443,7 +459,11 @@ async function tnpClick(ev){
   if(k==="del"){if(t.dataset.c!=="1"){t.dataset.c="1";t.textContent="Confirmer ?";return}try{rsTn=rsTn.filter(x=>x.id!==TP.id);await rsWrite(rsi,rsUs,rsGl,rsGc);TP=null;tnpDraw();render()}catch(e){$("#sync").textContent="Suppression impossible."}return}
   if(k==="save"){await tnpSave();return}
 }
-document.addEventListener("change",ev=>{if(!TP||!TP.md||!ev.target.id||(ev.target.id.indexOf("mg_")!==0&&ev.target.id!=="mf_bo"))return;setTimeout(()=>{const id=document.activeElement&&document.activeElement.id;tnpGrab();tnpDraw();const el2=id&&document.getElementById(id);if(el2)el2.focus()},0)});
+document.addEventListener("change",async ev=>{const tg=ev.target;if(TP&&tg&&tg.dataset&&tg.dataset.k==="plc"){const L=rsTn.find(x=>x.id===TP.id);if(!L)return;const i=Math.min(+TP.pp||0,(L.phases||[]).length-1);L.phcfg=L.phcfg||[];const c=L.phcfg[i]=L.phcfg[i]||{},s=+tg.dataset.id,tid=tg.value;
+    if(!c.place)c.place=tnPlace(L,i).map(t=>t?t.id:"");while(c.place.length<=s)c.place.push("");const prev=c.place[s]||"";if(tid){const ex=c.place.indexOf(tid);if(ex>=0&&ex!==s)c.place[ex]=prev}c.place[s]=tid;
+    TP.d.phcfg=TP.d.phcfg||[];TP.d.phcfg[i]=TP.d.phcfg[i]||{};TP.d.phcfg[i].place=[...c.place];tnEnsure(L,i);
+    try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Placement enregistré";render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw();return}
+  if(!TP||!TP.md||!ev.target.id||(ev.target.id.indexOf("mg_")!==0&&ev.target.id!=="mf_bo"))return;setTimeout(()=>{const id=document.activeElement&&document.activeElement.id;tnpGrab();tnpDraw();const el2=id&&document.getElementById(id);if(el2)el2.focus()},0)});
 document.addEventListener("paste",ev=>{if(!TP||TP.sec!=="set"||TP.tab!=="gen"||document.querySelector("#dlg[open]"))return;const it=[...(ev.clipboardData&&ev.clipboardData.items||[])].find(x=>x.kind==="file"&&/^image\//.test(x.type)),inp=document.getElementById("tp_lg");if(!it||!inp)return;try{const dt=new DataTransfer();dt.items.add(new File([it.getAsFile()],"logo-colle.png",{type:it.type}));inp.files=dt.files;ev.preventDefault();const h=inp.parentElement.nextElementSibling;if(h){h.textContent="✓ Image collée.";h.style.color="#3fb950"}}catch(e){}});
 async function tnForm(t){
   await rsLoad();
