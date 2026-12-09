@@ -827,7 +827,7 @@ function formMember(m){if(hasR(m,"Président")&&!isP())return;
   openForm(m?"Modifier le membre":"Nouveau membre",[
     {k:"pseudo",l:"Pseudo",v:m&&m.pseudo},{k:"name",l:"Prénom / nom",v:m&&m.name},
     {k:"h_pole",type:"head",l:"Accès"},...poles.map(p=>({k:"p_"+p.id,l:poleName(p.id),type:"check",v:pOf(m).includes(p.id)})),
-    {k:"role",l:"Rôle",type:"select",v:(m&&m.role)||"Joueur",o:roleOpts(m).map(r=>[r,r])},{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (à saisir avec le code pour accéder au site)",t:"email",v:m&&m.email},{k:"code",l:"Code d’accès personnel (à lui donner pour qu’il accède au site)",v:(m&&m.code)||genCode()}],
+    {k:"role",l:"Rôle",type:"select",v:(m&&m.role)||"Joueur",o:roleOpts(m).map(r=>[r,r])},{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (dès qu’elle est enregistrée, la personne a accès au site avec son rôle)",t:"email",v:m&&m.email},{k:"code",l:"Code d’accès personnel (à lui donner pour qu’il accède au site)",v:(m&&m.code)||genCode()}],
     d=>{const o={...d},ro=[d.role||"Joueur"];const po=poles.filter(p=>d["p_"+p.id]==="1").map(p=>p.id);Object.keys(o).forEach(k=>{if(/^r_|^h_|^p_/.test(k))delete o[k]});o.poles=po;o.pole=po[0]||"";o.role=ro[0];o.roles=ro;return m?db.doc("members/"+m.id).update(o):db.collection("members").add(o)},
     m&&(()=>db.doc("members/"+m.id).delete()));
 }
@@ -1422,17 +1422,19 @@ function planGrid(pl,evs,m0,ro,full){
 }
 const gate=()=>!!db&&!!myId&&!adm&&!meM()&&ready;
 function renderGate(){
-  return `<div class="card" style="max-width:460px;margin:0 auto;text-align:center"><div style="font-size:42px;line-height:1">👋</div><h2 style="margin:8px 0 2px">Bienvenue chez ${esc(ASSO)}</h2><p class="mut">Entre ton adresse mail et ton code d’accès personnel, donnés par ton responsable : tu auras accès au site avec ton rôle.</p><input id="ge" type="email" placeholder="ton@adresse.com" autocomplete="off" style="text-align:center;margin-bottom:10px"><input id="gm" placeholder="CODE" autocomplete="off" style="text-align:center;font-size:20px;letter-spacing:.2em;text-transform:uppercase"><p id="gerr" class="mut" style="color:#e5484d;min-height:18px;margin:6px 0"></p><div class="act" style="justify-content:center"><button class="pri" data-a="gate">Accéder au site</button></div></div>`;
+  if(!window.__gt){window.__gt=1;setTimeout(()=>gateGo(true),0)}
+  return `<div class="card" style="max-width:460px;margin:0 auto;text-align:center"><div style="font-size:42px;line-height:1">👋</div><h2 style="margin:8px 0 2px">Bienvenue chez ${esc(ASSO)}</h2><p class="mut">Ton accès se fait avec ton adresse mail : dès qu’elle est enregistrée sur ta fiche membre, tu as accès au site avec ton rôle.</p><p id="gmail" class="mut" style="font-size:13px"></p><p id="gerr" class="mut" style="min-height:18px;margin:6px 0">Vérification de ton accès…</p><div class="act" style="justify-content:center"><button class="pri" data-a="gate">Vérifier mon accès</button></div></div>`;
 }
-async function gateGo(){
-  const v=($("#gm").value||"").trim(),e=($("#ge").value||"").trim().toLowerCase(),er=$("#gerr");
-  if(!e||!v){er.textContent="Entre ton adresse mail et ton code d’accès.";return}
+async function gateGo(auto){
+  const er=$("#gerr");if(er)er.style.color="";
   try{
-    const c=await window.__sbP,r=await c.rpc("claim_member",{p_email:e,p_code:v});
+    const c=await window.__sbP,s=await c.auth.getSession(),mail=(s&&s.data&&s.data.session&&s.data.session.user&&s.data.session.user.email)||"";
+    if($("#gmail"))$("#gmail").textContent=mail?"Connecté avec : "+mail:"";
+    const r=await c.rpc("claim_member_auto");
     if(r.error)throw r.error;
-    if(!r.data){er.textContent="Adresse ou code incorrect, ou code déjà utilisé. Vérifie les deux ou demande-en de nouveaux à ton responsable.";return}
-    location.reload();
-  }catch(x){er.textContent="Connexion impossible, réessaie."}
+    if(r.data){location.reload();return}
+    if(er){er.style.color="#e5484d";er.textContent="Cette adresse n’est pas encore enregistrée sur une fiche membre"+(auto?"":" (ou déjà utilisée)")+". Demande à ton responsable d’ajouter "+(mail||"ton adresse mail")+" à ta fiche, puis clique sur « Vérifier mon accès »."}
+  }catch(x){if(er){er.style.color="#e5484d";er.textContent="Vérification impossible, réessaie dans un instant."}}
 }
 function renderReqs(){
   if(!reqs.length)return `<div class="empty card">Aucune demande en attente.</div>`;
