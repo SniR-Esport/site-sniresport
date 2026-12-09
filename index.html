@@ -926,15 +926,16 @@ function profOut(B){
 function profEdit(B){
   var u=ME.user.user_metadata||{},user=ME.user;
   var hasPw=(user.identities||[]).some(function(i){return i.provider==="email"})||((user.app_metadata&&user.app_metadata.providers)||[]).indexOf("email")>=0||!!u.has_pw;
+  var hasMail=(user.identities||[]).some(function(i){return i.provider==="email"})||!!u.has_mail;
   var bk=el("button","plink","← Retour au profil");bk.type="button";bk.style.marginBottom="4px";bk.onclick=function(){ME.view="main";ME.recov=false;profView()};B.appendChild(bk);
   if(ME.recov){var rc=el("div","psec","Tu peux définir un nouveau mot de passe ci-dessous.");B.appendChild(rc)}
   var s1=pSec(B,"Informations");
   var ps=pField(s1,"Pseudo","text",u.pseudo||"","nickname"),fn=pField(s1,"Prénom","text",u.first_name||"","given-name"),ln=pField(s1,"Nom","text",u.last_name||"","family-name"),tel=pField(s1,"Téléphone","tel",u.phone||"","tel"),m1=pMsg(s1);
   pBtn(s1,"Enregistrer",function(b){b.disabled=true;sbLoad().then(function(c){return c.auth.updateUser({data:{pseudo:ps.value.trim(),first_name:fn.value.trim(),last_name:ln.value.trim(),phone:tel.value.trim()}})}).then(function(r){b.disabled=false;if(r.error)return m1(pErr(r.error));ME.user=r.data.user;setAccessUi();m1("Informations enregistrées.",true)}).catch(function(x){b.disabled=false;m1(pErr(x))})});
-  var s2=pSec(B,"E-mail et mot de passe","E-mail actuel : "+(user.email||"aucune"));
-  var tg2=pBtn(s2,"Changer l'e-mail",function(){fm2.style.display=fm2.style.display==="none"?"":"none"}),fm2=el("div");fm2.style.display="none";s2.appendChild(fm2);
-  var ne=pField(fm2,"Nouvel e-mail","email","","email"),m2=pMsg(fm2);
-  pBtn(fm2,"Valider",function(b){var e=ne.value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return m2("E-mail invalide.");b.disabled=true;pFlag();sbLoad().then(function(c){return c.auth.updateUser({email:e},{emailRedirectTo:location.origin+"/"})}).then(function(r){b.disabled=false;m2(r.error?pErr(r.error):"Un e-mail de confirmation a été envoyé (vérifie l'ancienne et la nouvelle adresse).",!r.error)}).catch(function(x){b.disabled=false;m2(pErr(x))})});
+  var s2=pSec(B,"E-mail et mot de passe",hasMail?"E-mail actuel : "+(user.email||"aucun"):"Aucune adresse e-mail ajoutée");
+  var tg2=pBtn(s2,hasMail?"Changer l'e-mail":"Ajouter une adresse e-mail",function(){fm2.style.display=fm2.style.display==="none"?"":"none"}),fm2=el("div");fm2.style.display="none";s2.appendChild(fm2);
+  var ne=pField(fm2,hasMail?"Nouvel e-mail":"Adresse e-mail","email","","email"),m2=pMsg(fm2);
+  pBtn(fm2,"Valider",function(b){var e=ne.value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return m2("E-mail invalide.");b.disabled=true;pFlag();sbLoad().then(function(c){return c.auth.updateUser({email:e,data:{has_mail:true}},{emailRedirectTo:location.origin+"/"})}).then(function(r){b.disabled=false;m2(r.error?pErr(r.error):"Un e-mail de confirmation a été envoyé (vérifie l'ancienne et la nouvelle adresse).",!r.error)}).catch(function(x){b.disabled=false;m2(pErr(x))})});
   var s3=s2;
   var tg3=pBtn(s3,hasPw?"Changer le mot de passe":"Ajouter un mot de passe",function(){fm3.style.display=fm3.style.display==="none"?"":"none"}),fm3=el("div");fm3.style.display="none";s3.appendChild(fm3);
   var p1=pField(fm3,"Nouveau mot de passe","password","","new-password"),p2=pField(fm3,"Confirmer","password","","new-password"),m3=pMsg(fm3);
