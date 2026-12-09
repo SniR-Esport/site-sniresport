@@ -368,6 +368,27 @@ function tnHatPlace(L,rand){var c=(L.phcfg&&L.phcfg[0])||{},k=(L.phases||[])[0];
   var sl=[];for(g=0;g<G;g++)sl.push([]);for(s=0;s<N;s++){var row=Math.floor(s/G),gi=row%2===0?s%G:G-1-(s%G);sl[gi].push(s)}
   var out=[];for(s=0;s<N;s++)out.push("");for(g=0;g<G;g++)sl[g].forEach(function(si,ix){if(lists[g][ix])out[si]=lists[g][ix].id});return out}
 function tnSeedOrder(n){var a=[1];while(a.length<n){var m=a.length*2,b=[];a.forEach(function(x){b.push(x);b.push(m+1-x)});a=b}return a}
+function tnEntries(t,pi,k){if(pi<1||(k!=="se"&&k!=="de"))return null;var pk=(t.phases||[])[pi-1],pc=(t.phcfg&&t.phcfg[pi-1])||{};if(pk!=="gr"&&pk!=="rr")return null;var G=pk==="rr"?1:Math.max(1,pc.groups||2),E={},any=false;
+  (pc.qual||[]).forEach(function(x){var d=x.d||"";if(!d)return;if(d==="n")d="w1";if(k==="se"&&d.charAt(0)==="l")return;for(var rk=+x.a;rk<=+x.b;rk++)for(var g=0;g<G;g++){(E[d]=E[d]||[]).push("q:"+(pi-1)+":"+g+":"+rk);any=true}});return any?E:null}
+function tnSmart(t,pi,k,c,pre,add,out,E){var dbl=k==="de",pf=dbl?"Winners · ":"",i,
+  cross=function(L){var res=[],h=Math.floor(L.length/2),q;for(q=0;q<h;q++)res.push([L[q],L[L.length-1-q]]);if(L.length%2)res.push([L[h],"bye"]);return res},
+  adj=function(L){var res=[],q;for(q=0;q<L.length;q+=2)res.push([L[q],L[q+1]||"bye"]);return res},
+  pairUp=function(S,X){var res=[],n=Math.min(S.length,X.length),q;for(q=0;q<n;q++)res.push([S[q],X[X.length-1-q]]);return res.concat(adj(S.slice(n))).concat(cross(X.slice(0,X.length-n)))};
+  var rounds=[],prev=[],r=1;
+  while(r<=12){var Er=E["w"+r]||[],pairs=!prev.length?cross(Er):(!Er.length?adj(prev):pairUp(prev,Er));if(!pairs.length)break;rounds.push(pairs);prev=pairs.map(function(_,q){return"w:"+pre+"w"+r+"-"+q});
+    var more=Object.keys(E).some(function(d){return d.charAt(0)==="w"&&+d.slice(1)>r});if(prev.length===1&&!more)break;r++}
+  var R=rounds.length,wn=function(x){return x===R?"Finale":x===R-1?"Demi-finales":x===R-2?"Quarts de finale":"Tour "+x};
+  rounds.forEach(function(pairs,ix){pairs.forEach(function(p,q){add("w"+(ix+1)+"-"+q,{u:"w",r:ix+1,lb:pf+wn(ix+1),a:p[0],b:p[1]})})});
+  if(!dbl||!R)return out;
+  var lr=0,S=[],addL=function(pairs){lr++;pairs.forEach(function(p,q){add("l"+lr+"-"+q,{u:"l",r:lr,lb:"Losers · Tour "+lr,a:p[0],b:p[1]})});S=pairs.map(function(_,q){return"w:"+pre+"l"+lr+"-"+q})};
+  for(i=1;i<=R;i++){var Lw=rounds[i-1].map(function(_,q){return"l:"+pre+"w"+i+"-"+q});
+    if(i===1){var e1=E.l1||[],pr=e1.length?pairUp(Lw,e1):(Lw.length>1?cross(Lw):[]);if(pr.length)addL(pr);else S=Lw;continue}
+    while(S.length>Lw.length&&S.length>1)addL(adj(S));
+    var ent=E["l"+(lr+1)]||[];addL(pairUp(S.concat(ent),Lw))}
+  while(S.length>1)addL(adj(S));
+  var gf=c.gf||"double",lbf=S[0]||("l:"+pre+"w"+R+"-0"),wf="w:"+pre+"w"+R+"-0";
+  if(gf!=="none"){add("gf1",{u:"gf",r:1,lb:"Grande finale",a:wf,b:lbf});if(gf==="double")add("gf2",{u:"gf",r:2,lb:"Grande finale · Reset",a:wf,b:lbf})}
+  return out}
 function tnGenPhase(t,pi){
   var k=t.phases[pi],c=(t.phcfg&&t.phcfg[pi])||{},first=pi===0,teams=t.teams||[],out=[],n=0,pre="p"+pi+"_";
   var tm=tnPlace(t,pi),N=Math.max(c.size||tm.length||teams.length,2);
@@ -377,6 +398,7 @@ function tnGenPhase(t,pi){
     gs.forEach(function(arr,g){var L=arr.slice();if(L.length%2)L.push(null);var m=L.length,rounds=[];for(var r=0;r<m-1;r++){var pr=[];for(var j=0;j<m/2;j++){var x=L[j],y=L[m-1-j];if(x!==null&&y!==null)pr.push([x,y])}rounds.push(pr);L.splice(1,0,L.pop())}
       for(var leg=0;leg<(c.rr==="double"?2:1);leg++)rounds.forEach(function(pr,r){var rn=r+1+leg*(m-1);pr.forEach(function(p,j){add("g"+g+"r"+rn+"m"+j,{u:"g",g:g,r:rn,lb:(k==="rr"?"":"Groupe "+(g+1)+" · ")+"Round "+rn,a:leg?p[1]:p[0],b:leg?p[0]:p[1]})})})});
     return out}
+  var SE=tnEntries(t,pi,k);if(SE)return tnSmart(t,pi,k,c,pre,add,out,SE);
   var P=2;while(P<N)P*=2;var kk=Math.round(Math.log(P)/Math.LN2),dbl=k==="de",pf=dbl?"Winners · ":"",ord=tnSeedOrder(P);
   var wn=function(r){return r===kk?"Finale":r===kk-1?"Demi-finales":r===kk-2?"Quarts de finale":"Tour "+r},sd=function(x){return tm[x-1]?"t:"+tm[x-1].id:((first&&!c.place)||x>N?"bye":"")};
   for(var i=0;i<P;i+=2)add("w1-"+(i/2),{u:"w",r:1,lb:pf+wn(1),a:sd(ord[i]),b:sd(ord[i+1])});
@@ -473,7 +495,8 @@ function tnpDraw(){
       const tabs=ph.length>1?`<div class="tb" style="border:0;padding:0;margin:0 0 14px">${ph.map((kk,ix)=>`<a data-k="pph" data-id="${ix}" class="${ix===i?"on":""}">${e(((d.phcfg||[])[ix]||{}).name||(PHT.find(p=>p[0]===kk)||[,"?"])[1])}</a>`).join("")}</div>`:"";
       const sel=s=>{const t=pl[s];return `<div style="flex:1;min-width:0"><button type="button" class="pkb" data-pk="${s}">${t&&t.logo?`<img src="${e(t.logo)}">`:`<span class="pkl"></span>`}<span class="pkn${t?"":" mut"}">${t?e(t.name):"— Libre —"}</span><span class="mut">▾</span></button><input type="hidden" data-k="plc" data-id="${s}" value="${t?e(t.id):""}"></div>`};
       let inner="";
-      if(!N)inner=`<p class="mut">Définis la taille de la phase (Structure → Configurer) pour placer les équipes.</p>`;
+      if(tnEntries({phases:d.phases,phcfg:d.phcfg},i,k))inner=`<p class="mut" style="max-width:760px;line-height:1.5">Cette phase est alimentée automatiquement par les qualifications de la phase de groupes précédente (voir l’onglet Qualification de ses paramètres). Les équipes apparaissent dans le bracket dès que leur groupe est terminé. Va dans Matchs → Générer les matchs pour construire l’arbre.</p>`;
+      else if(!N)inner=`<p class="mut">Définis la taille de la phase (Structure → Configurer) pour placer les équipes.</p>`;
       else if(k==="gr"||k==="rr"){const gs=Array.from({length:GG},()=>[]);for(let s=0;s<N;s++){const r=Math.floor(s/GG),gi=r%2===0?s%GG:GG-1-(s%GG);gs[gi].push(s)}
         inner=`<div class="gpg">${gs.map((arr,g)=>`<div class="gpc" style="cursor:default"><h3>Groupe ${g+1}</h3>${arr.map(s=>`<div class="gl"><span class="mut" style="width:28px;font-size:12px">${s+1}</span>${sel(s)}</div>`).join("")}</div>`).join("")}</div>`}
       else{let P=2;while(P<N)P*=2;const ord=tnSeedOrder(P),R=Math.round(Math.log(P)/Math.LN2),de=k==="de",PIT=152,cols=[];let num=0;
