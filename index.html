@@ -423,6 +423,7 @@ function render(D){
   }
   function drawTabs(){
     tabs.textContent="";var gs=[];R.forEach(function(x){if(x.game&&gs.indexOf(x.game)<0)gs.push(x.game)});
+    var GO=["Rocket League","Valorant"];gs.sort(function(a,b){var i=GO.indexOf(a),j=GO.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,"fr")});
     if(gs.length<2){tabs.style.display="none";filt="";return}tabs.style.display="";
     [""].concat(gs).forEach(function(g){var bt=el("button",g===filt?"on":"",g||"Tous");bt.onclick=function(){filt=g;pg=0;draw()};tabs.appendChild(bt)});
   }
