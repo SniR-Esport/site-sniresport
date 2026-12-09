@@ -373,7 +373,9 @@ function tnHatPlace(L,rand){var c=(L.phcfg&&L.phcfg[0])||{},k=(L.phases||[])[0];
 function tnSeedOrder(n){var a=[1];while(a.length<n){var m=a.length*2,b=[];a.forEach(function(x){b.push(x);b.push(m+1-x)});a=b}return a}
 function tnEntries(t,pi,k){if(pi<1||(k!=="se"&&k!=="de"))return null;var pk=(t.phases||[])[pi-1],pc=(t.phcfg&&t.phcfg[pi-1])||{};if(pk!=="gr"&&pk!=="rr")return null;var G=pk==="rr"?1:Math.max(1,pc.groups||2),E={},any=false;
   (pc.qual||[]).forEach(function(x){var d=x.d||"";if(!d)return;if(d==="n")d="w1";if(k==="se"&&d.charAt(0)==="l")return;for(var rk=+x.a;rk<=+x.b;rk++)for(var g=0;g<G;g++){(E[d]=E[d]||[]).push("q:"+(pi-1)+":"+g+":"+rk);any=true}});return any?E:null}
-function tnSmart(t,pi,k,c,pre,add,out,E){var dbl=k==="de",pf=dbl?"Winners · ":"",i,
+function tnSmart(t,pi,k,c,pre,add0,out,E){var dbl=k==="de",pf=dbl?"Winners · ":"",i,
+  qk=function(x){var m=/^q:\d+:(\d+):(\d+)$/.exec(x||"");return m?(+m[2])*1000+(+m[1]):x==="bye"?3e6:x?2e6:2.5e6},
+  add=function(id,o){if(qk(o.b)<qk(o.a)){var z=o.a;o.a=o.b;o.b=z}add0(id,o)},
   cross=function(L){var res=[],h=Math.floor(L.length/2),q;for(q=0;q<h;q++)res.push([L[q],L[L.length-1-q]]);if(L.length%2)res.push([L[h],"bye"]);return res},
   adj=function(L){var res=[],q;for(q=0;q<L.length;q+=2)res.push([L[q],L[q+1]||"bye"]);return res},
   pairUp=function(S,X){var res=[],n=Math.min(S.length,X.length),q;for(q=0;q<n;q++)res.push([S[q],X[X.length-1-q]]);return res.concat(adj(S.slice(n))).concat(cross(X.slice(0,X.length-n)))};
