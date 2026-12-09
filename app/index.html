@@ -1052,7 +1052,7 @@ function renderSw(){
   const lg=s=>`<span class="logo">${esc(String(s||"?").trim().charAt(0).toUpperCase())}</span>`;
   const top=fullV()?poles.filter(x=>!poles.some(y=>y.id===x.parent)):poles.filter(x=>x.id===myPole());
   const curP=view==="D"?poles.find(p=>p.id===cur):null;
-  const label=ASSO+" | "+(curP?poleName(cur):"Tous les pôles");
+  const label=ASSO+" | "+(curP?poleName(cur):view==="S"?"Paramètres":"Tous les pôles");
   const vis=members.filter(m=>fullV()||m.pole===myPole()),n=curP?vis.filter(m=>m.pole===cur||poles.some(k=>k.parent===cur&&k.id===m.pole)).length:vis.length;
   const row=(id,name,ind)=>`<button class="swr" data-a="swp" data-id="${esc(id)}" style="padding-left:${12+ind*20}px">${ind?"":poleLogo(poles.find(x=>x.id===id),name)}<span>${esc(ASSO)} | ${esc(name)}</span>${(view==="D"?(cur===id||(poles.find(x=>x.id===cur)||{}).parent===id):id==="")?`<span class="ck">✓</span>`:""}</button>`;
   const list=top.map(p=>row(p.id,p.name,0)).join("");
