@@ -962,7 +962,7 @@ function tnList(){var box=$("tn-list");if(!box)return;box.textContent="";
       var b=el("div");b.appendChild(el("h3",null,t.name));if(t.date)b.appendChild(el("div","tf",t.date));b.appendChild(el("span","tb "+g[0],g[0]==="fin"?"Terminé":"En cours"));c.appendChild(b);grid.appendChild(c)});sec.appendChild(grid)}
     box.appendChild(sec)})}
 tnList();
-var TN_TABS=[["apercu","Vue d'ensemble"],["phases","Structure"],["matchs","Matchs"],["participants","Participants"],["regles","Règles"]];
+var TN_TABS=[["apercu","Vue d'ensemble"],["phases","Bracket"],["matchs","Matchs"],["participants","Participants"],["regles","Règles"]];
 function tnView(){
   var h=(location.hash||"").slice(1).split("/");if(h[0]!=="tournament")return;
   var list=$("tn-list"),det=$("tn-det"),hd=$("tn-head");if(!list||!det)return;
