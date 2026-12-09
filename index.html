@@ -860,7 +860,7 @@ function renderPalmares(){
 }
 renderPalmares();
 /* ---------- SNIR TOURNAMENT ---------- */
-var TOURNOIS=[{name:"SNIR TOURNAMENT #8 All-Rank 3v3",logo:"img/snir-tournament.png",status:"fin"}];
+var TOURNOIS=[{name:"SNIR TOURNAMENT #8 All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",logo:"img/snir-tournament.png",status:"fin"}];
 (function(){var box=$("tn-list");if(!box)return;box.textContent="";
   [["cours","En cours","Aucun tournoi en cours pour le moment."],["fin","Terminés","Aucun tournoi terminé."]].forEach(function(g){
     var sec=el("div","tns");sec.appendChild(el("h3","tnh",g[1]));
@@ -868,7 +868,7 @@ var TOURNOIS=[{name:"SNIR TOURNAMENT #8 All-Rank 3v3",logo:"img/snir-tournament.
     if(!list.length){sec.appendChild(el("div","empty",g[2]))}
     else{list.forEach(function(t){
       var c=el("div","tn"),im=document.createElement("img");im.src=t.logo;im.alt="";im.loading="lazy";c.appendChild(im);
-      var b=el("div");b.appendChild(el("h3",null,t.name));if(t.format)b.appendChild(el("div","tf",t.format));b.appendChild(el("span","tb "+g[0],g[0]==="fin"?"Terminé":"En cours"));c.appendChild(b);grid.appendChild(c)});sec.appendChild(grid)}
+      var b=el("div");b.appendChild(el("h3",null,t.name));if(t.format)b.appendChild(el("div","tf",t.format));if(t.date)b.appendChild(el("div","tf",t.date));b.appendChild(el("span","tb "+g[0],g[0]==="fin"?"Terminé":"En cours"));c.appendChild(b);grid.appendChild(c)});sec.appendChild(grid)}
     box.appendChild(sec)})})();
 /* ---------- Profil (connexion Discord, partagée avec l'espace membres) ---------- */
 var SB_SDK="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",SB_KEY="sb-tzcvpazhrudjwesurmfk-auth-token",_sbP=null,ME={state:"load",user:null,member:null,pole:null,access:false,view:"main",tab:"in",recov:false};
