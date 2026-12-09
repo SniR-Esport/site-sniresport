@@ -350,13 +350,12 @@ function tnTree(L,cx){var e=esc,PIT=104,by={w:{},l:{},gf:[]},q=function(m){var x
     var row=function(Lb,v,s){var win=w&&Lb.t&&w===Lb.t;return `<div class="pbr${win?" bw":""}${Lb.t?"":" tbd"}"><span>${e(Lb.n)}</span><b>${e(String(sc(v,s)))}</b></div>`};
     return `<div class="pbm pbx${bye?" bye":""}"${bye?"":` data-k="medit" data-id="${e(m.id)}"`}><div class="pbh">#${m.n}${m.dt?" · "+e(m.dt):""}</div>${row(A,m.sa,"a")}${row(B,m.sb,"b")}</div>`};
   var col=function(ms,title,pit,cls){return `<div class="pbk pbs"><div class="pbt">${e(title)}</div>${ms.map(function(m,ix){return `<div class="pbc${cls(ix)}" style="height:${pit}px">${box(m)}</div>`}).join("")}</div>`};
-  var rounds=function(obj,kind){var ks=Object.keys(obj).map(Number).sort(function(x,y){return x-y});if(!ks.length)return"";var H=(by.w[1]?by.w[1].length:obj[ks[0]].length)*PIT,out="";
+  var rounds=function(obj,kind,gfm){var ks=Object.keys(obj).map(Number).sort(function(x,y){return x-y});if(!ks.length)return"";var H=(by.w[1]?by.w[1].length:obj[ks[0]].length)*PIT,out="";
     ks.forEach(function(r,ri){var ms=obj[r].slice().sort(function(x,y){return q(x)-q(y)}),n=ms.length,pit=H/n,last=ri===ks.length-1,nxN=!last?obj[ks[ri+1]].length:0;
-      out+=col(ms,(ms[0].lb||"Round "+r),pit,function(ix){var c=ri>0?" nx":"";if(last)return c;if(nxN===n)return c+" st";return c+(ix%2===0?" t":" bt")})});return `<div class="pbw">${out}</div>`};
-  var h="",w=rounds(by.w,"w"),l=rounds(by.l,"l");
+      out+=col(ms,(ms[0].lb||"Round "+r),pit,function(ix){var c=ri>0?" nx":"";if(last)return c+(kind==="w"&&gfm&&gfm.length?" st":"");if(nxN===n)return c+" st";return c+(ix%2===0?" t":" bt")})});if(gfm&&gfm.length){gfm.forEach(function(m,gi){out+=col([m],m.lb||"Grande finale",H,function(){return " nx"+(gi<gfm.length-1?" st":"")})})}return `<div class="pbw">${out}</div>`};
+  var h="",gfs=by.gf.slice().sort(function(x,y){return q(x)-q(y)||x.n-y.n}),w=rounds(by.w,"w",gfs),l=rounds(by.l,"l");
   if(w)h+=(l?`<h2 style="font-size:16px;margin:18px 0 6px">Winners bracket</h2>`:"")+w;
   if(l)h+=`<h2 style="font-size:16px;margin:22px 0 6px">Losers bracket</h2>`+l;
-  if(by.gf.length){by.gf.sort(function(x,y){return q(x)-q(y)||x.n-y.n});h+=`<h2 style="font-size:16px;margin:22px 0 6px">Grande finale</h2><div class="pbw">${by.gf.map(function(m,ix){return col([m],m.lb||"Grande finale",PIT,function(){return ix<by.gf.length-1?" st":""}).replace("pbc","pbc"+(ix>0?" nx":""))}).join("")}</div>`}
   return h}
 function tnHatPlace(L,rand){var c=(L.phcfg&&L.phcfg[0])||{},k=(L.phases||[])[0];if(k!=="gr"&&k!=="rr")return null;var tl=L.teams||[],N=c.size||tl.length,G=k==="rr"?1:Math.max(1,c.groups||2),H=Math.max(2,L.hats||2),ord=tl.slice(0,N),cs=Math.ceil(N/H)||1,lists=[],g,p,j,s;
   for(g=0;g<G;g++)lists.push([]);

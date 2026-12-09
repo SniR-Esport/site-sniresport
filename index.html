@@ -903,9 +903,9 @@ function tnBracket(P,first,teams,gf,dbl,cx,pre){
   var wn=function(r){return r===k?"Finale":r===k-1?"Demi-finales":r===k-2?"Quarts de finale":"Tour "+r};
   rs.push(tnRound((dbl?"Winners · ":"")+wn(1),ms));
   for(r=2;r<=k;r++){var c=P/Math.pow(2,r),mm=[];for(i=0;i<c;i++)mm.push(tnMV(cx,pre+"w"+r+"-"+i,tnSlot(0,null),tnSlot(0,null)));rs.push(tnRound((dbl?"Winners · ":"")+wn(r),mm))}
+  if(dbl&&gf!=="none"){rs.push(tnRound("Grande finale",[tnMV(cx,pre+"gf1",tnSlot(0,null,"Vainqueur Winners"),tnSlot(0,null,"Vainqueur Losers"))]));if(gf!=="simple")rs.push(tnRound("Reset",[tnMV(cx,pre+"gf2",tnSlot(0,null),tnSlot(0,null))]))}
   var out=el("div");rs.forEach(function(x){wrap.appendChild(x)});out.appendChild(wrap);if(!dbl)return out;
   if(k>=2){out.appendChild(el("div","brh","Losers bracket"));var lw=el("div","brc"),n=P/4;for(i=0;i<2*(k-1);i++){var mm2=[];for(var q=0;q<n;q++)mm2.push(tnMV(cx,pre+"l"+(i+1)+"-"+q,tnSlot(0,null,"Perdant"),tnSlot(0,null)));lw.appendChild(tnRound("Losers · Tour "+(i+1),mm2));if(i%2===1)n=n/2}out.appendChild(lw)}
-  if(gf!=="none"){out.appendChild(el("div","brh","Grande finale"+(gf==="simple"?"":" (double)")));var gw=el("div","brc");gw.appendChild(tnRound("Grande finale",[tnMV(cx,pre+"gf1",tnSlot(0,null,"Vainqueur Winners"),tnSlot(0,null,"Vainqueur Losers"))]));if(gf!=="simple")gw.appendChild(tnRound("Reset",[tnMV(cx,pre+"gf2",tnSlot(0,null),tnSlot(0,null))]));out.appendChild(gw)}
   return out}
 function tnSwitch(box,names){var bar=el("div","phb"),secs=[],btns=[];var show=function(n){secs.forEach(function(x,j){x.style.display=j===n?"":"none"});btns.forEach(function(x,j){x.className=j===n?"on":""})};
   if(names.length>1)box.appendChild(bar);
