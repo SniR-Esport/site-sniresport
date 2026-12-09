@@ -143,6 +143,10 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dslot.dhit{z-index:3}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
+.hb{display:inline-flex;align-items:center;gap:8px}#navAv{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.profb{max-width:560px}.pcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;display:flex;gap:16px;align-items:center}.pav{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--bg2);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--ac)}
+.pn{font-size:22px;font-weight:800}.pm{color:var(--mu);font-size:14px;margin-top:4px}.psec{margin-top:16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}.psec b{display:block;margin-bottom:6px}
+.pact{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pact .btn.ghost,.pbtn{background:transparent;border:1px solid var(--bd);color:var(--tx)}
 .tl{position:relative;max-width:820px;padding-left:34px}.tl:before{content:"";position:absolute;left:7px;top:8px;bottom:70px;width:2px;background:linear-gradient(#e6b84a55,#e6b84a22)}
 .tli{position:relative;margin-bottom:44px}.tli:before{content:"";position:absolute;left:-34px;top:2px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7d88a,#c9922b);box-shadow:0 0 0 4px #e6b84a22,0 0 14px #e6b84a66}
 .tld{color:#e6b84a;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.tlh{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:6px 0 16px;letter-spacing:-.01em}
@@ -181,7 +185,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
     <a href="#palmares" data-p="palmares">Palmarès</a>
     <a href="#sniredecks" data-p="sniredecks">SniRDecks</a>
   </nav>
-  <a class="btn hb" href="/app/">Espace membres</a>
+  <a class="btn hb" href="#profil" id="navProfil"><img id="navAv" alt="" hidden>Profil</a>
 </div></header>
 
 <main id="top">
@@ -190,7 +194,6 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
     <h1>SniR <span>Esport</span></h1>
     <p id="intro">Association esport. Retrouve nos équipes et nos résultats.</p>
     <a class="btn" href="#effectif">Découvrir l'effectif</a>
-    <a class="btn ghost" href="/app/" style="margin-left:8px">Espace membres</a>
   </div></div>
 
   <section id="resultats"><div class="wrap">
@@ -202,6 +205,13 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
   <section id="histoire-s" style="display:none"><div class="wrap">
     <h2 id="histT">Notre histoire</h2>
     <div id="histB" class="histb"></div>
+  </div></section>
+</div>
+
+<div class="page" id="p-profil">
+  <section><div class="wrap">
+    <h2>Profil</h2>
+    <div id="profB" class="profb"><div class="empty">Chargement…</div></div>
   </div></section>
 </div>
 
@@ -229,7 +239,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 </div>
 </main>
 
-<footer><div class="wrap">© SniR Esport · <a href="/app/" style="text-decoration:underline">Espace membres</a></div></footer>
+<footer><div class="wrap">© SniR Esport</div></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Fiche joueur"><div class="mbox" id="mbox"></div></div>
 
@@ -834,7 +844,50 @@ function renderPalmares(){
     box.appendChild(sec)});
 }
 renderPalmares();
-window.addEventListener("hashchange",function(){route();effView();decksView()});route();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
+/* ---------- Profil (connexion Discord, partagée avec l'espace membres) ---------- */
+var SB_SDK="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",SB_KEY="sb-tzcvpazhrudjwesurmfk-auth-token",_sbP=null,ME={state:"load",user:null,member:null,pole:null,access:false};
+function sbLoad(){if(_sbP)return _sbP;_sbP=new Promise(function(ok,ko){var sc=document.createElement("script");sc.src=SB_SDK;sc.onload=function(){try{ok(window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,detectSessionInUrl:true,autoRefreshToken:true}}))}catch(e){ko(e)}};sc.onerror=function(){ko(new Error("sdk"))};document.head.appendChild(sc)});return _sbP}
+function hasSess(){try{return !!localStorage.getItem(SB_KEY)||/access_token=|[?&#]code=/.test(location.hash+location.search)}catch(e){return false}}
+function setAccessUi(){var a=ME.access;Array.prototype.forEach.call(document.querySelectorAll(".appLink"),function(x){x.style.display=a?"":"none"});
+  var av=$("navAv"),u=ME.user&&ME.user.user_metadata||{},img=u.avatar_url||u.picture||"";if(av){if(ME.user&&safeUrl(img,"cdn.discordapp.com")){av.src=img;av.hidden=false}else av.hidden=true}}
+function meLoad(){
+  return sbLoad().then(function(c){return c.auth.getSession().then(function(r){
+    var ss=r.data&&r.data.session;if(!ss){ME={state:"out",user:null,member:null,pole:null,access:false};return}
+    ME.user=ss.user;ME.state="in";
+    return Promise.all([c.rpc("is_admin").then(function(x){return x.data===true},function(){return false}),
+      c.from("docs").select("id,data").eq("collection","members").eq("data->>uid",ss.user.id).limit(1).then(function(x){return x.data&&x.data[0]||null},function(){return null})]).then(function(v){
+      ME.member=v[1]?v[1].data:null;ME.access=!!(v[0]||ME.member);
+      if(ME.member&&ME.member.pole)return c.from("docs").select("data").eq("collection","poles").eq("id",ME.member.pole).limit(1).then(function(x){ME.pole=x.data&&x.data[0]?x.data[0].data.name:null},function(){})})
+  })}).catch(function(){ME.state=ME.state==="load"?"out":ME.state}).then(function(){setAccessUi();profView()})}
+function profView(){
+  var B=$("profB");if(!B||(location.hash||"").indexOf("#profil")!==0)return;B.textContent="";
+  if(ME.state==="load"){B.appendChild(el("div","empty","Chargement…"));return}
+  if(ME.state!=="in"){
+    var c0=el("div","psec");c0.appendChild(el("b",null,"Connecte-toi pour retrouver ton profil"));c0.appendChild(el("div","pm","Connexion avec ton compte Discord."));B.appendChild(c0);
+    var ac=el("div","pact"),bt=el("button","btn","Se connecter avec Discord");bt.type="button";bt.onclick=function(){try{sessionStorage.setItem("snir_login","1")}catch(e){}sbLoad().then(function(c){return c.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/#profil"}})}).catch(function(){bt.textContent="Connexion impossible, réessaie."})};ac.appendChild(bt);B.appendChild(ac);return}
+  var u=ME.user.user_metadata||{},m=ME.member||{},nm=m.pseudo||u.custom_claims&&u.custom_claims.global_name||u.full_name||u.name||"Membre";
+  var card=el("div","pcard"),img=u.avatar_url||u.picture||"",av=safeUrl(img,"cdn.discordapp.com")?bimgx(img):null;
+  if(av)card.appendChild(av);else card.appendChild(el("div","pav",String(nm).charAt(0).toUpperCase()));
+  var info=el("div");info.appendChild(el("div","pn",nm));
+  var det=[m.role,ME.pole,m.game].filter(Boolean).join(" · ");if(det)info.appendChild(el("div","pm",det));
+  var dn=u.full_name||u.name;if(dn&&dn!==nm)info.appendChild(el("div","pm","Discord : "+dn));
+  card.appendChild(info);B.appendChild(card);
+  var own=0,tot=DECK.length;try{Object.keys(DS.c).forEach(function(k){if(DS.c[k]>0&&DECK.some(function(d){return d.id===k}))own++})}catch(e){}
+  var ds=el("div","psec");ds.appendChild(el("b",null,"SniRDecks"));ds.appendChild(el("div","pm",own+" carte"+(own>1?"s":"")+" différente"+(own>1?"s":"")+" sur "+tot+" dans ta collection"));var dl=el("a","btn pbtn","Voir ma collection");dl.href="#sniredecks/collection";dl.style.marginTop="10px";ds.appendChild(dl);B.appendChild(ds);
+  var ac2=el("div","pact");
+  var out=el("button","btn pbtn","Se déconnecter");out.type="button";out.onclick=function(){sbLoad().then(function(c){return c.auth.signOut()}).then(function(){ME={state:"out",user:null,member:null,pole:null,access:false};setAccessUi();profView()})};ac2.appendChild(out);
+  if(ME.access){var ap=el("a","btn appLink","Espace membres");ap.href="/app/";ac2.appendChild(ap)}
+  B.appendChild(ac2);
+}
+function bimgx(u){var i=document.createElement("img");i.src=u;i.alt="";i.className="pav";i.referrerPolicy="no-referrer";return i}
+(function(){
+  /* retour de connexion Discord : atterrit sur la page profil */
+  var came=false;try{came=sessionStorage.getItem("snir_login")==="1"}catch(e){}
+  if(hasSess()){meLoad().then(function(){if(came&&ME.state==="in"){try{sessionStorage.removeItem("snir_login")}catch(e){}if(location.hash.indexOf("#profil")!==0)location.hash="#profil"}})}
+  else{ME.state="out"}
+  window.addEventListener("hashchange",function(){if((location.hash||"").indexOf("#profil")===0){if(ME.state==="out"&&hasSess())meLoad();else profView()}});
+})();
+window.addEventListener("hashchange",function(){route();effView();decksView()});route();profView();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
 /* Configuration des cartes modifiable depuis l'espace privé (Paramètres > SniRDecks). Sinon : valeurs ci-dessus. */
 function applyDeckCfg(cfg){
   if(!cfg||!Array.isArray(cfg.cards)||!Array.isArray(cfg.cats))return;
