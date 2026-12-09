@@ -204,11 +204,23 @@ function openForm(title,fields,onSave,onDel){
   const dlg=$("#dlg");if(!isP())onDel=null;
   $("#fb").innerHTML=`<h2>${esc(title)}</h2>`+fields.map(f=>f.type==="head"?`<label style="margin-top:16px;font-weight:700;color:var(--tx)">${f.l}</label>`:f.type==="select"
     ?`<label>${f.l}</label><select id="${f.k}">${f.o.map(o=>`<option value="${esc(o[0])}"${o[0]===f.v?" selected":""}>${esc(o[1])}</option>`).join("")}</select>`
-    :f.type==="textarea"?`<label>${f.l}</label><textarea id="${f.k}" rows="${f.rows||10}" style="resize:vertical;line-height:1.5">${esc(f.v||"")}</textarea>`:f.type==="check"?`<label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--tx);font-size:14px;margin-top:14px"><input id="${f.k}" type="checkbox"${f.v?" checked":""} style="width:auto;margin:0">${f.l}</label>`:f.type==="file"?`<label>${f.l}</label><input id="${f.k}" type="file" accept="image/*">`:`<label>${f.l}</label><input id="${f.k}" type="${f.t||"text"}" value="${esc(f.v||"")}">`).join("");
+    :f.type==="textarea"?`<label>${f.l}</label><textarea id="${f.k}" rows="${f.rows||10}" style="resize:vertical;line-height:1.5">${esc(f.v||"")}</textarea>`:f.type==="check"?`<label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--tx);font-size:14px;margin-top:14px"><input id="${f.k}" type="checkbox"${f.v?" checked":""} style="width:auto;margin:0">${f.l}</label>`:f.type==="file"?`<label>${f.l}</label><input id="${f.k}" type="file" accept="image/*"><div class="mut pasteh" style="font-size:12px;margin-top:4px">Tu peux aussi coller une image directement avec Ctrl+V.</div>`:`<label>${f.l}</label><input id="${f.k}" type="${f.t||"text"}" value="${esc(f.v||"")}">`).join("");
   $("#fa").innerHTML=(onDel?`<button type="button" class="dg" id="bd">Supprimer</button><span style="flex:1"></span>`:"")+`<button type="button" id="bc">Annuler</button><button type="button" class="pri" id="bs">Enregistrer</button>`;
   $("#bc").onclick=()=>dlg.close();
   $("#bs").onclick=async()=>{const d={};fields.filter(f=>f.type!=="head").forEach(f=>d[f.k]=f.type==="check"?($("#"+f.k).checked?"1":""):$("#"+f.k).value.trim());const miss=fields.find(f=>f.type!=="head"&&f.req&&!d[f.k]);if(miss){const el=$("#"+miss.k);el.style.borderColor="var(--dg)";el.focus();el.onchange=()=>{el.style.borderColor=""};return}if(!d[fields[0].k])return $(fields[0].k?"#"+fields[0].k:"").focus();try{await onSave(d);dlg.close()}catch(e){$("#sync").textContent="Enregistrement impossible."}};
   if(onDel)$("#bd").onclick=()=>{$("#bd").textContent="Confirmer ?";$("#bd").onclick=async()=>{try{await onDel();dlg.close()}catch(e){$("#sync").textContent="Suppression impossible."}}};
+  if(window.__pasteH)document.removeEventListener("paste",window.__pasteH);
+  window.__pasteH=ev=>{
+    if(!dlg.open)return;
+    const it=[...(ev.clipboardData&&ev.clipboardData.items||[])].find(x=>x.kind==="file"&&/^image\//.test(x.type));if(!it)return;
+    const file=it.getAsFile();if(!file)return;
+    const ins=[...dlg.querySelectorAll('#fb input[type=file]')];if(!ins.length)return;
+    const inp=ins.includes(document.activeElement)?document.activeElement:ins[0];
+    try{const dt=new DataTransfer();dt.items.add(new File([file],"logo-colle."+(file.type.split("/")[1]||"png").replace("jpeg","jpg"),{type:file.type}));inp.files=dt.files}catch(e){return}
+    ev.preventDefault();const h=inp.nextElementSibling;if(h&&h.classList.contains("pasteh")){h.textContent="✓ Image collée.";h.style.color="var(--ok,#3ecf7a)"}
+  };
+  document.addEventListener("paste",window.__pasteH);
+  dlg.addEventListener("close",()=>{if(window.__pasteH){document.removeEventListener("paste",window.__pasteH);window.__pasteH=null}},{once:true});
   dlg.showModal();
 }
 function formPole(p,par){
