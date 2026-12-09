@@ -827,7 +827,7 @@ function formMember(m){if(hasR(m,"Président")&&!isP())return;
   openForm(m?"Modifier le membre":"Nouveau membre",[
     {k:"pseudo",l:"Pseudo",v:m&&m.pseudo},{k:"name",l:"Prénom / nom",v:m&&m.name},
     {k:"h_pole",type:"head",l:"Accès"},...poles.map(p=>({k:"p_"+p.id,l:poleName(p.id),type:"check",v:pOf(m).includes(p.id)})),
-    {k:"role",l:"Rôle",type:"select",v:(m&&m.role)||"Joueur",o:roleOpts(m).map(r=>[r,r])},{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (dès qu’elle est enregistrée, la personne a accès au site avec son rôle)",t:"email",v:m&&m.email},{k:"code",l:"Code d’accès personnel (à lui donner pour qu’il accède au site)",v:(m&&m.code)||genCode()}],
+    {k:"role",l:"Rôle",type:"select",v:(m&&m.role)||"Joueur",o:roleOpts(m).map(r=>[r,r])},{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (dès qu’elle est enregistrée, la personne a accès au site avec son rôle)",t:"email",v:m&&m.email}],
     d=>{const o={...d},ro=[d.role||"Joueur"];const po=poles.filter(p=>d["p_"+p.id]==="1").map(p=>p.id);Object.keys(o).forEach(k=>{if(/^r_|^h_|^p_/.test(k))delete o[k]});o.poles=po;o.pole=po[0]||"";o.role=ro[0];o.roles=ro;return m?db.doc("members/"+m.id).update(o):db.collection("members").add(o)},
     m&&(()=>db.doc("members/"+m.id).delete()));
 }
