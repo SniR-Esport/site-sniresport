@@ -177,7 +177,7 @@ function renderPoles(){
   if(!poles.length)return h+`<div class="empty card">Aucun pôle pour l’instant. Ajoute le premier (ex. Valorant, Communication, Événements).</div>`;
   h+=`<div class="grid">`;
   for(const p of (fullV()?poles.filter(x=>!poles.some(y=>y.id===x.parent)):poles.filter(x=>x.id===myPole()))){
-    const ms=fullV()||p.id===myPole()?polesOf(p.id):[],kids=poles.filter(k=>k.parent===p.id&&seeP(k.id));const li=a=>a.map(m=>`<li><span>${esc(m.pseudo)}</span><span class="mut">${esc(m.role)}</span></li>`).join("")||`<li class="mut">Aucun membre</li>`;
+    const ms=fullV()||p.id===myPole()?polesOf(p.id):[],kids=poles.filter(k=>k.parent===p.id&&seeP(k.id));const li=a=>a.map(m=>`<li><span>${esc(m.pseudo)}</span><span class="mut">${esc(rolesTxt(m))}</span></li>`).join("")||`<li class="mut">Aucun membre</li>`;
     h+=`<div class="card"><div class="hd"><h2><span class="dot"></span>${esc(fullV()?p.name:poleName(p.id))}</h2><span class="tag">${ms.length}</span></div>
     <div class="mut">Responsable : ${esc(p.lead||"non défini")}</div>
     <ul>${li(ms)}</ul>${kids.map(k=>{const km=polesOf(k.id);return `<div class="hd" style="margin-top:14px"><b>${esc(k.name)}</b><span><span class="tag">${km.length}</span> <button data-a="open" data-id="${esc(k.id)}">Ouvrir</button> <button data-a="editP" data-id="${esc(k.id)}">Modifier</button></span></div><div class="mut">Responsable : ${esc(k.lead||"non défini")}</div><ul>${li(km)}</ul>`}).join("")}
@@ -187,12 +187,12 @@ function renderPoles(){
 }
 function renderMembers(){
   const s=q.toLowerCase();
-  const list=members.filter(m=>(fullV()||(myPole()&&m.pole===myPole()))&&(!flt||m.pole===flt)&&(!s||[m.pseudo,m.name,m.role,m.game,m.contact].join(" ").toLowerCase().includes(s)))
+  const list=members.filter(m=>(fullV()||(myPole()&&m.pole===myPole()))&&(!flt||m.pole===flt)&&(!s||[m.pseudo,m.name,rolesTxt(m),m.game,m.contact].join(" ").toLowerCase().includes(s)))
     .sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr"));
   let h=`<div class="bar"><input id="q" placeholder="Rechercher un membre…" value="${esc(q)}"><select id="f"><option value="">Tous les pôles</option>${poles.filter(p=>fullV()||p.id===myPole()).map(p=>`<option value="${esc(p.id)}"${flt===p.id?" selected":""}>${esc(poleName(p.id))}</option>`).join("")}</select><button class="pri" data-a="newM">+ Membre</button></div>`;
   if(!list.length)return h+`<div class="empty card">Aucun membre à afficher.</div>`;
-  h+=`<div class="card tw"><table><tr><th>Pseudo</th><th>Nom</th><th>Pôle</th><th>Rôle</th><th>Jeu</th><th>Contact</th><th></th></tr>`;
-  for(const m of list)h+=`<tr><td><b>${esc(m.pseudo)}</b>${m.email?`<br><span class="mut">${esc(m.email)}</span>`:""}${canManage()&&!m.uid&&m.code?`<br><span class="tag" title="Code d’accès personnel">🔑 ${esc(m.code)}</span>`:""}</td><td>${esc(m.name)}</td><td><span class="tag">${esc(poleName(m.pole))}</span></td><td>${esc(m.role)}</td><td>${esc(m.game)}</td><td>${esc(m.contact)}</td><td><button data-a="editM" data-id="${esc(m.id)}">Modifier</button>${lnk(m)}</td></tr>`;
+  h+=`<div class="card tw"><table><tr><th>Pseudo</th><th>Nom</th><th>Pôle</th><th>Accès</th><th>Contact</th><th></th></tr>`;
+  for(const m of list)h+=`<tr><td><b>${esc(m.pseudo)}</b>${m.email?`<br><span class="mut">${esc(m.email)}</span>`:""}${canManage()&&!m.uid&&m.code?`<br><span class="tag" title="Code d’accès personnel">🔑 ${esc(m.code)}</span>`:""}</td><td>${esc(m.name)}</td><td><span class="tag">${esc(poleName(m.pole))}</span></td><td>${esc(rolesTxt(m))}</td><td>${esc(m.contact)}</td><td><button data-a="editM" data-id="${esc(m.id)}">Modifier</button>${lnk(m)}</td></tr>`;
   h+=`</table></div>`;
   const hid=[...polesOf(cur)].filter(m=>avHid().includes(m.id));
   if(avOrg&&canCal()&&hid.length)h+=`<p class="mut" style="margin-top:12px">Retirés du tableau : ${hid.map(m=>`<button data-a="avBack" data-id="${esc(m.id)}" style="margin:0 6px 6px 0">+ ${esc(m.pseudo)}</button>`).join("")}</p>`;
@@ -200,12 +200,12 @@ function renderMembers(){
 }
 function openForm(title,fields,onSave,onDel){
   const dlg=$("#dlg");if(!isP())onDel=null;
-  $("#fb").innerHTML=`<h2>${esc(title)}</h2>`+fields.map(f=>f.type==="select"
+  $("#fb").innerHTML=`<h2>${esc(title)}</h2>`+fields.map(f=>f.type==="head"?`<label style="margin-top:16px;font-weight:700;color:var(--tx)">${f.l}</label>`:f.type==="select"
     ?`<label>${f.l}</label><select id="${f.k}">${f.o.map(o=>`<option value="${esc(o[0])}"${o[0]===f.v?" selected":""}>${esc(o[1])}</option>`).join("")}</select>`
     :f.type==="textarea"?`<label>${f.l}</label><textarea id="${f.k}" rows="${f.rows||10}" style="resize:vertical;line-height:1.5">${esc(f.v||"")}</textarea>`:f.type==="check"?`<label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--tx);font-size:14px;margin-top:14px"><input id="${f.k}" type="checkbox"${f.v?" checked":""} style="width:auto;margin:0">${f.l}</label>`:f.type==="file"?`<label>${f.l}</label><input id="${f.k}" type="file" accept="image/*">`:`<label>${f.l}</label><input id="${f.k}" type="${f.t||"text"}" value="${esc(f.v||"")}">`).join("");
   $("#fa").innerHTML=(onDel?`<button type="button" class="dg" id="bd">Supprimer</button><span style="flex:1"></span>`:"")+`<button type="button" id="bc">Annuler</button><button type="button" class="pri" id="bs">Enregistrer</button>`;
   $("#bc").onclick=()=>dlg.close();
-  $("#bs").onclick=async()=>{const d={};fields.forEach(f=>d[f.k]=f.type==="check"?($("#"+f.k).checked?"1":""):$("#"+f.k).value.trim());const miss=fields.find(f=>f.req&&!d[f.k]);if(miss){const el=$("#"+miss.k);el.style.borderColor="var(--dg)";el.focus();el.onchange=()=>{el.style.borderColor=""};return}if(!d[fields[0].k])return $(fields[0].k?"#"+fields[0].k:"").focus();try{await onSave(d);dlg.close()}catch(e){$("#sync").textContent="Enregistrement impossible."}};
+  $("#bs").onclick=async()=>{const d={};fields.filter(f=>f.type!=="head").forEach(f=>d[f.k]=f.type==="check"?($("#"+f.k).checked?"1":""):$("#"+f.k).value.trim());const miss=fields.find(f=>f.type!=="head"&&f.req&&!d[f.k]);if(miss){const el=$("#"+miss.k);el.style.borderColor="var(--dg)";el.focus();el.onchange=()=>{el.style.borderColor=""};return}if(!d[fields[0].k])return $(fields[0].k?"#"+fields[0].k:"").focus();try{await onSave(d);dlg.close()}catch(e){$("#sync").textContent="Enregistrement impossible."}};
   if(onDel)$("#bd").onclick=()=>{$("#bd").textContent="Confirmer ?";$("#bd").onclick=async()=>{try{await onDel();dlg.close()}catch(e){$("#sync").textContent="Suppression impossible."}}};
   dlg.showModal();
 }
@@ -425,12 +425,12 @@ function renderSettings(){
   else body=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--bd)">${seg("ptab",[["poles","Pôles"],["valo","Valorant"],["mem","Membres"]],ptab)}</div>`+(ptab==="poles"?P:ptab==="valo"?V:`<h2 style="font-size:15px;margin:4px 0 8px">Membres</h2>`+renderMembers());
   return `<div class="bar"><button data-a="back">← Retour</button></div><h2 style="margin-bottom:6px">Paramètres</h2>`+top+`<div style="border-top:1px solid var(--bd);padding-top:16px">`+body+`</div>`;
 }
-function formMember(m){if(m&&m.role==="Président"&&!isP())return;
+function formMember(m){if(hasR(m,"Président")&&!isP())return;
   openForm(m?"Modifier le membre":"Nouveau membre",[
     {k:"pseudo",l:"Pseudo",v:m&&m.pseudo},{k:"name",l:"Prénom / nom",v:m&&m.name},
     {k:"pole",l:"Pôle",type:"select",v:m&&m.pole,o:[["","Sans pôle"],...poles.map(p=>[p.id,poleName(p.id)])]},
-    {k:"role",l:"Rôle",type:"select",v:m&&m.role||"Joueur",o:roleOpts(m)},{k:"game",l:"Jeu principal",v:m&&m.game},{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (à saisir avec le code pour accéder au site)",t:"email",v:m&&m.email},{k:"code",l:"Code d’accès personnel (à lui donner pour qu’il accède au site)",v:(m&&m.code)||genCode()}],
-    d=>m?db.doc("members/"+m.id).update(d):db.collection("members").add(d),
+    {k:"h_acc",type:"head",l:"Accès"},...roleOpts(m).map(r=>({k:"r_"+r,l:r,type:"check",v:m?hasR(m,r):r==="Joueur"})),{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (à saisir avec le code pour accéder au site)",t:"email",v:m&&m.email},{k:"code",l:"Code d’accès personnel (à lui donner pour qu’il accède au site)",v:(m&&m.code)||genCode()}],
+    d=>{const o={...d},ro=roleOpts(m).filter(r=>d["r_"+r]==="1");Object.keys(o).forEach(k=>{if(/^r_|^h_/.test(k))delete o[k]});if(!ro.length)ro.push("Joueur");o.roles=ro;o.role=ROLES.find(r=>ro.includes(r))||ro[0];return m?db.doc("members/"+m.id).update(o):db.collection("members").add(o)},
     m&&(()=>db.doc("members/"+m.id).delete()));
 }
 const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
@@ -507,7 +507,7 @@ const FLAGS=(()=>{
 })();
 const flagImg=c=>FLAGS[c]?`<svg viewBox="0 0 30 20" width="24" height="16" role="img" aria-label="${esc(FLAGS[c][0])}" style="flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(128,128,128,.4)">${FLAGS[c][1]}</svg>`:"";
 const trkDoc=()=>teams.find(x=>x.id==="trk_"+cur)||{};
-const trkRows=()=>{const d=trkDoc(),base=polesOf(cur).filter(m=>m.role==="Joueur").map(m=>m.pseudo);return [0,1,2].map(i=>{const p=(d.players||[])[i]||{};return {name:p.name||base[i]||"",mmr:p.mmr??"",tracker:p.tracker||"",startgg:p.startgg||"",country:p.country||"",real:p.real||""}})};
+const trkRows=()=>{const d=trkDoc(),base=polesOf(cur).filter(m=>hasR(m,"Joueur")).map(m=>m.pseudo);return [0,1,2].map(i=>{const p=(d.players||[])[i]||{};return {name:p.name||base[i]||"",mmr:p.mmr??"",tracker:p.tracker||"",startgg:p.startgg||"",country:p.country||"",real:p.real||""}})};
 function renderLinks(){
   const dash=`<span class="mut">—</span>`;
   const rows=trkRows().map(p=>{const m=parseInt(p.mmr,10),ok=Number.isFinite(m)&&m>=0,i=ok?TIERS.reduce((n,v,k)=>m>=v[0]?k:n,0):0,t=TIERS[i];
@@ -799,7 +799,7 @@ function renderAvail(){
   h+=`<div class="card tw"><table style="min-width:${150+days.length*150}px"><tr><th style="vertical-align:middle;white-space:nowrap"><b style="font-size:17px">Semaine ${iw.w}</b><small style="display:block">${iw.y}</small></th>${days.map(d=>`<th ${TH}>${esc(cap(d.toLocaleDateString("fr-FR",{weekday:"long"})))}<br><span class="mut" style="font-weight:400">${shortD(d)}</span></th>`).join("")}</tr>`;
   pl.forEach((m,k)=>{
     const mv=canCal()&&avOrg?`<span style="display:inline-flex;flex-direction:column;gap:2px;margin-left:10px;vertical-align:middle"><button type="button" data-a="avUp" data-id="${esc(m.id)}" aria-label="Monter"${k===0?" disabled":""} style="padding:0 7px;line-height:1.2;font-size:11px">▲</button><button type="button" data-a="avDn" data-id="${esc(m.id)}" aria-label="Descendre"${k===pl.length-1?" disabled":""} style="padding:0 7px;line-height:1.2;font-size:11px">▼</button></span><button type="button" class="dg" data-a="avRm" data-id="${esc(m.id)}" style="margin-left:8px;padding:2px 8px;font-size:12px;vertical-align:middle">${avDelId===m.id?"Confirmer ?":"Retirer"}</button>`:"";
-    h+=`<tr><th ${TH}><span style="display:inline-block;vertical-align:middle">${esc(m.pseudo)}${meM()&&meM().id===m.id?" · toi":""}<br><span class="mut" style="font-weight:400">${esc(m.role||"")}</span></span>${mv}</th>`;
+    h+=`<tr><th ${TH}><span style="display:inline-block;vertical-align:middle">${esc(m.pseudo)}${meM()&&meM().id===m.id?" · toi":""}<br><span class="mut" style="font-weight:400">${esc(rolesTxt(m))}</span></span>${mv}</th>`;
     for(let i=0;i<7;i++){const r=rngs(hoursOf(m.id,i)),ed=canAv(m.id);h+=`<td>${ed?`<button class="avc" data-a="avCell" data-id="${esc(m.id)}|${i}" style="width:100%;text-align:left;padding:6px 8px;line-height:1.35${meM()&&meM().id===m.id?";border-color:var(--ac)":""}">`:`<div style="padding:6px 8px;line-height:1.35">`}${HRS.every(x=>hoursOf(m.id,i).includes(x))?"Tout le temps disponible":r.length?r.map(esc).join("<br>"):isF(m.id,i)?"Pas disponible":`<span class="mut">À remplir</span>`}${ed?`</button>`:`</div>`}</td>`}
     h+=`</tr>`;
   });
@@ -836,7 +836,8 @@ async function toggleHour(x){
 }
 const ROLES=["Président","Vice-Président","Directeur","Manager","Coach","Joueur"];
 const meM=()=>members.find(x=>x.uid&&x.uid===myId);
-const rl=()=>adm?"Président":((meM()||{}).role||"");
+const rolesOf=m=>m?(Array.isArray(m.roles)&&m.roles.length?m.roles:(m.role?[m.role]:[])):[],hasR=(m,r)=>rolesOf(m).includes(r),rolesTxt=m=>rolesOf(m).join(", ");
+const rl=()=>adm?"Président":(ROLES.find(r=>hasR(meM(),r))||(meM()||{}).role||"");
 
 let valm=[],vmDel="",vmOpen=new Set(),vmOpp=new Set();
 const isVal=id=>{const p=poles.find(x=>x.id===id),r=poles.find(x=>x.id===(p&&p.parent))||p;return !!r&&/valorant/i.test(r.name||"")};
@@ -979,15 +980,15 @@ function formVal(m,dup){
 }
 const isP=()=>rl()==="Président",isVP=()=>rl()==="Vice-Président";
 const canManage=()=>isP()||isVP(),canCal=()=>canManage()||["Directeur","Manager","Coach"].includes(rl());
-const roleOpts=m=>{const r=ROLES.filter(x=>x!=="Président"||isP()||(m&&m.role==="Président"));if(m&&m.role&&!r.includes(m.role))r.push(m.role);return r.map(x=>[x,x])};
-const lnk=m=>m.uid?((m.uid===myId?` <span class="tag">Toi</span>`:"")+(isP()?` <button data-a="unlink" data-id="${esc(m.id)}">Délier</button>`:"")):(!meM()&&!adm&&myId&&m.role!=="Président"?` <button data-a="claim" data-id="${esc(m.id)}">C’est moi</button>`:"");
+const roleOpts=m=>{const r=ROLES.filter(x=>x!=="Président"||isP()||hasR(m,"Président"));rolesOf(m).forEach(x=>{if(!r.includes(x))r.push(x)});return r};
+const lnk=m=>m.uid?((m.uid===myId?` <span class="tag">Toi</span>`:"")+(isP()?` <button class="dg" data-a="unlink" data-id="${esc(m.id)}">Délier</button>`:"")):(!meM()&&!adm&&myId&&!hasR(m,"Président")?` <button data-a="claim" data-id="${esc(m.id)}">C’est moi</button>`:"");
 const TYPES=["Scrim","Séance de coaching","Tournoi","Match tournoi","Réunion","Day off"];
 const typeOpts=e=>{const r=[...TYPES];if(e&&e.title&&!r.includes(e.title))r.push(e.title);return r.map(x=>[x,x])};
 const span=e=>{if(e.title==="Day off")return[];const s=parseInt(e.time);if(isNaN(s))return[];let t=e.end?parseInt(e.end)+(+String(e.end).slice(3,5)>0?1:0):s+1;if(!(t>s))t=s+1;return Array.from({length:t-s},(_,i)=>s+i)};
 const canPlan=()=>["Président","Vice-Président","Directeur","Manager"].includes(rl());
 const wkBar=m0=>`<div class="bar"><button data-a="wkPrev">‹</button><select id="wsel">${weeksIn(isoWeek(m0).y).map(m=>{const i=isoWeek(m);return `<option value="${ymd(m)}"${ymd(m)===wk?" selected":""}>Semaine ${i.w} · ${shortD(m)} – ${shortD(addD(m,6))}</option>`}).join("")}</select><button data-a="wkNext">›</button><button data-a="wkNow">Aujourd’hui</button></div>`;
 function renderPlan(){
-  const pl=polesOf(cur).filter(m=>m.role==="Joueur"),m0=new Date(wk+"T12:00");
+  const pl=polesOf(cur).filter(m=>hasR(m,"Joueur")),m0=new Date(wk+"T12:00");
   let h=wkBar(m0);
   if(!canPlan())return h+planGrid(pl,events.filter(e=>e.pole===cur),m0,true,false);
   const evs=events.filter(e=>e.pole===cur);h+=planGrid(pl,evs,m0,false,false);if(0)
