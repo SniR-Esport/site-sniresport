@@ -296,7 +296,7 @@ let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""};
 const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",status:"fin",logo:"img/snir-tournament.png",about:"",rules:"",teams:[]}];
 let rsTn=TN_DEFAULT,tnOpen="";
 
-async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
+async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT;if(v&&Array.isArray(v.tournois))setTimeout(rsAutoSync,0)}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
 const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,tournois:rsTn});
 async function rsUp(file){
   const A=await claude.use("assets");if(!A)throw new Error("assets");
@@ -432,7 +432,14 @@ function tnStand(L,i,g,cx){cx=cx||tnCtx(L);var ms=(L.matches||[]).filter(functio
 function tnGroupIds(L,i){var o={};(L.matches||[]).forEach(function(m){if(m.ph===i&&m.g!=null)o[m.g]=1});return Object.keys(o).map(Number).sort(function(a,b){return a-b})}
 function tnEnsure(L,i){var k=L.phases[i],isG=k==="gr"||k==="rr",old={},ch=false;(L.matches||[]).forEach(function(m){if(m.ph===i)old[m.id]=m});if(!isG&&!Object.keys(old).length)return false;var nw=tnGenPhase(L,i);
   var out=nw.map(function(m){var o=old[m.id];if(o&&o.a0===m.a0&&o.b0===m.b0&&o.n===m.n&&o.lb===m.lb)return o;ch=true;if(o){m.dt=o.dt;m.bo=o.bo}return m});
-  if(Object.keys(old).length!==out.length)ch=true;if(ch)L.matches=(L.matches||[]).filter(function(m){return m.ph!==i}).concat(out);return ch}
+  if(Object.keys(old).length!==out.length)ch=true;if(ch&&!isG)tnCarry(L,i,Object.keys(old).map(function(x){return old[x]}),out);if(ch)L.matches=(L.matches||[]).filter(function(m){return m.ph!==i}).concat(out);return ch}
+function tnCarry(L,i,oldL,out){var oth=(L.matches||[]).filter(function(m){return m.ph!==i}),oc=tnCtx({teams:L.teams,phases:L.phases,matches:oth.concat(oldL)}),res={},has=function(m){return(m.sa!==""&&m.sa!=null)||(m.sb!==""&&m.sb!=null)||m.ff||(m.gm||[]).some(function(g){return g.a!==""&&g.a!=null})};
+  oldL.forEach(function(m){if(!has(m))return;var A=oc.slot(m.a),B=oc.slot(m.b);if(!A||!B||A==="bye"||B==="bye")return;res[A.id+"|"+B.id]={m:m,sw:false};res[B.id+"|"+A.id]={m:m,sw:true}});
+  if(!Object.keys(res).length)return;var ch=true,n=0;
+  while(ch&&n++<40){ch=false;var nc=tnCtx({teams:L.teams,phases:L.phases,matches:oth.concat(out)});out.forEach(function(m){if(m._c)return;var A=nc.slot(m.a),B=nc.slot(m.b);if(!A||!B||A==="bye"||B==="bye")return;var r=res[A.id+"|"+B.id];if(!r)return;var o=r.m;m._c=1;ch=true;
+    m.sa=r.sw?o.sb:o.sa;m.sb=r.sw?o.sa:o.sb;m.gm=(o.gm||[]).map(function(g){return r.sw?{a:g.b,b:g.a}:{a:g.a,b:g.b}});if(o.ff)m.ff=r.sw?(o.ff==="a"?"b":o.ff==="b"?"a":o.ff):o.ff;if(o.dt)m.dt=o.dt;if(o.bo)m.bo=o.bo;if(o.rk)m.rk=o.rk})}
+  out.forEach(function(m){delete m._c})}
+var rsSynced=false;async function rsAutoSync(){if(rsSynced||!(adm||canManage()))return;rsSynced=true;var ch=false;try{(rsTn||[]).forEach(function(T){(T.phases||[]).forEach(function(_,k){if(tnEnsure(T,k))ch=true})})}catch(e){}if(ch){try{await rsWrite(rsi,rsUs,rsGl,rsGc)}catch(e){}}}
 function tnNorm(md,B,pc){md.gm=md.gm||[];if(!(B>0)||pc.fmt==="none"){md.gm=md.gm.filter(function(g){return g.a!==""||g.b!==""});return}
   var need=Math.ceil(B/2),auto=pc.auto!==false,full=function(g){return g.a!==""&&g.b!==""&&g.a!=null&&g.b!=null},done=md.gm.filter(full),wa=0,wb=0;done.forEach(function(g){if(g.a>g.b)wa++;else if(g.b>g.a)wb++});
   var mw=Math.max(wa,wb),target=auto?(mw>=need?done.length:Math.min(B,done.length+need-mw)):B;
@@ -1556,6 +1563,7 @@ $("#tP").onclick=()=>{view="P";render()};$("#tM").onclick=()=>{view="M";render()
   try{
     db=window.claude&&await claude.use("db");
     try{const u=window.claude&&await claude.use("user");if(u){myId=await u.id();adm=!!(await u.isOwner())}}catch(e){}
+    if(adm&&db)rsLoad();
     if(!db){$("#sync").textContent="Connecte-toi pour accéder aux données.";return}
     const sub=(c,set)=>db.collection(c).onSnapshot(s=>{done=true;clearTimeout(timer);set(s.docs.map(d=>({id:d.id,...d.data()})));$("#sync").textContent="Synchronisé";render()},()=>{$("#sync").textContent="Accès refusé aux données.";if(c==="members"){noAcc=true;render()}});
     try{db.doc("sniredecks/config").onSnapshot(d=>{dkc=d&&d.data?d.data():null},()=>{})}catch(e){}
