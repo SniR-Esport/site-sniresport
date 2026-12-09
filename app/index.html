@@ -287,7 +287,7 @@ async function tmForm(tid,mid){
   const M=mid?(T.teams||[]).find(x=>x.id===mid):null,P=(M&&M.players)||[];
   const SL=[["j1","Joueur 1",0,true],["j2","Joueur 2",1,true],["j3","Joueur 3",2,true],["s1","Sub 1 (facultatif)",3,false],["s2","Sub 2 (facultatif)",4,false]];
   const fl=[["","—"],...Object.entries(FLAGS).map(([k,v])=>[k,v[0]]).sort((x,y)=>x[1].localeCompare(y[1],"fr"))];
-  const F=[{k:"tm_nm",l:"Nom de l’équipe",v:M&&M.name},{k:"tm_lg",l:"Logo de l’équipe (image)",type:"file"},{k:"tm_tg",l:"TAG de l’équipe (2 à 4 lettres)",v:M&&M.tag},{k:"tm_sd",l:"Seed (numéro, facultatif)",t:"number",v:M&&M.seed},{k:"tm_rk",l:"Rang final dans le tournoi (numéro, facultatif)",t:"number",v:M&&M.rank}];
+  const F=[{k:"tm_nm",l:"Nom de l’équipe",v:M&&M.name},{k:"tm_lg",l:"Logo de l’équipe (image)",type:"file"},{k:"tm_tg",l:"TAG de l’équipe (2 à 4 lettres)",v:M&&M.tag},{k:"tm_sd",l:"Seed (numéro, facultatif)",t:"number",v:M&&M.seed}];
   SL.forEach(s=>{const p=P[s[2]]||{};F.push({k:"h_"+s[0],type:"head",l:s[1]},{k:"tm_"+s[0]+"n",l:"Pseudo",v:p.pseudo},{k:"tm_"+s[0]+"t",l:"Tracker (lien https)",v:p.tracker},{k:"tm_"+s[0]+"f",l:"Drapeau",type:"select",v:p.flag||"",o:fl})});
   F.push({k:"h_co",type:"head",l:"Staff (facultatif)"},{k:"tm_co",l:"Coach",v:M&&M.coach},{k:"tm_ma",l:"Manager",v:M&&M.manager});
   openForm(M?"Modifier l’équipe":"Nouvelle équipe",F,async d=>{
@@ -295,7 +295,7 @@ async function tmForm(tid,mid){
     const tag=String(d.tm_tg||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4);
     if(tag&&tag.length<2)throw new Error("tag");
     const players=SL.map(s=>({pseudo:d["tm_"+s[0]+"n"],tracker:d["tm_"+s[0]+"t"],flag:d["tm_"+s[0]+"f"]})).filter(p=>p.pseudo);
-    const o={id:M?M.id:"e"+Date.now().toString(36),name:d.tm_nm,logo,tag,seed:Math.max(0,parseInt(d.tm_sd,10)||0)||"",rank:Math.max(0,parseInt(d.tm_rk,10)||0)||"",players,coach:d.tm_co,manager:d.tm_ma};
+    const o={id:M?M.id:"e"+Date.now().toString(36),name:d.tm_nm,logo,tag,seed:Math.max(0,parseInt(d.tm_sd,10)||0)||"",players,coach:d.tm_co,manager:d.tm_ma};
     T.teams=M?(T.teams||[]).map(x=>x.id===M.id?o:x):[...(T.teams||[]),o];
     await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=tid;render();
   },M&&(async()=>{T.teams=(T.teams||[]).filter(x=>x.id!==M.id);await rsWrite(rsi,rsUs,rsGl,rsGc);render()}));
