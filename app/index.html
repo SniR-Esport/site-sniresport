@@ -385,15 +385,15 @@ function tnSmart(t,pi,k,c,pre,add0,out,E){var dbl=k==="de",pf=dbl?"Winners · ":
   var R=rounds.length,wn=function(x){return x===R?"Finale":x===R-1?"Demi-finales":x===R-2?"Quarts de finale":"Tour "+x};
   rounds.forEach(function(pairs,ix){pairs.forEach(function(p,q){add("w"+(ix+1)+"-"+q,{u:"w",r:ix+1,lb:pf+wn(ix+1),a:p[0],b:p[1]})})});
   if(!dbl||!R)return out;
-  var lr=0,S=[],P=[],addL=function(pairs){lr++;pairs.forEach(function(p,q){add("l"+lr+"-"+q,{u:"l",r:lr,lb:"Losers · Tour "+lr,a:p[0],b:p[1]})});S=pairs.map(function(_,q){return"w:"+pre+"l"+lr+"-"+q})};
+  var lr=0,S=[],P=[],late=R>=2?(E.l1||[]):[],addL=function(pairs){lr++;pairs.forEach(function(p,q){add("l"+lr+"-"+q,{u:"l",r:lr,lb:"Losers · Tour "+lr,a:p[0],b:p[1]})});S=pairs.map(function(_,q){return"w:"+pre+"l"+lr+"-"+q})};
   for(i=1;i<=R;i++){var Lw=rounds[i-1].map(function(_,q){return"l:"+pre+"w"+i+"-"+q});
     while(S.length>Lw.length+P.length&&S.length>1)addL(adj(S));
-    var ent=E["l"+(lr+1)]||[],A=P.concat(S,ent),np=P.length,n=Math.min(A.length,Lw.length),pr=[],q2,keep=[],extra=[];
+    var ent=(lr===0&&R>=2)?[]:(E["l"+(lr+1)]||[]),A=P.concat(S,ent),np=P.length,n=Math.min(A.length,Lw.length),pr=[],q2,keep=[],extra=[];
     for(q2=0;q2<n;q2++)pr.push([A[q2],Lw[Lw.length-1-q2]]);
     A.slice(n).forEach(function(x,ix){(n+ix<np?keep:extra).push(x)});
     var lw2=Lw.slice(0,Lw.length-n);pr=pr.concat(adj(extra));
     P=keep.concat(lw2);
-    if(pr.length)addL(pr);else S=[]}
+    if(pr.length){addL(pr);if(late.length){addL(pairUp(S,late));late=[]}}else S=[]}
   S=S.concat(P);
   while(S.length>1)addL(adj(S));
   var gf=c.gf||"double",lbf=S[0]||("l:"+pre+"w"+R+"-0"),wf="w:"+pre+"w"+R+"-0";
