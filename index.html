@@ -150,6 +150,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .profb{max-width:none}.pcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;display:flex;gap:16px;align-items:center}.pav{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--bg2);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--ac)}
 .pn{font-size:22px;font-weight:800}.pm{color:var(--mu);font-size:14px;margin-top:4px}.psec{margin-top:16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}.psec b{display:block;margin-bottom:6px}
 .tns{margin-bottom:34px}.tnh{font-size:20px;margin:0 0 14px}.tng{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.tn{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;aspect-ratio:1/1;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;transition:transform .15s,border-color .15s}.tn:hover{transform:translateY(-3px);border-color:var(--ac)}.tn img{width:55%;max-width:170px;aspect-ratio:1/1;object-fit:contain;flex:none}.tn h3{margin:0;font-size:18px;line-height:1.2}.tn .tf{color:var(--mu);font-size:14px}.tn .tb{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--mu)}.tn .tb.cours{color:var(--d);border-color:#e6b84a66;background:#e6b84a14}.tn .tb.fin{color:var(--w);border-color:#3ecf7a66;background:#3ecf7a14}@media(max-width:700px){.tng{grid-template-columns:repeat(2,1fr);gap:12px}.tn{padding:12px}.tn h3{font-size:15px}}
+.tn{text-decoration:none;color:var(--tx);cursor:pointer}.tnb{display:inline-block;color:var(--ac);margin-bottom:16px;font-size:14px}.tnt{display:flex;gap:22px;align-items:center;margin-bottom:18px}.tnt img{width:110px;height:110px;object-fit:contain;flex:none}.tnt h2{margin:0 0 6px;font-size:26px}.tnd{color:var(--tx);font-size:15px;margin-bottom:4px}.tnst{color:var(--mu);font-size:13px}.tntabs{display:flex;gap:6px;border-bottom:1px solid var(--bd);margin-bottom:20px;overflow-x:auto}.tntabs a{padding:12px 16px;color:var(--mu);font-weight:600;font-size:15px;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}.tntabs a.on{color:var(--ac);border-color:var(--ac)}.tnbox{max-width:760px}.tnrow{display:flex;gap:14px;padding:12px 16px;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px}.tnk{color:var(--mu);min-width:90px}.tnp{line-height:1.6;color:var(--tx);white-space:pre-wrap}@media(max-width:560px){.tnt{flex-direction:column;text-align:center}}
 .pdis{display:inline-flex;align-items:center;gap:10px;background:#3a3d4a!important;color:#e6e8ee!important;border:1px solid var(--bd)!important}.pdis:hover{background:#4a4e5e!important}.ptabs{display:flex;gap:6px;margin-bottom:12px}.ptb{flex:1;padding:10px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--mu);font:inherit;font-weight:700;cursor:pointer}.ptb.on{background:var(--card);color:var(--tx);border-color:var(--ac)}
 .pf{display:block;margin-top:10px}.pf span{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}.pf input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font:inherit}
 .pmsg{margin:10px 0 0;font-size:14px;min-height:0}.pmsg.ok{color:#5fd38d}.pmsg.ko{color:#ff7a88}.psec .btn{margin-top:12px}.plink{background:none;border:0;color:var(--ac);font:inherit;cursor:pointer;padding:8px 0;display:block}.por{text-align:center;color:var(--mu);margin:14px 0;font-size:13px}
@@ -232,8 +233,9 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 </div>
 <div class="page" id="p-tournament">
   <section><div class="wrap">
-    <h2>SNIR TOURNAMENT</h2><p class="sub">Les tournois organisés par SniR Esport.</p>
+    <div id="tn-head"><h2>SNIR TOURNAMENT</h2><p class="sub">Les tournois organisés par SniR Esport.</p></div>
     <div id="tn-list"></div>
+    <div id="tn-det" hidden></div>
   </div></section>
 </div>
 <div class="page" id="p-sniredecks">
@@ -860,16 +862,37 @@ function renderPalmares(){
 }
 renderPalmares();
 /* ---------- SNIR TOURNAMENT ---------- */
-var TOURNOIS=[{name:"SNIR TOURNAMENT #8 All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",logo:"img/snir-tournament.png",status:"fin"}];
+var TOURNOIS=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",logo:"img/snir-tournament.png",status:"fin"}];
 (function(){var box=$("tn-list");if(!box)return;box.textContent="";
   [["cours","En cours","Aucun tournoi en cours pour le moment."],["fin","Terminés","Aucun tournoi terminé."]].forEach(function(g){
     var sec=el("div","tns");sec.appendChild(el("h3","tnh",g[1]));
     var list=TOURNOIS.filter(function(t){return (t.status||"fin")===g[0]}),grid=el("div","tng");
     if(!list.length){sec.appendChild(el("div","empty",g[2]))}
     else{list.forEach(function(t){
-      var c=el("div","tn"),im=document.createElement("img");im.src=t.logo;im.alt="";im.loading="lazy";c.appendChild(im);
-      var b=el("div");b.appendChild(el("h3",null,t.name));if(t.format)b.appendChild(el("div","tf",t.format));if(t.date)b.appendChild(el("div","tf",t.date));b.appendChild(el("span","tb "+g[0],g[0]==="fin"?"Terminé":"En cours"));c.appendChild(b);grid.appendChild(c)});sec.appendChild(grid)}
+      var c=el("a","tn"),im=document.createElement("img");c.href="#tournament/"+t.id;im.src=t.logo;im.alt="";im.loading="lazy";c.appendChild(im);
+      var b=el("div");b.appendChild(el("h3",null,t.name));if(t.date)b.appendChild(el("div","tf",t.date));b.appendChild(el("span","tb "+g[0],g[0]==="fin"?"Terminé":"En cours"));c.appendChild(b);grid.appendChild(c)});sec.appendChild(grid)}
     box.appendChild(sec)})})();
+var TN_TABS=[["apercu","Vue d'ensemble"],["phases","Phases"],["matchs","Matchs"],["participants","Participants"],["regles","Règles"]];
+function tnView(){
+  var h=(location.hash||"").slice(1).split("/");if(h[0]!=="tournament")return;
+  var list=$("tn-list"),det=$("tn-det"),hd=$("tn-head");if(!list||!det)return;
+  var t=TOURNOIS.filter(function(x){return x.id===h[1]})[0];
+  if(!t){list.hidden=false;hd.hidden=false;det.hidden=true;return}
+  list.hidden=true;hd.hidden=true;det.hidden=false;det.textContent="";
+  var tab=TN_TABS.some(function(x){return x[0]===h[2]})?h[2]:"apercu";
+  var back=el("a","tnb","← Tous les tournois");back.href="#tournament";det.appendChild(back);
+  var top=el("div","tnt"),im=document.createElement("img");im.src=t.logo;im.alt="";top.appendChild(im);
+  var tx=el("div");tx.appendChild(el("h2",null,t.name));if(t.date)tx.appendChild(el("div","tnd",t.date));tx.appendChild(el("div","tnst",(t.status||"fin")==="fin"?"Passé":"En cours"));top.appendChild(tx);det.appendChild(top);
+  var tabs=el("div","tntabs");TN_TABS.forEach(function(x){var a=el("a",x[0]===tab?"on":"",x[1]);a.href="#tournament/"+t.id+(x[0]==="apercu"?"":"/"+x[0]);tabs.appendChild(a)});det.appendChild(tabs);
+  var box=el("div","tnbox");det.appendChild(box);
+  function rows(arr){arr.forEach(function(r){var d=el("div","tnrow");d.appendChild(el("span","tnk",r[0]));d.appendChild(el("span",null,r[1]));box.appendChild(d)})}
+  var empty=function(){box.appendChild(el("div","empty","Pas encore d'informations."))};
+  if(tab==="apercu"){var inf=[["Format",t.format],["Dates",t.date],["Statut",(t.status||"fin")==="fin"?"Terminé":"En cours"]].filter(function(r){return r[1]});rows(inf);if(t.about){var p=el("p","tnp",t.about);box.appendChild(p)}}
+  else if(tab==="participants"){if(t.participants&&t.participants.length){t.participants.forEach(function(n){box.appendChild(el("div","tnrow",n))})}else empty()}
+  else if(tab==="regles"){if(t.rules){box.appendChild(el("p","tnp",t.rules))}else empty()}
+  else empty();
+}
+tnView();window.addEventListener("hashchange",tnView);
 /* ---------- Profil (connexion Discord, partagée avec l'espace membres) ---------- */
 var SB_SDK="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",SB_KEY="sb-tzcvpazhrudjwesurmfk-auth-token",_sbP=null,ME={state:"load",user:null,member:null,pole:null,access:false,view:"main",tab:"in",recov:false};
 function sbLoad(){if(_sbP)return _sbP;_sbP=new Promise(function(ok,ko){var sc=document.createElement("script");sc.src=SB_SDK;sc.onload=function(){try{var cl=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,detectSessionInUrl:true,autoRefreshToken:true}});cl.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"){setTimeout(function(){ME.recov=true;ME.view="edit";if((location.hash||"").indexOf("#profil")!==0)location.hash="#profil";meLoad()},0)}else if(ev==="SIGNED_IN"&&ME.state!=="in"){setTimeout(meLoad,0)}});ok(cl)}catch(e){ko(e)}};sc.onerror=function(){ko(new Error("sdk"))};document.head.appendChild(sc)});return _sbP}
