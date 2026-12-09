@@ -237,7 +237,7 @@ function formPole(p,par){
 let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""};
 const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",status:"fin",logo:"img/snir-tournament.png",about:"",rules:"",teams:[]}];
 let rsTn=TN_DEFAULT,tnOpen="";
-const TM_FLAGS=[["fr","France"],["be","Belgique"],["ch","Suisse"],["lu","Luxembourg"],["ca","Canada"],["ma","Maroc"],["dz","Algérie"],["tn","Tunisie"],["sn","Sénégal"],["ci","Côte d’Ivoire"],["es","Espagne"],["pt","Portugal"],["it","Italie"],["de","Allemagne"],["gb","Royaume-Uni"],["ie","Irlande"],["nl","Pays-Bas"],["pl","Pologne"],["se","Suède"],["tr","Turquie"],["br","Brésil"],["us","États-Unis"],["re","La Réunion"],["gp","Guadeloupe"],["mq","Martinique"]];
+
 async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
 const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,tournois:rsTn});
 async function rsUp(file){
@@ -274,7 +274,7 @@ async function tmForm(tid,mid){
   const T=rsTn.find(x=>x.id===tid);if(!T)return;
   const M=mid?(T.teams||[]).find(x=>x.id===mid):null,P=(M&&M.players)||[];
   const SL=[["j1","Joueur 1",0,true],["j2","Joueur 2",1,true],["j3","Joueur 3",2,true],["s1","Sub 1 (facultatif)",3,false],["s2","Sub 2 (facultatif)",4,false]];
-  const fl=[["","—"],...TM_FLAGS.map(f=>[f[0],f[1]])];
+  const fl=[["","—"],...Object.entries(FLAGS).map(([k,v])=>[k,v[0]]).sort((x,y)=>x[1].localeCompare(y[1],"fr"))];
   const F=[{k:"tm_nm",l:"Nom de l’équipe",v:M&&M.name},{k:"tm_lg",l:"Logo de l’équipe (image)",type:"file"},{k:"tm_tg",l:"TAG de l’équipe (2 à 4 lettres)",v:M&&M.tag}];
   SL.forEach(s=>{const p=P[s[2]]||{};F.push({k:"h_"+s[0],type:"head",l:s[1]},{k:"tm_"+s[0]+"n",l:"Pseudo",v:p.pseudo},{k:"tm_"+s[0]+"t",l:"Tracker (lien https)",v:p.tracker},{k:"tm_"+s[0]+"f",l:"Drapeau",type:"select",v:p.flag||"",o:fl})});
   F.push({k:"h_co",type:"head",l:"Staff (facultatif)"},{k:"tm_co",l:"Coach",v:M&&M.coach},{k:"tm_ma",l:"Manager",v:M&&M.manager});
