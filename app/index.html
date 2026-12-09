@@ -230,9 +230,9 @@ function formPole(p,par){
 /* ===== Éditeur SniRDecks (admin) ===== */
 
 /* ---- Résultats publics (Paramètres) ---- */
-let rsi=[],rsUs={name:"",logo:""},rsGl={};
-async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{}}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
-const rsWrite=(items,us,gl)=>db.doc("pubres/list").set({items,us,gl});
+let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={};
+async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{}}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
+const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc});
 async function rsUp(file){
   const A=await claude.use("assets");if(!A)throw new Error("assets");
   let blob=file;
@@ -246,7 +246,7 @@ function rsRender(){
   $("#rsb").innerHTML=`<h2 style="margin:0 0 10px">Résultats du site public</h2>
   <div class="card" style="padding:10px;margin-bottom:10px;display:flex;align-items:center;gap:10px"><div style="flex:1">${im(rsUs.logo)}<b>${esc(rsUs.name||"SNIR")}</b><div class="mut" style="font-size:12px">Notre nom et notre logo, affichés sur chaque carte</div></div><button data-rs="us">Modifier</button></div>
   <div class="card" style="padding:10px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><b style="flex:1">Jeux préenregistrés</b><button data-rs="gadd">+ Ajouter un jeu</button></div><div class="mut" style="font-size:12px;margin-bottom:4px">Ils sont proposés dans une liste quand tu ajoutes un résultat, avec leur logo.</div>`+
-  Object.keys(rsGl).map((g,i)=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--bd);padding:7px 0"><div style="flex:1;min-width:0">${im(rsGl[g])}${esc(g)}</div><button data-rs="gedit" data-i="${i}">Modifier</button><button class="dg" data-rs="gdel" data-i="${i}">Supprimer</button></div>`).join("")+`</div>
+  Object.keys(rsGl).map((g,i)=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--bd);padding:7px 0"><div style="flex:1;min-width:0">${im(rsGl[g])}<span style="color:${esc(rsGc[g]||"var(--ac)")}">${esc(g)}</span></div><button data-rs="gedit" data-i="${i}">Modifier</button><button class="dg" data-rs="gdel" data-i="${i}">Supprimer</button></div>`).join("")+`</div>
   <div class="act" style="justify-content:flex-start;margin-bottom:10px"><button class="pri" data-rs="add">+ Ajouter un résultat</button></div>`+
   (L.length?L.map(x=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--bd);padding:9px 0"><div style="flex:1;min-width:0">${im(x.oppLogo)}<b>${esc(x.title||("vs "+x.opp))}</b><div class="mut" style="font-size:12px">${esc([x.game,x.date,x.opp?"vs "+x.opp:"",x.us+" - "+x.th].filter(Boolean).join(" · "))}</div></div><button data-rs="edit" data-id="${esc(x.id)}">Modifier</button><button class="dg" data-rs="del" data-id="${esc(x.id)}">Supprimer</button></div>`).join(""):`<div class="mut">Aucun résultat pour le moment.</div>`)+
   `<div class="act" style="margin-top:12px"><span id="rsS" class="mut" style="flex:1"></span><button data-rs="close">Fermer</button></div>`;
@@ -259,13 +259,14 @@ function rsUsForm(){
 }
 const RS_TIMES=(()=>{const o=[["","Pas d’heure"]],p=n=>String(n).padStart(2,"0");for(let h=10;h<24;h++)for(let m=0;m<60;m+=5)o.push([p(h)+":"+p(m),p(h)+":"+p(m)]);o.push(["00:00","00:00"]);return o})();
 function rsGameForm(old){
-  openForm(old?"Modifier le jeu":"Ajouter un jeu",[{k:"gn",l:"Nom du jeu (ex. Valorant)",v:old||""},{k:"gf",l:"Logo du jeu (image)",type:"file"}],async d=>{
+  openForm(old?"Modifier le jeu":"Ajouter un jeu",[{k:"gn",l:"Nom du jeu (ex. Valorant)",v:old||""},{k:"gc",l:"Couleur du nom du jeu",t:"color",v:(old&&rsGc[old])||"#6d8bff"},{k:"gf",l:"Logo du jeu (image)",type:"file"}],async d=>{
     const name=d.gn;if(!name)throw new Error("nom");
     if(name!==old&&rsGl[name]!==undefined)throw new Error("existe");
     let logo=old?(rsGl[old]||""):"";const f=$("#gf").files[0];if(f)logo=await rsUp(f);
     const gl={};Object.keys(rsGl).forEach(k=>{if(k===old)gl[name]=logo;else gl[k]=rsGl[k]});if(!old)gl[name]=logo;
     const nx=old&&name!==old?rsi.map(r=>r.game===old?{...r,game:name}:r):rsi;
-    await rsWrite(nx,rsUs,gl);rsi=nx;rsGl=gl;rsRender();
+    const gc={...rsGc};if(old&&old!==name)delete gc[old];gc[name]=/^#[0-9a-f]{6}$/i.test(d.gc)?d.gc:"#6d8bff";
+    await rsWrite(nx,rsUs,gl,gc);rsi=nx;rsGl=gl;rsGc=gc;rsRender();
   });
 }
 function rsForm(x){
