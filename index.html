@@ -143,7 +143,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dslot.dhit{z-index:3}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
-.mwrap{position:relative}.mview{overflow:hidden;border-radius:12px;background:var(--card)}
+.histb{max-width:760px}.histb p{line-height:1.75;color:var(--tx);margin:0 0 14px;white-space:pre-line;font-size:16px}.mwrap{position:relative}.mview{overflow:hidden;border-radius:12px;background:var(--card)}
 .mtrack{display:flex;width:calc(var(--n)/var(--cols)*100%);transform:translateX(calc(var(--pg)/var(--n)*-100%));transition:transform .45s cubic-bezier(.22,.8,.3,1)}
 .mframe{position:absolute;inset:0;border:1px solid var(--bd);border-radius:12px;pointer-events:none}
 .mc{flex:0 0 calc(100%/var(--n));min-width:0;border-right:1px solid var(--bd);display:flex;flex-direction:column}
@@ -180,7 +180,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 <div class="page on" id="p-accueil">
   <div class="hero"><div class="wrap">
     <h1>SniR <span>Esport</span></h1>
-    <p id="intro">Association esport. Retrouve nos équipes, nos prochains matchs et nos résultats.</p>
+    <p id="intro">Association esport. Retrouve nos équipes et nos résultats.</p>
     <a class="btn" href="#effectif">Découvrir l'effectif</a>
     <a class="btn ghost" href="/app/" style="margin-left:8px">Espace membres</a>
   </div></div>
@@ -189,6 +189,11 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
     <h2>Résultats</h2><p class="sub">Les derniers matchs de l'association.</p>
     <div class="tabs" id="tabs"></div>
     <div id="res"><div class="empty">Chargement…</div></div>
+  </div></section>
+
+  <section id="histoire-s" style="display:none"><div class="wrap">
+    <h2 id="histT">Notre histoire</h2>
+    <div id="histB" class="histb"></div>
   </div></section>
 </div>
 
@@ -837,8 +842,9 @@ fetch(URL_+"/rest/v1/rpc/public_decks",{method:"POST",headers:{"apikey":KEY,"Con
  .then(function(r){return r.ok?r.json():null}).then(applyDeckCfg).catch(function(){});
 
 var PUBRES=[],PUBUS=null,PUBGL={},PUBGC={};
+function renderHist(h){var sec=$("histoire-s"),B=$("histB");if(!sec||!B)return;B.textContent="";var t=h&&typeof h.text==="string"?h.text.trim():"";if(!t){sec.style.display="none";return}sec.style.display="";$("histT").textContent=(h.title||"Notre histoire");t.split(/\n\s*\n/).forEach(function(par){if(par.trim())B.appendChild(el("p",null,par.trim()))})}
 fetch(URL_+"/rest/v1/rpc/public_results",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
- .then(function(r){return r.ok?r.json():null}).then(function(v){PUBRES=(v&&Array.isArray(v.items))?v.items:[];PUBUS=(v&&v.us)||null;PUBGL=(v&&v.gl)||{};PUBGC=(v&&v.gc)||{};if(window._redrawRes)window._redrawRes()}).catch(function(){});
+ .then(function(r){return r.ok?r.json():null}).then(function(v){PUBRES=(v&&Array.isArray(v.items))?v.items:[];PUBUS=(v&&v.us)||null;PUBGL=(v&&v.gl)||{};PUBGC=(v&&v.gc)||{};renderHist(v&&v.history);if(window._redrawRes)window._redrawRes()}).catch(function(){});
 
 fetch(URL_+"/rest/v1/rpc/public_site",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
