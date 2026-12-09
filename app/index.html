@@ -354,8 +354,9 @@ function tnQualInfo(L,i){var c=(L.phcfg&&L.phcfg[i])||{},nt=(L.phases||[])[i+1],
 function tnQualBox(rules,n,text){var c=null,q;for(q=0;q<rules.length;q++)if(n>=rules[q].a&&n<=rules[q].b){c=rules[q].color;break}
   var s=document.createElement("span");s.textContent=text==null?String(n):text;if(c){s.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 2px;border-radius:4px;font-size:11px;background:"+c+";color:#0b0b12;font-weight:700"}return s}
 function tnQb(rules,n,t){return tnQualBox(rules,n,t).outerHTML}
+function tnNoReset(cx,m){if(m.u!=="gf"||m.r!==2)return false;var g1=cx.M[String(m.id).replace(/gf2$/,"gf1")];if(!g1)return false;var w=cx.win(g1,false);return!!w&&w!=="bye"&&w===cx.slot(g1.a)}
 function tnTree(L,cx,pl){var e=esc,PIT=104,by={w:{},l:{},gf:[]},q=function(m){var x=/-(\d+)$/.exec(m.id);return x?+x[1]:0};
-  L.forEach(function(m){if(m.u==="gf")by.gf.push(m);else if(by[m.u]){(by[m.u][m.r]=by[m.u][m.r]||[]).push(m)}});
+  L.forEach(function(m){if(m.u==="gf"){if(!tnNoReset(cx,m))by.gf.push(m)}else if(by[m.u]){(by[m.u][m.r]=by[m.u][m.r]||[]).push(m)}});
   var box=function(m){var A=cx.lab(m.a),B=cx.lab(m.b),w=cx.win(m,false),bye=A.bye||B.bye,sc=function(v,s){return m.ff?(m.ff==="ab"||m.ff===s?"F":"V"):(cx.num(v)==null?"–":v)};
     var row=function(Lb,v,s){if(pl){var key=(s==="a"?m.a0:m.b0)||"";if(key.charAt(0)==="q"){var cur=s==="a"?m.a:m.b,mn=cur!==key;return `<div class="pbr"><div style="flex:1;min-width:0"><button type="button" class="pkb" data-pk="x" data-ps="${e(m.id)}|${s}">${Lb.t&&Lb.t.logo?`<img src="${e(Lb.t.logo)}">`:`<span class="pkl"></span>`}<span class="pkn${Lb.t?"":" mut"}">${e(Lb.n)}</span>${mn?`<span class="mut" title="Placement manuel">✎</span>`:`<span class="mut">▾</span>`}</button><input type="hidden" data-k="plc2" data-id="${e(m.id)}|${s}" value=""></div></div>`}return `<div class="pbr${Lb.t?"":" tbd"}"><span>${e(Lb.n)}</span></div>`}var win=w&&Lb.t&&w===Lb.t;return `<div class="pbr${win?" bw":""}${Lb.t?"":" tbd"}"><span>${e(Lb.n)}</span><b>${e(String(sc(v,s)))}</b></div>`};
     return `<div class="pbm pbx${bye?" bye":""}${pl?" pbp":""}"${bye||pl?"":` data-k="medit" data-id="${e(m.id)}"`}><div class="pbh">#${m.n}${m.dt?" · "+e(m.dt):""}</div>${row(A,m.sa,"a")}${row(B,m.sb,"b")}</div>`};
@@ -400,7 +401,7 @@ function tnSmart(t,pi,k,c,pre,add0,out,E){var dbl=k==="de",pf=dbl?"Winners · ":
   S=S.concat(P);
   while(S.length>1)addL(adj(S));
   var gf=c.gf||"double",lbf=S[0]||("l:"+pre+"w"+R+"-0"),wf="w:"+pre+"w"+R+"-0";
-  if(gf!=="none"){add("gf1",{u:"gf",r:1,lb:"Grande finale",a:wf,b:lbf});if(gf==="double")add("gf2",{u:"gf",r:2,lb:"Grande finale · Reset",a:wf,b:lbf})}
+  if(gf!=="none"){add("gf1",{u:"gf",r:1,lb:"Grande finale",a:wf,b:lbf});if(gf==="double")add("gf2",{u:"gf",r:2,lb:"Grande finale · Reset",a:lbf,b:wf})}
   return out}
 function tnGenPhase(t,pi){
   var k=t.phases[pi],c=(t.phcfg&&t.phcfg[pi])||{},first=pi===0,teams=t.teams||[],out=[],n=0,pre="p"+pi+"_";
@@ -421,7 +422,7 @@ function tnGenPhase(t,pi){
       for(q=0;q<cn;q++){var o=p===1?{a:"l:"+pre+"w1-"+(2*q),b:"l:"+pre+"w1-"+(2*q+1)}:{a:"w:"+pre+"l"+(rr-1)+"-"+(2*q),b:"w:"+pre+"l"+(rr-1)+"-"+(2*q+1)};o.u="l";o.r=rr;o.lb="Losers · Tour "+rr;add("l"+rr+"-"+q,o);ids.push(q)}
       prev=ids;rr=2*p;for(q=0;q<ids.length;q++)add("l"+rr+"-"+q,{u:"l",r:rr,lb:"Losers · Tour "+rr,a:"w:"+pre+"l"+(rr-1)+"-"+q,b:"l:"+pre+"w"+(p+1)+"-"+q});
       prev=ids}}
-    if(gf!=="none"){var lbf=kk>=2?"w:"+pre+"l"+(2*(kk-1))+"-0":"l:"+pre+"w1-0";add("gf1",{u:"gf",r:1,lb:"Grande finale",a:"w:"+pre+"w"+kk+"-0",b:lbf});if(gf==="double")add("gf2",{u:"gf",r:2,lb:"Grande finale · Reset",a:"w:"+pre+"w"+kk+"-0",b:lbf})}}
+    if(gf!=="none"){var lbf=kk>=2?"w:"+pre+"l"+(2*(kk-1))+"-0":"l:"+pre+"w1-0";add("gf1",{u:"gf",r:1,lb:"Grande finale",a:"w:"+pre+"w"+kk+"-0",b:lbf});if(gf==="double")add("gf2",{u:"gf",r:2,lb:"Grande finale · Reset",a:lbf,b:"w:"+pre+"w"+kk+"-0"})}}
   return out}
 
 function tnStand(L,i,g,cx){cx=cx||tnCtx(L);var ms=(L.matches||[]).filter(function(m){return m.ph===i&&m.g===g}),by={},list=[],tl=L.teams||[];
@@ -451,6 +452,8 @@ function tnRk(m){return m.rk||String(m.lb||"").replace(/^Groupe \d+ · /,"")}
 function tnZero(m){var em=function(v){return v===""||v==null};(m.gm||[]).forEach(function(g){if(em(g.a)!==em(g.b)){if(em(g.a))g.a=0;else g.b=0}});if(em(m.sa)!==em(m.sb)){if(em(m.sa))m.sa=0;else m.sb=0}}
 function tnDerive(m){if(m.gm&&m.gm.length){var x=0,y=0,pl=0;m.gm.forEach(function(g){if(g.a!==""&&g.b!==""&&g.a!=null&&g.b!=null){pl++;if(g.a>g.b)x++;else if(g.b>g.a)y++}});if(pl){m.sa=x;m.sb=y}}}
 async function tnpOpen(id,sec){await rsLoad();const t=id?rsTn.find(x=>x.id===id):null;TP={id:t?t.id:"",sec:t?(sec||"ov"):"set",tab:"gen",msg:"",d:JSON.parse(JSON.stringify(t||{id:"",name:"",format:"",date:"",hour:"",status:"cours",logo:"",about:"",rules:"",teams:[],phases:[],cash:{}}))};tnpDraw()}
+function tnpScrollSave(){var P=document.getElementById("tnp");if(!P)return null;var a=[];P.querySelectorAll("*").forEach(function(e,i){if(e.scrollTop||e.scrollLeft)a.push([i,e.scrollTop,e.scrollLeft])});return{p:[P.scrollTop,P.scrollLeft],a:a,w:[window.scrollX,window.scrollY]}}
+function tnpScrollRestore(v){if(!v)return;var go=function(){var P=document.getElementById("tnp");if(!P)return;var all=P.querySelectorAll("*");v.a.forEach(function(x){var e=all[x[0]];if(e){e.scrollTop=x[1];e.scrollLeft=x[2]}});P.scrollTop=v.p[0];P.scrollLeft=v.p[1];window.scrollTo(v.w[0],v.w[1])};go();requestAnimationFrame(go);setTimeout(go,60)}
 function tnpDraw(){
   let P=document.getElementById("tnp");
   if(!TP){if(P)P.remove();return}
@@ -504,7 +507,7 @@ function tnpDraw(){
         body=`<h1>${e(pn(i))} <small>Groupe ${g+1}</small></h1><div style="margin:0 auto 14px;max-width:1100px"><button data-k="mgback">← Groupes</button></div><div class="pn"><div class="bd"><h2 style="font-size:18px;margin:16px 0 6px">Classement</h2>${qrl.length?`<div class="mut" style="font-size:12px;display:flex;gap:6px 16px;flex-wrap:wrap;margin-bottom:8px">${qrl.map(x=>`<span>${tnQb([x],x.a,"")} Top ${x.a===x.b?x.a:x.a+" à "+x.b} - ${e(x.text)}</span>`).join("")}</div>`:""}<table class="stt"><tr><th>#</th><th>Équipe</th><th>V</th><th>D</th><th>Manches</th><th>Pts</th></tr>${rk(g).map((r,ix)=>`<tr><td>${tnQb(qrl,ix+1)}</td><td>${r.t.logo?`<img src="${e(r.t.logo)}">`:""}${e(r.t.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gw}-${r.gl}</td><td><b>${r.p}</b></td></tr>`).join("")}</table></div></div><div class="pn"><div class="bd">${gk.map(kx=>`<h2 style="font-size:16px;margin:18px 0 4px">${e(kx)}</h2>`+gmm[kx].map(row).join("")).join("")}</div></div>`;
       }
     }else{
-      const i=+TP.mp,L=ms.filter(m=>m.ph===i),gk=[],gm={};L.forEach(m=>{const kx=m.lb||"Matchs";if(!gm[kx]){gm[kx]=[];gk.push(kx)}gm[kx].push(m)});
+      const i=+TP.mp,L=ms.filter(m=>m.ph===i&&!tnNoReset(cx,m)),gk=[],gm={};L.forEach(m=>{const kx=m.lb||"Matchs";if(!gm[kx]){gm[kx]=[];gk.push(kx)}gm[kx].push(m)});
       body=`<h1>${e(pn(i))} <small>Matchs</small></h1><div class="pn"><div class="bd"><div style="padding:16px 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pri" data-k="mgen" data-id="${i}">${L.length?"Régénérer les matchs":"Générer les matchs"}</button><span class="mut" style="font-size:12px">${L.length?"Régénérer efface les scores de cette phase.":"Crée les matchs à partir de la structure (groupes ou bracket)."}</span>${TP.msg?`<span class="okm">${e(TP.msg)}</span>`:""}</div>${(()=>{const ty=(d.phases||[])[i];return (ty==="se"||ty==="de")&&L.length?`<div class="pbw0">${tnTree(L,tnCtx({teams,matches:ms}))}</div>`:gk.map(kx=>`<h2 style="font-size:15px;margin:18px 0 4px">${e(kx)}</h2>`+gm[kx].map(row).join("")).join("")})()}</div></div>`;
     }
   }else if(TP.sec==="pl"){
@@ -561,13 +564,13 @@ async function tnpClick(ev){
   if(k==="mset"){TP.mset=!TP.mset;tnpDraw();return}
   if(k==="mgrp"){TP.mg=+id;tnpDraw();return}
   if(k==="mgback"){TP.mg=null;tnpDraw();return}
-  if(k==="mback"){TP.mm=null;TP.md=null;TP.msg="";tnpDraw();return}
+  if(k==="mback"){TP.mm=null;TP.md=null;TP.msg="";tnpDraw();tnpScrollRestore(TP.sv);return}
   if(k==="mgadd"){TP.md.gm=TP.md.gm||[];TP.md.gm.push({a:"",b:""});tnpDraw();return}
   if(k==="mgdel"){TP.md.gm.splice(+id,1);tnDerive(TP.md);tnpDraw();return}
-  if(k==="msave"||k==="msavex"){const L=live(),m=(L.matches||[]).find(x=>x.id===TP.mm);if(!m)return;tnZero(TP.md);tnDerive(TP.md);Object.assign(m,{a:TP.md.a,b:TP.md.b,sa:TP.md.sa,sb:TP.md.sb,dt:TP.md.dt||"",ff:TP.md.ff||"",bo:TP.md.bo||0,gm:(TP.md.gm||[]).filter(x=>x.a!==""||x.b!=="")});TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};tnpSync(L);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Enregistré";if(k==="msavex"){TP.mm=null;TP.md=null;TP.msg=""}tnpDraw();render()}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
+  if(k==="msave"||k==="msavex"){const L=live(),m=(L.matches||[]).find(x=>x.id===TP.mm);if(!m)return;tnZero(TP.md);tnDerive(TP.md);Object.assign(m,{a:TP.md.a,b:TP.md.b,sa:TP.md.sa,sb:TP.md.sb,dt:TP.md.dt||"",ff:TP.md.ff||"",bo:TP.md.bo||0,gm:(TP.md.gm||[]).filter(x=>x.a!==""||x.b!=="")});TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};tnpSync(L);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Enregistré";if(k==="msavex"){TP.mm=null;TP.md=null;TP.msg=""}tnpDraw();render();if(k==="msavex")tnpScrollRestore(TP.sv)}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
   if(k==="mgen"){const L=live();if(!L)return;const i=+id,has=(L.matches||[]).some(m=>m.ph===i);if(has&&t.dataset.c!=="1"){t.dataset.c="1";t.textContent="Confirmer ? (les scores seront effacés)";return}
     try{L.matches=[...(L.matches||[]).filter(m=>m.ph!==i),...tnGenPhase(L,i)];tnpSync(L);await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Matchs générés";tnpDraw();render()}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
-  if(k==="medit"){const L=live(),m=L&&(L.matches||[]).find(x=>x.id===id);if(m){TP.mm=id;TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};TP.msg="";tnpDraw()}return}
+  if(k==="medit"){const L=live(),m=L&&(L.matches||[]).find(x=>x.id===id);if(m){TP.sv=tnpScrollSave();TP.mm=id;TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};TP.msg="";tnpDraw()}return}
   if(k==="phadd"){TP.d.phases.push("gr");(TP.d.phcfg=TP.d.phcfg||[]).push({});tnpDraw();return}
   if(k==="phcfg"){TP.ph=+id;TP.ptab="gen";TP.msg="";tnpDraw();return}
   if(k==="qadd"||k==="qdel"){tnpGrab();const c=(TP.d.phcfg=TP.d.phcfg||[])[TP.ph]=(TP.d.phcfg[TP.ph]||{});c.qual=c.qual||[];if(k==="qadd"){const last=c.qual[c.qual.length-1];const n=last?last.b+1:1;c.qual.push({a:n,b:n,d:""})}else c.qual.splice(+id,1);tnpDraw();return}

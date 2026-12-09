@@ -907,7 +907,8 @@ function tnSlot(seedNo,team,txt,sc,win){var d=el("div","bs"+(team?"":" tbd")+(wi
   document.addEventListener("mouseout",function(ev){if(!ev.relatedTarget||!ev.relatedTarget.closest||!ev.relatedTarget.closest(".brc .bs[data-t]"))off()})})();
 function tnMatch(a,b){var m=el("div","bm");m.appendChild(a);m.appendChild(b);return m}
 function tnRound(title,matches){var r=el("div","brr");r.appendChild(el("div","brt",title));var w=el("div","brw");matches.forEach(function(m){w.appendChild(m)});r.appendChild(w);return r}
-function tnSw(m){return m.u==="l"&&/^w:/.test(m.a||"")&&/^l:/.test(m.b||"")}
+function tnSw(m){return(m.u==="l"&&/^w:/.test(m.a||"")&&/^l:/.test(m.b||""))||(m.u==="gf"&&m.r===2&&/_w\d+-\d+$/.test(m.a||"")&&/_l\d+-\d+$/.test(m.b||""))}
+function tnNoReset(cx,m){if(m.u!=="gf"||m.r!==2)return false;var g1=cx.M[String(m.id).replace(/gf2$/,"gf1")];if(!g1)return false;var w=cx.win(g1,false);return!!w&&w!=="bye"&&w===cx.slot(g1.a)}
 function tnMV(cx,id,fa,fb){var m=cx&&cx.M[id];if(!m)return tnMatch(fa,fb);var sw=tnSw(m),X=sw?m.b:m.a,Y=sw?m.a:m.b,sx=sw?m.sb:m.sa,sy=sw?m.sa:m.sb,ff=m.ff&&sw?(m.ff==="a"?"b":m.ff==="b"?"a":m.ff):m.ff;var A=cx.lab(X),B=cx.lab(Y),w=cx.win(m,false);
   var mv=tnMatch(tnSlot(0,A.t||null,A.n,m.est?"":ff?(ff==="b"?"V":"F"):sx,w&&A.t&&w===A.t),tnSlot(0,B.t||null,B.n,m.est?"":ff?(ff==="a"?"V":"F"):sy,w&&B.t&&w===B.t));if(m.est)mv.className+=" est";var lb=cx.ml(m);if(lb){mv.appendChild(el("span","mlb",lb))}return mv}
 function tnEstim(t){var t2=JSON.parse(JSON.stringify(t)),tl=t2.teams||[],cx=tnCtx(t2),ch=true,n=0,sd=function(x){var i=tl.findIndex(function(y){return y.id===x.id});return i<0?1e6:i};
@@ -930,7 +931,7 @@ function tnBracket(P,first,teams,gf,dbl,cx,pre){
   if(k>=2){out.appendChild(el("div","brh","Losers bracket"));var L=[],n=P/4;for(i=0;i<2*(k-1);i++){var mm2=[];for(var q=0;q<n;q++)mm2.push(tnMV(cx,pre+"l"+(i+1)+"-"+q,tnSlot(0,null,"Perdant"),tnSlot(0,null)));L.push({title:"Losers · Tour "+(i+1),items:mm2});if(i%2===1)n=n/2}out.appendChild(tnBrCols(L,H,"l"))}
   return out}
 function tnTreeP(t,pi,cx){var by={w:{},l:{},gf:[]},qn=function(m){var x=/-(\d+)$/.exec(m.id);return x?+x[1]:0};
-  (t.matches||[]).forEach(function(m){if(m.ph!==pi)return;if(m.u==="gf")by.gf.push(m);else if(by[m.u])(by[m.u][m.r]=by[m.u][m.r]||[]).push(m)});
+  (t.matches||[]).forEach(function(m){if(m.ph!==pi)return;if(m.u==="gf"){if(!tnNoReset(cx,m))by.gf.push(m)}else if(by[m.u])(by[m.u][m.r]=by[m.u][m.r]||[]).push(m)});
   var PIT=88,w1=by.w[1]?by.w[1].length:1,H=w1*PIT,mk=function(obj){return Object.keys(obj).map(Number).sort(function(x,y){return x-y}).map(function(r){var ms=obj[r].slice().sort(function(x,y){return qn(x)-qn(y)});return{title:ms[0].lb||"Round "+r,ms:ms,items:ms.map(function(m){return tnMV(cx,m.id)})}})};
   var out=el("div"),W=mk(by.w),L=mk(by.l);by.gf.sort(function(x,y){return x.n-y.n});
   var gfs=by.gf.map(function(m){return{title:m.lb||"Grande finale",item:tnMV(cx,m.id)}});
@@ -1009,7 +1010,7 @@ function tnGroupView(sec,gp,card,t,cx,i,gi,title,st){var c=(t.phcfg&&t.phcfg[i])
 function tnMatchs(box,t){
   var ph=t.phases||[],ms=t.matches||[];if(!ph.length||!ms.length){box.appendChild(el("div","empty","Pas encore d'informations."));return}
   var cx=tnCtx(t),secs=tnSwitch(box,ph.map(function(k,i){var c=(t.phcfg&&t.phcfg[i])||{};return c.name||PHN[k][0]}));
-  ph.forEach(function(k,i){var sec=secs[i],list=ms.filter(function(m){return m.ph===i});if(!list.length){sec.appendChild(el("div","empty","Pas encore de matchs."));return}
+  ph.forEach(function(k,i){var sec=secs[i],list=ms.filter(function(m){return m.ph===i&&!tnNoReset(cx,m)});if(!list.length){sec.appendChild(el("div","empty","Pas encore de matchs."));return}
     var groups=[],gm={};list.forEach(function(m){var key=m.lb||"Matchs";if(!gm[key]){gm[key]=[];groups.push(key)}gm[key].push(m)});
     var bo=((t.phcfg&&t.phcfg[i])||{}).bo,rdt=((t.phcfg&&t.phcfg[i])||{}).rdt||{},rbo=((t.phcfg&&t.phcfg[i])||{}).rbo||{};
     groups.forEach(function(key){sec.appendChild(el("div","brh",key));var wrap=el("div","txl");gm[key].forEach(function(m){var r=tnRow(cx,m,bo,rdt,rbo);if(r)wrap.appendChild(r)});sec.appendChild(wrap)})})}
