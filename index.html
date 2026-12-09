@@ -895,6 +895,7 @@ function profView(){
 function discordIn(c){try{sessionStorage.setItem("snir_login","1")}catch(e){}return c.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/#profil"}})}
 function profOut(B){
   var tabs=el("div","ptabs");[["in","Se connecter"],["up","Créer un compte"]].forEach(function(t){var b=el("button","ptb"+(ME.tab===t[0]?" on":""),t[1]);b.type="button";b.onclick=function(){ME.tab=t[0];profView()};tabs.appendChild(b)});B.appendChild(tabs);
+  if(ME.err){var eb=el("div","pmsg ko","Connexion impossible : "+ME.err);eb.style.marginBottom="10px";B.appendChild(eb)}
   var S=el("div","psec");B.appendChild(S);
   if(ME.tab==="up"){
     S.appendChild(el("div","pm","Crée un compte avec ton e-mail, sans passer par Discord."));
@@ -941,6 +942,9 @@ function profEdit(B){
   else{pBtn(s4,"Associer Discord",function(b){b.disabled=true;sbLoad().then(function(c){return c.auth.linkIdentity({provider:"discord",options:{redirectTo:location.origin+"/#profil"}})}).then(function(r){if(r&&r.error){b.disabled=false;m4(pErr(r.error))}}).catch(function(x){b.disabled=false;m4(pErr(x))})})}
 }
 function bimgx(u){var i=document.createElement("img");i.src=u;i.alt="";i.className="pav";i.referrerPolicy="no-referrer";return i}
+(function(){
+  try{var qs=new URLSearchParams((location.hash||"").replace(/^#[^&]*[#&]?/,"")+"&"+location.search.slice(1)),er=qs.get("error_description")||qs.get("error");if(er){ME.err=er.replace(/\+/g," ").slice(0,200);history.replaceState(null,"",location.pathname);location.hash="#profil"}}catch(e){}
+})();
 (function(){
   /* retour de connexion Discord : atterrit sur la page profil */
   var came=false;try{came=sessionStorage.getItem("snir_login")==="1"}catch(e){}
