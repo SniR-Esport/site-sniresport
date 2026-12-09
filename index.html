@@ -144,7 +144,10 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
 .hb{display:inline-flex;align-items:center;gap:8px}#navAv{width:22px;height:22px;border-radius:50%;object-fit:cover}
-.profb{max-width:560px}.pcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;display:flex;gap:16px;align-items:center}.pav{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--bg2);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--ac)}
+.pbk{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:59}.pbk.on{opacity:1;pointer-events:auto}
+.pdr{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--bg2);border-left:1px solid var(--bd);box-shadow:-20px 0 50px rgba(0,0,0,.45);transform:translateX(105%);transition:transform .38s cubic-bezier(.22,.8,.3,1);z-index:60;padding:22px 20px;overflow-y:auto;visibility:hidden}.pdr.on{transform:none;visibility:visible}
+.pdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.pdh h2{margin:0}.pdc{background:transparent;border:1px solid var(--bd);color:var(--tx);border-radius:9px;width:36px;height:36px;cursor:pointer;font-size:15px}.pdc:hover{border-color:var(--ac)}
+.profb{max-width:none}.pcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;display:flex;gap:16px;align-items:center}.pav{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--bg2);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--ac)}
 .pn{font-size:22px;font-weight:800}.pm{color:var(--mu);font-size:14px;margin-top:4px}.psec{margin-top:16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}.psec b{display:block;margin-bottom:6px}
 .pout{background:#ef5b6a22!important;border:1px solid #ef5b6a!important;color:#ff7a88!important}.pout:hover{background:#ef5b6a44!important}.pact{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pact .btn.ghost,.pbtn{background:transparent;border:1px solid var(--bd);color:var(--tx)}
 .tl{position:relative;max-width:820px;padding-left:34px}.tl:before{content:"";position:absolute;left:7px;top:8px;bottom:70px;width:2px;background:linear-gradient(#e6b84a55,#e6b84a22)}
@@ -208,13 +211,6 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
   </div></section>
 </div>
 
-<div class="page" id="p-profil">
-  <section><div class="wrap">
-    <h2>Profil</h2>
-    <div id="profB" class="profb"><div class="empty">Chargement…</div></div>
-  </div></section>
-</div>
-
 <div class="page" id="p-effectif">
   <section><div class="wrap">
     <h2>Effectif</h2><p class="sub">Les pôles de l'association et leurs joueurs.</p>
@@ -239,6 +235,8 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 </div>
 </main>
 
+<div id="pbk" class="pbk"></div>
+<aside id="profD" class="pdr" aria-hidden="true"><div class="pdh"><h2>Profil</h2><button id="pdx" class="pdc" type="button" aria-label="Fermer">✕</button></div><div id="profB" class="profb"><div class="empty">Chargement…</div></div></aside>
 <footer><div class="wrap">© SniR Esport</div></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Fiche joueur"><div class="mbox" id="mbox"></div></div>
@@ -465,8 +463,14 @@ function effView(){
   Array.prototype.forEach.call(document.querySelectorAll("#teams .cat"),function(c){var on=c.dataset.key===key;if(on)found=true;c.style.display=on?"":"none"});
   var showDet=!!key&&found;hub.style.display=showDet?"none":"";det.style.display=showDet?"":"none";
 }
+var LASTH="#accueil";
+function openProf(on){var d=$("profD"),k=$("pbk");if(!d)return;d.classList.toggle("on",on);k.classList.toggle("on",on);d.setAttribute("aria-hidden",on?"false":"true");document.body.style.overflow=on?"hidden":""}
+function closeProf(){location.hash=LASTH||"#accueil"}
 function route(){
-  var h=(location.hash||"#accueil").slice(1).split("/")[0];if(!$("p-"+h))h="accueil";
+  var raw=(location.hash||"#accueil").slice(1).split("/")[0];
+  if(raw==="profil"){if(!document.querySelector(".page.on")){var a0=$("p-accueil");if(a0)a0.className="page on"}openProf(true);return}
+  openProf(false);LASTH=location.hash||"#accueil";
+  var h=raw;if(!$("p-"+h))h="accueil";
   Array.prototype.forEach.call(document.querySelectorAll(".page"),function(p){p.className="page"+(p.id==="p-"+h?" on":"")});
   Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.dataset.p===h?"on":""});
   window.scrollTo(0,0);
@@ -886,7 +890,8 @@ function bimgx(u){var i=document.createElement("img");i.src=u;i.alt="";i.classNa
   else{ME.state="out"}
   window.addEventListener("hashchange",function(){if((location.hash||"").indexOf("#profil")===0){if(ME.state==="out"&&hasSess())meLoad();else profView()}});
 })();
-window.addEventListener("hashchange",function(){route();effView();decksView()});route();profView();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
+window.addEventListener("hashchange",function(){route();effView();decksView()});
+(function(){var x=$("pdx"),k=$("pbk");if(x)x.onclick=closeProf;if(k)k.onclick=closeProf;document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(location.hash||"").indexOf("#profil")===0)closeProf()})})();route();profView();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
 /* Configuration des cartes modifiable depuis l'espace privé (Paramètres > SniRDecks). Sinon : valeurs ci-dessus. */
 function applyDeckCfg(cfg){
   if(!cfg||!Array.isArray(cfg.cards)||!Array.isArray(cfg.cats))return;
