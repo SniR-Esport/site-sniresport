@@ -448,7 +448,7 @@ function render(D){
       track.appendChild(c);
     });
     view.appendChild(track);wrap.appendChild(view);wrap.appendChild(el("div","mframe"));
-    var cnt=L.length>cols?el("div","mpg"):null;
+    var cnt=null;
     var bl=el("button","marr l","‹"),br=el("button","marr r","›");bl.type=br.type="button";bl.setAttribute("aria-label","Résultats plus récents");br.setAttribute("aria-label","Résultats plus anciens");
     var upd=function(){track.style.setProperty("--pg",pg);bl.style.display=pg>0?"":"none";br.style.display=pg<mx?"":"none";if(cnt)cnt.textContent="Résultats "+(pg+1)+" à "+Math.min(L.length,pg+cols)+" sur "+L.length};
     bl.onclick=function(){if(pg>0){pg--;upd()}};br.onclick=function(){if(pg<mx){pg++;upd()}};
