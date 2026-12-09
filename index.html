@@ -889,9 +889,10 @@ function profView(){
   var own=0,tot=DECK.length;try{Object.keys(DS.c).forEach(function(k){if(DS.c[k]>0&&DECK.some(function(d){return d.id===k}))own++})}catch(e){}
   var ds=el("div","psec");ds.appendChild(el("b",null,"SniRDecks"));ds.appendChild(el("div","pm",own+" carte"+(own>1?"s":"")+" différente"+(own>1?"s":"")+" sur "+tot+" dans ta collection"));var dl=el("a","btn pbtn","Voir ma collection");dl.href="#sniredecks/collection";dl.style.marginTop="10px";ds.appendChild(dl);B.appendChild(ds);
   if(ME.access){var es=el("div","psec");es.appendChild(el("b",null,"Espace membres"));es.appendChild(el("div","pm","Accède à la gestion interne de l'association."));var ap=el("a","btn appLink","Ouvrir l'espace membres");ap.href="/app/";ap.style.marginTop="10px";es.appendChild(ap);B.appendChild(es)}
-  var out=el("button","btn pout","Se déconnecter");out.type="button";out.onclick=function(){sbLoad().then(function(c){return c.auth.signOut()}).then(function(){ME.state="out";ME.user=null;ME.member=null;ME.pole=null;ME.access=false;ME.view="main";setAccessUi();profView()})};
+  var out=el("button","btn pout","Se déconnecter");out.type="button";out.onclick=pLogout;
   var ac2=el("div","pact");ac2.appendChild(out);B.appendChild(ac2);
 }
+function pLogout(){sbLoad().then(function(c){return c.auth.signOut()}).then(function(){ME.state="out";ME.user=null;ME.member=null;ME.pole=null;ME.access=false;ME.view="main";setAccessUi();profView()})}
 function pFlag(){try{sessionStorage.setItem("snir_login","1")}catch(e){}}
 function discordIn(c){try{sessionStorage.setItem("snir_login","1")}catch(e){}return c.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/"}})}
 function profOut(B){
@@ -939,11 +940,12 @@ function profEdit(B){
   pBtn(fm3,"Valider",function(b){if(p1.value.length<8)return m3("Mot de passe trop court (8 caractères min.).");if(p1.value!==p2.value)return m3("Les mots de passe ne correspondent pas.");b.disabled=true;sbLoad().then(function(c){return c.auth.updateUser({password:p1.value})}).then(function(r){b.disabled=false;if(r.error)return m3(pErr(r.error));p1.value=p2.value="";ME.recov=false;m3("Mot de passe modifié.",true)}).catch(function(x){b.disabled=false;m3(pErr(x))})});
   if(ME.recov)fm3.style.display="";
   var ids=user.identities||[],dis=ids.filter(function(i){return i.provider==="discord"})[0],s4=pSec(B,"Connexions");
-  var l1=el("div","pm","E-mail / mot de passe : "+(ids.some(function(i){return i.provider==="email"})?"activé":"non activé (définis un mot de passe ci-dessus)"));s4.appendChild(l1);
+  var l1=el("div","pm","E-mail / mot de passe : "+(ids.some(function(i){return i.provider==="email"})?"activé":"non activé (utilise « Changer le mot de passe » ci-dessus)"));s4.appendChild(l1);
   var l2=el("div","pm","Discord : "+(dis?"associé"+(dis.identity_data&&(dis.identity_data.full_name||dis.identity_data.name)?" ("+(dis.identity_data.full_name||dis.identity_data.name)+")":""):"non associé"));s4.appendChild(l2);
   var m4=pMsg(s4);
-  if(dis){pBtn(s4,"Dissocier Discord",function(b){if(ids.length<2)return m4("Impossible : Discord est ta seule méthode de connexion. Ajoute d'abord un e-mail et un mot de passe.");b.disabled=true;sbLoad().then(function(c){return c.auth.unlinkIdentity(dis)}).then(function(r){if(r.error){b.disabled=false;return m4(pErr(r.error))}return sbLoad().then(function(c){return c.auth.refreshSession()}).then(function(){return meLoad()}).then(function(){ME.view="edit";profView()})}).catch(function(x){b.disabled=false;m4(pErr(x))})})}
+  if(dis){pBtn(s4,"Dissocier Discord",function(b){if(ids.length<2)return m4("Impossible : Discord est ta seule méthode de connexion. Ajoute d'abord un e-mail et un mot de passe.");b.disabled=true;sbLoad().then(function(c){return c.auth.unlinkIdentity(dis)}).then(function(r){if(r.error){b.disabled=false;return m4(pErr(r.error))}return sbLoad().then(function(c){return c.auth.refreshSession()}).then(function(){return meLoad()}).then(function(){ME.view="edit";profView()})}).catch(function(x){b.disabled=false;m4(pErr(x))})},"pout")}
   else{pBtn(s4,"Associer Discord",function(b){b.disabled=true;pFlag();sbLoad().then(function(c){return c.auth.linkIdentity({provider:"discord",options:{redirectTo:location.origin+"/"}})}).then(function(r){if(r&&r.error){b.disabled=false;m4(pErr(r.error))}}).catch(function(x){b.disabled=false;m4(pErr(x))})})}
+  var lo=el("div","pact");var ob=el("button","btn pout","Se déconnecter");ob.type="button";ob.onclick=pLogout;lo.appendChild(ob);B.appendChild(lo);
 }
 function bimgx(u){var i=document.createElement("img");i.src=u;i.alt="";i.className="pav";i.referrerPolicy="no-referrer";return i}
 (function(){
