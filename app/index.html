@@ -265,19 +265,20 @@ async function histOpen(){
     rsHist={title:d.ht,text:d.hx};await rsWrite(rsi,rsUs,rsGl,rsGc);
   });
 }
+const PHT=[["gr","Groupes","Groupes « round-robin »"],["sw","Suisse","Système suisse"],["se","Playoffs","Simple élimination"],["de","Playoffs","Double élimination"],["rr","Championnat","Round-robin (tous contre tous)"]];
 async function tnForm(t){
   await rsLoad();
   const logoNow=t?t.logo||"":"";
   openForm(t?"Modifier le tournoi":"Nouveau tournoi",[
     {k:"tn_nm",l:"Nom du tournoi",v:t&&t.name},{k:"tn_fm",l:"Format (ex. All-Rank 3v3)",v:t&&t.format},{k:"tn_dt",l:"Dates (ex. 7 mars 2026 - 8 mars 2026)",v:t&&t.date},
-    {k:"tn_hr",l:"Heure (ex. 18h00)",v:t&&t.hour},{k:"tn_c0",type:"head",l:"Cashprize"},{k:"tn_c1",l:"Top 1 (ex. 100 €)",v:t&&t.cash&&t.cash.top1},{k:"tn_c2",l:"Top 2",v:t&&t.cash&&t.cash.top2},{k:"tn_c3",l:"Top 3",v:t&&t.cash&&t.cash.top3},{k:"tn_c4",l:"MVP",v:t&&t.cash&&t.cash.mvp},
+    {k:"tn_p0",type:"head",l:"Structure (phases dans l’ordre)"},...[1,2,3,4,5,6].map(n=>({k:"tn_ph"+n,l:"Phase "+n,type:"select",v:(t&&t.phases&&t.phases[n-1])||"",o:[["","—"],...PHT.map(p=>[p[0],p[1]+" · "+p[2]])]})),{k:"tn_hr",l:"Heure (ex. 18h00)",v:t&&t.hour},{k:"tn_c0",type:"head",l:"Cashprize"},{k:"tn_c1",l:"Top 1 (ex. 100 €)",v:t&&t.cash&&t.cash.top1},{k:"tn_c2",l:"Top 2",v:t&&t.cash&&t.cash.top2},{k:"tn_c3",l:"Top 3",v:t&&t.cash&&t.cash.top3},{k:"tn_c4",l:"MVP",v:t&&t.cash&&t.cash.mvp},
     {k:"tn_st",l:"Statut",type:"select",v:(t&&t.status)||"cours",o:[["cours","En cours"],["fin","Terminé"]]},
     {k:"tn_lg",l:"Logo (image)",type:"file"},
     {k:"tn_ab",l:"Présentation (onglet Vue d’ensemble)",type:"textarea",rows:4,v:t&&t.about},
     {k:"tn_ru",l:"Règles",type:"textarea",rows:8,v:t&&t.rules}],
   async d=>{
     const f=$("#tn_lg").files[0];let logo=logoNow;if(f)logo=await rsUp(f);
-    const o={id:t?t.id:"t"+Date.now().toString(36),name:d.tn_nm,format:d.tn_fm,date:d.tn_dt,hour:d.tn_hr||"",cash:{top1:d.tn_c1||"",top2:d.tn_c2||"",top3:d.tn_c3||"",mvp:d.tn_c4||""},status:d.tn_st==="fin"?"fin":"cours",logo,about:d.tn_ab,rules:d.tn_ru,teams:(t&&t.teams)||[]};
+    const o={id:t?t.id:"t"+Date.now().toString(36),name:d.tn_nm,format:d.tn_fm,date:d.tn_dt,hour:d.tn_hr||"",phases:[1,2,3,4,5,6].map(n=>d["tn_ph"+n]).filter(Boolean),cash:{top1:d.tn_c1||"",top2:d.tn_c2||"",top3:d.tn_c3||"",mvp:d.tn_c4||""},status:d.tn_st==="fin"?"fin":"cours",logo,about:d.tn_ab,rules:d.tn_ru,teams:(t&&t.teams)||[]};
     rsTn=t?rsTn.map(x=>x.id===t.id?o:x):[...rsTn,o];
     await rsWrite(rsi,rsUs,rsGl,rsGc);render();
   },t&&(async()=>{rsTn=rsTn.filter(x=>x.id!==t.id);await rsWrite(rsi,rsUs,rsGl,rsGc);render()}));
