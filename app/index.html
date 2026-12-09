@@ -152,7 +152,7 @@ body{padding-bottom:88px}
 <dialog id="rsd" style="width:min(560px,94vw)"><div id="rsb"></div></dialog>
 <dialog id="dlg" onclose="this.classList.remove('wd');this.classList.remove('wd2')"><form method="dialog" id="fm" onsubmit="return false"><div id="fb"></div><div class="act" id="fa"></div></form></dialog>
 <script>
-let db=null,poles=[],members=[],events=[],avail=[],links=[],goals=[],results=[],teams=[],scOrd="desc",scRange="all",view="P",q="",flt="",cur=null,dt="S",who="",wk="",day=0,myId="",adm=false,big=false,reqs=[],ready=false,sw=false,org=false;
+let db=null,poles=[],members=[],events=[],avail=[],links=[],goals=[],results=[],teams=[],scOrd="desc",scRange="all",view="P",bootS=true,q="",flt="",cur=null,dt="S",who="",wk="",day=0,myId="",adm=false,big=false,reqs=[],ready=false,sw=false,org=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const poleName=id=>{const p=poles.find(x=>x.id===id);if(!p)return "Sans pôle";const par=poles.find(x=>x.id===p.parent);return par?par.name+" › "+p.name:p.name};
@@ -168,6 +168,7 @@ function render(){
   $("#me").textContent=adm?"Connecté en administrateur : tous les droits.":meM()?meM().pseudo+" · "+meM().role:"Connecté : en attente d’accès.";
   $("#stats").innerHTML=!fullV()?"":`<div class="stat"><b>${members.length}</b><span>membres</span></div><div class="stat"><b>${poles.length}</b><span>pôles</span></div><div class="stat"><b>${members.filter(m=>!poles.some(p=>p.id===m.pole)).length}</b><span>sans pôle</span></div>`;
   $("#tP").className=view==="P"?"on":"";$("#tM").className=view==="M"?"on":"";$("#tR").style.display="none";$("#tR").textContent="Demandes"+(reqs.length?" ("+reqs.length+")":"");$("#tR").className=view==="R"?"on":"";
+  if(bootS&&!gate()&&canManage()){bootS=false;view="S"}
   {const nv=document.querySelector("body>nav,nav");if(nv)nv.style.display=(!gate()&&view==="S"&&canManage())?"none":""}
   const fm=flipCapture();if(!(gate()&&$("#ge")))$("#v").innerHTML=gate()?renderGate():view==="S"&&canManage()?renderSettings():view==="R"&&adm?renderReqs():view==="D"?renderDetail():view==="P"?renderPoles():renderMembers();flipPlay(fm);
 }
