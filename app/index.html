@@ -235,8 +235,9 @@ function formPole(p,par){
 
 /* ---- Résultats publics (Paramètres) ---- */
 let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""};
-const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",status:"fin",logo:"img/snir-tournament.png",about:"",rules:"",participants:[]}];
-let rsTn=TN_DEFAULT;
+const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",status:"fin",logo:"img/snir-tournament.png",about:"",rules:"",teams:[]}];
+let rsTn=TN_DEFAULT,tnOpen="";
+const TM_FLAGS=[["fr","France"],["be","Belgique"],["ch","Suisse"],["lu","Luxembourg"],["ca","Canada"],["ma","Maroc"],["dz","Algérie"],["tn","Tunisie"],["sn","Sénégal"],["ci","Côte d’Ivoire"],["es","Espagne"],["pt","Portugal"],["it","Italie"],["de","Allemagne"],["gb","Royaume-Uni"],["ie","Irlande"],["nl","Pays-Bas"],["pl","Pologne"],["se","Suède"],["tr","Turquie"],["br","Brésil"],["us","États-Unis"],["re","La Réunion"],["gp","Guadeloupe"],["mq","Martinique"]];
 async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
 const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,tournois:rsTn});
 async function rsUp(file){
@@ -260,14 +261,32 @@ async function tnForm(t){
     {k:"tn_st",l:"Statut",type:"select",v:(t&&t.status)||"cours",o:[["cours","En cours"],["fin","Terminé"]]},
     {k:"tn_lg",l:"Logo (image)",type:"file"},
     {k:"tn_ab",l:"Présentation (onglet Vue d’ensemble)",type:"textarea",rows:4,v:t&&t.about},
-    {k:"tn_pa",l:"Participants (un par ligne)",type:"textarea",rows:6,v:t&&(t.participants||[]).join("\n")},
     {k:"tn_ru",l:"Règles",type:"textarea",rows:8,v:t&&t.rules}],
   async d=>{
     const f=$("#tn_lg").files[0];let logo=logoNow;if(f)logo=await rsUp(f);
-    const o={id:t?t.id:"t"+Date.now().toString(36),name:d.tn_nm,format:d.tn_fm,date:d.tn_dt,status:d.tn_st==="fin"?"fin":"cours",logo,about:d.tn_ab,rules:d.tn_ru,participants:String(d.tn_pa||"").split("\n").map(x=>x.trim()).filter(Boolean)};
+    const o={id:t?t.id:"t"+Date.now().toString(36),name:d.tn_nm,format:d.tn_fm,date:d.tn_dt,status:d.tn_st==="fin"?"fin":"cours",logo,about:d.tn_ab,rules:d.tn_ru,teams:(t&&t.teams)||[]};
     rsTn=t?rsTn.map(x=>x.id===t.id?o:x):[...rsTn,o];
     await rsWrite(rsi,rsUs,rsGl,rsGc);render();
   },t&&(async()=>{rsTn=rsTn.filter(x=>x.id!==t.id);await rsWrite(rsi,rsUs,rsGl,rsGc);render()}));
+}
+async function tmForm(tid,mid){
+  await rsLoad();
+  const T=rsTn.find(x=>x.id===tid);if(!T)return;
+  const M=mid?(T.teams||[]).find(x=>x.id===mid):null,P=(M&&M.players)||[];
+  const SL=[["j1","Joueur 1",0,true],["j2","Joueur 2",1,true],["j3","Joueur 3",2,true],["s1","Sub 1 (facultatif)",3,false],["s2","Sub 2 (facultatif)",4,false]];
+  const fl=[["","—"],...TM_FLAGS.map(f=>[f[0],f[1]])];
+  const F=[{k:"tm_nm",l:"Nom de l’équipe",v:M&&M.name},{k:"tm_lg",l:"Logo de l’équipe (image)",type:"file"},{k:"tm_tg",l:"TAG de l’équipe (2 à 4 lettres)",v:M&&M.tag}];
+  SL.forEach(s=>{const p=P[s[2]]||{};F.push({k:"h_"+s[0],type:"head",l:s[1]},{k:"tm_"+s[0]+"n",l:"Pseudo",v:p.pseudo},{k:"tm_"+s[0]+"t",l:"Tracker (lien https)",v:p.tracker},{k:"tm_"+s[0]+"f",l:"Drapeau",type:"select",v:p.flag||"",o:fl})});
+  F.push({k:"h_co",type:"head",l:"Staff (facultatif)"},{k:"tm_co",l:"Coach",v:M&&M.coach},{k:"tm_ma",l:"Manager",v:M&&M.manager});
+  openForm(M?"Modifier l’équipe":"Nouvelle équipe",F,async d=>{
+    const f=$("#tm_lg").files[0];let logo=(M&&M.logo)||"";if(f)logo=await rsUp(f);
+    const tag=String(d.tm_tg||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4);
+    if(tag&&tag.length<2)throw new Error("tag");
+    const players=SL.map(s=>({pseudo:d["tm_"+s[0]+"n"],tracker:d["tm_"+s[0]+"t"],flag:d["tm_"+s[0]+"f"]})).filter(p=>p.pseudo);
+    const o={id:M?M.id:"e"+Date.now().toString(36),name:d.tm_nm,logo,tag,players,coach:d.tm_co,manager:d.tm_ma};
+    T.teams=M?(T.teams||[]).map(x=>x.id===M.id?o:x):[...(T.teams||[]),o];
+    await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=tid;render();
+  },M&&(async()=>{T.teams=(T.teams||[]).filter(x=>x.id!==M.id);await rsWrite(rsi,rsUs,rsGl,rsGc);render()}));
 }
 async function rsOpen(){await rsLoad();rsRender();$("#rsd").showModal()}
 function rsRender(){
@@ -442,7 +461,7 @@ function renderSettings(){
   const seg=(act,items,cur)=>items.map(t=>`<button data-a="${act}" data-id="${t[0]}"${t[0]===cur?' class="pri"':""}>${t[1]}</button>`).join("");
   const top=`<div style="display:flex;gap:8px;margin:6px 0 4px">${seg("stab",[["pub","🌐 Public"],["tn","🏆 Tournois"],["priv","🔒 Privé"]],stab).replace(/<button /g,'<button style="flex:1;padding:12px;font-size:15px" ')}</div><div class="mut" style="font-size:12px;margin-bottom:14px">${stab==="pub"?"Tout ce que la communauté voit sur le site public.":stab==="tn"?"Les tournois affichés sur la page SNIR TOURNAMENT du site public.":"Tout ce que seuls les membres de l’espace interne voient."}</div>`;
   let body;
-  const TNB=`<div class="act" style="justify-content:flex-start;margin:4px 0 12px"><button class="pri" data-a="tnAdd">+ Ajouter un tournoi</button></div>`+(rsTn.length?rsTn.map(t=>`<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:8px;padding:12px">${t.logo?`<img src="${esc(t.logo)}" style="width:44px;height:44px;object-fit:contain">`:""}<div style="flex:1;min-width:0"><b>${esc(t.name)}</b><div class="mut" style="font-size:12px">${esc([t.date,t.status==="cours"?"En cours":"Terminé"].filter(Boolean).join(" · "))}</div></div><button data-a="tnEdit" data-id="${esc(t.id)}">Modifier</button></div>`).join(""):`<div class="empty card">Aucun tournoi pour l’instant.</div>`);
+  const TNB=`<div class="act" style="justify-content:flex-start;margin:4px 0 12px"><button class="pri" data-a="tnAdd">+ Ajouter un tournoi</button></div>`+(rsTn.length?rsTn.map(t=>`<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:8px;padding:12px">${t.logo?`<img src="${esc(t.logo)}" style="width:44px;height:44px;object-fit:contain">`:""}<div style="flex:1;min-width:0"><b>${esc(t.name)}</b><div class="mut" style="font-size:12px">${esc([t.date,t.status==="cours"?"En cours":"Terminé"].filter(Boolean).join(" · "))}</div></div><button data-a="tnTeams" data-id="${esc(t.id)}">Équipes (${(t.teams||[]).length})</button><button data-a="tnEdit" data-id="${esc(t.id)}">Modifier</button></div>${tnOpen===t.id?`<div style="margin:-2px 0 10px 12px;padding-left:12px;border-left:2px solid var(--bd)"><div class="act" style="justify-content:flex-start;margin:6px 0"><button class="pri" data-a="tmAdd" data-id="${esc(t.id)}">+ Ajouter une équipe</button></div>${(t.teams||[]).map(m=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--bd);padding:8px 0">${m.logo?`<img src="${esc(m.logo)}" style="width:30px;height:30px;object-fit:contain">`:""}<div style="flex:1;min-width:0"><b>${esc(m.name)}</b>${m.tag?` <span class="tag">${esc(m.tag)}</span>`:""}<div class="mut" style="font-size:12px">${esc((m.players||[]).map(p=>p.pseudo).filter(Boolean).join(", "))}</div></div><button data-a="tmEdit" data-id="${esc(t.id)}|${esc(m.id)}">Modifier</button></div>`).join("")||`<div class="mut" style="padding:6px 0">Aucune équipe pour l’instant.</div>`}</div>`:""}`).join(""):`<div class="empty card">Aucun tournoi pour l’instant.</div>`);
   if(stab==="pub")body=S;else if(stab==="tn")body=TNB;
   else body=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--bd)">${seg("ptab",[["poles","Pôles"],["valo","Valorant"],["mem","Membres"]],ptab)}</div>`+(ptab==="poles"?P:ptab==="valo"?V:`<h2 style="font-size:15px;margin:4px 0 8px">Membres</h2>`+renderMembers());
   return `<div class="bar"><button data-a="back">← Retour</button></div><h2 style="margin-bottom:6px">Paramètres</h2>`+top+`<div style="border-top:1px solid var(--bd);padding-top:16px">`+body+`</div>`;
@@ -1145,7 +1164,7 @@ document.addEventListener("click",e=>{
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
   else if(a==="req"){const g=k=>document.getElementById(k).value.trim(),p=g("rq-p"),d=g("rq-d");if(p&&d&&myId)db.doc("requests/"+myId).set({pseudo:p,discord:d,email:g("rq-m"),at:Date.now()}).catch(()=>{$("#sync").textContent="Envoi impossible."})}
-  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnForm(null);else if(a==="tnEdit")tnForm(rsTn.find(x=>x.id===id));else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
+  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnForm(null);else if(a==="tnTeams"){tnOpen=tnOpen===id?"":id;render()}else if(a==="tmAdd")tmForm(id,null);else if(a==="tmEdit"){const[ti,mi]=id.split("|");tmForm(ti,mi)}else if(a==="tnEdit")tnForm(rsTn.find(x=>x.id===id));else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
   else if(a==="wkPrev"||a==="wkNext"){wk=ymd(addD(new Date(wk+"T12:00"),a==="wkNext"?7:-7));render()}
   else if(a==="wkNow"){wk=ymd(monday(new Date()));day=(new Date().getDay()+6)%7;render()}
   else if(a==="newM")formMember();else if(a==="editM")formMember(members.find(m=>m.id===id));
