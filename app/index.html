@@ -391,7 +391,8 @@ function tnSmart(t,pi,k,c,pre,add0,out,E){var dbl=k==="de",pf=dbl?"Winners · ":
   for(i=1;i<=R;i++){var Lw=rounds[i-1].map(function(_,q){return"l:"+pre+"w"+i+"-"+q});
     while(S.length>Lw.length+P.length&&S.length>1)addL(adj(S));
     var ent=(lr===0&&R>=2)?[]:(E["l"+(lr+1)]||[]),A=P.concat(S,ent),np=P.length,n=Math.min(A.length,Lw.length),pr=[],q2,keep=[],extra=[];
-    for(q2=0;q2<n;q2++)pr.push([A[q2],Lw[Lw.length-1-q2]]);
+    var full=n===Lw.length&&n%2===0,hr=np===n&&np>0&&n%2===0,hh=n/2;
+    for(q2=0;q2<n;q2++){var ai=hr?(q2<hh?hh-1-q2:n+hh-1-q2):q2,bi=(np===0&&full)?(q2^1):Lw.length-1-q2;pr.push(q2<np?[Lw[bi],A[ai]]:[A[ai],Lw[bi]])}
     A.slice(n).forEach(function(x,ix){(n+ix<np?keep:extra).push(x)});
     var lw2=Lw.slice(0,Lw.length-n);pr=pr.concat(adj(extra));
     P=keep.concat(lw2);
