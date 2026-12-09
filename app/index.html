@@ -255,10 +255,13 @@ function rsUsForm(){
     const us={name:d.nm,logo};await rsWrite(rsi,us,rsGl);rsUs=us;rsRender();
   });
 }
+const RS_TIMES=(()=>{const o=[["","Pas d’heure"]],p=n=>String(n).padStart(2,"0");for(let h=10;h<24;h++)for(let m=0;m<60;m+=5)o.push([p(h)+":"+p(m),p(h)+":"+p(m)]);o.push(["00:00","00:00"]);return o})();
 function rsForm(x){
   openForm(x?"Modifier le résultat":"Ajouter un résultat",[
     {k:"opp",l:"Adversaire",v:x&&x.opp},
     {k:"oppF",l:"Logo de l’adversaire (image, optionnel)",type:"file"},
+    {k:"usName",l:"Notre nom pour ce match",v:x?(x.usName||rsUs.name||"SNIR"):(rsUs.name||"SNIR")},
+    {k:"usF",l:"Notre logo pour ce match (image, optionnel : sinon le logo par défaut)",type:"file"},
     {k:"game",l:"Jeu (ex. Rocket League)",v:x?x.game:"Rocket League"},
     {k:"gameF",l:"Logo du jeu (image, optionnel : valable pour tous les résultats de ce jeu)",type:"file"},
     {k:"title",l:"Compétition (optionnel, ex. Ternois Games Cup 2026)",v:x&&x.title},
@@ -266,12 +269,13 @@ function rsForm(x){
     {k:"us",l:"Notre score",t:"number",v:x&&x.us},
     {k:"th",l:"Score adverse",t:"number",v:x&&x.th},
     {k:"date",l:"Date",t:"date",v:x?x.date:ymd(new Date())},
-    {k:"time",l:"Heure (optionnel)",t:"time",v:x&&x.time}],
+    {k:"time",l:"Heure",type:"select",v:x?(x.time||""):"21:00",o:RS_TIMES}],
     async d=>{
       const us=parseInt(d.us,10),th=parseInt(d.th,10);if(!Number.isFinite(us)||!Number.isFinite(th))throw new Error("score");
       let oppLogo=(x&&x.oppLogo)||"";const f1=$("#oppF").files[0];if(f1)oppLogo=await rsUp(f1);
+      let usLogo=(x&&x.usLogo)||"";const f3=$("#usF").files[0];if(f3)usLogo=await rsUp(f3);
       const gl={...rsGl};const f2=$("#gameF").files[0];if(f2&&d.game)gl[d.game]=await rsUp(f2);
-      const it={id:x?x.id:"r"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),opp:d.opp,oppLogo,game:d.game,title:d.title,sub:d.sub,us,th,date:d.date||ymd(new Date()),time:d.time||""};
+      const it={id:x?x.id:"r"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),opp:d.opp,oppLogo,usName:d.usName,usLogo,game:d.game,title:d.title,sub:d.sub,us,th,date:d.date||ymd(new Date()),time:d.time||""};
       const nx=x?rsi.map(r=>r.id===x.id?it:r):[...rsi,it];
       await rsWrite(nx,rsUs,gl);rsi=nx;rsGl=gl;rsRender();
     });
