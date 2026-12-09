@@ -230,20 +230,37 @@ function formPole(p,par){
 /* ===== Éditeur SniRDecks (admin) ===== */
 
 /* ---- Résultats publics (Paramètres) ---- */
-let rsi=[];
-async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[]}catch(e){rsi=[]}}
-async function rsSave(){await db.doc("pubres/list").set({items:rsi})}
+let rsi=[],rsUs={name:"",logo:""},rsGl={};
+async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{}}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={}}}
+const rsWrite=(items,us,gl)=>db.doc("pubres/list").set({items,us,gl});
+async function rsUp(file){
+  const A=await claude.use("assets");if(!A)throw new Error("assets");
+  let blob=file;
+  try{const bm=await createImageBitmap(file),r=Math.min(1,256/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*r));c.height=Math.max(1,Math.round(bm.height*r));c.getContext("2d").drawImage(bm,0,0,c.width,c.height);blob=await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(),"image/png"))}catch(e){if(file.size>2e6||!/^image\//.test(file.type))throw new Error("image")}
+  const up=await A.upload(blob);return "/_blob/"+up.id;
+}
 async function rsOpen(){await rsLoad();rsRender();$("#rsd").showModal()}
 function rsRender(){
   const L=[...rsi].sort((a,b)=>String(b.date+(b.time||"")).localeCompare(String(a.date+(a.time||""))));
-  $("#rsb").innerHTML=`<h2 style="margin:0 0 10px">Résultats du site public</h2><div class="act" style="justify-content:flex-start;margin-bottom:10px"><button class="pri" data-rs="add">+ Ajouter un résultat</button></div>`+
-  (L.length?L.map(x=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--bd);padding:9px 0"><div style="flex:1;min-width:0"><b>${esc(x.title||("vs "+x.opp))}</b><div class="mut" style="font-size:12px">${esc([x.game,x.date,x.opp?"vs "+x.opp:"",x.us+" - "+x.th].filter(Boolean).join(" · "))}</div></div><button data-rs="edit" data-id="${esc(x.id)}">Modifier</button><button class="dg" data-rs="del" data-id="${esc(x.id)}">Supprimer</button></div>`).join(""):`<div class="mut">Aucun résultat pour le moment.</div>`)+
+  const im=u=>u?`<img src="${esc(u)}" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px">`:"";
+  $("#rsb").innerHTML=`<h2 style="margin:0 0 10px">Résultats du site public</h2>
+  <div class="card" style="padding:10px;margin-bottom:10px;display:flex;align-items:center;gap:10px"><div style="flex:1">${im(rsUs.logo)}<b>${esc(rsUs.name||"SNIR")}</b><div class="mut" style="font-size:12px">Notre nom et notre logo, affichés sur chaque carte</div></div><button data-rs="us">Modifier</button></div>
+  <div class="act" style="justify-content:flex-start;margin-bottom:10px"><button class="pri" data-rs="add">+ Ajouter un résultat</button></div>`+
+  (L.length?L.map(x=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--bd);padding:9px 0"><div style="flex:1;min-width:0">${im(x.oppLogo)}<b>${esc(x.title||("vs "+x.opp))}</b><div class="mut" style="font-size:12px">${esc([x.game,x.date,x.opp?"vs "+x.opp:"",x.us+" - "+x.th].filter(Boolean).join(" · "))}</div></div><button data-rs="edit" data-id="${esc(x.id)}">Modifier</button><button class="dg" data-rs="del" data-id="${esc(x.id)}">Supprimer</button></div>`).join(""):`<div class="mut">Aucun résultat pour le moment.</div>`)+
   `<div class="act" style="margin-top:12px"><span id="rsS" class="mut" style="flex:1"></span><button data-rs="close">Fermer</button></div>`;
+}
+function rsUsForm(){
+  openForm("Notre équipe",[{k:"nm",l:"Notre nom (ex. SNIR)",v:rsUs.name||"SNIR"},{k:"lg",l:"Notre logo (image)",type:"file"}],async d=>{
+    const f=$("#lg").files[0];let logo=rsUs.logo||"";if(f)logo=await rsUp(f);
+    const us={name:d.nm,logo};await rsWrite(rsi,us,rsGl);rsUs=us;rsRender();
+  });
 }
 function rsForm(x){
   openForm(x?"Modifier le résultat":"Ajouter un résultat",[
     {k:"opp",l:"Adversaire",v:x&&x.opp},
+    {k:"oppF",l:"Logo de l’adversaire (image, optionnel)",type:"file"},
     {k:"game",l:"Jeu (ex. Rocket League)",v:x?x.game:"Rocket League"},
+    {k:"gameF",l:"Logo du jeu (image, optionnel : valable pour tous les résultats de ce jeu)",type:"file"},
     {k:"title",l:"Compétition (optionnel, ex. Ternois Games Cup 2026)",v:x&&x.title},
     {k:"sub",l:"Tour / format (optionnel, ex. Quart de finale · BO5)",v:x&&x.sub},
     {k:"us",l:"Notre score",t:"number",v:x&&x.us},
@@ -252,18 +269,21 @@ function rsForm(x){
     {k:"time",l:"Heure (optionnel)",t:"time",v:x&&x.time}],
     async d=>{
       const us=parseInt(d.us,10),th=parseInt(d.th,10);if(!Number.isFinite(us)||!Number.isFinite(th))throw new Error("score");
-      const it={id:x?x.id:"r"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),opp:d.opp,game:d.game,title:d.title,sub:d.sub,us,th,date:d.date||ymd(new Date()),time:d.time||""};
+      let oppLogo=(x&&x.oppLogo)||"";const f1=$("#oppF").files[0];if(f1)oppLogo=await rsUp(f1);
+      const gl={...rsGl};const f2=$("#gameF").files[0];if(f2&&d.game)gl[d.game]=await rsUp(f2);
+      const it={id:x?x.id:"r"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),opp:d.opp,oppLogo,game:d.game,title:d.title,sub:d.sub,us,th,date:d.date||ymd(new Date()),time:d.time||""};
       const nx=x?rsi.map(r=>r.id===x.id?it:r):[...rsi,it];
-      await db.doc("pubres/list").set({items:nx});rsi=nx;rsRender();
+      await rsWrite(nx,rsUs,gl);rsi=nx;rsGl=gl;rsRender();
     });
 }
 document.addEventListener("click",async e=>{
   const b=e.target.closest&&e.target.closest("[data-rs]");if(!b)return;const k=b.dataset.rs,id=b.dataset.id;
   if(k==="close")$("#rsd").close();
   else if(k==="add")rsForm(null);
+  else if(k==="us")rsUsForm();
   else if(k==="edit")rsForm(rsi.find(r=>r.id===id));
   else if(k==="del"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmer ?";return}
-    try{const nx=rsi.filter(r=>r.id!==id);await db.doc("pubres/list").set({items:nx});rsi=nx;rsRender()}catch(er){$("#rsS").textContent="Suppression impossible."}}
+    try{const nx=rsi.filter(r=>r.id!==id);await rsWrite(nx,rsUs,rsGl);rsi=nx;rsRender()}catch(er){$("#rsS").textContent="Suppression impossible."}}
 });
 let dkc=null,dkd=null;
 /* cartes actuelles du site public : point de départ si rien n'est encore enregistré en base */
