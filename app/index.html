@@ -516,7 +516,8 @@ async function tmForm(tid,mid){
     const o={id:M?M.id:"e"+Date.now().toString(36),name:d.tm_nm,logo,tag,players,coach:d.tm_co,manager:d.tm_ma};
     T.teams=M?(T.teams||[]).map(x=>x.id===M.id?o:x):[...(T.teams||[]),o];
     await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=tid;render();if(TP)tnpDraw();
-  },M&&(async()=>{T.teams=(T.teams||[]).filter(x=>x.id!==M.id);await rsWrite(rsi,rsUs,rsGl,rsGc);render()}));
+  },M&&(async()=>{T.teams=(T.teams||[]).filter(x=>x.id!==M.id);(T.phcfg||[]).forEach(c=>{if(c&&c.place)c.place=c.place.map(id=>id===M.id?"":id)});if(TP&&TP.d&&TP.d.phcfg)TP.d.phcfg.forEach(c=>{if(c&&c.place)c.place=c.place.map(id=>id===M.id?"":id)});if(T.phases&&T.phases.length&&T.phcfg){try{T.phases.forEach((_,i)=>tnEnsure(T,i))}catch(e){}}await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=tid;render();if(TP)tnpDraw()}));
+  const bdb=$("#bd");if(bdb)bdb.textContent="Désinscrire l’équipe";
 }
 async function rsOpen(){await rsLoad();rsRender();$("#rsd").showModal()}
 function rsRender(){
