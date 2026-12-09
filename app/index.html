@@ -40,6 +40,7 @@ th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
 dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);width:min(420px,92vw);padding:18px}
 dialog.wd{width:min(760px,96vw)}
 dialog.wd2{width:min(980px,96vw)}
+dialog.big{width:min(900px,96vw);height:96vh;max-height:96vh;margin:2vh auto;padding:26px 34px}dialog.big #fb>h2{font-size:24px;margin:0 0 8px}dialog.big #fb>label[style*="font-weight:700"]{border-top:1px solid var(--bd);padding-top:14px}dialog.big .act{position:sticky;bottom:-26px;background:var(--card);padding:14px 0 4px;margin-top:18px}
 .vm{background:#131b27;color:#e8edf5;border:1px solid #243247;border-radius:6px;margin-bottom:18px;padding:0 0 14px;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;border-left:4px solid #ff4655;overflow:hidden}
 .vm.w{border-left-color:#3fd0b6}.vm.lo{border-left-color:#e5484d}.vm.dr{border-left-color:#ffb02e}
 .vm{padding:0;margin-bottom:8px;border-left-width:5px}
@@ -150,7 +151,7 @@ body{padding-bottom:88px}
 <div id="sw"></div>
 <dialog id="dkd" class="wd2"><div id="dkb"></div></dialog>
 <dialog id="rsd" style="width:min(560px,94vw)"><div id="rsb"></div></dialog>
-<dialog id="dlg" onclose="this.classList.remove('wd');this.classList.remove('wd2')"><form method="dialog" id="fm" onsubmit="return false"><div id="fb"></div><div class="act" id="fa"></div></form></dialog>
+<dialog id="dlg" onclose="this.classList.remove('wd');this.classList.remove('wd2');this.classList.remove('big')"><form method="dialog" id="fm" onsubmit="return false"><div id="fb"></div><div class="act" id="fa"></div></form></dialog>
 <script>
 let db=null,poles=[],members=[],events=[],avail=[],links=[],goals=[],results=[],teams=[],scOrd="desc",scRange="all",view="P",bootS=true,q="",flt="",cur=null,dt="S",who="",wk="",day=0,myId="",adm=false,big=false,reqs=[],ready=false,sw=false,org=false;
 const $=s=>document.querySelector(s);
@@ -269,9 +270,10 @@ const PHT=[["gr","Groupes","Groupes « round-robin »"],["sw","Suisse","Système
 async function tnForm(t){
   await rsLoad();
   const logoNow=t?t.logo||"":"";
+  $("#dlg").classList.add("big");
   openForm(t?"Modifier le tournoi":"Nouveau tournoi",[
-    {k:"tn_nm",l:"Nom du tournoi",v:t&&t.name},{k:"tn_fm",l:"Format (ex. All-Rank 3v3)",v:t&&t.format},{k:"tn_dt",l:"Dates (ex. 7 mars 2026 - 8 mars 2026)",v:t&&t.date},
-    {k:"tn_p0",type:"head",l:"Structure (phases dans l’ordre)"},...[1,2,3,4,5,6].map(n=>({k:"tn_ph"+n,l:"Phase "+n,type:"select",v:(t&&t.phases&&t.phases[n-1])||"",o:[["","—"],...PHT.map(p=>[p[0],p[1]+" · "+p[2]])]})),{k:"tn_hr",l:"Heure (ex. 18h00)",v:t&&t.hour},{k:"tn_c0",type:"head",l:"Cashprize"},{k:"tn_c1",l:"Top 1 (ex. 100 €)",v:t&&t.cash&&t.cash.top1},{k:"tn_c2",l:"Top 2",v:t&&t.cash&&t.cash.top2},{k:"tn_c3",l:"Top 3",v:t&&t.cash&&t.cash.top3},{k:"tn_c4",l:"MVP",v:t&&t.cash&&t.cash.mvp},
+    {k:"tn_nm",l:"Nom du tournoi",v:t&&t.name},{k:"tn_fm",l:"Format (ex. All-Rank 3v3)",v:t&&t.format},{k:"tn_dt",l:"Dates (ex. 7 mars 2026 - 8 mars 2026)",v:t&&t.date},{k:"tn_hr",l:"Heure (ex. 18h00)",v:t&&t.hour},
+    {k:"tn_p0",type:"head",l:"Structure (phases dans l’ordre)"},...[1,2,3,4,5,6].map(n=>({k:"tn_ph"+n,l:"Phase "+n,type:"select",v:(t&&t.phases&&t.phases[n-1])||"",o:[["","—"],...PHT.map(p=>[p[0],p[1]+" · "+p[2]])]})),{k:"tn_c0",type:"head",l:"Cashprize"},{k:"tn_c1",l:"Top 1 (ex. 100 €)",v:t&&t.cash&&t.cash.top1},{k:"tn_c2",l:"Top 2",v:t&&t.cash&&t.cash.top2},{k:"tn_c3",l:"Top 3",v:t&&t.cash&&t.cash.top3},{k:"tn_c4",l:"MVP",v:t&&t.cash&&t.cash.mvp},
     {k:"tn_st",l:"Statut",type:"select",v:(t&&t.status)||"cours",o:[["cours","En cours"],["fin","Terminé"]]},
     {k:"tn_lg",l:"Logo (image)",type:"file"},
     {k:"tn_ab",l:"Présentation (onglet Vue d’ensemble)",type:"textarea",rows:4,v:t&&t.about},
@@ -298,6 +300,7 @@ async function tmForm(tid,mid){
   const F=[{k:"tm_nm",l:"Nom de l’équipe",v:M&&M.name},{k:"tm_lg",l:"Logo de l’équipe (image)",type:"file"},{k:"tm_tg",l:"TAG de l’équipe (2 à 4 lettres)",v:M&&M.tag}];
   SL.forEach(s=>{const p=P[s[2]]||{};F.push({k:"h_"+s[0],type:"head",l:s[1]},{k:"tm_"+s[0]+"n",l:"Pseudo",v:p.pseudo},{k:"tm_"+s[0]+"m",l:"Peak MMR (nombre, facultatif)",v:p.mmr},{k:"tm_"+s[0]+"t",l:"Tracker (lien https)",v:p.tracker},{k:"tm_"+s[0]+"f",l:"Drapeau",type:"select",v:p.flag||"",o:fl})});
   F.push({k:"h_co",type:"head",l:"Staff (facultatif)"},{k:"tm_co",l:"Coach",v:M&&M.coach},{k:"tm_ma",l:"Manager",v:M&&M.manager});
+  $("#dlg").classList.add("big");
   openForm(M?"Modifier l’équipe":"Nouvelle équipe",F,async d=>{
     const f=$("#tm_lg").files[0];let logo=(M&&M.logo)||"";if(f)logo=await rsUp(f);
     const tag=String(d.tm_tg||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4);
