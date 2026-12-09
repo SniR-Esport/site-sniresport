@@ -973,7 +973,7 @@ function tnStructure(box,t){
   var teams=(t.teams||[]),cx=tnCtx(t);
   var secs=tnSwitch(box,ph.map(function(k,i){var c=(t.phcfg&&t.phcfg[i])||{};return c.name||PHN[k][0]}));
   ph.forEach(function(k,i){var c=(t.phcfg&&t.phcfg[i])||{},first=i===0,sec=secs[i];
-    sec.appendChild(el("h3",null,(i+1)+". "+(c.name||PHN[k][0])));sec.appendChild(el("div","tpsd",PHN[k][1]+(k==="gr"&&c.rr==="double"?" (aller-retour)":"")+(c.size?" · "+c.size+" équipes":"")));
+    
     var pl=c.place,tm;if(pl){var by={};teams.forEach(function(x){by[x.id]=x});tm=pl.map(function(id){return by[id]||null})}else tm=[];var known=!!pl||first,N=Math.max(c.size||tm.length||teams.length,2);
     if(k==="gr"||k==="rr"){var G=k==="rr"?1:Math.max(1,c.groups||2),gs=[],g;for(g=0;g<G;g++)gs.push([]);
       var cnt=c.size||(first?tm.length:N);for(var s2=0;s2<cnt;s2++){var row=Math.floor(s2/G),gi=row%2===0?s2%G:G-1-(s2%G);gs[gi].push({seed:s2+1,team:known?tm[s2]||null:null})}
