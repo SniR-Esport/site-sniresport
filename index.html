@@ -860,10 +860,10 @@ function renderPalmares(){
 }
 renderPalmares();
 /* ---------- SNIR TOURNAMENT ---------- */
-var TOURNOIS=[{name:"SNIR TOURNAMENT #8",format:"All-Rank 3v3",logo:"img/snir-tournament.png",status:"fin"}];
+var TOURNOIS=[{name:"SNIR TOURNAMENT #8 All-Rank 3v3",logo:"img/snir-tournament.png",status:"fin"}];
 (function(){var box=$("tn-list");if(!box)return;box.textContent="";TOURNOIS.forEach(function(t){
   var c=el("div","tn"),im=document.createElement("img");im.src=t.logo;im.alt="";im.loading="lazy";c.appendChild(im);
-  var b=el("div");b.appendChild(el("h3",null,t.name));b.appendChild(el("div","tf",t.format));b.appendChild(el("span","tb"+(t.status==="fin"?" fin":""),t.status==="fin"?"Terminé":"À venir"));c.appendChild(b);box.appendChild(c)})})();
+  var b=el("div");b.appendChild(el("h3",null,t.name));if(t.format)b.appendChild(el("div","tf",t.format));b.appendChild(el("span","tb"+(t.status==="fin"?" fin":""),t.status==="fin"?"Terminé":"À venir"));c.appendChild(b);box.appendChild(c)})})();
 /* ---------- Profil (connexion Discord, partagée avec l'espace membres) ---------- */
 var SB_SDK="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",SB_KEY="sb-tzcvpazhrudjwesurmfk-auth-token",_sbP=null,ME={state:"load",user:null,member:null,pole:null,access:false,view:"main",tab:"in",recov:false};
 function sbLoad(){if(_sbP)return _sbP;_sbP=new Promise(function(ok,ko){var sc=document.createElement("script");sc.src=SB_SDK;sc.onload=function(){try{var cl=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,detectSessionInUrl:true,autoRefreshToken:true}});cl.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"){setTimeout(function(){ME.recov=true;ME.view="edit";if((location.hash||"").indexOf("#profil")!==0)location.hash="#profil";meLoad()},0)}else if(ev==="SIGNED_IN"&&ME.state!=="in"){setTimeout(meLoad,0)}});ok(cl)}catch(e){ko(e)}};sc.onerror=function(){ko(new Error("sdk"))};document.head.appendChild(sc)});return _sbP}
