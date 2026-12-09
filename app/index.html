@@ -168,6 +168,7 @@ function render(){
   $("#me").textContent=adm?"Connecté en administrateur : tous les droits.":meM()?meM().pseudo+" · "+meM().role:"Connecté : en attente d’accès.";
   $("#stats").innerHTML=!fullV()?"":`<div class="stat"><b>${members.length}</b><span>membres</span></div><div class="stat"><b>${poles.length}</b><span>pôles</span></div><div class="stat"><b>${members.filter(m=>!poles.some(p=>p.id===m.pole)).length}</b><span>sans pôle</span></div>`;
   $("#tP").className=view==="P"?"on":"";$("#tM").className=view==="M"?"on":"";$("#tR").style.display="none";$("#tR").textContent="Demandes"+(reqs.length?" ("+reqs.length+")":"");$("#tR").className=view==="R"?"on":"";
+  {const nv=document.querySelector("body>nav,nav");if(nv)nv.style.display=(!gate()&&view==="S"&&canManage())?"none":""}
   const fm=flipCapture();if(!(gate()&&$("#ge")))$("#v").innerHTML=gate()?renderGate():view==="S"&&canManage()?renderSettings():view==="R"&&adm?renderReqs():view==="D"?renderDetail():view==="P"?renderPoles():renderMembers();flipPlay(fm);
 }
 function renderPoles(){
