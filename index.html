@@ -414,14 +414,6 @@ function render(D){
   var R=[],filt="",pg=0,PER=4,box=$("res"),tabs=$("tabs");
   function buildR(){
     R=[];
-    (D.valo||[]).forEach(function(m){
-      if(/scrim/i.test(m.type||""))return;
-      var us=0,th=0,rd=m.rounds||"";
-      if(/[WL]/.test(rd)){for(var i=0;i<rd.length;i++){if(rd[i]==="W")us++;else if(rd[i]==="L")th++}}
-      else if((+m.aw||0)+(+m.dw||0)+(+m.al||0)+(+m.dl||0)>0){us=(+m.aw||0)+(+m.dw||0);th=(+m.al||0)+(+m.dl||0)}
-      else{us=+m.ts||0;th=+m.tt||0}
-      R.push({k:(m.date||"")+(m.time||""),date:m.date,time:m.time,game:"Valorant",opp:m.opp,logo:m.oppLogo,us:us,th:th,sub:[m.type,m.map].filter(Boolean).join(" · ")});
-    });
     (PUBRES||[]).forEach(function(x){
       R.push({k:(x.date||"")+(x.time||""),date:x.date,time:x.time,game:x.game||"",title:x.title,opp:x.opp,us:+x.us,th:+x.th,sub:x.sub||""});
     });
