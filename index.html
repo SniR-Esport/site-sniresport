@@ -1297,11 +1297,11 @@ function tnRegCard(t){
       ab.onclick=function(){if(cnt()<2)addSub(PS.s1?"s2":"s1",null)};SS.coach=playerBox("Coach (facultatif)",{uid:m.coachUid,pseudo:m.coach},false,null,null,true);SS.manager=playerBox("Manager (facultatif)",{uid:m.managerUid,pseudo:m.manager},false,null,null,true)}
     card.appendChild(msg);
     var tok={},snT=null;ACTF=tok;
-    var snap=function(){clearTimeout(snT);snT=setTimeout(function(){if(ACTF!==tok)return;try{var tm={name:F.name.value.trim(),tag:F.tag.value.trim()};
+    var snap=function(now){clearTimeout(snT);var go=function(){if(ACTF!==tok)return;try{var tm={name:F.name.value.trim(),tag:F.tag.value.trim()};
       if(solo)tm.structure=F.structure?F.structure.value.trim():"";
       else{tm.logo=LG.v||"";var arr=[];["p0","p1","p2"].forEach(function(k){if(PS[k])arr.push(PS[k].get())});["s1","s2"].forEach(function(k){if(PS[k])arr.push(PS[k].get())});tm.players=arr;
         var co=SS.coach.get(),mg=SS.manager.get();tm.coach=co.pseudo;tm.coachUid=co.uid;tm.manager=mg.pseudo;tm.managerUid=mg.uid}
-      localStorage.setItem(DK,JSON.stringify({at:Date.now(),team:tm}))}catch(e){}},300)};
+      localStorage.setItem(DK,JSON.stringify({at:Date.now(),team:tm}))}catch(e){}};if(now)go();else snT=setTimeout(go,300)};
     ["input","change","click"].forEach(function(ev){card.addEventListener(ev,function(){if(ACTF===tok)snap()})});
     var row=el("div","rga");
     row.appendChild(btn(cur?"Enregistrer":"Envoyer ma demande",function(b){
@@ -1326,8 +1326,9 @@ function tnRegCard(t){
       b.disabled=true;
       tnDcCheck().then(function(st){var dm=tnDcMsg(st);if(dm)throw{dc:dm};return sbLoad()}).then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&r.error)throw{db:String(r.error.message||r.error.code||"erreur")};if(r&&r.data!==true)throw{db:"refusé par la base (compte non relié à Discord, ou demande trop lourde)"};ACTF=null;try{localStorage.removeItem(DK)}catch(e){}draw()}).catch(function(er){b.disabled=false;say(er&&er.dc?er.dc:er&&er.db?"Envoi impossible : "+(/could not find the function|schema cache|does not exist/i.test(er.db)?"le script SQL des inscriptions n’a pas été exécuté dans Supabase.":er.db):"Envoi impossible, réessaie dans un instant.")})
     }));
+    var sv=btn("Sauvegarder le brouillon",function(){snap(true);var x=document.querySelector(".rgx");if(x)x.click()},1);row.appendChild(sv);
     if(cur)row.appendChild(btn("Retour",function(){ACTF=null;try{localStorage.removeItem(DK)}catch(e){}draw()},1));
-    card.appendChild(row)
+    card.appendChild(row);card.appendChild(el("p","rgn rgsvh","« Sauvegarder le brouillon » garde ce que tu as rempli sans l’envoyer et te ramène au tournoi : tu peux naviguer (bracket, matchs…) puis reprendre via « Reprendre mon inscription ». Ton brouillon est aussi enregistré automatiquement."))
   }
   draw();return card
 }
@@ -1391,12 +1392,13 @@ function tnRegSync(t,rb,my,rg,n){
   if(n>0&&!rb.isConnected)return;
   if(ME.state==="load"){if(n<20)setTimeout(function(){tnRegSync(t,rb,my,rg,n+1)},500);return}
   if(ME.state!=="in")return;
-  if(!window.__rgAuto&&ME.user&&(rg.edit||rg.open)&&tnRegDraft(t.id+"__"+ME.user.id)){window.__rgAuto=1;tnRegOpen(t,true,sync);return}
+  var hasDr=!!(ME.user&&tnRegDraft(t.id+"__"+ME.user.id));
+  if(hasDr&&(rg.edit||rg.open)){my.textContent="📝 Brouillon enregistré, non envoyé";my.className="rgmy wait";rb.style.display="";rb.textContent="Reprendre mon inscription";rb.onclick=function(){tnRegOpen(t,true,sync)}}
   sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id})}).then(function(r){
     var d=r&&!r.error&&r.data;if(!d||!d.team||tnRegStale(t,d))return;
     var st=d.status==="accepted"?"ok":d.status==="refused"?"ko":"wait";
     my.textContent=st==="ok"?"✅ Ton inscription est acceptée":st==="ko"?"❌ Ta demande a été refusée":d.status==="changes"?"❌ Inscription refusée : à modifier":(d.mod?"⏳ Ta modification est en attente de validation":"⏳ Ta demande est en attente de validation");my.className="rgmy "+st;
-    rb.style.display="";rb.textContent=st==="ok"?"Voir mon inscription":"Voir ma demande";rb.onclick=function(){tnRegOpen(t,true,sync)}
+    rb.style.display="";rb.textContent=st==="ok"?"Voir mon inscription":"Voir ma demande";rb.onclick=function(){tnRegOpen(t,true,sync)};if(hasDr&&(rg.edit||rg.open)){my.textContent="📝 Modification non envoyée (brouillon)";my.className="rgmy wait";rb.textContent="Reprendre ma modification"}
   }).catch(function(){})
 }
 function tnRegOpen(t,skip,onClose){
