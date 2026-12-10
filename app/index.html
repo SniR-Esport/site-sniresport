@@ -463,7 +463,7 @@ function tnpDraw(){
   if(!TP){if(P)P.remove();return}
   if(!P){P=document.createElement("div");P.id="tnp";document.body.appendChild(P);P.addEventListener("click",tnpClick)}
   const d=TP.d,live=rsTn.find(x=>x.id===TP.id),teams=(live&&live.teams)||[],saved=!!live,e=esc;
-  const nav=[["ov","Vue d’ensemble"],["set","Paramètres"],["st","Structure"],["pa","Participants"+(saved?" ("+teams.length+")":"")],["se","Seeding"],["pl","Placement"],["ma","Matchs"]];
+  const nav=[["ov","Vue d’ensemble"],["set","Paramètres"],["st","Structure"],["pa","Participants"+(saved?" ("+teams.length+")":"")],["se","Seeding"],["pl","Placement"],["ma","Matchs"]].filter(x=>!(x[0]==="se"&&d.seeding==="none"));if(d.seeding==="none"&&TP.sec==="se")TP.sec="set";
   const subNav=TP.sec==="ma"?[["ov","Vue d’ensemble"],...(d.phases||[]).map((k,i)=>[String(i),(i+1)+". "+((((d.phcfg||[])[i]||{}).name)||(PHT.find(p=>p[0]===k)||[,"?"])[1])])]:[];
   const fld=(i,l,v,ph)=>`<div><label>${l}</label><input id="${i}" value="${e(v||"")}"${ph?` placeholder="${e(ph)}"`:""}></div>`;
   let body="";
