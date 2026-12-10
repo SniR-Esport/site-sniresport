@@ -738,7 +738,7 @@ async function tmForm(tid,mid){
     const o={id:M?M.id:"e"+Date.now().toString(36),name:d.tm_nm,logo,tag,players:SOLO?(d.tm_fl?[{pseudo:d.tm_nm,flag:d.tm_fl,tracker:"",mmr:""}]:[]):players,coach:SOLO?"":d.tm_co,manager:SOLO?"":d.tm_ma};if(SOLO){o.structure=String(d.tm_st||"").trim();o.slogo=slogo}
     T.teams=M?(T.teams||[]).map(x=>x.id===M.id?o:x):[...(T.teams||[]),o];
     await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=tid;render();if(TP)tnpDraw();
-  },M&&(async()=>{T.teams=(T.teams||[]).filter(x=>x.id!==M.id);(T.phcfg||[]).forEach(c=>{if(c&&c.place)c.place=c.place.map(id=>id===M.id?"":id)});if(TP&&TP.d&&TP.d.phcfg)TP.d.phcfg.forEach(c=>{if(c&&c.place)c.place=c.place.map(id=>id===M.id?"":id)});if(T.phases&&T.phases.length&&T.phcfg){try{T.phases.forEach((_,i)=>tnEnsure(T,i))}catch(e){}}await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=tid;render();if(TP)tnpDraw()}));
+  },M&&(async()=>{try{const rr=(TNR||[]).find(r=>r.id===M.reg||(!M.reg&&r.d&&r.d.tid===tid&&r.d.team&&(((r.d.team.name||"").trim().toLowerCase()===(M.name||"").trim().toLowerCase())||(r.d.team.players||[]).some(q=>(M.players||[]).some(z=>z.pseudo&&z.pseudo===q.pseudo)))));if(rr){await db.doc("tnreg/"+rr.id).delete();TNR=TNR.filter(x=>x.id!==rr.id)}}catch(er){}T.teams=(T.teams||[]).filter(x=>x.id!==M.id);(T.phcfg||[]).forEach(c=>{if(c&&c.place)c.place=c.place.map(id=>id===M.id?"":id)});if(TP&&TP.d&&TP.d.phcfg)TP.d.phcfg.forEach(c=>{if(c&&c.place)c.place=c.place.map(id=>id===M.id?"":id)});if(T.phases&&T.phases.length&&T.phcfg){try{T.phases.forEach((_,i)=>tnEnsure(T,i))}catch(e){}}await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=tid;render();if(TP)tnpDraw()}));
   const bdb=$("#bd");if(bdb)bdb.textContent="Désinscrire l’équipe";
 }
 async function rsOpen(){await rsLoad();rsRender();$("#rsd").showModal()}
