@@ -18,7 +18,7 @@ language plpgsql security definer set search_path = public as $$
 declare k text := left(p_tid, 40) || '__' || auth.uid()::text;
 begin
   if auth.uid() is null or not public.tn_has_discord() then return false; end if;
-  if p_data is null or length(p_data::text) > 4000 or jsonb_typeof(p_data) <> 'object' then return false; end if;
+  if p_data is null or length(p_data::text) > 600000 or jsonb_typeof(p_data) <> 'object' then return false; end if;
   insert into public.docs(collection, id, data, updated_at)
     values ('tnreg', k, p_data || jsonb_build_object('tid', left(p_tid, 40), 'uid', auth.uid()::text), now())
   on conflict (collection, id) do update set data = excluded.data, updated_at = now();
