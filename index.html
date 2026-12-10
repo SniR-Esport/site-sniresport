@@ -1298,7 +1298,7 @@ function tnRegCard(t){
       var u=ME.user&&ME.user.user_metadata||{};
       var data={tid:t.id,tname:t.name,uid:ME.user.id,by:String(u.pseudo||u.full_name||u.name||"").slice(0,60),team:team,at:new Date().toISOString()};
       b.disabled=true;
-      tnDcCheck().then(function(st){var dm=tnDcMsg(st);if(dm)throw{dc:dm};return sbLoad()}).then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&(r.error||r.data!==true))throw 1;draw()}).catch(function(er){b.disabled=false;say(er&&er.dc?er.dc:"Envoi impossible, réessaie dans un instant.")})
+      tnDcCheck().then(function(st){var dm=tnDcMsg(st);if(dm)throw{dc:dm};return sbLoad()}).then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&r.error)throw{db:String(r.error.message||r.error.code||"erreur")};if(r&&r.data!==true)throw{db:"refusé par la base (compte non relié à Discord, ou demande trop lourde)"};draw()}).catch(function(er){b.disabled=false;say(er&&er.dc?er.dc:er&&er.db?"Envoi impossible : "+(/could not find the function|schema cache|does not exist/i.test(er.db)?"le script SQL des inscriptions n’a pas été exécuté dans Supabase.":er.db):"Envoi impossible, réessaie dans un instant.")})
     }));
     if(cur)row.appendChild(btn("Retour",function(){draw()},1));
     card.appendChild(row)
