@@ -1216,7 +1216,7 @@ function tnRegCard(t){
     sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id}).then(function(r){return{data:{data:r.data},error:r.error}})}).then(function(r){
       if(!card.isConnected&&tries>0&&!card.parentNode)return;
       var cur=r&&r.data&&r.data.data||null;if(r&&r.error)throw r.error;
-      head();if(cur&&cur.team)recap(id,cur);else form(id,null)
+      head();if(cur&&cur.team&&!tnRegStale(t,cur))recap(id,cur);else form(id,null)
     }).catch(function(){head();note("Impossible de charger l’inscription pour le moment.")})
   }
   function recap(id,cur){
@@ -1373,6 +1373,7 @@ function tnRegIntro(t,go){
   ask();
   return c
 }
+function tnRegStale(t,d){if(!d||d.status!=="accepted"||!Array.isArray(t.teams))return false;var m=d.team||{},nm=String(m.name||"").trim().toLowerCase(),ps=(m.players||[]).map(function(z){return z.pseudo}).filter(Boolean);return !t.teams.some(function(x){return String(x.name||"").trim().toLowerCase()===nm||(x.players||[]).some(function(q){return ps.indexOf(q.pseudo)>=0})})}
 function tnRegSync(t,rb,my,rg,n){
   var sync=function(){tnRegSync(t,rb,my,rg,0)};
   my.textContent="";rb.textContent="S’inscrire";rb.style.display=rg.open?"":"none";rb.onclick=function(){tnRegOpen(t,false,sync)};
@@ -1380,7 +1381,7 @@ function tnRegSync(t,rb,my,rg,n){
   if(ME.state==="load"){if(n<20)setTimeout(function(){tnRegSync(t,rb,my,rg,n+1)},500);return}
   if(ME.state!=="in")return;
   sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id})}).then(function(r){
-    var d=r&&!r.error&&r.data;if(!d||!d.team)return;
+    var d=r&&!r.error&&r.data;if(!d||!d.team||tnRegStale(t,d))return;
     var st=d.status==="accepted"?"ok":d.status==="refused"?"ko":"wait";
     my.textContent=st==="ok"?"✅ Ton inscription est acceptée":st==="ko"?"❌ Ta demande a été refusée":d.status==="changes"?"✏️ Des modifications te sont demandées":(d.mod?"⏳ Ta modification est en attente de validation":"⏳ Ta demande est en attente de validation");my.className="rgmy "+st;
     rb.style.display="";rb.textContent=st==="ok"?"Voir mon inscription":"Voir ma demande";rb.onclick=function(){tnRegOpen(t,true,sync)}
