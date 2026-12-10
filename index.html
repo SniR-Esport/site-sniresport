@@ -1296,7 +1296,7 @@ function tnRegCard(t){
       var u=ME.user&&ME.user.user_metadata||{};
       var data={tid:t.id,tname:t.name,uid:ME.user.id,by:String(u.pseudo||u.full_name||u.name||"").slice(0,60),team:team,at:new Date().toISOString()};
       b.disabled=true;
-      sbLoad().then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&(r.error||r.data!==true))throw 1;draw()}).catch(function(){b.disabled=false;say("Envoi impossible, réessaie dans un instant.")})
+      tnDcCheck().then(function(st){var dm=tnDcMsg(st);if(dm)throw{dc:dm};return sbLoad()}).then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&(r.error||r.data!==true))throw 1;draw()}).catch(function(er){b.disabled=false;say(er&&er.dc?er.dc:"Envoi impossible, réessaie dans un instant.")})
     }));
     if(cur)row.appendChild(btn("Retour",function(){draw()},1));
     card.appendChild(row)
@@ -1310,6 +1310,16 @@ function tnRegState(t){
   if(dl)txt=(open?"Ouvertes jusqu’au ":"Closes depuis le ")+dl.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+(t.regh?" à "+t.regh:"");
   return{show:true,open:open,txt:txt}
 }
+function tnDcCheck(){
+  return sbLoad().then(function(c){return c.auth.getSession()}).then(function(r){var ss=r.data&&r.data.session;if(!ss)return"auth";
+    return fetch("/discord-member",{method:"POST",headers:{Authorization:"Bearer "+ss.access_token}}).then(function(x){return x.json()}).then(function(j){return String(j&&j.state||"error")})}).catch(function(){return"error"})
+}
+function tnDcMsg(st){
+  if(st==="member"||st==="not_configured")return"";
+  if(st==="not_member")return"Tu n’es pas membre du serveur Discord de la SniR. Rejoins-le avec le compte Discord relié à ton profil, puis réessaie.";
+  if(st==="no_discord")return"Ton compte n’est pas connecté avec Discord. Associe ton compte Discord depuis ton profil, puis réessaie.";
+  return"Vérification Discord impossible pour le moment, réessaie dans un instant."
+}
 function tnRegIntro(t,go){
   var c=el("div","rkc rgi"),solo=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(t.format||""),rg=tnRegState(t);
   c.appendChild(el("p","rgin","Avant de t’inscrire, lis ces informations et le règlement."));
@@ -1322,11 +1332,13 @@ function tnRegIntro(t,go){
   if(rw.length){var rl=el("div","rgib");rw.forEach(function(x){var r=el("div","rgir");r.appendChild(el("span","rgik",x[1]));r.appendChild(el("span",null,cs[x[0]]));rl.appendChild(r)});c.appendChild(rl)}else c.appendChild(el("p","rgin","Aucune récompense renseignée."));
   c.appendChild(el("h3","rgih","Règlement"));
   c.appendChild(el("div","rgrules",t.rules||"Le règlement de ce tournoi n’a pas encore été publié."));
-  var dn=el("div","rgdc");dn.appendChild(el("b",null,"Discord obligatoire"));dn.appendChild(el("span",null,"Pour t’inscrire, tu dois être membre du serveur Discord de la SniR. Sans cela, tu ne pourras pas t’inscrire et ta demande ne sera pas acceptée."));c.appendChild(dn);
+  var dn=el("div","rgdc");dn.appendChild(el("b",null,"Discord obligatoire"));dn.appendChild(el("span",null,"Pour t’inscrire, tu dois être membre du serveur Discord de la SniR : nous vérifions ton appartenance au serveur. Sans cela, tu ne peux pas t’inscrire. Tu dois ensuite rester sur le serveur jusqu’à la fin du tournoi, sinon ton équipe pourra être disqualifiée."));c.appendChild(dn);
   function chk(txt){var l=el("label","rgck"),i=document.createElement("input");i.type="checkbox";l.appendChild(i);l.appendChild(el("span",null,txt));c.appendChild(l);return i}
-  var c1=chk("J’ai lu et j’accepte le règlement du tournoi."),c2=chk("Je suis bien membre du serveur Discord de la SniR.");
+  var c1=chk("J’ai lu et j’accepte le règlement du tournoi."),c2=chk("Je suis membre du serveur Discord de la SniR et je m’engage à y rester jusqu’à la fin du tournoi.");
   var go2=el("button","btn rgtop","Procéder à l’inscription");go2.type="button";go2.disabled=true;go2.style.marginTop="18px";
-  var upd=function(){go2.disabled=!(c1.checked&&c2.checked)};c1.onchange=upd;c2.onchange=upd;go2.onclick=function(){if(!go2.disabled)go()};c.appendChild(go2);
+  var upd=function(){go2.disabled=!(c1.checked&&c2.checked)};c1.onchange=upd;c2.onchange=upd;var gm=el("div","rgle");gm.style.marginTop="10px";gm.style.fontSize="14px";
+  go2.onclick=function(){if(go2.disabled)return;if(ME.state!=="in"){go();return}go2.disabled=true;gm.style.color="var(--mu)";gm.textContent="Vérification de ton appartenance au serveur Discord…";
+    tnDcCheck().then(function(st){var m=tnDcMsg(st);if(m){gm.style.color="#ff7a88";gm.textContent=m;upd();return}go()})};c.appendChild(go2);c.appendChild(gm);
   return c
 }
 function tnRegOpen(t){
