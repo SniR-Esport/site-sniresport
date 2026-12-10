@@ -395,7 +395,7 @@ function tnSmart(t,pi,k,c,pre,add0,out,E){var dbl=k==="de",pf=dbl?"Winners · ":
     while(S.length>Lw.length+P.length&&S.length>1)addL(adj(S));
     var ent=(lr===0&&R>=2)?[]:(E["l"+(lr+1)]||[]),A=P.concat(S,ent),np=P.length,n=Math.min(A.length,Lw.length),pr=[],q2,keep=[],extra=[];
     var full=n===Lw.length&&n%2===0,hr=np===n&&np>0&&n%2===0,hh=n/2;
-    var fwn=swn;for(q2=0;q2<n;q2++){var ai=hr?(q2<hh?hh-1-q2:n+hh-1-q2):q2,bi=(np===0&&full)?(q2^1):Lw.length-1-q2;pr.push(swn?[A[ai],Lw[bi]]:[Lw[bi],A[ai]])}
+    var fwn=swn;for(q2=0;q2<n;q2++){var ai=hr?(q2<hh?hh-1-q2:n+hh-1-q2):q2,bi=(np===0&&full)?((lr===1&&Lw.length>4)?Lw.length-1-q2:(q2^1)):Lw.length-1-q2;pr.push(swn?[A[ai],Lw[bi]]:[Lw[bi],A[ai]])}
     A.slice(n).forEach(function(x,ix){(n+ix<np?keep:extra).push(x)});
     var lw2=Lw.slice(0,Lw.length-n);pr=pr.concat(adj(extra));
     P=keep.concat(lw2);if(pr.length)swn=0;
@@ -422,7 +422,7 @@ function tnGenPhase(t,pi){
   if(dbl){var gf=c.gf||"double";
     if(kk>=2){var prev=[],q;for(var p=1;p<=kk-1;p++){var ids=[],cn=p===1?P/4:prev.length/2,rr=2*p-1;
       for(q=0;q<cn;q++){var j=P>=16&&p===1?Math.floor(q/4)*4+3-q%4:q,o=p===1?(P>=8?{a:"l:"+pre+"w1-"+(2*j+1),b:"l:"+pre+"w1-"+(2*j)}:{a:"l:"+pre+"w1-"+(2*j),b:"l:"+pre+"w1-"+(2*j+1)}):{a:"w:"+pre+"l"+(rr-1)+"-"+(2*q),b:"w:"+pre+"l"+(rr-1)+"-"+(2*q+1)};o.u="l";o.r=rr;o.lb="Losers · Tour "+rr;add("l"+rr+"-"+q,o);ids.push(q)}
-      prev=ids;rr=2*p;for(q=0;q<ids.length;q++)add("l"+rr+"-"+q,{u:"l",r:rr,lb:"Losers · Tour "+rr,a:"w:"+pre+"l"+(rr-1)+"-"+q,b:"l:"+pre+"w"+(p+1)+"-"+(P>=8&&ids.length>1?(q^1):q)});
+      prev=ids;rr=2*p;for(q=0;q<ids.length;q++)add("l"+rr+"-"+q,{u:"l",r:rr,lb:"Losers · Tour "+rr,a:"w:"+pre+"l"+(rr-1)+"-"+q,b:"l:"+pre+"w"+(p+1)+"-"+(P>=8&&ids.length>1?((p===1&&ids.length>4)?ids.length-1-q:(q^1)):q)});
       prev=ids}}
     if(gf!=="none"){var lbf=kk>=2?"w:"+pre+"l"+(2*(kk-1))+"-0":"l:"+pre+"w1-0";add("gf1",{u:"gf",r:1,lb:"Grande finale",a:"w:"+pre+"w"+kk+"-0",b:lbf});if(gf==="double")add("gf2",{u:"gf",r:2,lb:"Grande finale · Reset",a:lbf,b:"w:"+pre+"w"+kk+"-0"})}}
   return out}
