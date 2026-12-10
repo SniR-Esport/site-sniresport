@@ -1301,7 +1301,7 @@ function tnRegCard(t){
       if(solo)tm.structure=F.structure?F.structure.value.trim():"";
       else{tm.logo=LG.v||"";var arr=[];["p0","p1","p2"].forEach(function(k){if(PS[k])arr.push(PS[k].get())});["s1","s2"].forEach(function(k){if(PS[k])arr.push(PS[k].get())});tm.players=arr;
         var co=SS.coach.get(),mg=SS.manager.get();tm.coach=co.pseudo;tm.coachUid=co.uid;tm.manager=mg.pseudo;tm.managerUid=mg.uid}
-      localStorage.setItem(DK,JSON.stringify({at:Date.now(),team:tm}))}catch(e){}};if(now)go();else snT=setTimeout(go,300)};
+      var any=tm.name||tm.tag||tm.structure||tm.logo||tm.coach||tm.manager||(tm.players||[]).some(function(q){return q.uid||q.pseudo||q.tracker||q.flag||q.mmr2!==""||q.mmr3!==""});if(any)localStorage.setItem(DK,JSON.stringify({at:Date.now(),team:tm}));else localStorage.removeItem(DK)}catch(e){}};if(now)go();else snT=setTimeout(go,300)};
     ["input","change","click"].forEach(function(ev){card.addEventListener(ev,function(){if(ACTF===tok)snap()})});
     var fl=function(){if(ACTF!==tok||!card.isConnected){window.removeEventListener("pagehide",fl);window.removeEventListener("hashchange",fl);document.removeEventListener("visibilitychange",fl);return}snap(true)};
     window.addEventListener("pagehide",fl);window.addEventListener("hashchange",fl);document.addEventListener("visibilitychange",fl);
