@@ -1231,11 +1231,13 @@ function tnRegCard(t){
         r.appendChild(inf);ro.appendChild(r)});card.appendChild(ro)}
     if(!solo&&(m.coach||m.manager)){var st=el("div","rgrs");if(m.coach)st.appendChild(el("span",null,"Coach : "+m.coach));if(m.manager)st.appendChild(el("span",null,"Manager : "+m.manager));card.appendChild(st)}
     if(solo&&m.structure){var ss=el("div","rgrs");ss.appendChild(el("span",null,"Structure : "+m.structure));card.appendChild(ss)}
-    var row=el("div","rga");
-    if(stt==="ok"){return}
+    var row=el("div","rga"),op=tnRegState(t).open===true;
+    var del=function(b){if(!b.dataset.c){b.dataset.c="1";b.textContent="Confirmer la désinscription";return}b.disabled=true;sbLoad().then(function(c){return c.rpc("tn_reg_del",{p_tid:t.id})}).then(function(r){if(r&&(r.error||r.data!==true))throw 1;draw()}).catch(function(){b.disabled=false;note("Désinscription impossible, réessaie.")})};
+    if(!op){if(stt!=="ko"&&stt!=="ok")note("Les inscriptions sont closes : ta demande ne peut plus être modifiée.");return}
+    if(stt==="ok"){card.appendChild(el("p","rgn","Tant que les inscriptions sont ouvertes, tu peux modifier ton inscription (elle repasse alors en validation) ou te désinscrire."));row.appendChild(btn("Modifier mon inscription",function(){head();form(id,cur)},1));row.appendChild(btn("Se désinscrire",del,1));card.appendChild(row);return}
     if(stt==="ko"){row.appendChild(btn("Refaire une demande",function(){head();form(id,cur)}));card.appendChild(row);return}
     row.appendChild(btn("Modifier",function(){head();form(id,cur)},1));
-    row.appendChild(btn("Annuler l’inscription",function(b){b.disabled=true;sbLoad().then(function(c){return c.rpc("tn_reg_del",{p_tid:t.id})}).then(function(r){if(r&&(r.error||r.data!==true))throw 1;draw()}).catch(function(){b.disabled=false;note("Annulation impossible, réessaie.")})},1));card.appendChild(row)
+    row.appendChild(btn("Annuler l’inscription",del,1));card.appendChild(row)
   }
   function playerBox(label,cur,req,parent,onRemove,mini){
     cur=cur||{};var st={uid:cur.uid||"",pseudo:cur.pseudo||""},box=el("div","rgp"),sel=el("div","rgps"),inp=document.createElement("input"),res=el("div","rgpr"),tm=null;
@@ -1320,7 +1322,7 @@ function tnRegCard(t){
 function tnRegState(t){
   if(!t.reg||t.status==="fin")return{show:false};
   var dl=null;if(t.regd){var m=t.regd.split("-"),h=(t.regh||"23:59").split(":");dl=new Date(+m[0],+m[1]-1,+m[2],+h[0],+h[1])}
-  var open=!dl||Date.now()<dl.getTime(),txt="";
+  var open=(!dl||Date.now()<dl.getTime())&&t.status!=="cours",txt="";
   if(dl)txt=(open?"Ouvertes jusqu’au ":"Closes depuis le ")+dl.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+(t.regh?" à "+t.regh:"");
   return{show:true,open:open,txt:txt}
 }
