@@ -1203,13 +1203,14 @@ function meLoad(){
 /* ---- Inscription d'une équipe à un tournoi (membres connectés) : demande stockée dans docs/tnreg, validée ensuite par un admin ---- */
 /* TEMPORAIRE (tests) : false = joueurs titulaires, tracker et MMR facultatifs. Remettre à true pour les rendre obligatoires. */
 var TN_REG_STRICT=false;
+function tnRegDraft(id){try{var j=JSON.parse(localStorage.getItem("sniRegDraft:"+id)||"null");if(j&&j.team&&typeof j.team==="object"&&Date.now()-(+j.at||0)<7*864e5)return j}catch(e){}return null}
 function tnRegCard(t){
-  var card=el("div","rkc rgc"),tries=0,solo=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(t.format||""),duo=/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(t.format||"");
+  var card=el("div","rkc rgc"),ACTF=null,tries=0,solo=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(t.format||""),duo=/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(t.format||"");
   function head(){card.textContent="";var h=el("div","rkh");h.appendChild(el("b",null,"Inscription"));card.appendChild(h)}
   function note(txt){var d=el("p","rgn",txt);card.appendChild(d);return d}
   function btn(txt,fn,sec){var b=el("button","btn"+(sec?" rgs":""),txt);b.type="button";b.onclick=function(){fn(b)};return b}
   function draw(){
-    head();
+    ACTF=null;head();
     if(ME.state==="load"&&tries++<20){note("Chargement…");setTimeout(function(){if(card.isConnected)draw()},500);return}
     if(ME.state!=="in"){note("Connecte-toi avec ton compte pour inscrire ton équipe.");card.appendChild(btn("Se connecter pour s’inscrire",function(){location.hash="#profil"}));return}
     var ids=(ME.user&&ME.user.identities)||[],dc=ids.some(function(i){return i.provider==="discord"});
@@ -1219,7 +1220,7 @@ function tnRegCard(t){
     sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id}).then(function(r){return{data:{data:r.data},error:r.error}})}).then(function(r){
       if(!card.isConnected&&tries>0&&!card.parentNode)return;
       var cur=r&&r.data&&r.data.data||null;if(r&&r.error)throw r.error;
-      head();if(cur&&cur.team&&!tnRegStale(t,cur))recap(id,cur);else form(id,null)
+      var okc=cur&&cur.team&&!tnRegStale(t,cur),dr=tnRegDraft(id);head();if(dr)form(id,okc?cur:null,dr);else if(okc)recap(id,cur);else form(id,null)
     }).catch(function(){head();note("Impossible de charger l’inscription pour le moment.")})
   }
   function recap(id,cur){
@@ -1258,10 +1259,10 @@ function tnRegCard(t){
     paint();box.appendChild(sel);if(!mini){var g=el("div","rgpf");g.appendChild(tr.w);g.appendChild(nat.w);g.appendChild(m2.w);g.appendChild(m3.w);box.appendChild(g)}(parent||card).appendChild(box);
     return{label:label.replace(/ \(facultatif\)/,""),get:function(){var n=function(x){x=parseInt(String(x).replace(/\D/g,""),10);return Number.isFinite(x)&&x>=0&&x<=9999?x:""};return{uid:st.uid,pseudo:st.pseudo,tracker:tr.i.value.trim(),flag:nat.i.value,mmr2:n(m2.i.value),mmr3:n(m3.i.value)}}}
   }
-  function form(id,cur){
-    var m=cur&&cur.team||{},F={},PS={},SS={},msg=el("div","pmsg");
+  function form(id,cur,dr){
+    var m=(dr?dr.team:cur&&cur.team)||{},F={},PS={},SS={},msg=el("div","pmsg"),DK="sniRegDraft:"+id;
     function fld(k,label,val,max){var w=el("label","pf");w.appendChild(el("span",null,label));var i=document.createElement("input");i.type="text";i.maxLength=max||40;i.value=val||"";w.appendChild(i);card.appendChild(w);F[k]=i}
-    note(solo?"Remplis ta fiche joueur, un admin validera ta demande.":"Remplis la fiche de ton équipe, un admin validera ta demande.");
+    note(solo?"Remplis ta fiche joueur, un admin validera ta demande.":"Remplis la fiche de ton équipe, un admin validera ta demande.");if(dr){var rs=el("button","plink","Brouillon récupéré · Repartir de zéro");rs.type="button";rs.onclick=function(){try{localStorage.removeItem(DK)}catch(e){}head();form(id,cur)};card.appendChild(rs)}
     fld("name",solo?"Nom du joueur":"Nom de l’équipe",m.name,60);fld("tag","TAG (2 à 4 caractères, facultatif)",m.tag,4);
     var pl=m.players||[],LG={v:/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(m.logo||"")?m.logo:""};
     if(!solo){
@@ -1295,6 +1296,13 @@ function tnRegCard(t){
       var subs=pl.slice(n).filter(function(x){return x&&x.pseudo});if(subs[0])addSub("s1",subs[0]);if(subs[1])addSub("s2",subs[1]);refresh();
       ab.onclick=function(){if(cnt()<2)addSub(PS.s1?"s2":"s1",null)};SS.coach=playerBox("Coach (facultatif)",{uid:m.coachUid,pseudo:m.coach},false,null,null,true);SS.manager=playerBox("Manager (facultatif)",{uid:m.managerUid,pseudo:m.manager},false,null,null,true)}
     card.appendChild(msg);
+    var tok={},snT=null;ACTF=tok;
+    var snap=function(){clearTimeout(snT);snT=setTimeout(function(){if(ACTF!==tok)return;try{var tm={name:F.name.value.trim(),tag:F.tag.value.trim()};
+      if(solo)tm.structure=F.structure?F.structure.value.trim():"";
+      else{tm.logo=LG.v||"";var arr=[];["p0","p1","p2"].forEach(function(k){if(PS[k])arr.push(PS[k].get())});["s1","s2"].forEach(function(k){if(PS[k])arr.push(PS[k].get())});tm.players=arr;
+        var co=SS.coach.get(),mg=SS.manager.get();tm.coach=co.pseudo;tm.coachUid=co.uid;tm.manager=mg.pseudo;tm.managerUid=mg.uid}
+      localStorage.setItem(DK,JSON.stringify({at:Date.now(),team:tm}))}catch(e){}},300)};
+    ["input","change","click"].forEach(function(ev){card.addEventListener(ev,function(){if(ACTF===tok)snap()})});
     var row=el("div","rga");
     row.appendChild(btn(cur?"Enregistrer":"Envoyer ma demande",function(b){
       var v=function(k){return F[k]?F[k].value.trim():""},name=v("name"),tag=v("tag").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4);
@@ -1316,9 +1324,9 @@ function tnRegCard(t){
       var u=ME.user&&ME.user.user_metadata||{};
       var data={tid:t.id,tname:t.name,uid:ME.user.id,by:String(u.pseudo||u.full_name||u.name||"").slice(0,60),team:team,at:new Date().toISOString()};if(cur&&(cur.status==="accepted"||cur.mod))data.mod=true;
       b.disabled=true;
-      tnDcCheck().then(function(st){var dm=tnDcMsg(st);if(dm)throw{dc:dm};return sbLoad()}).then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&r.error)throw{db:String(r.error.message||r.error.code||"erreur")};if(r&&r.data!==true)throw{db:"refusé par la base (compte non relié à Discord, ou demande trop lourde)"};draw()}).catch(function(er){b.disabled=false;say(er&&er.dc?er.dc:er&&er.db?"Envoi impossible : "+(/could not find the function|schema cache|does not exist/i.test(er.db)?"le script SQL des inscriptions n’a pas été exécuté dans Supabase.":er.db):"Envoi impossible, réessaie dans un instant.")})
+      tnDcCheck().then(function(st){var dm=tnDcMsg(st);if(dm)throw{dc:dm};return sbLoad()}).then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&r.error)throw{db:String(r.error.message||r.error.code||"erreur")};if(r&&r.data!==true)throw{db:"refusé par la base (compte non relié à Discord, ou demande trop lourde)"};ACTF=null;try{localStorage.removeItem(DK)}catch(e){}draw()}).catch(function(er){b.disabled=false;say(er&&er.dc?er.dc:er&&er.db?"Envoi impossible : "+(/could not find the function|schema cache|does not exist/i.test(er.db)?"le script SQL des inscriptions n’a pas été exécuté dans Supabase.":er.db):"Envoi impossible, réessaie dans un instant.")})
     }));
-    if(cur)row.appendChild(btn("Retour",function(){draw()},1));
+    if(cur)row.appendChild(btn("Retour",function(){ACTF=null;try{localStorage.removeItem(DK)}catch(e){}draw()},1));
     card.appendChild(row)
   }
   draw();return card
@@ -1383,6 +1391,7 @@ function tnRegSync(t,rb,my,rg,n){
   if(n>0&&!rb.isConnected)return;
   if(ME.state==="load"){if(n<20)setTimeout(function(){tnRegSync(t,rb,my,rg,n+1)},500);return}
   if(ME.state!=="in")return;
+  if(!window.__rgAuto&&ME.user&&(rg.edit||rg.open)&&tnRegDraft(t.id+"__"+ME.user.id)){window.__rgAuto=1;tnRegOpen(t,true,sync);return}
   sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id})}).then(function(r){
     var d=r&&!r.error&&r.data;if(!d||!d.team||tnRegStale(t,d))return;
     var st=d.status==="accepted"?"ok":d.status==="refused"?"ko":"wait";
