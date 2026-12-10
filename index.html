@@ -1052,7 +1052,7 @@ function tnGraph0(cols,cx){
   cols.forEach(function(c,ci){c.ms.forEach(function(m){ids[m.id]=ci})});
   var src=function(x){var r=/^[wl]:(.+)$/.exec(x||"");return r&&ids[r[1]]!==undefined?r[1]:null};
   cols.forEach(function(c){
-    var ys=c.ms.map(function(m){var v=[],a=src(m.a),b=src(m.b);if(a&&pos[a]!==undefined)v.push(pos[a]);if(b&&pos[b]!==undefined)v.push(pos[b]);return v.length?(v.length===1&&m.u==="l"?v[0]+MH/2-53:v.reduce(function(x,y){return x+y},0)/v.length):null});
+    var ys=c.ms.map(function(m){var v=[],a=src(m.a),b=src(m.b);if(a&&pos[a]!==undefined)v.push(pos[a]);if(b&&pos[b]!==undefined)v.push(pos[b]);return v.length?(v.length===1&&m.u==="l"?v[0]+MH/2-53-36:v.reduce(function(x,y){return x+y},0)/v.length):null});
     var known=ys.map(function(y){return y!==null}),out=ys.slice();
     ys.forEach(function(y,i){if(known[i])return;var p=-1,n=-1,j;for(j=i-1;j>=0;j--)if(known[j]){p=j;break}for(j=i+1;j<ys.length;j++)if(known[j]){n=j;break}
       out[i]=p>=0&&n>=0?ys[p]+(ys[n]-ys[p])*(i-p)/(n-p):p>=0?ys[p]+MIN*(i-p):n>=0?ys[n]-MIN*(n-i):i*MIN});
