@@ -1,5 +1,6 @@
 // Vérifie que le joueur connecté est bien membre du serveur Discord de la SniR.
 // Variables Cloudflare (Settings > Variables and Secrets) : DISCORD_GUILD_ID (identifiant du serveur) et DISCORD_BOT_TOKEN (secret).
+// Facultatif : DISCORD_INVITE_URL (lien d'invitation permanent) pour proposer « Rejoindre le Discord ».
 // Le bot doit être invité sur le serveur. Appelé par le site avec le jeton de session du joueur (jamais l'e-mail ni d'autres données).
 const SUPA = "https://tzcvpazhrudjwesurmfk.supabase.co";
 const ANON = "sb_publishable_VYeislJelHRxyU0yEbLoYg_wkum4ONJ"; // clé publique, déjà présente dans le site
@@ -22,7 +23,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const r = await fetch(`https://discord.com/api/v10/guilds/${encodeURIComponent(env.DISCORD_GUILD_ID)}/members/${did}`, { headers: { Authorization: "Bot " + env.DISCORD_BOT_TOKEN } });
     if (r.status === 200) return J({ state: "member" });
-    if (r.status === 404) return J({ state: "not_member" });
+    if (r.status === 404) { const inv = /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9_-]+$/.test(env.DISCORD_INVITE_URL || "") ? env.DISCORD_INVITE_URL : ""; return J({ state: "not_member", invite: inv }); }
     return J({ state: "error", code: r.status }, 502);
   } catch (e) { return J({ state: "error" }, 502); }
 }
