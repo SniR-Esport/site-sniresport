@@ -36,3 +36,21 @@ end $$;
 grant execute on function public.tn_reg_get(text) to authenticated;
 grant execute on function public.tn_reg_set(text, jsonb) to authenticated;
 grant execute on function public.tn_reg_del(text) to authenticated;
+
+-- Recherche d'un compte du site (pour ajouter un joueur à une équipe) : renvoie UNIQUEMENT id, pseudo et photo (jamais l'e-mail).
+-- Réservé aux comptes connectés, 2 caractères minimum, 8 résultats max.
+create or replace function public.tn_search_accounts(p_q text)
+returns table(id uuid, name text, avatar text)
+language plpgsql security definer stable set search_path = public as $$
+begin
+  if auth.uid() is null or length(trim(coalesce(p_q, ''))) < 2 then return; end if;
+  return query
+  select u.id,
+         coalesce(nullif(u.raw_user_meta_data->'custom_claims'->>'global_name',''), nullif(u.raw_user_meta_data->>'full_name',''), nullif(u.raw_user_meta_data->>'name',''), 'Joueur')::text,
+         (u.raw_user_meta_data->>'avatar_url')::text
+    from auth.users u
+   where position(lower(trim(p_q)) in lower(coalesce(u.raw_user_meta_data->'custom_claims'->>'global_name','') || ' ' || coalesce(u.raw_user_meta_data->>'full_name','') || ' ' || coalesce(u.raw_user_meta_data->>'name',''))) > 0
+   order by u.created_at desc
+   limit 8;
+end $$;
+grant execute on function public.tn_search_accounts(text) to authenticated;
