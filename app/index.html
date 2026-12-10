@@ -478,9 +478,11 @@ function tnrLgChange(ev){const f=ev.target;if(!f||!f.dataset||f.dataset.lgf===un
     TNRLG[id]=out;const p=box.querySelector("[data-lgp]"),d=box.querySelector("[data-lgd]"),n=box.querySelector("[data-lgn]");p.src=out;p.style.display="";if(n)n.style.display="none";d.href=out;d.style.display="";alert("Logo remplacé : clique sur « Enregistrer les modifications » (ou Accepter) pour le conserver.")};im.src=u}
 const tnrDuo=()=>/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(TP.d.format||"");
 async function tnrDrop(id){const L=rsTn.find(x=>x.id===TP.id);if(!L)return;try{await rsLoad();const T=rsTn.find(x=>x.id===TP.id);T.teams=(T.teams||[]).filter(x=>x.reg!==id);await rsWrite(rsi,rsUs,rsGl,rsGc)}catch(er){alert("Action impossible : "+(er&&er.message||er))}tnpDraw()}
+function tnrMatch(x,r){const m=(r.d&&r.d.team)||{};return x.reg===r.id||(!x.reg&&(((x.name||"").trim().toLowerCase()===(m.name||"").trim().toLowerCase())||(x.players||[]).some(q=>(m.players||[]).some(z=>z.pseudo&&z.pseudo===q.pseudo))))}
+function tnrStale(){if(!TNR)return"";const live=rsTn.find(x=>x.id===TP.id),T=(live&&live.teams)||[],S=TNR.filter(r=>r.d&&r.d.tid===TP.id&&r.d.status==="accepted"&&r.d.team&&!T.some(x=>tnrMatch(x,r)));if(!S.length)return"";return`<div style="margin:16px 0;padding:12px 14px;border:1px solid #e6b84a88;border-radius:10px"><b>Inscriptions acceptées sans équipe <small>${S.length}</small></b>${S.map(r=>`<div class="row" style="border-top:1px solid var(--bd);margin-top:10px;padding-top:10px;align-items:center"><div style="flex:1"><b>${esc(r.d.team.name)}</b> <span class="mut" style="font-size:12px">${r.d.by?"demandé par "+esc(r.d.by)+" · ":""}l’équipe n’est plus dans les participants mais le joueur voit encore « acceptée »</span></div><button data-k="tnrReset" data-id="${esc(r.id)}">Réinitialiser (il pourra se réinscrire)</button></div>`).join("")}</div>`}
 function tnrOrph(){if(!TNR)return"";const live=rsTn.find(x=>x.id===TP.id),ids=new Set(TNR.map(r=>r.id)),O=((live&&live.teams)||[]).filter(x=>x.reg&&!ids.has(x.reg));if(!O.length)return"";return`<div style="margin:16px 0;padding:12px 14px;border:1px solid #ff7a8888;border-radius:10px"><b>Désinscriptions <small>${O.length}</small></b>${O.map(x=>`<div class="row" style="border-top:1px solid var(--bd);margin-top:10px;padding-top:10px;align-items:center"><div style="flex:1"><b>${esc(x.name)}</b> <span class="mut" style="font-size:12px">s’est désinscrite : toujours dans la liste des participants</span></div><button class="dg" data-k="tnrDrop" data-id="${esc(x.reg)}">Retirer l’équipe</button></div>`).join("")}</div>`}
 function tnrBlock(){
-  return tnrOrph()+tnrBlock0()}
+  return tnrOrph()+tnrStale()+tnrBlock0()}
 function tnrBlock0(){
   tnrLoad();const L=(TNR||[]).filter(r=>r.d&&r.d.tid===TP.id&&r.d.team&&r.d.team.name&&(!r.d.status||r.d.status==="changes"));if(!L.length)return"";const live0=rsTn.find(x=>x.id===TP.id),inT=new Set(((live0&&live0.teams)||[]).map(x=>x.reg).filter(Boolean));const e=esc;
   const SO=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(TP.d.format||""),nT=tnrDuo()?2:3;
@@ -642,6 +644,7 @@ async function tnpClick(ev){
   if(k==="phback"){TP.ph=null;TP.msg="";tnpDraw();return}
   if(k==="phsave"){await tnpSave(true);return}
   if(k==="phdel"){TP.d.phases.splice(+id,1);if(TP.d.phcfg)TP.d.phcfg.splice(+id,1);tnpDraw();return}
+  if(k==="tnrReset"){try{await db.doc("tnreg/"+id).delete();TNR=(TNR||[]).filter(x=>x.id!==id)}catch(er){alert("Action impossible : "+(er&&er.message||er))}tnpDraw();return}
   if(k==="tnrDrop"){if(confirm("Retirer cette équipe des participants ?"))await tnrDrop(id);return}
   if(k==="tnrTog"){TNRX[id]=!TNRX[id];tnpDraw();return}
   if(k==="tnrOk"||k==="tnrNo"||k==="tnrChg"||k==="tnrSave"){await tnrAct({tnrOk:"ok",tnrNo:"no",tnrChg:"chg",tnrSave:"save"}[k],id);return}
