@@ -466,7 +466,8 @@ function tnDerive(m){if(m.gm&&m.gm.length){var x=0,y=0,pl=0;m.gm.forEach(functio
 async function tnpOpen(id,sec){await rsLoad();const t=id?rsTn.find(x=>x.id===id):null;TP={id:t?t.id:"",sec:t?(sec||"ov"):"set",tab:"gen",msg:"",d:JSON.parse(JSON.stringify(t||{id:"",name:"",format:"",date:"",hour:"",status:"cours",logo:"",about:"",rules:"",teams:[],phases:[],cash:{}}))};tnpDraw()}
 function tnpScrollSave(){var P=document.getElementById("tnp");if(!P)return null;var a=[];P.querySelectorAll("*").forEach(function(e,i){if(e.scrollTop||e.scrollLeft)a.push([i,e.scrollTop,e.scrollLeft])});return{p:[P.scrollTop,P.scrollLeft],a:a,w:[window.scrollX,window.scrollY]}}
 function tnpScrollRestore(v){if(!v)return;var go=function(){var P=document.getElementById("tnp");if(!P)return;var all=P.querySelectorAll("*");v.a.forEach(function(x){var e=all[x[0]];if(e){e.scrollTop=x[1];e.scrollLeft=x[2]}});P.scrollTop=v.p[0];P.scrollLeft=v.p[1];window.scrollTo(v.w[0],v.w[1])};go();requestAnimationFrame(go);setTimeout(go,60)}
-function tnpDraw(){
+var tnpLastKey="";function tnpDraw(){var sv=tnpScrollSave(),key=TP?[TP.id,TP.sec,TP.tab,TP.mp,TP.mm,TP.mset?1:0].join("|"):"";tnpDraw0();if(TP&&key===tnpLastKey&&sv)tnpScrollRestore(sv);tnpLastKey=key}
+function tnpDraw0(){
   let P=document.getElementById("tnp");
   if(!TP){if(P)P.remove();return}
   if(!P){P=document.createElement("div");P.id="tnp";document.body.appendChild(P);P.addEventListener("click",tnpClick)}
