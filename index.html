@@ -1220,11 +1220,11 @@ function tnRegCard(t){
   }
   function recap(id,cur){
     var m=cur.team,pl=(m.players||[]).map(function(x){return x.pseudo}).filter(Boolean).join(", ");
-    var stt=cur.status==="accepted"?"ok":cur.status==="refused"?"ko":"wait";
-    note(stt==="ok"?"✅ Ton inscription est acceptée : ton équipe fait partie des participants.":stt==="ko"?"❌ Ta demande a été refusée par un admin. Tu peux refaire une demande.":"⏳ Demande envoyée — en attente de validation par un admin.").className="rgn "+(stt==="ok"?"rgok":stt==="ko"?"rgko":"rgok");
+    var stt=cur.status==="accepted"?"ok":cur.status==="refused"?"ko":cur.status==="changes"?"chg":"wait";
+    note(stt==="chg"?"✏️ L’organisation te demande de modifier ta demande"+(cur.note?" : "+cur.note:".")+" Clique sur « Modifier » puis renvoie-la.":stt==="ok"?"✅ Ton inscription est acceptée : ton équipe fait partie des participants.":stt==="ko"?"❌ Ta demande a été refusée par un admin. Tu peux refaire une demande.":"⏳ Demande envoyée — en attente de validation par un admin.").className="rgn "+(stt==="ok"?"rgok":(stt==="ko"||stt==="chg")?"rgko":"rgok");
     var d=el("div","rgt");if(/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(m.logo||"")){var lg=document.createElement("img");lg.src=m.logo;lg.alt="";lg.style.cssText="width:72px;height:72px;object-fit:contain;margin-bottom:6px";d.appendChild(lg)}d.appendChild(el("b",null,m.name+(m.tag?" ["+m.tag+"]":"")));card.appendChild(d);
     if(!solo&&(m.players||[]).length){var ro=el("div","rgro"),nT=duo?2:3;
-      (m.players||[]).forEach(function(x,ix){var r=el("div","rgrr"),h=el("div","rgrh"),fg=x.flag?flagFor2(x.flag):null;if(fg)h.appendChild(fg);h.appendChild(el("b",null,x.pseudo||"?"));h.appendChild(el("span","rgrt",ix>=nT?"Sub":"Titulaire"));r.appendChild(h);
+      (m.players||[]).forEach(function(x,ix){var r=el("div","rgrr"),h=el("div","rgrh"),fg=x.flag?flagFor2(x.flag):null;if(fg)h.appendChild(fg);h.appendChild(el("b",null,x.pseudo||"?"));h.appendChild(el("span","rgrt",ix>=nT?"Sub":"Titulaire"));if(x.ko)h.appendChild(el("span","rgrt","Non retenu"));r.appendChild(h);
         var inf=el("div","rgrd");
         inf.appendChild(el("span",null,"Peak MMR 2v2 : "+(x.mmr2===""||x.mmr2==null?"—":x.mmr2)));inf.appendChild(el("span",null,"Peak MMR 3v3 : "+(x.mmr3===""||x.mmr3==null?"—":x.mmr3)));
         var tu=safeUrl(x.tracker||"");if(tu){var a=el("a",null,"Tracker RL ↗");a.href=tu;a.target="_blank";a.rel="noopener noreferrer";inf.appendChild(a)}else inf.appendChild(el("span",null,"Tracker RL : —"));
@@ -1379,7 +1379,7 @@ function tnRegSync(t,rb,my,rg,n){
   sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id})}).then(function(r){
     var d=r&&!r.error&&r.data;if(!d||!d.team)return;
     var st=d.status==="accepted"?"ok":d.status==="refused"?"ko":"wait";
-    my.textContent=st==="ok"?"✅ Ton inscription est acceptée":st==="ko"?"❌ Ta demande a été refusée":"⏳ Ta demande est en attente de validation";my.className="rgmy "+st;
+    my.textContent=st==="ok"?"✅ Ton inscription est acceptée":st==="ko"?"❌ Ta demande a été refusée":d.status==="changes"?"✏️ Des modifications te sont demandées":"⏳ Ta demande est en attente de validation";my.className="rgmy "+st;
     rb.style.display="";rb.textContent=st==="ok"?"Voir mon inscription":"Voir ma demande";rb.onclick=function(){tnRegOpen(t,true,sync)}
   }).catch(function(){})
 }

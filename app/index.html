@@ -470,18 +470,42 @@ var tnpLastKey="";function tnpDraw(){var sv=tnpScrollSave(),key=TP?[TP.id,TP.sec
 /* Demandes d'inscription envoyées depuis le site public (docs/tnreg) */
 let TNR=null,TNRL=false;
 function tnrLoad(){if(TNRL)return;TNRL=true;try{db.collection("tnreg").onSnapshot(s=>{TNR=s.docs.map(x=>({id:x.id,d:x.data()||{}}));if(TP&&TP.sec==="pa"&&!TP.mm)tnpDraw()},()=>{TNR=[]})}catch(e){TNR=[]}}
+let TNRX={};
+const tnrDuo=()=>/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(TP.d.format||"");
 function tnrBlock(){
-  tnrLoad();const L=(TNR||[]).filter(r=>r.d&&r.d.tid===TP.id&&r.d.team&&r.d.team.name&&!r.d.status);if(!L.length)return"";const e=esc;
-  const SO=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(TP.d.format||"");
-  return`<div style="margin:16px 0;padding:12px 14px;border:1px solid var(--bd);border-radius:10px"><b>Demandes d’inscription <small>${L.length}</small></b>${L.map(r=>{const m=r.d.team,pl="";return`<div class="row" style="border-top:1px solid var(--bd);margin-top:10px;padding-top:10px">${/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(m.logo||"")?`<img src="${m.logo}" style="width:44px;height:44px;object-fit:contain">`:""}<div style="flex:1;min-width:0"><b>${e(m.name)}</b>${m.tag?` <span class="tag">${e(m.tag)}</span>`:""}<div class="mut" style="font-size:12px">${SO?e(m.structure||""):""}${r.d.by?`demandé par ${e(r.d.by)}`:""}</div>${SO?"":`<div style="margin-top:6px">${(m.players||[]).map((x,ix)=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding:3px 0">${x.flag?flagImg(x.flag):""}<b>${e(x.pseudo||"?")}</b><span class="mut">${ix>=(/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(TP.d.format||"")?2:3)?"Sub":"Titulaire"} · 2v2 : ${x.mmr2===""||x.mmr2==null?"—":e(x.mmr2)} · 3v3 : ${x.mmr3===""||x.mmr3==null?"—":e(x.mmr3)}</span>${/^https:\/\//i.test(x.tracker||"")?`<a href="${e(x.tracker)}" target="_blank" rel="noopener noreferrer">Tracker ↗</a>`:`<span class="mut">Tracker : —</span>`}</div>`).join("")}${m.coach||m.manager?`<div class="mut" style="font-size:12px;margin-top:4px">${m.coach?"Coach : "+e(m.coach):""}${m.coach&&m.manager?" · ":""}${m.manager?"Manager : "+e(m.manager):""}</div>`:""}</div>`}</div><button class="pri" data-k="tnrOk" data-id="${e(r.id)}">Accepter</button><button data-k="tnrNo" data-id="${e(r.id)}">Refuser</button></div>`}).join("")}</div>`}
-async function tnrAct(ok,id){
+  tnrLoad();const L=(TNR||[]).filter(r=>r.d&&r.d.tid===TP.id&&r.d.team&&r.d.team.name&&(!r.d.status||r.d.status==="changes"));if(!L.length)return"";const e=esc;
+  const SO=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(TP.d.format||""),nT=tnrDuo()?2:3;
+  const num=v=>v===""||v==null?"—":e(v);
+  const fl=(lab,att,val,w)=>`<label style="display:block;min-width:${w||120}px;flex:1"><span class="mut" style="font-size:12px">${lab}</span><input ${att} value="${e(val==null?"":val)}"></label>`;
+  const opts=c=>`<option value="">— Pays —</option>`+Object.keys(FLAGS).sort((x,y)=>FLAGS[x][0].localeCompare(FLAGS[y][0],"fr")).map(k=>`<option value="${k}"${k===c?" selected":""}>${e(FLAGS[k][0])}</option>`).join("");
+  return`<div style="margin:16px 0;padding:12px 14px;border:1px solid var(--bd);border-radius:10px"><b>Demandes d’inscription <small>${L.length}</small></b>${L.map(r=>{const m=r.d.team,open=!!TNRX[r.id],id=e(r.id),pls=m.players||[];
+    const head=`<div class="row" style="align-items:center">${/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(m.logo||"")?`<img src="${m.logo}" style="width:44px;height:44px;object-fit:contain">`:""}<div style="flex:1;min-width:0"><b>${e(m.name)}</b>${m.tag?` <span class="tag">${e(m.tag)}</span>`:""}${r.d.status==="changes"?` <span class="tag" style="color:#e6b84a">Modifications demandées</span>`:""}<div class="mut" style="font-size:12px">${SO?e(m.structure||"")+" · ":""}${r.d.by?`demandé par ${e(r.d.by)}`:""}${SO?"":` · ${pls.length} joueur${pls.length>1?"s":""}`}</div></div><button data-k="tnrTog" data-id="${id}">${open?"Réduire":"Voir / Modifier"}</button>${open?"":`<button class="pri" data-k="tnrOk" data-id="${id}">Accepter</button><button data-k="tnrNo" data-id="${id}">Refuser</button>`}</div>`;
+    const sum=open||SO?"":`<div style="margin-top:6px">${pls.map((x,ix)=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding:3px 0">${x.flag?flagImg(x.flag):""}<b>${e(x.pseudo||"?")}</b><span class="mut">${ix>=nT?"Sub":"Titulaire"} · 2v2 : ${num(x.mmr2)} · 3v3 : ${num(x.mmr3)}</span>${/^https:\/\//i.test(x.tracker||"")?`<a href="${e(x.tracker)}" target="_blank" rel="noopener noreferrer">Tracker ↗</a>`:`<span class="mut">Tracker : —</span>`}</div>`).join("")}${m.coach||m.manager?`<div class="mut" style="font-size:12px;margin-top:4px">${m.coach?"Coach : "+e(m.coach):""}${m.coach&&m.manager?" · ":""}${m.manager?"Manager : "+e(m.manager):""}</div>`:""}${r.d.note?`<div class="mut" style="font-size:12px;margin-top:4px">Message envoyé : « ${e(r.d.note)} »</div>`:""}</div>`;
+    const ed=!open?"":`<div data-rq="${id}" style="margin-top:12px;padding:12px;border:1px solid var(--bd);border-radius:10px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap">${fl("Nom de l’équipe",'data-f="name" maxlength="60"',m.name,200)}${fl("TAG",'data-f="tag" maxlength="4"',m.tag,80)}${SO?fl("Structure",'data-f="structure" maxlength="60"',m.structure,200):fl("Coach",'data-f="coach" maxlength="60"',m.coach,160)+fl("Manager",'data-f="manager" maxlength="60"',m.manager,160)}</div>${SO?"":pls.map((x,ix)=>`<div data-pl="${ix}" style="border:1px solid var(--bd);border-radius:10px;padding:10px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;width:auto"><input type="checkbox" data-f="keep" style="width:auto;margin:0"${x.ko?"":" checked"}> <b>${ix>=nT?"Sub":"Joueur "+(ix+1)}</b> <span class="mut" style="font-size:12px">(décoche pour ne pas retenir ce joueur)</span></label></div><div style="display:flex;gap:10px;flex-wrap:wrap">${fl("Pseudo",'data-f="pseudo" maxlength="40"',x.pseudo,140)}${fl("Tracker RL",'data-f="tracker" maxlength="300" placeholder="https://…"',x.tracker,220)}<label style="display:block;min-width:140px;flex:1"><span class="mut" style="font-size:12px">Nationalité</span><select data-f="flag">${opts(x.flag||"")}</select></label>${fl("Peak 2v2",'data-f="mmr2" inputmode="numeric" maxlength="5"',x.mmr2,80)}${fl("Peak 3v3",'data-f="mmr3" inputmode="numeric" maxlength="5"',x.mmr3,80)}</div>${/^https:\/\//i.test(x.tracker||"")?`<div style="margin-top:6px;font-size:13px"><a href="${e(x.tracker)}" target="_blank" rel="noopener noreferrer">Ouvrir le tracker ↗</a></div>`:""}</div>`).join("")}<label style="display:block"><span class="mut" style="font-size:12px">Message pour l’équipe (utilisé par « Demander des modifications »)</span><textarea data-f="note" rows="2" maxlength="400" placeholder="Ex. : lien tracker de Joueur 2 invalide, peak 3v3 manquant…">${e(r.d.note||"")}</textarea></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button data-k="tnrSave" data-id="${id}">Enregistrer les modifications</button><button class="pri" data-k="tnrOk" data-id="${id}">Accepter${SO?"":" les joueurs retenus"}</button><button data-k="tnrChg" data-id="${id}">Demander des modifications</button><button class="dg" data-k="tnrNo" data-id="${id}">Refuser</button></div></div>`;
+    return`<div style="border-top:1px solid var(--bd);margin-top:10px;padding-top:10px">${head}${sum}${ed}</div>`}).join("")}</div>`}
+function tnrRead(id,r){
+  const m=JSON.parse(JSON.stringify(r.d.team)),box=document.querySelector('#tnp [data-rq="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]');if(!box)return{team:m,note:r.d.note||""};
+  const g=(root,f)=>root.querySelector('[data-f="'+f+'"]'),n=x=>{x=parseInt(String(x).replace(/\D/g,""),10);return Number.isFinite(x)&&x>=0&&x<=9999?x:""};
+  ["name","tag","coach","manager","structure"].forEach(f=>{const i=g(box,f);if(i)m[f]=i.value.trim()});
+  if(!m.name)throw new Error("Le nom de l’équipe ne peut pas être vide.");
+  box.querySelectorAll("[data-pl]").forEach(pb=>{const x=m.players[+pb.dataset.pl];if(!x)return;
+    x.pseudo=g(pb,"pseudo").value.trim()||x.pseudo;const tr=g(pb,"tracker").value.trim();if(tr&&!/^https:\/\/\S+$/i.test(tr))throw new Error("Lien Tracker invalide pour "+x.pseudo+" (il doit commencer par https://).");x.tracker=tr;
+    x.flag=g(pb,"flag").value;x.mmr2=n(g(pb,"mmr2").value);x.mmr3=n(g(pb,"mmr3").value);if(g(pb,"keep").checked)delete x.ko;else x.ko=true});
+  return{team:m,note:(g(box,"note")?g(box,"note").value.trim():"")}
+}
+async function tnrAct(act,id){
   const r=(TNR||[]).find(x=>x.id===id);if(!r)return;
   try{
-    if(ok){await rsLoad();const T=rsTn.find(x=>x.id===TP.id);if(!T)return;const m=r.d.team,SO=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(T.format||"");
+    const ed=tnrRead(id,r),m=ed.team;let nd={...r.d,team:m};
+    if(act==="ok"){const SO=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(TP.d.format||"");const keep=(m.players||[]).filter(p=>!p.ko);if(!SO&&!keep.length){alert("Aucun joueur retenu : coche au moins un joueur.");return}
+      await rsLoad();const T=rsTn.find(x=>x.id===TP.id);if(!T)return;
       let lgo="";if(/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(m.logo||"")){try{const bl=await (await fetch(m.logo)).blob();lgo=await rsUp(new File([bl],"logo-equipe.png",{type:"image/png"}))}catch(er){lgo=""}}
-      const o={id:"e"+Date.now().toString(36),name:m.name,logo:lgo,tag:m.tag||"",players:(m.players||[]).map(p=>({pseudo:p.pseudo,tracker:/^https:\/\//i.test(p.tracker||"")?p.tracker:"",flag:/^[A-Z]{2}$/.test(String(p.flag||""))?p.flag:"",mmr:(()=>{const v=parseInt(/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(T.format||"")?p.mmr2:p.mmr3,10);return Number.isFinite(v)?v:""})(),mmr2:Number.isFinite(parseInt(p.mmr2,10))?parseInt(p.mmr2,10):"",mmr3:Number.isFinite(parseInt(p.mmr3,10))?parseInt(p.mmr3,10):""})),coach:SO?"":(m.coach||""),manager:SO?"":(m.manager||"")};if(SO){o.structure=m.structure||"";o.slogo=""}
-      T.teams=[...(T.teams||[]),o];await rsWrite(rsi,rsUs,rsGl,rsGc)}
-    const nd={...r.d,status:ok?"accepted":"refused"};await db.doc("tnreg/"+id).set(nd);r.d=nd
+      const o={id:"e"+Date.now().toString(36),name:m.name,logo:lgo,tag:m.tag||"",players:keep.map(p=>({pseudo:p.pseudo,tracker:/^https:\/\//i.test(p.tracker||"")?p.tracker:"",flag:/^[A-Z]{2}$/.test(String(p.flag||""))?p.flag:"",mmr:(()=>{const v=parseInt(tnrDuo()?p.mmr2:p.mmr3,10);return Number.isFinite(v)?v:""})(),mmr2:Number.isFinite(parseInt(p.mmr2,10))?parseInt(p.mmr2,10):"",mmr3:Number.isFinite(parseInt(p.mmr3,10))?parseInt(p.mmr3,10):""})),coach:SO?"":(m.coach||""),manager:SO?"":(m.manager||"")};if(SO){o.structure=m.structure||"";o.slogo=""}
+      T.teams=[...(T.teams||[]),o];await rsWrite(rsi,rsUs,rsGl,rsGc);nd.status="accepted";delete nd.note}
+    else if(act==="no"){nd.status="refused";delete nd.note}
+    else if(act==="chg"){if(!ed.note){alert("Écris d’abord un message pour l’équipe (ce qu’il faut modifier).");return}nd.status="changes";nd.note=ed.note}
+    else if(act==="save"){nd.note=ed.note;if(!nd.note)delete nd.note}
+    await db.doc("tnreg/"+id).set(nd);r.d=nd;if(act!=="save")delete TNRX[id]
   }catch(er){alert("Action impossible : "+(er&&er.message||er))}
   tnpDraw()
 }
@@ -609,7 +633,8 @@ async function tnpClick(ev){
   if(k==="phback"){TP.ph=null;TP.msg="";tnpDraw();return}
   if(k==="phsave"){await tnpSave(true);return}
   if(k==="phdel"){TP.d.phases.splice(+id,1);if(TP.d.phcfg)TP.d.phcfg.splice(+id,1);tnpDraw();return}
-  if(k==="tnrOk"||k==="tnrNo"){await tnrAct(k==="tnrOk",id);return}
+  if(k==="tnrTog"){TNRX[id]=!TNRX[id];tnpDraw();return}
+  if(k==="tnrOk"||k==="tnrNo"||k==="tnrChg"||k==="tnrSave"){await tnrAct({tnrOk:"ok",tnrNo:"no",tnrChg:"chg",tnrSave:"save"}[k],id);return}
   if(k==="tmAdd"){tmForm(TP.id,null);return}
   if(k==="tmEdit"){tmForm(TP.id,id);return}
   if(k==="tmUp"||k==="tmDown"){await tmMove(TP.id+"|"+id,k==="tmUp"?-1:1);tnpDraw();return}
