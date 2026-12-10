@@ -981,6 +981,8 @@ function tnDates(txt){var x=String(txt||"").toLowerCase().normalize("NFD").repla
     if(d>=1&&d<=31)out.push({d:d,m:mo,y:y})}
   var cm=null,cy=null,i;for(i=out.length-1;i>=0;i--){var o=out[i];if(o.m==null)o.m=cm;else cm=o.m;if(o.y==null)o.y=cy;else cy=o.y}
   var ds=out.filter(function(o){return o.m!=null&&o.y!=null}).map(function(o){return new Date(o.y,o.m,o.d)});return ds}
+function tnDateKey(t){var d=tnDates(t&&t.date);return d.length?Math.max.apply(null,d.map(function(x){return +x})):-Infinity}
+function tnByDate(a,b){var x=tnDateKey(a),y=tnDateKey(b);return x===y?0:(x===-Infinity?1:(y===-Infinity?-1:y-x))}
 function tnAutoSt(date,base){var ds=tnDates(date);if(!ds.length)return base;var a=Math.min.apply(null,ds),b=Math.max.apply(null,ds),end=new Date(b);end.setHours(23,59,59,999);var now=Date.now();
   if(now>end.getTime())return"fin";if(now>=a)return"cours";return base}
 function tnNoDraw(){var d=el("div","ndr");d.appendChild(el("b",null,"Le bracket des playoffs n’a pas encore été tiré."));d.appendChild(el("span",null,"Il sera affiché dès que toutes les équipes seront placées, à la fin de la phase précédente."));return d}
@@ -1134,7 +1136,7 @@ function tnMatchs(box,t){
 function tnList(){var box=$("tn-list");if(!box)return;box.textContent="";
   [["cours","En cours","Aucun tournoi en cours pour le moment."],["fin","Terminés","Aucun tournoi terminé."]].forEach(function(g){
     var sec=el("div","tns");sec.appendChild(el("h3","tnh",g[1]));
-    var list=TOURNOIS.filter(function(t){return (t.status||"fin")===g[0]}),grid=el("div","tng");
+    var list=TOURNOIS.filter(function(t){return (t.status||"fin")===g[0]}).sort(tnByDate),grid=el("div","tng");
     if(!list.length){sec.appendChild(el("div","empty",g[2]))}
     else{list.forEach(function(t){
       var c=el("a","tn"),im=document.createElement("img");c.href="#tournament/"+t.id;im.src=tnLogo(t.logo);im.alt="";im.loading="lazy";c.appendChild(im);
