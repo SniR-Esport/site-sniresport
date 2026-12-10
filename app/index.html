@@ -447,7 +447,7 @@ function tnDates(txt){var x=String(txt||"").toLowerCase().normalize("NFD").repla
   while((m=re.exec(x))){var d=+m[1],mo=null,y=null;if(m[2]){mo=+m[2]-1;y=m[3]?+m[3]:null}else if(m[4]&&TN_MO[m[4]]!=null){mo=TN_MO[m[4]];y=m[5]?+m[5]:null}else if(!m[2]&&!m[4]){mo=null}
     if(d>=1&&d<=31)out.push({d:d,m:mo,y:y})}
   var cm=null,cy=null,i;for(i=out.length-1;i>=0;i--){var o=out[i];if(o.m==null)o.m=cm;else cm=o.m;if(o.y==null)o.y=cy;else cy=o.y}
-  var ds=out.filter(function(o){return o.m!=null&&o.y!=null}).map(function(o){return new Date(o.y,o.m,o.d)});return ds}
+  var cyr=new Date().getFullYear();out.forEach(function(o){if(o.y==null)o.y=cyr});var ds=out.filter(function(o){return o.m!=null&&o.y!=null}).map(function(o){return new Date(o.y,o.m,o.d)});return ds}
 function tnDateKey(t){var d=tnDates(t&&t.date);return d.length?Math.max.apply(null,d.map(function(x){return +x})):-Infinity}
 function tnByDate(a,b){var x=tnDateKey(a),y=tnDateKey(b);return x===y?0:(x===-Infinity?1:(y===-Infinity?-1:y-x))}
 async function tnSync(){try{await rsLoad();var n=0;var er=[],bk=JSON.stringify(rsTn||[]);(rsTn||[]).forEach(function(T){(T.phases||[]).forEach(function(_,k){try{if(tnEnsure(T,k))n++}catch(e){er.push((T&&T.name||"?")+" : "+(e&&e.message||e))}})});if(er.length)alert("Erreurs :\n"+er.join("\n"));
