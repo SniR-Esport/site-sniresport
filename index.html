@@ -1205,10 +1205,11 @@ function tnRegCard(t){
     head();
     if(ME.state==="load"&&tries++<20){note("Chargement…");setTimeout(function(){if(card.isConnected)draw()},500);return}
     if(ME.state!=="in"){note("Connecte-toi avec ton compte pour inscrire ton équipe.");card.appendChild(btn("Se connecter pour s’inscrire",function(){location.hash="#profil"}));return}
-    if(!ME.access){note("Les inscriptions sont réservées aux membres de l’association.");return}
+    var ids=(ME.user&&ME.user.identities)||[],dc=ids.some(function(i){return i.provider==="discord"});
+    if(!dc){note("Pour t’inscrire, ton compte doit être connecté avec Discord. Associe Discord depuis ton profil.");card.appendChild(btn("Aller à mon profil",function(){location.hash="#profil"}));return}
     var id=t.id+"__"+ME.user.id;
     note("Chargement…");
-    sbLoad().then(function(c){return c.from("docs").select("data").eq("collection","tnreg").eq("id",id).maybeSingle()}).then(function(r){
+    sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id}).then(function(r){return{data:{data:r.data},error:r.error}})}).then(function(r){
       if(!card.isConnected&&tries>0&&!card.parentNode)return;
       var cur=r&&r.data&&r.data.data||null;if(r&&r.error)throw r.error;
       head();if(cur&&cur.team)recap(id,cur);else{note("Les inscriptions sont ouvertes : inscris ton équipe en quelques secondes.");card.appendChild(btn("S’inscrire",function(){head();form(id,null)}))}
@@ -1219,7 +1220,7 @@ function tnRegCard(t){
     note("✅ Demande envoyée — en attente de validation par un admin.").className="rgn rgok";
     var d=el("div","rgt");d.appendChild(el("b",null,m.name+(m.tag?" ["+m.tag+"]":"")));if(pl&&!solo)d.appendChild(el("span",null,pl));card.appendChild(d);
     var row=el("div","rga");row.appendChild(btn("Modifier",function(){head();form(id,cur)},1));
-    row.appendChild(btn("Annuler l’inscription",function(b){b.disabled=true;sbLoad().then(function(c){return c.from("docs").delete().eq("collection","tnreg").eq("id",id)}).then(function(r){if(r&&r.error)throw r.error;draw()}).catch(function(){b.disabled=false;note("Annulation impossible, réessaie.")})},1));card.appendChild(row)
+    row.appendChild(btn("Annuler l’inscription",function(b){b.disabled=true;sbLoad().then(function(c){return c.rpc("tn_reg_del",{p_tid:t.id})}).then(function(r){if(r&&(r.error||r.data!==true))throw 1;draw()}).catch(function(){b.disabled=false;note("Annulation impossible, réessaie.")})},1));card.appendChild(row)
   }
   function form(id,cur){
     var m=cur&&cur.team||{},F={},msg=el("div","pmsg");
@@ -1245,7 +1246,7 @@ function tnRegCard(t){
       var u=ME.user&&ME.user.user_metadata||{};
       var data={tid:t.id,tname:t.name,uid:ME.user.id,by:String(u.pseudo||u.full_name||u.name||"").slice(0,60),team:team,at:new Date().toISOString()};
       b.disabled=true;
-      sbLoad().then(function(c){return c.from("docs").upsert({collection:"tnreg",id:id,data:data,updated_at:new Date().toISOString()})}).then(function(r){if(r&&r.error)throw r.error;draw()}).catch(function(){b.disabled=false;say("Envoi impossible, réessaie dans un instant.")})
+      sbLoad().then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&(r.error||r.data!==true))throw 1;draw()}).catch(function(){b.disabled=false;say("Envoi impossible, réessaie dans un instant.")})
     }));
     if(cur)row.appendChild(btn("Retour",function(){draw()},1));
     card.appendChild(row)
