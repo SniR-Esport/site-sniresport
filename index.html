@@ -1303,6 +1303,8 @@ function tnRegCard(t){
         var co=SS.coach.get(),mg=SS.manager.get();tm.coach=co.pseudo;tm.coachUid=co.uid;tm.manager=mg.pseudo;tm.managerUid=mg.uid}
       localStorage.setItem(DK,JSON.stringify({at:Date.now(),team:tm}))}catch(e){}};if(now)go();else snT=setTimeout(go,300)};
     ["input","change","click"].forEach(function(ev){card.addEventListener(ev,function(){if(ACTF===tok)snap()})});
+    var fl=function(){if(ACTF!==tok||!card.isConnected){window.removeEventListener("pagehide",fl);window.removeEventListener("hashchange",fl);document.removeEventListener("visibilitychange",fl);return}snap(true)};
+    window.addEventListener("pagehide",fl);window.addEventListener("hashchange",fl);document.addEventListener("visibilitychange",fl);
     var row=el("div","rga");
     row.appendChild(btn(cur?"Enregistrer":"Envoyer ma demande",function(b){
       var v=function(k){return F[k]?F[k].value.trim():""},name=v("name"),tag=v("tag").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4);
@@ -1326,9 +1328,8 @@ function tnRegCard(t){
       b.disabled=true;
       tnDcCheck().then(function(st){var dm=tnDcMsg(st);if(dm)throw{dc:dm};return sbLoad()}).then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&r.error)throw{db:String(r.error.message||r.error.code||"erreur")};if(r&&r.data!==true)throw{db:"refusé par la base (compte non relié à Discord, ou demande trop lourde)"};ACTF=null;try{localStorage.removeItem(DK)}catch(e){}draw()}).catch(function(er){b.disabled=false;say(er&&er.dc?er.dc:er&&er.db?"Envoi impossible : "+(/could not find the function|schema cache|does not exist/i.test(er.db)?"le script SQL des inscriptions n’a pas été exécuté dans Supabase.":er.db):"Envoi impossible, réessaie dans un instant.")})
     }));
-    var sv=btn("Sauvegarder le brouillon",function(){snap(true);var x=document.querySelector(".rgx");if(x)x.click()},1);row.appendChild(sv);
     if(cur)row.appendChild(btn("Retour",function(){ACTF=null;try{localStorage.removeItem(DK)}catch(e){}draw()},1));
-    card.appendChild(row);card.appendChild(el("p","rgn rgsvh","« Sauvegarder le brouillon » garde ce que tu as rempli sans l’envoyer et te ramène au tournoi : tu peux naviguer (bracket, matchs…) puis reprendre via « Reprendre mon inscription ». Ton brouillon est aussi enregistré automatiquement."))
+    card.appendChild(row);card.appendChild(el("p","rgn rgsvh","Ce que tu remplis est enregistré automatiquement (sans être envoyé) : tu peux quitter ce formulaire, naviguer sur le tournoi (bracket, matchs…) puis reprendre via « Reprendre mon inscription »."))
   }
   draw();return card
 }
