@@ -510,8 +510,8 @@ async function tnrAct(act,id){
       await rsLoad();const T=rsTn.find(x=>x.id===TP.id);if(!T)return;
       let lgo="";if(/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(m.logo||"")){try{const bl=await (await fetch(m.logo)).blob();lgo=await rsUp(new File([bl],"logo-equipe.png",{type:"image/png"}))}catch(er){lgo=""}}
       const o={id:"e"+Date.now().toString(36),name:m.name,logo:lgo,tag:m.tag||"",players:keep.map(p=>({pseudo:p.pseudo,tracker:/^https:\/\//i.test(p.tracker||"")?p.tracker:"",flag:/^[A-Z]{2}$/.test(String(p.flag||""))?p.flag:"",mmr:(()=>{const v=parseInt(tnrDuo()?p.mmr2:p.mmr3,10);return Number.isFinite(v)?v:""})(),mmr2:Number.isFinite(parseInt(p.mmr2,10))?parseInt(p.mmr2,10):"",mmr3:Number.isFinite(parseInt(p.mmr3,10))?parseInt(p.mmr3,10):""})),coach:SO?"":(m.coach||""),manager:SO?"":(m.manager||"")};if(SO){o.structure=m.structure||"";o.slogo=""}
-      o.reg=id;const ex=(T.teams||[]).findIndex(x=>x.reg===id);if(ex>=0){o.id=T.teams[ex].id;if(!o.logo)o.logo=T.teams[ex].logo||"";T.teams[ex]=o}else T.teams=[...(T.teams||[]),o];await rsWrite(rsi,rsUs,rsGl,rsGc);nd.status="accepted";delete nd.note}
-    else if(act==="no"){nd.status="refused";delete nd.note}
+      o.reg=id;let ex=(T.teams||[]).findIndex(x=>x.reg===id);if(ex<0)ex=(T.teams||[]).findIndex(x=>!x.reg&&((x.name||"").trim().toLowerCase()===(m.name||"").trim().toLowerCase()||(x.players||[]).some(q=>keep.some(k=>k.pseudo&&k.pseudo===q.pseudo))));if(ex>=0){o.id=T.teams[ex].id;if(!o.logo)o.logo=T.teams[ex].logo||"";T.teams[ex]=o}else T.teams=[...(T.teams||[]),o];await rsWrite(rsi,rsUs,rsGl,rsGc);nd.status="accepted";delete nd.note;delete nd.mod}
+    else if(act==="no"){nd.status="refused";delete nd.note;delete nd.mod}
     else if(act==="chg"){if(!ed.note){alert("Écris d’abord un message pour l’équipe (ce qu’il faut modifier).");return}nd.status="changes";nd.note=ed.note}
     else if(act==="save"){nd.note=ed.note;if(!nd.note)delete nd.note}
     await db.doc("tnreg/"+id).set(nd);r.d=nd;delete TNRLG[id];if(act!=="save")delete TNRX[id]

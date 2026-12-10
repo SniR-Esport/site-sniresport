@@ -1222,7 +1222,7 @@ function tnRegCard(t){
   function recap(id,cur){
     var m=cur.team,pl=(m.players||[]).map(function(x){return x.pseudo}).filter(Boolean).join(", ");
     var stt=cur.status==="accepted"?"ok":cur.status==="refused"?"ko":cur.status==="changes"?"chg":"wait";
-    note(stt==="chg"?"✏️ L’organisation te demande de modifier ta demande"+(cur.note?" : "+cur.note:".")+" Clique sur « Modifier » puis renvoie-la.":stt==="ok"?"✅ Ton inscription est acceptée : ton équipe fait partie des participants.":stt==="ko"?"❌ Ta demande a été refusée par un admin. Tu peux refaire une demande.":"⏳ Demande envoyée — en attente de validation par un admin.").className="rgn "+(stt==="ok"?"rgok":(stt==="ko"||stt==="chg")?"rgko":"rgok");
+    note(stt==="chg"?"✏️ L’organisation te demande de modifier ta demande"+(cur.note?" : "+cur.note:".")+" Clique sur « Modifier » puis renvoie-la.":stt==="ok"?"✅ Ton inscription est acceptée : ton équipe fait partie des participants.":stt==="ko"?"❌ Ta demande a été refusée par un admin. Tu peux refaire une demande.":(cur.mod?"⏳ Modification envoyée — en attente de validation par un admin.":"⏳ Demande envoyée — en attente de validation par un admin.")).className="rgn "+(stt==="ok"?"rgok":(stt==="ko"||stt==="chg")?"rgko":"rgok");
     var d=el("div","rgt");if(/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(m.logo||"")){var lg=document.createElement("img");lg.src=m.logo;lg.alt="";lg.style.cssText="width:72px;height:72px;object-fit:contain;margin-bottom:6px";d.appendChild(lg)}d.appendChild(el("b",null,m.name+(m.tag?" ["+m.tag+"]":"")));card.appendChild(d);
     if(!solo&&(m.players||[]).length){var ro=el("div","rgro"),nT=duo?2:3;
       (m.players||[]).forEach(function(x,ix){var r=el("div","rgrr"),h=el("div","rgrh"),fg=x.flag?flagFor2(x.flag):null;if(fg)h.appendChild(fg);h.appendChild(el("b",null,x.pseudo||"?"));h.appendChild(el("span","rgrt",ix>=nT?"Sub":"Titulaire"));if(x.ko)h.appendChild(el("span","rgrt","Non retenu"));r.appendChild(h);
@@ -1311,7 +1311,7 @@ function tnRegCard(t){
       var team={name:name,tag:tag,players:players};if(!solo&&LG.v)team.logo=LG.v;
       if(solo)team.structure=v("structure");else{var co=SS.coach.get(),mg=SS.manager.get();team.coach=co.uid?co.pseudo:"";team.coachUid=co.uid||"";team.manager=mg.uid?mg.pseudo:"";team.managerUid=mg.uid||""}
       var u=ME.user&&ME.user.user_metadata||{};
-      var data={tid:t.id,tname:t.name,uid:ME.user.id,by:String(u.pseudo||u.full_name||u.name||"").slice(0,60),team:team,at:new Date().toISOString()};
+      var data={tid:t.id,tname:t.name,uid:ME.user.id,by:String(u.pseudo||u.full_name||u.name||"").slice(0,60),team:team,at:new Date().toISOString()};if(cur&&(cur.status==="accepted"||cur.mod))data.mod=true;
       b.disabled=true;
       tnDcCheck().then(function(st){var dm=tnDcMsg(st);if(dm)throw{dc:dm};return sbLoad()}).then(function(c){return c.rpc("tn_reg_set",{p_tid:t.id,p_data:data})}).then(function(r){if(r&&r.error)throw{db:String(r.error.message||r.error.code||"erreur")};if(r&&r.data!==true)throw{db:"refusé par la base (compte non relié à Discord, ou demande trop lourde)"};draw()}).catch(function(er){b.disabled=false;say(er&&er.dc?er.dc:er&&er.db?"Envoi impossible : "+(/could not find the function|schema cache|does not exist/i.test(er.db)?"le script SQL des inscriptions n’a pas été exécuté dans Supabase.":er.db):"Envoi impossible, réessaie dans un instant.")})
     }));
@@ -1382,7 +1382,7 @@ function tnRegSync(t,rb,my,rg,n){
   sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id})}).then(function(r){
     var d=r&&!r.error&&r.data;if(!d||!d.team)return;
     var st=d.status==="accepted"?"ok":d.status==="refused"?"ko":"wait";
-    my.textContent=st==="ok"?"✅ Ton inscription est acceptée":st==="ko"?"❌ Ta demande a été refusée":d.status==="changes"?"✏️ Des modifications te sont demandées":"⏳ Ta demande est en attente de validation";my.className="rgmy "+st;
+    my.textContent=st==="ok"?"✅ Ton inscription est acceptée":st==="ko"?"❌ Ta demande a été refusée":d.status==="changes"?"✏️ Des modifications te sont demandées":(d.mod?"⏳ Ta modification est en attente de validation":"⏳ Ta demande est en attente de validation");my.className="rgmy "+st;
     rb.style.display="";rb.textContent=st==="ok"?"Voir mon inscription":"Voir ma demande";rb.onclick=function(){tnRegOpen(t,true,sync)}
   }).catch(function(){})
 }
