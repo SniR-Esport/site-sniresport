@@ -1222,7 +1222,7 @@ function tnRegCard(t){
     var row=el("div","rga");row.appendChild(btn("Modifier",function(){head();form(id,cur)},1));
     row.appendChild(btn("Annuler l’inscription",function(b){b.disabled=true;sbLoad().then(function(c){return c.rpc("tn_reg_del",{p_tid:t.id})}).then(function(r){if(r&&(r.error||r.data!==true))throw 1;draw()}).catch(function(){b.disabled=false;note("Annulation impossible, réessaie.")})},1));card.appendChild(row)
   }
-  function playerBox(label,cur,req,parent,onRemove){
+  function playerBox(label,cur,req,parent,onRemove,mini){
     cur=cur||{};var st={uid:cur.uid||"",pseudo:cur.pseudo||""},box=el("div","rgp"),sel=el("div","rgps"),inp=document.createElement("input"),res=el("div","rgpr"),tm=null;
     var ttl=el("div","rgpt",label);if(onRemove){var rm=el("button","plink rgdel","Retirer ce sub");rm.type="button";rm.style.marginLeft="14px";rm.onclick=function(){box.remove();onRemove()};ttl.appendChild(rm)}box.appendChild(ttl);
     inp.type="text";inp.maxLength=40;inp.placeholder="Cherche un compte (pseudo Discord)…";inp.autocomplete="off";
@@ -1234,11 +1234,11 @@ function tnRegCard(t){
         if(!L.length){res.appendChild(el("div","rgpn","Aucun compte trouvé : le joueur doit d’abord se connecter sur le site."));return}
         L.forEach(function(a){var b=el("button","rgpo");b.type="button";if(a.avatar&&safeUrl(a.avatar,"cdn.discordapp.com")){var im=document.createElement("img");im.src=a.avatar;im.alt="";b.appendChild(im)}b.appendChild(el("span",null,a.name||"Joueur"));b.onclick=function(){st={uid:a.id,pseudo:String(a.name||"Joueur").slice(0,40)};paint()};res.appendChild(b)})
       }).catch(function(){res.textContent="";res.appendChild(el("div","rgpn","Recherche impossible pour le moment."))})},300)};
-    paint();box.appendChild(sel);var g=el("div","rgpf");g.appendChild(tr.w);g.appendChild(nat.w);g.appendChild(m2.w);g.appendChild(m3.w);box.appendChild(g);(parent||card).appendChild(box);
+    paint();box.appendChild(sel);if(!mini){var g=el("div","rgpf");g.appendChild(tr.w);g.appendChild(nat.w);g.appendChild(m2.w);g.appendChild(m3.w);box.appendChild(g)}(parent||card).appendChild(box);
     return{label:label.replace(/ \(facultatif\)/,""),get:function(){var n=function(x){x=parseInt(String(x).replace(/\D/g,""),10);return Number.isFinite(x)&&x>=0&&x<=9999?x:""};return{uid:st.uid,pseudo:st.pseudo,tracker:tr.i.value.trim(),flag:nat.i.value,mmr2:n(m2.i.value),mmr3:n(m3.i.value)}}}
   }
   function form(id,cur){
-    var m=cur&&cur.team||{},F={},PS={},msg=el("div","pmsg");
+    var m=cur&&cur.team||{},F={},PS={},SS={},msg=el("div","pmsg");
     function fld(k,label,val,max){var w=el("label","pf");w.appendChild(el("span",null,label));var i=document.createElement("input");i.type="text";i.maxLength=max||40;i.value=val||"";w.appendChild(i);card.appendChild(w);F[k]=i}
     note(solo?"Remplis ta fiche joueur, un admin validera ta demande.":"Remplis la fiche de ton équipe, un admin validera ta demande.");
     fld("name",solo?"Nom du joueur":"Nom de l’équipe",m.name,60);fld("tag","TAG (2 à 4 caractères, facultatif)",m.tag,4);
@@ -1249,7 +1249,7 @@ function tnRegCard(t){
       var cnt=function(){return Object.keys(PS).filter(function(k){return k.charAt(0)==="s"}).length},refresh=function(){var c=cnt();ar.style.display=c>=2?"none":"";ab.textContent="+ Ajouter un sub ("+c+"/2)"};
       var addSub=function(k,data){PS[k]=playerBox("Sub "+k.slice(1),data,false,sb,function(){delete PS[k];refresh()});refresh()};
       var subs=pl.slice(n).filter(function(x){return x&&x.pseudo});if(subs[0])addSub("s1",subs[0]);if(subs[1])addSub("s2",subs[1]);refresh();
-      ab.onclick=function(){if(cnt()<2)addSub(PS.s1?"s2":"s1",null)};fld("coach","Coach (facultatif)",m.coach,60);fld("manager","Manager (facultatif)",m.manager,60)}
+      ab.onclick=function(){if(cnt()<2)addSub(PS.s1?"s2":"s1",null)};SS.coach=playerBox("Coach (facultatif)",{uid:m.coachUid,pseudo:m.coach},false,null,null,true);SS.manager=playerBox("Manager (facultatif)",{uid:m.managerUid,pseudo:m.manager},false,null,null,true)}
     card.appendChild(msg);
     var row=el("div","rga");
     row.appendChild(btn(cur?"Enregistrer":"Envoyer ma demande",function(b){
@@ -1268,7 +1268,7 @@ function tnRegCard(t){
         if(bad)return say(bad)}
       else players=[{pseudo:name}];
       var team={name:name,tag:tag,players:players};
-      if(solo)team.structure=v("structure");else{team.coach=v("coach");team.manager=v("manager")}
+      if(solo)team.structure=v("structure");else{var co=SS.coach.get(),mg=SS.manager.get();team.coach=co.uid?co.pseudo:"";team.coachUid=co.uid||"";team.manager=mg.uid?mg.pseudo:"";team.managerUid=mg.uid||""}
       var u=ME.user&&ME.user.user_metadata||{};
       var data={tid:t.id,tname:t.name,uid:ME.user.id,by:String(u.pseudo||u.full_name||u.name||"").slice(0,60),team:team,at:new Date().toISOString()};
       b.disabled=true;
