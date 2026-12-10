@@ -1197,6 +1197,8 @@ function meLoad(){
       if(ME.member&&ME.member.pole)return c.from("docs").select("data").eq("collection","poles").eq("id",ME.member.pole).limit(1).then(function(x){ME.pole=x.data&&x.data[0]?x.data[0].data.name:null},function(){})})
   })}).catch(function(){ME.state=ME.state==="load"?"out":ME.state}).then(function(){setAccessUi();profView()})}
 /* ---- Inscription d'une équipe à un tournoi (membres connectés) : demande stockée dans docs/tnreg, validée ensuite par un admin ---- */
+/* TEMPORAIRE (tests) : false = joueurs titulaires, tracker et MMR facultatifs. Remettre à true pour les rendre obligatoires. */
+var TN_REG_STRICT=false;
 function tnRegCard(t){
   var card=el("div","rkc rgc"),tries=0,solo=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(t.format||""),duo=/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(t.format||"");
   function head(){card.textContent="";var h=el("div","rkh");h.appendChild(el("b",null,"Inscription"));card.appendChild(h)}
@@ -1283,7 +1285,7 @@ function tnRegCard(t){
       if(tag&&tag.length<2)return say("Le TAG doit faire 2 à 4 caractères.");
       var players=[];
       if(!solo){var req=duo?2:3,keys=["p0","p1","p2","s1","s2"].filter(function(k){return PS[k]}),seen={},bad="";
-        keys.forEach(function(k){if(bad)return;var o=PS[k].get(),isReq=(k==="p0"||k==="p1"||(k==="p2"&&!duo)),lab=PS[k].label;
+        keys.forEach(function(k){if(bad)return;var o=PS[k].get(),isReq=TN_REG_STRICT&&(k==="p0"||k==="p1"||(k==="p2"&&!duo)),lab=PS[k].label;
           if(!o.uid){if(isReq)bad="Choisis un compte pour « "+lab+" ».";return}
           if(seen[o.uid]){bad="Le même compte est choisi deux fois.";return}seen[o.uid]=1;
           if(isReq){if(!/^https?:\/\/\S+$/i.test(o.tracker))bad="Indique le lien du Tracker RL de « "+lab+" ».";else if(o.mmr2===""||o.mmr3==="")bad="Indique le Peak MMR 2v2 et 3v3 de « "+lab+" »."}
