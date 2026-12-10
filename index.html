@@ -1137,8 +1137,9 @@ function tnMatchs(box,t){
     groups.forEach(function(key){sec.appendChild(el("div","brh",key));var wrap=el("div","txl");gm[key].forEach(function(m){var r=tnRow(cx,m,bo,rdt,rbo);if(r)wrap.appendChild(r)});sec.appendChild(wrap)})})}
 function tnList(){var box=$("tn-list");if(!box)return;box.textContent="";
   [["cours","En cours","Aucun tournoi en cours pour le moment."],["ouv","Inscriptions ouvertes","Aucun tournoi à venir pour le moment."],["fin","Terminés","Aucun tournoi terminé."]].forEach(function(g){
-    var sec=el("div","tns");sec.appendChild(el("h3","tnh",g[1]));
     var list=TOURNOIS.filter(function(t){return (t.status||"fin")===g[0]}).sort(tnByDate),grid=el("div","tng");
+    if(!list.length&&g[0]!=="fin")return;
+    var sec=el("div","tns");sec.appendChild(el("h3","tnh",g[1]));
     if(!list.length){sec.appendChild(el("div","empty",g[2]))}
     else{list.forEach(function(t){
       var c=el("a","tn"),im=document.createElement("img");c.href="#tournament/"+t.id;im.src=tnLogo(t.logo);im.alt="";im.loading="lazy";c.appendChild(im);
