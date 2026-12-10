@@ -725,7 +725,7 @@ async function tmForm(tid,mid){
   const SL=SOLO?[]:DUO?[["j1","Joueur 1",0,true],["j2","Joueur 2",1,true],["s1","Sub 1 (facultatif)",3,false],["s2","Sub 2 (facultatif)",4,false]]:[["j1","Joueur 1",0,true],["j2","Joueur 2",1,true],["j3","Joueur 3",2,true],["s1","Sub 1 (facultatif)",3,false],["s2","Sub 2 (facultatif)",4,false]];
   const fl=[["","—"],...Object.entries(FLAGS).map(([k,v])=>[k,v[0]]).sort((x,y)=>x[1].localeCompare(y[1],"fr"))];
   const F=[{k:"tm_nm",l:SOLO?"Nom du joueur":"Nom de l’équipe",v:M&&M.name},...(SOLO?[{k:"tm_fl",l:"Drapeau",type:"select",v:(P[0]&&P[0].flag)||"",o:fl}]:[{k:"tm_lg",l:"Logo de l’équipe (image)",type:"file"}]),{k:"tm_tg",l:"TAG de l’équipe (2 à 4 lettres)",v:M&&M.tag}];
-  SL.forEach(s=>{const p=P[s[2]]||{};F.push({k:"h_"+s[0],type:"head",l:s[1]},...(SOLO?[]:[{k:"tm_"+s[0]+"n",l:"Pseudo",v:p.pseudo}]),{k:"tm_"+s[0]+"m",l:"Peak MMR (nombre, facultatif)",v:p.mmr},{k:"tm_"+s[0]+"t",l:"Tracker (lien https)",v:p.tracker},{k:"tm_"+s[0]+"f",l:"Drapeau",type:"select",v:p.flag||"",o:fl})});
+  SL.forEach(s=>{const p=P[s[2]]||{};F.push({k:"h_"+s[0],type:"head",l:s[1]},...(SOLO?[]:[{k:"tm_"+s[0]+"n",l:"Pseudo",v:p.pseudo}]),{k:"tm_"+s[0]+"m",l:"Peak MMR 2v2 (nombre, facultatif)",v:p.mmr2!=null&&p.mmr2!==""?p.mmr2:(p.mmr2==null&&p.mmr3==null&&DUO?p.mmr:"")},{k:"tm_"+s[0]+"m3",l:"Peak MMR 3v3 (nombre, facultatif)",v:p.mmr3!=null&&p.mmr3!==""?p.mmr3:(p.mmr2==null&&p.mmr3==null&&!DUO?p.mmr:"")},{k:"tm_"+s[0]+"t",l:"Tracker (lien https)",v:p.tracker},{k:"tm_"+s[0]+"f",l:"Drapeau",type:"select",v:p.flag||"",o:fl})});
   if(SOLO)F.push({k:"h_st",type:"head",l:"Structure"},{k:"tm_st",l:"Nom de la structure",v:M&&M.structure},{k:"tm_slg",l:"Logo structure (image)",type:"file"});
   if(!SOLO)F.push({k:"h_co",type:"head",l:"Staff (facultatif)"},{k:"tm_co",l:"Coach",v:M&&M.coach},{k:"tm_ma",l:"Manager",v:M&&M.manager});
   $("#dlg").classList.add("big");
@@ -733,7 +733,7 @@ async function tmForm(tid,mid){
     const f=$("#tm_lg")?$("#tm_lg").files[0]:null;let logo=(M&&M.logo)||"";if(f)logo=await rsUp(f);
     const tag=String(d.tm_tg||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,4);
     if(tag&&tag.length<2)throw new Error("tag");
-    const players=SL.map(s=>({pseudo:SOLO?d.tm_nm:d["tm_"+s[0]+"n"],tracker:d["tm_"+s[0]+"t"],flag:d["tm_"+s[0]+"f"],mmr:Number.isFinite(parseInt(d["tm_"+s[0]+"m"],10))?parseInt(d["tm_"+s[0]+"m"],10):""})).filter(p=>p.pseudo);
+    const players=SL.map(s=>({pseudo:SOLO?d.tm_nm:d["tm_"+s[0]+"n"],tracker:d["tm_"+s[0]+"t"],flag:d["tm_"+s[0]+"f"],mmr2:Number.isFinite(parseInt(d["tm_"+s[0]+"m"],10))?parseInt(d["tm_"+s[0]+"m"],10):"",mmr3:Number.isFinite(parseInt(d["tm_"+s[0]+"m3"],10))?parseInt(d["tm_"+s[0]+"m3"],10):""})).filter(p=>p.pseudo).map(p=>({...p,mmr:DUO?p.mmr2:p.mmr3}));
     let slogo=(M&&M.slogo)||"";if(SOLO){const sf=$("#tm_slg")&&$("#tm_slg").files[0];if(sf)slogo=await rsUp(sf)}
     const o={id:M?M.id:"e"+Date.now().toString(36),name:d.tm_nm,logo,tag,players:SOLO?(d.tm_fl?[{pseudo:d.tm_nm,flag:d.tm_fl,tracker:"",mmr:""}]:[]):players,coach:SOLO?"":d.tm_co,manager:SOLO?"":d.tm_ma};if(SOLO){o.structure=String(d.tm_st||"").trim();o.slogo=slogo}
     T.teams=M?(T.teams||[]).map(x=>x.id===M.id?o:x):[...(T.teams||[]),o];
