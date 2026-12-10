@@ -478,7 +478,7 @@ async function tnrAct(ok,id){
   const r=(TNR||[]).find(x=>x.id===id);if(!r)return;
   try{
     if(ok){await rsLoad();const T=rsTn.find(x=>x.id===TP.id);if(!T)return;const m=r.d.team,SO=/^\s*1\s*(?:v|vs|x|contre)\s*1(?![0-9])/i.test(T.format||"");
-      const o={id:"e"+Date.now().toString(36),name:m.name,logo:"",tag:m.tag||"",players:(m.players||[]).map(p=>({pseudo:p.pseudo,tracker:/^https:\/\//i.test(p.tracker||"")?p.tracker:"",flag:"",mmr:(()=>{const v=parseInt(/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(T.format||"")?p.mmr2:p.mmr3,10);return Number.isFinite(v)?v:""})(),mmr2:Number.isFinite(parseInt(p.mmr2,10))?parseInt(p.mmr2,10):"",mmr3:Number.isFinite(parseInt(p.mmr3,10))?parseInt(p.mmr3,10):""})),coach:SO?"":(m.coach||""),manager:SO?"":(m.manager||"")};if(SO){o.structure=m.structure||"";o.slogo=""}
+      const o={id:"e"+Date.now().toString(36),name:m.name,logo:"",tag:m.tag||"",players:(m.players||[]).map(p=>({pseudo:p.pseudo,tracker:/^https:\/\//i.test(p.tracker||"")?p.tracker:"",flag:/^[A-Z]{2}$/.test(String(p.flag||""))?p.flag:"",mmr:(()=>{const v=parseInt(/^\s*2\s*(?:v|vs|x|contre)\s*2(?![0-9])/i.test(T.format||"")?p.mmr2:p.mmr3,10);return Number.isFinite(v)?v:""})(),mmr2:Number.isFinite(parseInt(p.mmr2,10))?parseInt(p.mmr2,10):"",mmr3:Number.isFinite(parseInt(p.mmr3,10))?parseInt(p.mmr3,10):""})),coach:SO?"":(m.coach||""),manager:SO?"":(m.manager||"")};if(SO){o.structure=m.structure||"";o.slogo=""}
       T.teams=[...(T.teams||[]),o];await rsWrite(rsi,rsUs,rsGl,rsGc)}
     await db.doc("tnreg/"+id).delete();TNR=(TNR||[]).filter(x=>x.id!==id)
   }catch(er){alert("Action impossible : "+(er&&er.message||er))}
