@@ -391,7 +391,7 @@ function tnSmart(t,pi,k,c,pre,add0,out,E){var dbl=k==="de",pf=dbl?"Winners · ":
   if(!dbl||!R)return out;
   var swn=0,lr=0,S=[],P=[],late=R>=2?(E.l1||[]):[],addL=function(pairs,fw){lr++;pairs.forEach(function(p,q){var o={u:"l",r:lr,lb:"Losers · Tour "+lr,a:p[0],b:p[1]};if(fw)o.fw=1;add("l"+lr+"-"+q,o)});S=pairs.map(function(_,q){return"w:"+pre+"l"+lr+"-"+q})};
   for(i=1;i<=R;i++){var Lw=rounds[i-1].map(function(_,q){return"l:"+pre+"w"+i+"-"+q});
-    if(P.length>Lw.length&&P.length>1){addL(adj(P).map(function(p){return p[1]==="bye"?p:[p[1],p[0]]}));P=[]}
+    if(P.length>Lw.length&&P.length>1){addL(adj(P.slice().reverse()).map(function(p){return p[1]==="bye"?p:[p[1],p[0]]}));P=[]}
     while(S.length>Lw.length+P.length&&S.length>1)addL(adj(S));
     var ent=(lr===0&&R>=2)?[]:(E["l"+(lr+1)]||[]),A=P.concat(S,ent),np=P.length,n=Math.min(A.length,Lw.length),pr=[],q2,keep=[],extra=[];
     var full=n===Lw.length&&n%2===0,hr=np===n&&np>0&&n%2===0,hh=n/2;
