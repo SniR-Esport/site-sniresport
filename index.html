@@ -1332,7 +1332,7 @@ function tnRegIntro(t,go){
   if(rw.length){var rl=el("div","rgib");rw.forEach(function(x){var r=el("div","rgir");r.appendChild(el("span","rgik",x[1]));r.appendChild(el("span",null,cs[x[0]]));rl.appendChild(r)});c.appendChild(rl)}else c.appendChild(el("p","rgin","Aucune récompense renseignée."));
   c.appendChild(el("h3","rgih","Règlement"));
   c.appendChild(el("div","rgrules",t.rules||"Le règlement de ce tournoi n’a pas encore été publié."));
-  var dn=el("div","rgdc"),dh=el("b",null,"Discord obligatoire"),dt=el("span",null,"Pour t’inscrire, tu dois être membre du serveur Discord de la SniR. Tu dois ensuite rester sur le serveur jusqu’à la fin du tournoi, sinon ton équipe pourra être disqualifiée."),dm=el("div","rgdm"),da=el("div","rgda");
+  var dn=el("div","rgdc"),dh=el("b",null,"Discord obligatoire"),dt=el("span",null,"Pour t’inscrire, tu dois être membre du serveur Discord de la SniR. Tu dois ensuite rester sur le serveur jusqu’à la fin du tournoi : c’est là que nous communiquons toutes les informations (horaires, brackets, changements) et il faut les recevoir à temps."),dm=el("div","rgdm"),da=el("div","rgda");
   dn.appendChild(dh);dn.appendChild(dt);dn.appendChild(dm);dn.appendChild(da);c.appendChild(dn);
   var ok=false,busy=false,waiting=false,c1=null,go2=null;
   function chk(txt){var l=el("label","rgck"),i=document.createElement("input");i.type="checkbox";l.appendChild(i);l.appendChild(el("span",null,txt));c.appendChild(l);return i}
