@@ -852,7 +852,7 @@ function dkOpenView(){
     if(opening)return;opening=true;btn.disabled=true;await dsSync();if(pkAvail()<1){opening=false;tick();return}pkTake();tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     if(pw.style.display==="none"||pbx.classList.contains("done")||pbx.classList.contains("gone")){pw.style.display="";pbx.className="dbp";await wait(450)}
     pbx.classList.remove("shake");void pbx.offsetWidth;pbx.classList.add("shake");await wait(560);pbx.classList.remove("shake");pbx.classList.add("tear");SND.swoosh();await wait(650);
-    var cards=[],seen={};for(var z=0;z<5;z++){var dc=dkDraw();cards.push({id:dc.id,n:dc.n,r:dc.r,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:Math.random()*100<SHINY})}
+    var cards=[],seen={},drawn={};for(var z=0;z<5;z++){var dc=dkDraw();var had=(DS.c[dc.id]||0)>0||!!drawn[dc.id];drawn[dc.id]=1;/* brillante possible seulement en doublon : jamais sur la première copie */cards.push({id:dc.id,n:dc.n,r:dc.r,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:had&&Math.random()*100<SHINY})}
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
     var slots=[],ws=[];
