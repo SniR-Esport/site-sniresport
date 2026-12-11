@@ -405,7 +405,7 @@ function openPlayer(x){
   var mb=el("div","mb"),h=el("h3",null,x.n);if(x.c==="FR"||x.c==="France")h.appendChild(flagSvg());mb.appendChild(h);
   mb.appendChild(el("div","mr",x.r||"Joueur"));
   var lk=el("div","lk"),n=0;
-  [["Tracker","tracker",x.tracker],["Start.gg","startgg",x.startgg],["X","x",x.x],["Twitch","twitch",x.twitch],["YouTube","youtube",x.youtube],["Instagram","instagram",x.instagram],["TikTok","tiktok",x.tiktok]].forEach(function(l){
+  [["X","x",x.x],["Twitch","twitch",x.twitch],["YouTube","youtube",x.youtube],["Instagram","instagram",x.instagram],["TikTok","tiktok",x.tiktok]].forEach(function(l){
     var u=safeUrl(l[2]);if(!u)return;var a=el("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.title=l[0];a.setAttribute("aria-label",l[0]);a.appendChild(icoEl(l[1]));lk.appendChild(a);n++});
   if(x.discord){var d=el("button");d.type="button";d.title="Discord : "+x.discord+" (cliquer pour copier)";d.setAttribute("aria-label","Discord : "+x.discord);d.appendChild(icoEl("discord"));
     d.onclick=function(){try{navigator.clipboard.writeText(x.discord);d.title="Pseudo Discord copié : "+x.discord}catch(e){}};lk.appendChild(d);n++}
