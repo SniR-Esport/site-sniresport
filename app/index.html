@@ -878,7 +878,7 @@ async function dkPhoto(i,file){
     let blob=file;
     try{const bm=await createImageBitmap(file),r=Math.min(1,700/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(),"image/jpeg",.85))}catch(e){if(file.size>3e6)throw new Error("image trop lourde")}
     const up=await A.upload(blob);dkd.cards[i].photo="/_blob/"+up.id;dkRender(1);$("#dkS").textContent="Photo ajoutée (pense à enregistrer).";
-  }catch(e){st.textContent="La photo n’a pas pu être envoyée.";}
+  }catch(e){const m=String((e&&(e.message||e.error||e.statusCode))||e||"").slice(0,160);console.error("dkPhoto",e);st.textContent="La photo n’a pas pu être envoyée"+(m?" ("+m+")":"")+".";}
 }
 async function dkSave(){
   const st=$("#dkS"),d=dkd;
