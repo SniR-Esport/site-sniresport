@@ -741,7 +741,7 @@ function dkCard(c,o){
   if(o.locked){d.appendChild(el("div","dq","?"));return d}
   photoEl(c.photo,d,(c.n||"?").charAt(0));
   var fl=flagFor(c.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);d.appendChild(pf)}
-  var v=el("div","dov");var dn=el("div","dn",c.n);v.appendChild(dn);dkFit(d,dn);v.appendChild(el("div","dbar"));d.appendChild(v);var rb=el("div","drb",RAB[c.q]);rb.title=RAR[c.q].l;d.appendChild(rb);if(c.cat||c.r)d.appendChild(el("div","dcat",c.cat||c.r));
+  var v=el("div","dov");var dn=el("div","dn",c.n);v.appendChild(dn);dkFit(d,dn);v.appendChild(el("div","dbar"));d.appendChild(v);var rb=el("div","drb",RAB[c.q]);rb.title=RAR[c.q].l;d.appendChild(rb);
   if(o.shiny){d.appendChild(el("div","dfoil"));d.appendChild(el("div","dsh","✦ BRILLANTE"))}
   if(o.isNew)d.appendChild(el("div","dnew","NOUVEAU"));
   if(o.count>1)d.appendChild(el("div","dx","×"+o.count));
