@@ -166,6 +166,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc .dnew{position:absolute;top:42px;right:10px;z-index:2;background:#22c55e;color:#04210f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
 .dc .dx{position:absolute;bottom:8px;right:8px;z-index:2;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .dc.r-uncommon{--rc:#22c55e}.dc.r-rare{--rc:#3b82f6}.dc.r-vrare{--rc:#a855f7;box-shadow:0 0 16px rgba(168,85,247,.35),0 8px 22px rgba(0,0,0,.45)}.dc.r-ultra{--rc:#ec4899;box-shadow:0 0 22px rgba(236,72,153,.5),0 8px 22px rgba(0,0,0,.45)}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 28px rgba(242,184,34,.6),0 8px 22px rgba(0,0,0,.45)}.dc.r-mythic{--rc:#22d3ee;box-shadow:0 0 34px rgba(34,211,238,.7),0 0 70px rgba(34,211,238,.25),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
+.dcl .dcf{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding:0 4px;font-size:12px;font-weight:700}.dcl .dcfx{background:rgba(255,255,255,.1);color:#e6e9f2;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
 .dc.locked{--rc:#2a3350;background:#0d1226;box-shadow:none}.dcl .dcap{margin-top:7px;text-align:center;font-size:12px;line-height:1.25;color:#8a93ad}
 .dc.shiny{border-color:#e5e9f0;box-shadow:0 0 14px 2px rgba(226,232,240,.7),0 0 28px rgba(160,180,210,.4),0 8px 22px rgba(0,0,0,.45)}
 .dc .dfoil{position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:overlay;opacity:.85;background:linear-gradient(115deg,rgba(255,255,255,0) 0,rgba(255,255,255,0) 30%,rgba(255,255,255,.95) 38%,rgba(176,190,210,.55) 45%,rgba(255,255,255,0) 52%,rgba(255,255,255,.75) 59%,rgba(200,210,225,.4) 66%,rgba(255,255,255,0) 72%,rgba(255,255,255,0) 100%);background-size:300% 100%;background-repeat:no-repeat;animation:dsil 3.6s linear infinite}
@@ -737,6 +738,7 @@ function dkFit(d,dn){
   var one=String(dn.textContent).length<=30;dn.classList.toggle("dn1",one);
   var run=function(){var w=d.clientWidth;if(!w)return;var f=w*.082;dn.style.fontSize=f+"px";var g=0;var over=function(){return one?dn.scrollWidth>dn.clientWidth+1:dn.scrollHeight>dn.clientHeight+1};while(over()&&f>5&&g++<60){f-=.5;dn.style.fontSize=f+"px"}};
   if(window.ResizeObserver){var last=0;new ResizeObserver(function(){var w=d.clientWidth;if(w&&w!==last){last=w;run()}}).observe(d)}else setTimeout(run,60)}
+var RCOL2={common:"#9ca3af",uncommon:"#22c55e",rare:"#3b82f6",vrare:"#a855f7",ultra:"#ec4899",legendary:"#f2b822",mythic:"#22d3ee"};
 function dkCard(c,o){
   o=o||{};var d=el("div","dc r-"+c.q+(o.locked?" locked":"")+(o.shiny?" shiny":""));
   if(o.locked){d.appendChild(el("div","dq","?"));return d}
@@ -911,7 +913,7 @@ function dkCollView(){
     if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
     list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
-      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,count:n,shiny:ns>0,scount:ns});if(n){g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
+      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0});if(n){var ow=el("div","dcl");ow.appendChild(cd);var ft=el("div","dcf");var rl=el("span","dcfr",RAR[c.q].l);rl.style.color=RCOL2[c.q];ft.appendChild(rl);if(n>1)ft.appendChild(el("span","dcfx","×"+n));ow.appendChild(ft);g.appendChild(ow)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
 }
 function decksView(){
