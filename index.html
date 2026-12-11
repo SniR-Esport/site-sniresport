@@ -321,8 +321,9 @@ function tnFindT(f){try{return(window.__tn?window.__tn():[]).filter(f)[0]}catch(
 function RH(){var p=location.pathname.replace(/^\/+|\/+$/g,"");try{p=decodeURI(p)}catch(e){}
   var m=/^(snirtournament(\d+))(\/.*)?$/i.exec(p);if(m){var sl=m[1].toLowerCase(),t=tnFindT(function(x){return tnSlugOf(x)===sl});return"#tournament/"+(t?t.id:"t"+m[2])+(m[3]||"").replace(/^\/bracket(?=\/|$)/,"/phases")}
   if(/^tournament\/[^\/]+\/bracket(\/|$)/.test(p))p=p.replace(/\/bracket(?=\/|$)/,"/phases");
+  if(/^tournois(\/|$)/i.test(p))p=p.replace(/^tournois/i,"tournament");
   return p?"#"+p:""}
-function pathOf(h){h=String(h||"").replace(/^#/,"");var tm=/^tournament\/([^\/]+)(\/.*)?$/.exec(h);if(tm){tm[2]=(tm[2]||"").replace(/^\/phases(?=\/|$)/,"/bracket");var tt=tnFindT(function(x){return x.id===tm[1]}),sg=tnSlugOf(tt);if(sg)return"/"+sg+tm[2];return"/tournament/"+tm[1]+tm[2]}return h===""||h==="accueil"?"/":"/"+h}
+function pathOf(h){h=String(h||"").replace(/^#/,"");if(h==="tournament")return"/tournois";var tm=/^tournament\/([^\/]+)(\/.*)?$/.exec(h);if(tm){tm[2]=(tm[2]||"").replace(/^\/phases(?=\/|$)/,"/bracket");var tt=tnFindT(function(x){return x.id===tm[1]}),sg=tnSlugOf(tt);if(sg)return"/"+sg+tm[2];return"/tournament/"+tm[1]+tm[2]}return h===""||h==="accueil"?"/":"/"+h}
 function goH(h){try{history.pushState(null,"",pathOf(h)+location.search)}catch(e){location.hash=h;return}window.dispatchEvent(new Event("hashchange"))}
 (function(){
   try{if(ROUTE_RE.test(location.hash)&&location.pathname==="/")history.replaceState(null,"",pathOf(location.hash)+location.search)}catch(e){}
@@ -1292,6 +1293,7 @@ var TN_TABS=[["apercu","Vue d'ensemble"],["phases","Bracket"],["matchs","Matchs"
 function tnView(){
   var h=(RH()||"").slice(1).split("/");if(h[0]!=="tournament")return;
   var list=$("tn-list"),det=$("tn-det"),hd=$("tn-head");if(!list||!det)return;
+  if(!h[1]&&location.pathname!=="/tournois"){try{history.replaceState(null,"","/tournois"+location.search)}catch(e){}}
   var t=TOURNOIS.filter(function(x){return x.id===h[1]})[0];
   if(!t){list.hidden=false;hd.hidden=false;det.hidden=true;return}
   try{var want=pathOf("#"+h.join("/"));if(location.pathname!==want)history.replaceState(null,"",want+location.search)}catch(e){}
