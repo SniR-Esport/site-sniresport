@@ -163,7 +163,8 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc .dcat{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:1;max-width:50%;padding:4px 10px;border-radius:999px;background:rgba(10,14,28,.6);color:#d6dbe8;font:800 9px/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(3px)}
 .dc{container-type:inline-size}.dc .dov{padding-top:70px;padding-right:12px;padding-bottom:11px}.dc .dn{font-style:italic;font-size:8.2cqw;letter-spacing:-.3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.dc .dn.dn1{display:block;white-space:nowrap;-webkit-line-clamp:unset;overflow:hidden}.dc .dn{line-height:1.3!important;padding-bottom:.14em}.dc .dbar{position:relative;height:1px;width:62%;margin-top:6px;background:linear-gradient(90deg,var(--rc),transparent)}
 .dc .pf{position:absolute;top:10px;right:10px}.dc .pf .flag{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
-.dc .dnew{position:absolute;top:42px;right:10px;z-index:2;background:#22c55e;color:#04210f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
+.dc .dnew{position:absolute;top:6px;right:6px;z-index:2;background:#22c55e;color:#04210f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
+.dc .dnew.ddb{background:#e5e7eb;color:#111827}
 .dc .dx{position:absolute;bottom:5px;right:7px;z-index:5;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .dc.r-uncommon{--rc:#22c55e}.dc.r-rare{--rc:#3b82f6}.dc.r-vrare{--rc:#a855f7;box-shadow:0 0 16px rgba(168,85,247,.35),0 8px 22px rgba(0,0,0,.45)}.dc.r-ultra{--rc:#ec4899;box-shadow:0 0 22px rgba(236,72,153,.5),0 8px 22px rgba(0,0,0,.45)}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 28px rgba(242,184,34,.6),0 8px 22px rgba(0,0,0,.45)}.dc.r-mythic{--rc:#22d3ee;box-shadow:0 0 34px rgba(34,211,238,.7),0 0 70px rgba(34,211,238,.25),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
 .dcl .dcf{display:flex;align-items:center;justify-content:space-between;margin-top:2px;padding:0 4px;font-size:12px;font-weight:700}.dcl .dcfx{background:rgba(255,255,255,.1);color:#e6e9f2;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
@@ -175,7 +176,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc.shiny:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(190,200,220,.1) 40%,rgba(120,130,150,.22));mix-blend-mode:screen}
 @keyframes dsil{0%{background-position:100% 0}100%{background-position:0% 0}}
 @keyframes foil{0%{background-position:0% 50%}100%{background-position:250% 50%}}
-.dc.shiny .pf{top:32px;right:8px;z-index:5}.dc.shiny .dnew{top:58px;z-index:5}.dc .dsh{position:absolute;top:6px;right:6px;z-index:3;background:linear-gradient(90deg,#f1f5f9,#aab4c4,#f8fafc);color:#1a2233;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px}
+.dc.shiny .pf{top:32px;right:8px;z-index:5}.dc.shiny .dnew{top:30px;z-index:5}.dc .dsh{position:absolute;top:6px;right:6px;z-index:3;background:linear-gradient(90deg,#f1f5f9,#aab4c4,#f8fafc);color:#1a2233;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px}
 .dc .dxs{position:absolute;bottom:8px;right:44px;z-index:3;background:linear-gradient(90deg,#f1f5f9,#aab4c4);color:#1a2233;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .dc .dq{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 inherit;font-family:inherit;color:#2a3350}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
@@ -776,7 +777,7 @@ function dkCard(c,o){
   photoEl(c.photo,d,(c.n||"?").charAt(0));
   var v=el("div","dov");var dn=el("div","dn",c.n);v.appendChild(dn);dkFit(d,dn);v.appendChild(el("div","dbar"));d.appendChild(v);var rb=el("div","drb",RAB[c.q]);rb.title=RAR[c.q].l;d.appendChild(rb);
   if(o.shiny){d.appendChild(el("div","dfoil"));d.appendChild(el("div","dsh","✦ BRILLANTE"))}
-  if(o.isNew)d.appendChild(el("div","dnew","NOUVEAU"));
+  if(o.isNew)d.appendChild(el("div","dnew","NOUVEAU"));else if(o.dup>1)d.appendChild(el("div","dnew ddb","DOUBLON ×"+o.dup));
   if(o.count>1)d.appendChild(el("div","dx","×"+o.count));
   return d}
 function dkDraw(){
@@ -810,7 +811,7 @@ function dkOpenView(){
     cards.forEach(function(c,i){
       var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1;
       var sl=el("div","dslot");sl.style.setProperty("--rc",RCOL[c.q]);sl.style.zIndex=20-i;
-      var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew,shiny:c.shiny}));
+      var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew,shiny:c.shiny,dup:before+1}));
       sl.appendChild(w);row.appendChild(sl);slots.push(sl);ws.push(w)});
     dsSave();
     var can=!!slots[0].animate;   /* animation voulue : jouée même si l'appareil réduit les animations */
