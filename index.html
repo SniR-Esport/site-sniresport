@@ -746,7 +746,6 @@ function dkCard(c,o){
   if(o.shiny){d.appendChild(el("div","dfoil"));d.appendChild(el("div","dsh","✦ BRILLANTE"))}
   if(o.isNew)d.appendChild(el("div","dnew","NOUVEAU"));
   if(o.count>1)d.appendChild(el("div","dx","×"+o.count));
-  if(o.scount)d.appendChild(el("div","dxs","✦"+o.scount));
   return d}
 function dkDraw(){
   var have={};DECK.forEach(function(c){have[c.q]=1});
