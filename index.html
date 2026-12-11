@@ -319,9 +319,10 @@ var ROUTE_RE=/^#[a-zA-Z][a-zA-Z0-9_-]*(\/[^=&?#]*)?$/;
 function tnSlugOf(t){var m=t&&/snir\s*tournament\s*#?\s*(\d+)/i.exec(t.name||"");return m?"snirtournament"+m[1]:""}
 function tnFindT(f){try{return(window.__tn?window.__tn():[]).filter(f)[0]}catch(e){return null}}
 function RH(){var p=location.pathname.replace(/^\/+|\/+$/g,"");try{p=decodeURI(p)}catch(e){}
-  var m=/^(snirtournament(\d+))(\/.*)?$/i.exec(p);if(m){var sl=m[1].toLowerCase(),t=tnFindT(function(x){return tnSlugOf(x)===sl});return"#tournament/"+(t?t.id:"t"+m[2])+(m[3]||"")}
+  var m=/^(snirtournament(\d+))(\/.*)?$/i.exec(p);if(m){var sl=m[1].toLowerCase(),t=tnFindT(function(x){return tnSlugOf(x)===sl});return"#tournament/"+(t?t.id:"t"+m[2])+(m[3]||"").replace(/^\/bracket(?=\/|$)/,"/phases")}
+  if(/^tournament\/[^\/]+\/bracket(\/|$)/.test(p))p=p.replace(/\/bracket(?=\/|$)/,"/phases");
   return p?"#"+p:""}
-function pathOf(h){h=String(h||"").replace(/^#/,"");var tm=/^tournament\/([^\/]+)(\/.*)?$/.exec(h);if(tm){var tt=tnFindT(function(x){return x.id===tm[1]}),sg=tnSlugOf(tt);if(sg)return"/"+sg+(tm[2]||"")}return h===""||h==="accueil"?"/":"/"+h}
+function pathOf(h){h=String(h||"").replace(/^#/,"");var tm=/^tournament\/([^\/]+)(\/.*)?$/.exec(h);if(tm){tm[2]=(tm[2]||"").replace(/^\/phases(?=\/|$)/,"/bracket");var tt=tnFindT(function(x){return x.id===tm[1]}),sg=tnSlugOf(tt);if(sg)return"/"+sg+tm[2];return"/tournament/"+tm[1]+tm[2]}return h===""||h==="accueil"?"/":"/"+h}
 function goH(h){try{history.pushState(null,"",pathOf(h)+location.search)}catch(e){location.hash=h;return}window.dispatchEvent(new Event("hashchange"))}
 (function(){
   try{if(ROUTE_RE.test(location.hash)&&location.pathname==="/")history.replaceState(null,"",pathOf(location.hash)+location.search)}catch(e){}
