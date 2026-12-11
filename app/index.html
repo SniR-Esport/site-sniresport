@@ -254,7 +254,7 @@ function openForm(title,fields,onSave,onDel){
   if(dlg.classList.contains("big")){const fb=$("#fb"),kids=[...fb.children].filter(c=>c.tagName!=="H2");let cur=null;kids.forEach(c=>{if(c.tagName==="LABEL"){cur=document.createElement("div");cur.className="fld";if(c.style.fontWeight==="700")cur.classList.add("hd2");if(c.nextElementSibling&&c.nextElementSibling.tagName==="TEXTAREA")cur.classList.add("full");fb.insertBefore(cur,c);cur.appendChild(c)}else if(cur)cur.appendChild(c)})}
   $("#fa").innerHTML=(onDel?`<button type="button" class="dg" id="bd">Supprimer</button><span style="flex:1"></span>`:"")+`<button type="button" id="bc">Annuler</button><button type="button" class="pri" id="bs">Enregistrer</button>`;
   $("#bc").onclick=()=>dlg.close();
-  $("#bs").onclick=async()=>{const d={};fields.filter(f=>f.type!=="head").forEach(f=>d[f.k]=f.type==="check"?($("#"+f.k).checked?"1":""):$("#"+f.k).value.trim());const miss=fields.find(f=>f.type!=="head"&&f.req&&!d[f.k]);if(miss){const el=$("#"+miss.k);el.style.borderColor="var(--dg)";el.focus();el.onchange=()=>{el.style.borderColor=""};return}if(!d[fields[0].k])return $(fields[0].k?"#"+fields[0].k:"").focus();try{await onSave(d);dlg.close()}catch(e){$("#sync").textContent="Enregistrement impossible."}};
+  $("#bs").onclick=async()=>{const d={};fields.filter(f=>f.type!=="head").forEach(f=>d[f.k]=f.type==="check"?($("#"+f.k).checked?"1":""):$("#"+f.k).value.trim());const miss=fields.find(f=>f.type!=="head"&&f.req&&!d[f.k]);if(miss){const el=$("#"+miss.k);el.style.borderColor="var(--dg)";el.focus();el.onchange=()=>{el.style.borderColor=""};return}if(!d[fields[0].k])return $(fields[0].k?"#"+fields[0].k:"").focus();try{await onSave(d);dlg.close()}catch(e){syncErr(e)}};
   if(onDel)$("#bd").onclick=()=>{$("#bd").textContent="Confirmer ?";$("#bd").onclick=async()=>{try{await onDel();dlg.close()}catch(e){$("#sync").textContent="Suppression impossible."}}};
   if(window.__pasteH)document.removeEventListener("paste",window.__pasteH);
   window.__pasteH=ev=>{
@@ -298,6 +298,7 @@ const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Ra
 let rsTn=TN_DEFAULT,tnOpen="";
 
 async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT;if(v&&Array.isArray(v.tournois))setTimeout(rsAutoSync,0)}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
+function syncErr(e){const m=e&&(e.message||e.error_description||e.details||e.hint||e.code)||"";$("#sync").textContent="Enregistrement impossible"+(m?" : "+String(m).slice(0,180):"")+".";try{console.error(e)}catch(x){}}
 const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,tournois:rsTn});
 async function rsUp(file){
   const A=await claude.use("assets");if(!A)throw new Error("assets");
@@ -620,7 +621,7 @@ async function tnpSave(keep){
     try{const f=document.getElementById("tp_lg")&&document.getElementById("tp_lg").files[0];if(f)d.logo=await rsUp(f);
       const old=live(),o={...d,id:old?old.id:"t"+Date.now().toString(36),teams:old?old.teams||[]:[],matches:old?old.matches||[]:[],winner:old?old.winner||"":"",status:(d.winner||d.status==="fin")?"fin":"cours",phases:(d.phases||[]).filter(Boolean),phcfg:(d.phcfg||[]).slice(0,(d.phases||[]).length)};
       rsTn=old?rsTn.map(x=>x.id===o.id?o:x):[...rsTn,o];await rsWrite(rsi,rsUs,rsGl,rsGc);TP.id=o.id;TP.d={...o};TP.msg="✓ Enregistré";tnpDraw();render()
-    }catch(e){$("#sync").textContent="Enregistrement impossible."}
+    }catch(e){syncErr(e)}
   }
 }
 function tnpSync(L){const ch=tnChamp(L);if(ch){L.winner=ch.name;L.status="fin"}else if(L.winner){L.winner="";L.status="cours"}if(TP&&TP.d){TP.d.winner=L.winner||"";TP.d.status=L.status}}
@@ -632,19 +633,19 @@ async function tnpClick(ev){
   if(k==="tab"){TP.tab=id;TP.msg="";tnpDraw();return}
   if(k==="hdraw"||k==="hseed"){const L=live();if(!L)return;const pl=tnHatPlace({...L,hats:TP.d.hats||L.hats},k==="hdraw");if(!pl){TP.msg="La première phase doit être une phase de groupes.";tnpDraw();return}
     L.phcfg=L.phcfg||[];const c=L.phcfg[0]=L.phcfg[0]||{};c.place=pl;TP.d.phcfg=TP.d.phcfg||[];TP.d.phcfg[0]=TP.d.phcfg[0]||{};TP.d.phcfg[0].place=[...pl];tnEnsure(L,0);
-    try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg=k==="hdraw"?"✓ Tirage effectué":"✓ Répartition effectuée";render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw();return}
+    try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg=k==="hdraw"?"✓ Tirage effectué":"✓ Répartition effectuée";render()}catch(e){syncErr(e)}tnpDraw();return}
   if(k==="pph"){TP.pp=+id;TP.msg="";tnpDraw();return}
-  if(k==="plreset"){const L=live(),i=Math.min(+TP.pp||0,(TP.d.phases||[]).length-1);if(L&&L.phcfg&&L.phcfg[i]){delete L.phcfg[i].place;if(TP.d.phcfg&&TP.d.phcfg[i])delete TP.d.phcfg[i].place;tnEnsure(L,i);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Placement remis sur le seeding";render()}catch(e){$("#sync").textContent="Enregistrement impossible."}}tnpDraw();return}
-  if(k==="mph"){TP.sec="ma";TP.mp=id;TP.mg=null;TP.mm=null;TP.md=null;TP.msg="";const L=live();if(L&&id!=="ov"&&tnEnsure(L,+id)){try{await rsWrite(rsi,rsUs,rsGl,rsGc)}catch(e){$("#sync").textContent="Enregistrement impossible."}}tnpDraw();return}
+  if(k==="plreset"){const L=live(),i=Math.min(+TP.pp||0,(TP.d.phases||[]).length-1);if(L&&L.phcfg&&L.phcfg[i]){delete L.phcfg[i].place;if(TP.d.phcfg&&TP.d.phcfg[i])delete TP.d.phcfg[i].place;tnEnsure(L,i);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Placement remis sur le seeding";render()}catch(e){syncErr(e)}}tnpDraw();return}
+  if(k==="mph"){TP.sec="ma";TP.mp=id;TP.mg=null;TP.mm=null;TP.md=null;TP.msg="";const L=live();if(L&&id!=="ov"&&tnEnsure(L,+id)){try{await rsWrite(rsi,rsUs,rsGl,rsGc)}catch(e){syncErr(e)}}tnpDraw();return}
   if(k==="mset"){TP.mset=!TP.mset;tnpDraw();return}
   if(k==="mgrp"){TP.mg=+id;tnpDraw();return}
   if(k==="mgback"){TP.mg=null;tnpDraw();return}
   if(k==="mback"){TP.mm=null;TP.md=null;TP.msg="";tnpDraw();tnpScrollRestore(TP.sv);return}
   if(k==="mgadd"){TP.md.gm=TP.md.gm||[];TP.md.gm.push({a:"",b:""});tnpDraw();return}
   if(k==="mgdel"){TP.md.gm.splice(+id,1);tnDerive(TP.md);tnpDraw();return}
-  if(k==="msave"||k==="msavex"){const L=live(),m=(L.matches||[]).find(x=>x.id===TP.mm);if(!m)return;tnZero(TP.md);tnDerive(TP.md);Object.assign(m,{a:TP.md.a,b:TP.md.b,sa:TP.md.sa,sb:TP.md.sb,dt:TP.md.dt||"",ff:TP.md.ff||"",bo:TP.md.bo||0,gm:(TP.md.gm||[]).filter(x=>x.a!==""||x.b!=="")});TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};tnpSync(L);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Enregistré";if(k==="msavex"){TP.mm=null;TP.md=null;TP.msg=""}tnpDraw();render();if(k==="msavex")tnpScrollRestore(TP.sv)}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
+  if(k==="msave"||k==="msavex"){const L=live(),m=(L.matches||[]).find(x=>x.id===TP.mm);if(!m)return;tnZero(TP.md);tnDerive(TP.md);Object.assign(m,{a:TP.md.a,b:TP.md.b,sa:TP.md.sa,sb:TP.md.sb,dt:TP.md.dt||"",ff:TP.md.ff||"",bo:TP.md.bo||0,gm:(TP.md.gm||[]).filter(x=>x.a!==""||x.b!=="")});TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};tnpSync(L);try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Enregistré";if(k==="msavex"){TP.mm=null;TP.md=null;TP.msg=""}tnpDraw();render();if(k==="msavex")tnpScrollRestore(TP.sv)}catch(e){syncErr(e)}return}
   if(k==="mgen"){const L=live();if(!L)return;const i=+id,has=(L.matches||[]).some(m=>m.ph===i);if(has&&t.dataset.c!=="1"){t.dataset.c="1";t.textContent="Confirmer ? (les scores seront effacés)";return}
-    try{L.matches=[...(L.matches||[]).filter(m=>m.ph!==i),...tnGenPhase(L,i)];tnpSync(L);await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Matchs générés";tnpDraw();render()}catch(e){$("#sync").textContent="Enregistrement impossible."}return}
+    try{L.matches=[...(L.matches||[]).filter(m=>m.ph!==i),...tnGenPhase(L,i)];tnpSync(L);await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Matchs générés";tnpDraw();render()}catch(e){syncErr(e)}return}
   if(k==="medit"){const L=live(),m=L&&(L.matches||[]).find(x=>x.id===id);if(m){TP.sv=tnpScrollSave();TP.mm=id;TP.md={...m,gm:(m.gm||[]).map(x=>({...x}))};TP.msg="";tnpDraw()}return}
   if(k==="phadd"){TP.d.phases.push("gr");(TP.d.phcfg=TP.d.phcfg||[]).push({});tnpDraw();return}
   if(k==="phcfg"){TP.ph=+id;TP.ptab="gen";TP.msg="";tnpDraw();return}
@@ -659,7 +660,7 @@ async function tnpClick(ev){
   if(k==="tnrDrop"){if(confirm("Retirer cette équipe des participants ?"))await tnrDrop(id);return}
   if(k==="sdAuto"){const L=rsTn.find(x=>x.id===TP.id);if(!L)return;if(t.dataset.c!=="1"){t.dataset.c="1";t.textContent="Confirmer ? (remplace l’ordre actuel)";return}
     const fm=L.format||TP.d.format,arr=(L.teams||[]).map((x,i)=>({x,i,v:tnSeedMmr(x,fm)}));arr.sort((p,q)=>(q.v==null?-1:q.v)-(p.v==null?-1:p.v)||p.i-q.i);L.teams=arr.map(o=>o.x);
-    try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Seeding calculé";render()}catch(er){$("#sync").textContent="Enregistrement impossible."}tnpDraw();return}
+    try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Seeding calculé";render()}catch(er){syncErr(er)}tnpDraw();return}
   if(k==="tnrTog"){TNRX[id]=!TNRX[id];tnpDraw();return}
   if(k==="tnrNo"||k==="tnrChg"){const w=t.closest("[data-rqw]"),ex=w.querySelector("[data-rzt]");if(ex){const same=ex.dataset.act===k;ex.remove();if(same)return}const d=document.createElement("div");d.setAttribute("data-rzt","1");d.dataset.act=k;d.style.cssText="margin-top:10px;display:flex;flex-direction:column;gap:8px";d.innerHTML='<label><span class="mut" style="font-size:12px">'+(k==="tnrNo"?"Raison du refus":"Modifications à demander")+' (envoyé à l’équipe, obligatoire)</span><textarea rows="2" maxlength="400" placeholder="'+(k==="tnrNo"?"Ex. : équipe incomplète, joueur non éligible…":"Ex. : lien tracker de Joueur 2 invalide, peak 3v3 manquant…")+'"></textarea></label><div><button class="dg" data-k="tnrRz" data-act="'+k+'" data-id="'+esc(id)+'">'+(k==="tnrNo"?"Confirmer le refus":"Envoyer la demande de modifications")+'</button></div>';w.appendChild(d);d.querySelector("textarea").focus();return}
   if(k==="tnrRz"){const why=t.closest("[data-rzt]").querySelector("textarea").value.trim();if(!why){alert("Écris le texte avant d’envoyer.");return}await tnrAct(t.dataset.act==="tnrNo"?"no":"chg",id,null,why);return}
@@ -670,11 +671,11 @@ async function tnpClick(ev){
   if(k==="del"){if(t.dataset.c!=="1"){t.dataset.c="1";t.textContent="Confirmer ?";return}try{rsTn=rsTn.filter(x=>x.id!==TP.id);await rsWrite(rsi,rsUs,rsGl,rsGc);TP=null;tnpDraw();render()}catch(e){$("#sync").textContent="Suppression impossible."}return}
   if(k==="save"){await tnpSave();return}
 }
-document.addEventListener("change",async ev=>{const tg=ev.target;if(TP&&tg&&tg.id==="tp_sp"){const L=rsTn.find(x=>x.id===TP.id);if(!L)return;L.seedpub=tg.checked;TP.d.seedpub=tg.checked;try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg=tg.checked?"✓ Seeding publié":"✓ Seeding masqué";render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw();return}if(TP&&tg&&(tg.id==="tp_sd"||tg.id==="tp_fm")){tnpGrab();tnpDraw();return}if(TP&&tg&&tg.dataset&&tg.dataset.k==="plc2"){const L=rsTn.find(x=>x.id===TP.id);if(!L)return;const sp=tg.dataset.id.split("|"),m=(L.matches||[]).find(x=>x.id===sp[0]);if(!m)return;m[sp[1]]=tg.value?"t:"+tg.value:(m[sp[1]+"0"]||"");m.sa="";m.sb="";m.gm=[];m.ff="";try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Placement enregistré";render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw();return}
+document.addEventListener("change",async ev=>{const tg=ev.target;if(TP&&tg&&tg.id==="tp_sp"){const L=rsTn.find(x=>x.id===TP.id);if(!L)return;L.seedpub=tg.checked;TP.d.seedpub=tg.checked;try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg=tg.checked?"✓ Seeding publié":"✓ Seeding masqué";render()}catch(e){syncErr(e)}tnpDraw();return}if(TP&&tg&&(tg.id==="tp_sd"||tg.id==="tp_fm")){tnpGrab();tnpDraw();return}if(TP&&tg&&tg.dataset&&tg.dataset.k==="plc2"){const L=rsTn.find(x=>x.id===TP.id);if(!L)return;const sp=tg.dataset.id.split("|"),m=(L.matches||[]).find(x=>x.id===sp[0]);if(!m)return;m[sp[1]]=tg.value?"t:"+tg.value:(m[sp[1]+"0"]||"");m.sa="";m.sb="";m.gm=[];m.ff="";try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Placement enregistré";render()}catch(e){syncErr(e)}tnpDraw();return}
   if(TP&&tg&&tg.dataset&&tg.dataset.k==="plc"){const L=rsTn.find(x=>x.id===TP.id);if(!L)return;const i=Math.min(+TP.pp||0,(L.phases||[]).length-1);L.phcfg=L.phcfg||[];const c=L.phcfg[i]=L.phcfg[i]||{},s=+tg.dataset.id,tid=tg.value;
     if(!c.place)c.place=tnPlace(L,i).map(t=>t?t.id:"");while(c.place.length<=s)c.place.push("");const prev=c.place[s]||"";if(tid){const ex=c.place.indexOf(tid);if(ex>=0&&ex!==s)c.place[ex]=prev}c.place[s]=tid;
     TP.d.phcfg=TP.d.phcfg||[];TP.d.phcfg[i]=TP.d.phcfg[i]||{};TP.d.phcfg[i].place=[...c.place];tnEnsure(L,i);
-    try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Placement enregistré";render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw();return}
+    try{await rsWrite(rsi,rsUs,rsGl,rsGc);TP.msg="✓ Placement enregistré";render()}catch(e){syncErr(e)}tnpDraw();return}
   if(!TP||!TP.md||!ev.target.id||(ev.target.id.indexOf("mg_")!==0&&ev.target.id!=="mf_bo"&&ev.target.id!=="mf_sa"&&ev.target.id!=="mf_sb"&&ev.target.id!=="mf_ffa"&&ev.target.id!=="mf_ffb"))return;setTimeout(()=>{const id=document.activeElement&&document.activeElement.id;tnpGrab();tnpDraw();const el2=id&&document.getElementById(id);if(el2)el2.focus()},0)});
 document.addEventListener("paste",ev=>{if(!TP||TP.sec!=="set"||TP.tab!=="gen"||document.querySelector("#dlg[open]"))return;const it=[...(ev.clipboardData&&ev.clipboardData.items||[])].find(x=>x.kind==="file"&&/^image\//.test(x.type)),inp=document.getElementById("tp_lg");if(!it||!inp)return;try{const dt=new DataTransfer();dt.items.add(new File([it.getAsFile()],"logo-colle.png",{type:it.type}));inp.files=dt.files;ev.preventDefault();const h=inp.parentElement.nextElementSibling;if(h){h.textContent="✓ Image collée.";h.style.color="#3fb950"}}catch(e){}});
 async function tnForm(t){
@@ -727,13 +728,13 @@ async function tnForm(t){
   document.addEventListener("drop",async ev=>{if(!drag||!TP)return;const r=ev.target.closest&&ev.target.closest("#tnp .sdr");if(!r||r===drag){return}ev.preventDefault();const rb=r.getBoundingClientRect(),after=ev.clientY>rb.top+rb.height/2,sS=sc(drag),sT=sS.scrollTop,sW=window.scrollY,from=drag.dataset.sid,to=r.dataset.sid;drag.style.opacity="";drag=null;cancelAnimationFrame(raf);clr();
     await rsLoad();const T=rsTn.find(x=>x.id===TP.id);if(!T)return;const arr=[...(T.teams||[])],i=arr.findIndex(x=>x.id===from),j=arr.findIndex(x=>x.id===to);if(i<0||j<0)return;const [t]=arr.splice(i,1);let j2=arr.findIndex(x=>x.id===to);if(after)j2++;arr.splice(j2,0,t);T.teams=arr;
     try{(T.phases||[]).forEach((_,k)=>tnEnsure(T,k))}catch(e){}
-    try{await rsWrite(rsi,rsUs,rsGl,rsGc);render()}catch(e){$("#sync").textContent="Enregistrement impossible."}tnpDraw();const s2=sc(document.querySelector("#tnp .sdr"));[s2,sS].forEach(x=>{if(x)x.scrollTop=sT});window.scrollTo(0,sW)});
+    try{await rsWrite(rsi,rsUs,rsGl,rsGc);render()}catch(e){syncErr(e)}tnpDraw();const s2=sc(document.querySelector("#tnp .sdr"));[s2,sS].forEach(x=>{if(x)x.scrollTop=sT});window.scrollTo(0,sW)});
 })();
 async function tmMove(id,dir){
   const[ti,mi]=id.split("|");await rsLoad();const T=rsTn.find(x=>x.id===ti);if(!T)return;
   const arr=[...(T.teams||[])],i=arr.findIndex(x=>x.id===mi),j=i+dir;if(i<0||j<0||j>=arr.length)return;
   [arr[i],arr[j]]=[arr[j],arr[i]];T.teams=arr;
-  try{await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=ti;render()}catch(e){$("#sync").textContent="Enregistrement impossible."}
+  try{await rsWrite(rsi,rsUs,rsGl,rsGc);tnOpen=ti;render()}catch(e){syncErr(e)}
 }
 async function tmForm(tid,mid){
   await rsLoad();
@@ -1236,7 +1237,7 @@ function showGames(x){
       if(gone.length){try{const A2=await claude.use("assets");for(const id of gone)try{await A2.delete(id)}catch(e){}}catch(e){}}
       if(warn)$("#sync").textContent=warn;
       $("#dlg").close();
-    }catch(e){$("#sync").textContent="Enregistrement impossible.";bs.disabled=false;bs.textContent="Enregistrer"}
+    }catch(e){syncErr(e);bs.disabled=false;bs.textContent="Enregistrer"}
   };
   $("#dlg").showModal();
 }
@@ -1250,7 +1251,7 @@ function showNote(x){
    +ta("nFeel","Ressenti");
   $("#fa").innerHTML=(can?`<button type="button" id="bc">Annuler</button><button type="button" class="pri" id="bs">Enregistrer</button>`:`<button type="button" id="bc">Fermer</button>`);
   $("#bc").onclick=()=>$("#dlg").close();
-  if(can)$("#bs").onclick=async()=>{const d={nUs:$("#nUs").value.trim(),nOpp:$("#nOpp").value,nOppC:$("#nOppC").value.trim(),nFeel:$("#nFeel").value.trim()};try{await db.doc("scrimres/"+x.id).update(d);$("#dlg").close()}catch(e){$("#sync").textContent="Enregistrement impossible."}};
+  if(can)$("#bs").onclick=async()=>{const d={nUs:$("#nUs").value.trim(),nOpp:$("#nOpp").value,nOppC:$("#nOppC").value.trim(),nFeel:$("#nFeel").value.trim()};try{await db.doc("scrimres/"+x.id).update(d);$("#dlg").close()}catch(e){syncErr(e)}};
   $("#dlg").showModal();
 }
 function formResult(x){
@@ -1301,8 +1302,8 @@ const avHid=()=>{const d=teams.find(x=>x.id==="ord_"+cur);return(d&&d.hidden)||[
 let avDelId="";
 const avPeople=()=>{const l=[...polesOf(cur),...avGuests()].filter(m=>!avHid().includes(m.id)),o=avOrd();return l.map((m,i)=>[m,i]).sort((a,b)=>{const x=o.indexOf(a[0].id),y=o.indexOf(b[0].id);return(x<0?1e6+a[1]:x)-(y<0?1e6+b[1]:y)}).map(v=>v[0])};
 async function avRemove(id){const m=[...polesOf(cur),...avGuests()].find(x=>x.id===id);if(!m)return;try{if(m.guest){for(const a of avail.filter(v=>v.pole===cur&&v.member===id))await db.doc("avail/"+a.id).delete()}else await db.doc("teaminfo/ord_"+cur).set({ids:avOrd(),hidden:[...avHid(),id]})}catch(e){$("#sync").textContent="Suppression impossible."}}
-async function avRestore(id){try{await db.doc("teaminfo/ord_"+cur).set({ids:avOrd(),hidden:avHid().filter(x=>x!==id)})}catch(e){$("#sync").textContent="Enregistrement impossible."}}
-async function avMove(id,dir){const l=avPeople().map(m=>m.id),i=l.indexOf(id),j=i+dir;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];try{await db.doc("teaminfo/ord_"+cur).set({ids:l,hidden:avHid()})}catch(e){$("#sync").textContent="Enregistrement impossible."}}
+async function avRestore(id){try{await db.doc("teaminfo/ord_"+cur).set({ids:avOrd(),hidden:avHid().filter(x=>x!==id)})}catch(e){syncErr(e)}}
+async function avMove(id,dir){const l=avPeople().map(m=>m.id),i=l.indexOf(id),j=i+dir;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];try{await db.doc("teaminfo/ord_"+cur).set({ids:l,hidden:avHid()})}catch(e){syncErr(e)}}
 const canAv=mid=>String(mid).startsWith("g_")||canCal()||(!!meM()&&meM().id===mid);
 function avAdd(){
   openForm("Ajouter une personne",[{k:"name",l:"Nom / pseudo",v:meM()?"":""}],async d=>{
@@ -1339,7 +1340,7 @@ function renderAvail(){
 function avDlg(mid,d){
   const m=avPeople().find(x=>x.id===mid);if(!m||!canAv(mid))return;
   const id=cur+"_"+mid+"_"+wk,dlg=$("#dlg"),dt=addD(new Date(wk+"T12:00"),d),a=avail.find(v=>v.id===id),days={...((a&&a.days)||{})},st=new Set(days[d]||[]);
-  const save=async()=>{days[d]=[...st].sort((p,q)=>p-q);try{await db.doc("avail/"+id).set({pole:cur,member:mid,week:wk,days,...(m.guest?{guest:m.pseudo}:{})})}catch(e){$("#sync").textContent="Enregistrement impossible."}};
+  const save=async()=>{days[d]=[...st].sort((p,q)=>p-q);try{await db.doc("avail/"+id).set({pole:cur,member:mid,week:wk,days,...(m.guest?{guest:m.pseudo}:{})})}catch(e){syncErr(e)}};
   const L=x=>hLbl(String(x%24).padStart(2,"0")+":00"),first=HRS[0],last=HRS[HRS.length-1]+1;
   const runs=()=>{const a=[...st].sort((p,q)=>p-q),o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push([a[i],a[j]+1]);i=j+1}return o};
   const paint=()=>{const r=runs();$("#avList").innerHTML=r.length?r.map(q=>`<span class="tag" style="display:inline-flex;gap:8px;align-items:center;margin:0 6px 6px 0;padding:6px 10px;font-size:14px">${L(q[0])} – ${L(q[1])}<button type="button" data-rm="${q[0]}-${q[1]}" style="border:0;background:none;color:inherit;cursor:pointer;font-size:16px;line-height:1" aria-label="Retirer">✕</button></span>`).join(""):`<span class="mut">Aucune disponibilité ce jour-là.</span>`;
@@ -1357,7 +1358,7 @@ function avDlg(mid,d){
 async function toggleHour(x){
   if(!who||(!canCal()&&(!meM()||meM().id!==who)))return;const id=cur+"_"+who+"_"+wk,a=avail.find(v=>v.id===id),days={...((a&&a.days)||{})},s=new Set(days[day]||[]);
   s.has(x)?s.delete(x):s.add(x);days[day]=[...s].sort((p,q)=>p-q);
-  try{await db.doc("avail/"+id).set({pole:cur,member:who,week:wk,days})}catch(e){$("#sync").textContent="Enregistrement impossible."}
+  try{await db.doc("avail/"+id).set({pole:cur,member:who,week:wk,days})}catch(e){syncErr(e)}
 }
 const ROLES=["Président","Vice-Président","Directeur","Manager","Coach","Joueur"];
 const meM=()=>members.find(x=>x.uid&&x.uid===myId);
@@ -1477,7 +1478,7 @@ function formVal(m,dup){
     const lf=$("#vol")&&$("#vol").files[0];
     if(lf){try{const A=await claude.use("assets");if(!A)throw 0;let blob=lf;try{const bm=await createImageBitmap(lf),r=Math.min(1,160/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*r));c.height=Math.max(1,Math.round(bm.height*r));c.getContext("2d").drawImage(bm,0,0,c.width,c.height);blob=await new Promise((o,ko)=>c.toBlob(b=>b?o(b):ko(),"image/png"))}catch(e){}
       const up=await A.upload(blob);if(doc.oppLogo&&doc.oppLogo!==up.id){try{await A.delete(doc.oppLogo)}catch(e){}}doc.oppLogo=up.id}catch(e){$("#sync").textContent="Le logo n’a pas pu être enregistré."}}
-    try{if(m&&!dup)await db.doc("valmatch/"+m.id).set(doc);else await db.collection("valmatch").add(doc);dlg.close()}catch(e){$("#sync").textContent="Enregistrement impossible."}
+    try{if(m&&!dup)await db.doc("valmatch/"+m.id).set(doc);else await db.collection("valmatch").add(doc);dlg.close()}catch(e){syncErr(e)}
   };
 
   (async()=>{try{const S=await claude.use("sample");if(!S)return;const lim=S.limits?await S.limits():{images:true};if(lim&&lim.images===false)return;$("#vimp").style.display="";}catch(e){return}
@@ -1630,7 +1631,7 @@ function formEvent(e,def,pre){
 async function toggleSlot(k){
   if(!who)return;const id=cur+"_"+who,s=new Set(slotsOf(who));
   s.has(k)?s.delete(k):s.add(k);
-  try{await db.doc("avail/"+id).set({pole:cur,member:who,slots:[...s]})}catch(e){$("#sync").textContent="Enregistrement impossible."}
+  try{await db.doc("avail/"+id).set({pole:cur,member:who,slots:[...s]})}catch(e){syncErr(e)}
 }
 document.addEventListener("click",e=>{
   if(sw&&!e.target.closest("#sw")){sw=false;render()}const t=e.target.closest("[data-a]");if(!t)return;
