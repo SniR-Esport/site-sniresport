@@ -164,7 +164,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc{container-type:inline-size}.dc .dov{padding-top:70px;padding-right:12px;padding-bottom:11px}.dc .dn{font-style:italic;font-size:8.2cqw;letter-spacing:-.3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.dc .dn.dn1{display:block;white-space:nowrap;-webkit-line-clamp:unset;overflow:hidden}.dc .dn{line-height:1.3!important;padding-bottom:.14em}.dc .dbar{position:relative;height:1px;width:62%;margin-top:6px;background:linear-gradient(90deg,var(--rc),transparent)}
 .dc .pf{position:absolute;top:10px;right:10px}.dc .pf .flag{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .dc .dnew{position:absolute;top:42px;right:10px;z-index:2;background:#22c55e;color:#04210f;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
-.dc .dx{position:absolute;bottom:8px;right:8px;z-index:5;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
+.dc .dx{position:absolute;bottom:5px;right:7px;z-index:5;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .dc.r-uncommon{--rc:#22c55e}.dc.r-rare{--rc:#3b82f6}.dc.r-vrare{--rc:#a855f7;box-shadow:0 0 16px rgba(168,85,247,.35),0 8px 22px rgba(0,0,0,.45)}.dc.r-ultra{--rc:#ec4899;box-shadow:0 0 22px rgba(236,72,153,.5),0 8px 22px rgba(0,0,0,.45)}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 28px rgba(242,184,34,.6),0 8px 22px rgba(0,0,0,.45)}.dc.r-mythic{--rc:#22d3ee;box-shadow:0 0 34px rgba(34,211,238,.7),0 0 70px rgba(34,211,238,.25),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
 .dcl .dcf{display:flex;align-items:center;justify-content:space-between;margin-top:2px;padding:0 4px;font-size:12px;font-weight:700}.dcl .dcfx{background:rgba(255,255,255,.1);color:#e6e9f2;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
 .dc.locked{--rc:#2a3350;background:#0d1226;box-shadow:none}.dcl .dcap{margin-top:7px;text-align:center;font-size:12px;line-height:1.25;color:#8a93ad}
@@ -913,7 +913,7 @@ function dkCollView(){
     if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
     list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
-      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0});if(n){var ow=el("div","dcl");ow.appendChild(cd);var ft=el("div","dcf");var rl=el("span","dcfr",RAR[c.q].l);rl.style.color=RCOL2[c.q];ft.appendChild(rl);if(n>1)ft.appendChild(el("span","dcfx","×"+n));ow.appendChild(ft);g.appendChild(ow)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
+      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0,count:n});if(n){var ow=el("div","dcl");ow.appendChild(cd);var ft=el("div","dcf");var rl=el("span","dcfr",RAR[c.q].l);rl.style.color=RCOL2[c.q];ft.appendChild(rl);ow.appendChild(ft);g.appendChild(ow)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
 }
 function decksView(){
