@@ -941,14 +941,14 @@ function renderSettings(){
 }
 function accOpen(){const b=$("#acb");b.innerHTML=`<h2 style="margin:0 0 4px">Ajouter un membre via son compte</h2><p class="mut" style="font-size:13px;margin:0 0 10px">Tape son pseudo ou son adresse mail : les personnes déjà connectées au site apparaissent avec leur photo. Clique sur elle pour l’ajouter${(flt||cur)?" au pôle "+esc(poleName(flt||cur)):""} (rôle Joueur, modifiable ensuite).</p><input id="acq" placeholder="Pseudo ou adresse mail…" autocomplete="off"><div id="acr" style="margin-top:10px;max-height:50vh;overflow:auto"></div><div class="act" style="margin-top:10px"><button id="acx">Fermer</button></div>`;$("#acx").onclick=()=>$("#acd").close();$("#acd").showModal();let tm=null;const run=async()=>{const r=$("#acr");r.innerHTML=`<div class="mut">Recherche…</div>`;try{const c=await window.__sbP,x=await c.rpc("list_accounts",{p_q:$("#acq").value.trim()});if(x.error)throw x.error;const L=x.data||[];if(!L.length){r.innerHTML=`<div class="mut">Aucun compte trouvé (la personne doit d’abord s’être connectée au site).</div>`;return}
   r.innerHTML=L.map((u,i)=>`<div class="row acu" data-i="${i}" style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px;cursor:pointer">${u.avatar&&/^https:\/\//.test(u.avatar)?`<img src="${esc(u.avatar)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`:`<div style="width:44px;height:44px;border-radius:50%;background:var(--bd)"></div>`}<div style="min-width:0"><b>${esc(u.name||"?")}</b><div class="mut" style="font-size:12px">${esc(u.email||"")}${u.provider?" · "+esc(u.provider):""}</div></div></div>`).join("");
-  r.querySelectorAll(".acu").forEach(el=>el.onclick=async()=>{const u=L[+el.dataset.i];el.style.opacity=".5";try{await db.collection("members").add({pseudo:u.name||"",name:"",pole:(flt||cur)||"",poles:(flt||cur)?[flt||cur]:[],role:"Joueur",roles:["Joueur"],game:"",contact:"",email:u.email||"",uid:u.id});$("#acd").close();$("#sync").textContent="✓ "+(u.name||"Membre")+" ajouté"}catch(e){el.style.opacity="";$("#sync").textContent="Ajout impossible."}})}catch(e){r.innerHTML=`<div class="mut" style="color:#e5484d">Recherche impossible (le script accounts-search.sql a-t-il été lancé dans Supabase ?).</div>`}};
+  r.querySelectorAll(".acu").forEach(el=>el.onclick=async()=>{const u=L[+el.dataset.i];el.style.opacity=".5";try{await db.collection("members").add({pseudo:u.name||"",name:"",pole:(flt||cur)||"",poles:(flt||cur)?[flt||cur]:[],role:"Joueur",roles:["Joueur"],game:"",contact:"",email:u.email||"",uid:u.id,site:true,pub:false});$("#acd").close();$("#sync").textContent="✓ "+(u.name||"Membre")+" ajouté"}catch(e){el.style.opacity="";$("#sync").textContent="Ajout impossible."}})}catch(e){r.innerHTML=`<div class="mut" style="color:#e5484d">Recherche impossible (le script accounts-search.sql a-t-il été lancé dans Supabase ?).</div>`}};
 $("#acq").oninput=()=>{clearTimeout(tm);tm=setTimeout(run,300)};run();$("#acq").focus()}
 function formMember(m){if(hasR(m,"Président")&&!isP())return;
   openForm(m?"Modifier le membre":"Nouveau membre",[
     {k:"pseudo",l:"Pseudo",v:m&&m.pseudo},{k:"name",l:"Prénom / nom",v:m&&m.name},
-    {k:"h_pole",type:"head",l:"Accès"},...poles.map(p=>({k:"p_"+p.id,l:poleName(p.id),type:"check",v:pOf(m).includes(p.id)})),
+    {k:"pub",l:"Visible dans l’Effectif du site",type:"check",v:!(m&&(m.pub===false||(m.site===true&&m.pub!==true)))},{k:"h_pole",type:"head",l:"Accès"},...poles.map(p=>({k:"p_"+p.id,l:poleName(p.id),type:"check",v:pOf(m).includes(p.id)})),
     {k:"role",l:"Rôle",type:"select",v:(m&&m.role)||"Joueur",o:roleOpts(m).map(r=>[r,r])},{k:"contact",l:"Contact (Discord, etc.)",v:m&&m.contact},{k:"email",l:"Adresse mail (dès qu’elle est enregistrée, la personne a accès au site avec son rôle)",t:"email",v:m&&m.email}],
-    d=>{const o={...d},ro=[d.role||"Joueur"];const po=poles.filter(p=>d["p_"+p.id]==="1").map(p=>p.id);Object.keys(o).forEach(k=>{if(/^r_|^h_|^p_/.test(k))delete o[k]});o.poles=po;o.pole=po[0]||"";o.role=ro[0];o.roles=ro;return m?db.doc("members/"+m.id).update(o):db.collection("members").add(o)},
+    d=>{const o={...d},ro=[d.role||"Joueur"];const po=poles.filter(p=>d["p_"+p.id]==="1").map(p=>p.id);Object.keys(o).forEach(k=>{if(/^r_|^h_|^p_/.test(k))delete o[k]});o.poles=po;o.pole=po[0]||"";o.role=ro[0];o.roles=ro;o.pub=d.pub==="1";return m?db.doc("members/"+m.id).update(o):db.collection("members").add(o)},
     m&&(()=>db.doc("members/"+m.id).delete()));
 }
 const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
@@ -1567,7 +1567,7 @@ async function acceptReq(id){
   const g=k=>document.getElementById(k+id).value,role=g("rr-"),pole=g("rp-"),fid=g("rf-");
   try{
     if(fid)await db.doc("members/"+fid).update({uid:id,role,pole});
-    else await db.collection("members").add({pseudo:r.pseudo,name:"",pole,role,game:"",contact:[r.discord,r.email].filter(Boolean).join(" · "),uid:id});
+    else await db.collection("members").add({pseudo:r.pseudo,name:"",pole,role,game:"",contact:[r.discord,r.email].filter(Boolean).join(" · "),uid:id,site:true,pub:false});
     await db.doc("requests/"+id).delete();
   }catch(e){$("#sync").textContent="Action impossible."}
 }

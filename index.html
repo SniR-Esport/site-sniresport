@@ -423,11 +423,14 @@ function render(D){
   var kids=function(id){return poles.filter(function(p){return p.parent===id}).sort(sortP)};
 
   var isStaff=function(m){return m.role&&m.role!=="Joueur"};
+  /* joueurs non « visibles dans l'Effectif » (arrivés via le site) : masqués partout, y compris dans les listes tracker / Valorant */
+  var HID={};(D.members||[]).forEach(function(m){if(m.hide&&!isStaff(m))HID[String(m.pseudo||"").toLowerCase()]=1});
+  D.members=(D.members||[]).filter(function(m){return !(m.hide&&!isStaff(m))});
   /* joueurs par pôle */
   var valoByPole={};(D.valo||[]).forEach(function(m){(valoByPole[m.pole]=valoByPole[m.pole]||{});(m.players||[]).forEach(function(n){if(n)valoByPole[m.pole][n]=1})});
   function playersOf(p){
     var out=[],seen={};
-    var add=function(n,extra){var k=String(n||"").toLowerCase();if(!k)return;var cfg=PLAYERS[k]||{};
+    var add=function(n,extra){var k=String(n||"").toLowerCase();if(!k||HID[k])return;var cfg=PLAYERS[k]||{};
       if(seen[k]){if(extra)for(var z in extra)if(extra[z]&&!seen[k][z])seen[k][z]=extra[z];return}
       var o={n:n,r:cfg.r||"Joueur",c:cfg.c,photo:cfg.photo||"/photos/"+k.replace(/[^a-z0-9]+/g,"")+".jpg",x:cfg.x,twitch:cfg.twitch,youtube:cfg.youtube,instagram:cfg.instagram,tiktok:cfg.tiktok,discord:cfg.discord};
       if(extra)for(var z2 in extra)if(extra[z2])o[z2]=extra[z2];
