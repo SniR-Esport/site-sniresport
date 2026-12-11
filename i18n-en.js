@@ -126,7 +126,14 @@ var PH0=[
 var MONTHS={"janvier":"January","février":"February","mars":"March","avril":"April","mai":"May","juin":"June","juillet":"July","août":"August","septembre":"September","octobre":"October","novembre":"November","décembre":"December",
 "janv.":"Jan","févr.":"Feb","avr.":"Apr","juil.":"Jul","sept.":"Sep","oct.":"Oct","nov.":"Nov","déc.":"Dec"};
 var MRX=/(^|[^A-Za-zÀ-ÿ])(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|janv\.|févr\.|avr\.|juil\.|sept\.|oct\.|nov\.|déc\.)(?![A-Za-zÀ-ÿ])/g;
+var DAYE={"dimanche":"Sunday","lundi":"Monday","mardi":"Tuesday","mercredi":"Wednesday","jeudi":"Thursday","vendredi":"Friday","samedi":"Saturday"};
+var MONE={"janv":"Jan","févr":"Feb","mars":"Mar","avr":"Apr","mai":"May","juin":"Jun","juil":"Jul","août":"Aug","sept":"Sep","oct":"Oct","nov":"Nov","déc":"Dec"};
+function lc(x){return x.toLowerCase()}
+function hm(h,m){h=+h;var ap=h>=12?"PM":"AM",h2=h%12||12;return h2+":"+m+" "+ap}
+function matchDate(m){var up=m[0]===m[0].toUpperCase(),d=DAYE[lc(m[1])],mo=MONE[lc(m[3])];if(!d||!mo)return m[0];var o=d.slice(0,3)+", "+mo+" "+m[2];if(m[4])o+=" · "+hm(m[5],m[6]);return up?o.toUpperCase():o}
 var RX=[
+[/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi) (\d{1,2}) (janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\.?( · (\d{1,2})[Hh:](\d{2}))?$/i,matchDate],
+[/^VICTOIRE$/,"VICTORY"],[/^DÉFAITE$/,"DEFEAT"],[/^ÉGALITÉ$/,"DRAW"],
 [/^(\d+) cartes? différentes? sur (\d+) dans ta collection$/,function(m){return m[1]+" different card"+(+m[1]>1?"s":"")+" out of "+m[2]+" in your collection"}],
 [/^Résultats (\d+) à (\d+) sur (\d+)$/,"Results $1 to $2 of $3"],
 [/^DOUBLON ×(\d+)$/,"DUPLICATE ×$1"],
