@@ -752,7 +752,9 @@ function dsSync(){
     if(ME.state!=="in"||!ME.user){DSOK=false;return false}
     var uid=ME.user.id;
     dsMerge(dsRead(dsKey()));
-    var anon=dsRead(DSK);if(Object.keys(anon.c).length){dsMerge(anon);try{localStorage.removeItem(DSK)}catch(e){}}
+    var anon=dsRead(DSK),hadAnon=Object.keys(anon.c).length>0;if(hadAnon)dsMerge(anon);
+    /* on écrit d'abord la version du compte dans ce navigateur : rien n'est perdu si le serveur ne répond pas */
+    try{localStorage.setItem(dsKey(),JSON.stringify(DS));if(hadAnon)localStorage.removeItem(DSK)}catch(e){}
     return sbLoad().then(function(c){return c.rpc("deck_get")}).then(function(r){
       if(r&&r.error)throw 1;
       if(ME.user&&ME.user.id!==uid)return false;
