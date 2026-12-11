@@ -316,8 +316,12 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 <script>
 /* Adresses propres : /palmares au lieu de /#palmares (le routage interne garde la forme « #page/sous-page ») */
 var ROUTE_RE=/^#[a-zA-Z][a-zA-Z0-9_-]*(\/[^=&?#]*)?$/;
-function RH(){var p=location.pathname.replace(/^\/+|\/+$/g,"");try{p=decodeURI(p)}catch(e){}return p?"#"+p:""}
-function pathOf(h){h=String(h||"").replace(/^#/,"");return h===""||h==="accueil"?"/":"/"+h}
+function tnSlugOf(t){var m=t&&/snir\s*tournament\s*#?\s*(\d+)/i.exec(t.name||"");return m?"snirtournament"+m[1]:""}
+function tnFindT(f){try{return(window.__tn?window.__tn():[]).filter(f)[0]}catch(e){return null}}
+function RH(){var p=location.pathname.replace(/^\/+|\/+$/g,"");try{p=decodeURI(p)}catch(e){}
+  var m=/^(snirtournament(\d+))(\/.*)?$/i.exec(p);if(m){var sl=m[1].toLowerCase(),t=tnFindT(function(x){return tnSlugOf(x)===sl});return"#tournament/"+(t?t.id:"t"+m[2])+(m[3]||"")}
+  return p?"#"+p:""}
+function pathOf(h){h=String(h||"").replace(/^#/,"");var tm=/^tournament\/([^\/]+)(\/.*)?$/.exec(h);if(tm){var tt=tnFindT(function(x){return x.id===tm[1]}),sg=tnSlugOf(tt);if(sg)return"/"+sg+(tm[2]||"")}return h===""||h==="accueil"?"/":"/"+h}
 function goH(h){try{history.pushState(null,"",pathOf(h)+location.search)}catch(e){location.hash=h;return}window.dispatchEvent(new Event("hashchange"))}
 (function(){
   try{if(ROUTE_RE.test(location.hash)&&location.pathname==="/")history.replaceState(null,"",pathOf(location.hash)+location.search)}catch(e){}
@@ -1008,6 +1012,7 @@ function flagFor2(c){var k=String(c||"").toUpperCase();if(!FLAGS2[k])return null
 function tnLogo2(u){u=String(u||"");return /^\/_blob\/[A-Za-z0-9]+$/.test(u)||/^img\/[\w.\-]+$/.test(u)?u:""}
 function tnLogo(u){u=String(u||"");return /^\/_blob\/[A-Za-z0-9]+$/.test(u)||/^img\/[\w.\-]+$/.test(u)?u:"img/snir-tournament.png"}
 var TOURNOIS=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",logo:"img/snir-tournament.png",status:"fin"}];
+window.__tn=function(){return TOURNOIS};
 var PHN={gr:["Groupes","Groupes « round-robin »"],sw:["Suisse","Système suisse"],se:["Playoffs","Simple élimination"],de:["Playoffs","Double élimination"],rr:["Championnat","Round-robin (tous contre tous)"]};
 var TIERS2=[[0,"Bronze","#8d5a3b",1],[240,"Silver","#9aa0ab",1],[400,"Gold","#e8b923",1],[580,"Platinum","#35c2d9",2],[840,"Diamond","#3b82f6",2],[1130,"Champion","#8b5cf6",3],[1420,"Grand Champion I","#e5484d",1],[1560,"Grand Champion II","#e5484d",2],[1700,"Grand Champion III","#e5484d",3],[1860,"Supersonic Legend","#e9eaf2",1]];
 function tnMmrs(p,par){var c=[["2v2",p.mmr2],["3v3",p.mmr3]].filter(function(x){return x[1]!==""&&x[1]!=null&&isFinite(x[1])}).map(function(x){return[x[0],Number(x[1])]}),w=el("span","tmw");c.sort(function(a,b){return b[1]-a[1]});
@@ -1288,6 +1293,7 @@ function tnView(){
   var list=$("tn-list"),det=$("tn-det"),hd=$("tn-head");if(!list||!det)return;
   var t=TOURNOIS.filter(function(x){return x.id===h[1]})[0];
   if(!t){list.hidden=false;hd.hidden=false;det.hidden=true;return}
+  try{var want=pathOf("#"+h.join("/"));if(location.pathname!==want)history.replaceState(null,"",want+location.search)}catch(e){}
   list.hidden=true;hd.hidden=true;det.hidden=false;det.textContent="";
   var tab=TN_TABS.some(function(x){return x[0]===h[2]})?h[2]:"apercu";
   det.classList.add("wide");
