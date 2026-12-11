@@ -737,10 +737,13 @@ function dsKey(){return DSK+(ME&&ME.state==="in"&&ME.user?":"+ME.user.id:"")}
 function dsRead(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");if(v&&v.c&&typeof v.c==="object")return{c:v.c,s:(v.s&&typeof v.s==="object")?v.s:{}}}catch(e){}return{c:{},s:{}}}
 function dsMax(a,b){var o={};[a,b].forEach(function(m){Object.keys(m||{}).forEach(function(k){var n=Math.floor(+m[k]);if(n>0&&(o[k]||0)<n)o[k]=n})});return o}
 function dsMerge(x){DS.c=dsMax(DS.c,x&&x.c);DS.s=dsMax(DS.s,x&&x.s)}
+/* RÉINITIALISATION GÉNÉRALE : augmenter DSEP remet à zéro la collection de tout le monde (navigateurs + comptes) */
+var DSEP=1;
+try{if((+localStorage.getItem("snir_decks_ep")||0)<DSEP){Object.keys(localStorage).filter(function(k){return k.indexOf(DSK)===0}).forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("snir_decks_ep",String(DSEP))}}catch(e){}
 (function(){var v=dsRead(DSK);DS.c=v.c;DS.s=v.s})();
 function dsPush(){
   if(!(ME.state==="in"&&ME.user))return Promise.resolve(false);
-  return sbLoad().then(function(c){return c.rpc("deck_set",{p_data:{c:DS.c,s:DS.s}})}).then(function(r){DSOK=!(r&&r.error)&&!(r&&r.data===false);return DSOK},function(){return false})}
+  return sbLoad().then(function(c){return c.rpc("deck_set",{p_data:{c:dsMax(DS.c,{_ep:DSEP}),s:DS.s}})}).then(function(r){DSOK=!(r&&r.error)&&!(r&&r.data===false);return DSOK},function(){return false})}
 function dsSave(){try{localStorage.setItem(dsKey(),JSON.stringify(DS))}catch(e){}
   if(ME.state==="in"){clearTimeout(_dsT);_dsT=setTimeout(dsPush,350)}}
 function dsNote(){return ME.state==="in"?"Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Connecte-toi (page Profil) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils."}
@@ -759,7 +762,7 @@ function dsSync(){
     return sbLoad().then(function(c){return c.rpc("deck_get")}).then(function(r){
       if(r&&r.error)throw 1;
       if(ME.user&&ME.user.id!==uid)return false;
-      if(r&&r.data&&r.data.c)dsMerge(r.data);
+      if(r&&r.data&&r.data.c&&(+r.data.c._ep||0)>=DSEP)dsMerge(r.data);delete DS.c._ep;
       try{localStorage.setItem(dsKey(),JSON.stringify(DS))}catch(e){}
       return dsPush()
     }).catch(function(){DSOK=false;return false})})}
