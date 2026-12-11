@@ -6,6 +6,7 @@
 <title>SniR Esport – Association esport Rocket League &amp; Valorant</title>
 <meta name="description" content="SniR Esport : association esport française (Rocket League &amp; Valorant). Effectif, palmarès, tournois SNIR TOURNAMENT, prochains matchs et résultats.">
 <meta name="robots" content="index,follow,max-image-preview:large">
+<base href="/">
 <link rel="canonical" href="https://sniresport.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SniR Esport">
@@ -313,6 +314,19 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Fiche joueur"><div class="mbox" id="mbox"></div></div>
 
 <script>
+/* Adresses propres : /palmares au lieu de /#palmares (le routage interne garde la forme « #page/sous-page ») */
+var ROUTE_RE=/^#[a-zA-Z][a-zA-Z0-9_-]*(\/[^=&?#]*)?$/;
+function RH(){var p=location.pathname.replace(/^\/+|\/+$/g,"");try{p=decodeURI(p)}catch(e){}return p?"#"+p:""}
+function pathOf(h){h=String(h||"").replace(/^#/,"");return h===""||h==="accueil"?"/":"/"+h}
+function goH(h){try{history.pushState(null,"",pathOf(h)+location.search)}catch(e){location.hash=h;return}window.dispatchEvent(new Event("hashchange"))}
+(function(){
+  try{if(ROUTE_RE.test(location.hash)&&location.pathname==="/")history.replaceState(null,"",pathOf(location.hash)+location.search)}catch(e){}
+  window.addEventListener("hashchange",function(){try{if(ROUTE_RE.test(location.hash)){history.replaceState(null,"",pathOf(location.hash)+location.search)}}catch(e){}});
+  window.addEventListener("popstate",function(){window.dispatchEvent(new Event("hashchange"))});
+  document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==="_blank")return;var h=a.dataset.rt||a.getAttribute("href");if(h&&ROUTE_RE.test(h)){e.preventDefault();goH(h)}});
+  document.addEventListener("DOMContentLoaded",function(){Array.prototype.forEach.call(document.querySelectorAll("a[href]"),function(a){var h=a.getAttribute("href");if(h&&ROUTE_RE.test(h)){a.dataset.rt=h;a.setAttribute("href",pathOf(h))}})});
+})();
+
 (function(){
 "use strict";
 var URL_="https://tzcvpazhrudjwesurmfk.supabase.co",KEY="sb_publishable_VYeislJelHRxyU0yEbLoYg_wkum4ONJ";
@@ -529,7 +543,7 @@ function render(D){
 }
 
 function effView(){
-  var parts=(location.hash||"").slice(1).split("/"),key=parts[0]==="effectif"&&parts[1]?decodeURIComponent(parts[1]):"";
+  var parts=(RH()||"").slice(1).split("/"),key=parts[0]==="effectif"&&parts[1]?decodeURIComponent(parts[1]):"";
   var hub=$("hub"),det=$("detail");if(!hub||!det)return;
   var found=false;
   Array.prototype.forEach.call(document.querySelectorAll("#teams .cat"),function(c){var on=c.dataset.key===key;if(on)found=true;c.style.display=on?"":"none"});
@@ -537,11 +551,11 @@ function effView(){
 }
 var LASTH="#accueil";
 function openProf(on){var d=$("profD"),k=$("pbk");if(!d)return;d.classList.toggle("on",on);k.classList.toggle("on",on);d.setAttribute("aria-hidden",on?"false":"true");document.body.style.overflow=on?"hidden":""}
-function closeProf(){location.hash=LASTH||"#accueil"}
+function closeProf(){goH(LASTH||"#accueil")}
 function route(){
-  var raw=(location.hash||"#accueil").slice(1).split("/")[0];
+  var raw=(RH()||"#accueil").slice(1).split("/")[0];
   if(raw==="profil"){if(!document.querySelector(".page.on")){var a0=$("p-accueil");if(a0)a0.className="page on"}openProf(true);return}
-  openProf(false);LASTH=location.hash||"#accueil";
+  openProf(false);LASTH=RH()||"#accueil";
   var h=raw;if(!$("p-"+h))h="accueil";
   Array.prototype.forEach.call(document.querySelectorAll(".page"),function(p){p.className="page"+(p.id==="p-"+h?" on":"")});
   Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.dataset.p===h?"on":""});
@@ -959,7 +973,7 @@ function dkCollView(){
     box.appendChild(g)});
 }
 function decksView(){
-  var h=(location.hash||"").slice(1).split("/");if(h[0]!=="sniredecks")return;
+  var h=(RH()||"").slice(1).split("/");if(h[0]!=="sniredecks")return;
   var sub=h[1]==="collection"?"collection":"ouvrir";
   Array.prototype.forEach.call(document.querySelectorAll(".dtabs a"),function(a){a.className=a.dataset.d===sub?"on":""});
   $("dk-open").hidden=sub!=="ouvrir";$("dk-coll").hidden=sub!=="collection";
@@ -1270,7 +1284,7 @@ function tnList(){var box=$("tn-list");if(!box)return;box.textContent="";
 tnList();
 var TN_TABS=[["apercu","Vue d'ensemble"],["phases","Bracket"],["matchs","Matchs"],["participants","Participants"],["regles","Règles"]];
 function tnView(){
-  var h=(location.hash||"").slice(1).split("/");if(h[0]!=="tournament")return;
+  var h=(RH()||"").slice(1).split("/");if(h[0]!=="tournament")return;
   var list=$("tn-list"),det=$("tn-det"),hd=$("tn-head");if(!list||!det)return;
   var t=TOURNOIS.filter(function(x){return x.id===h[1]})[0];
   if(!t){list.hidden=false;hd.hidden=false;det.hidden=true;return}
@@ -1329,9 +1343,9 @@ function tnRegCard(t){
   function draw(){
     ACTF=null;head();
     if(ME.state==="load"&&tries++<20){note("Chargement…");setTimeout(function(){if(card.isConnected)draw()},500);return}
-    if(ME.state!=="in"){note("Connecte-toi avec ton compte pour inscrire ton équipe.");card.appendChild(btn("Se connecter pour s’inscrire",function(){location.hash="#profil"}));return}
+    if(ME.state!=="in"){note("Connecte-toi avec ton compte pour inscrire ton équipe.");card.appendChild(btn("Se connecter pour s’inscrire",function(){goH("#profil")}));return}
     var ids=(ME.user&&ME.user.identities)||[],dc=ids.some(function(i){return i.provider==="discord"});
-    if(!dc){note("Pour t’inscrire, ton compte doit être connecté avec Discord. Associe Discord depuis ton profil.");card.appendChild(btn("Aller à mon profil",function(){location.hash="#profil"}));return}
+    if(!dc){note("Pour t’inscrire, ton compte doit être connecté avec Discord. Associe Discord depuis ton profil.");card.appendChild(btn("Aller à mon profil",function(){goH("#profil")}));return}
     var id=t.id+"__"+ME.user.id;
     note("Chargement…");
     sbLoad().then(function(c){return c.rpc("tn_reg_get",{p_tid:t.id}).then(function(r){return{data:{data:r.data},error:r.error}})}).then(function(r){
@@ -1489,14 +1503,14 @@ function tnRegIntro(t,go){
   function bt(txt,fn,sec){var b=el("button","btn"+(sec?" rgs":""),txt);b.type="button";b.onclick=fn;da.appendChild(b);return b}
   function show(kind,txt){dm.textContent=txt||"";dm.className="rgdm "+(kind||"")}
   function ask(){da.textContent="";ok=false;dn.classList.remove("rgdok");show("","");
-    if(ME.state!=="in"){show("ko","Connecte-toi d’abord avec ton compte Discord pour que nous puissions vérifier ton appartenance au serveur.");bt("Se connecter",function(){location.hash="#profil"});upd();return}
+    if(ME.state!=="in"){show("ko","Connecte-toi d’abord avec ton compte Discord pour que nous puissions vérifier ton appartenance au serveur.");bt("Se connecter",function(){goH("#profil")});upd();return}
     bt("Vérifier que je suis sur le Discord",function(){check()});upd()}
   function check(){if(busy)return;busy=true;da.textContent="";show("","Vérification en cours…");
     tnDcCheck(true).then(function(r){busy=false;da.textContent="";var st=r.state;
       if(st==="member"||st==="not_configured"){ok=true;dn.classList.add("rgdok");show("ok","✅ Tu es bien membre du serveur Discord de la SniR.");upd();return}
       show("ko",tnDcMsg(st));
       if(st==="not_member"){if(r.invite){bt("Rejoindre le Discord",function(){waiting=true;window.open(r.invite,"_blank","noopener");show("","Une fois sur le serveur, reviens sur cette page : la vérification se relance automatiquement.")})}bt("Vérifier à nouveau",function(){check()},1)}
-      else if(st==="no_discord"){bt("Aller à mon profil",function(){location.hash="#profil"})}
+      else if(st==="no_discord"){bt("Aller à mon profil",function(){goH("#profil")})}
       else bt("Réessayer",function(){check()},1);
       upd()})}
   window.addEventListener("focus",function f(){if(!c.isConnected){window.removeEventListener("focus",f);return}if(waiting&&!ok){waiting=false;check()}});
@@ -1531,7 +1545,7 @@ function pBtn(P,txt,fn,cls){var b=el("button","btn "+(cls||"pbtn"),txt);b.type="
 function pSec(B,title,sub){var s=el("div","psec");s.appendChild(el("b",null,title));if(sub)s.appendChild(el("div","pm",sub));B.appendChild(s);return s}
 function pErr(e){var t=String(e&&e.message||e||"");if(/invalid login/i.test(t))return"E-mail ou mot de passe incorrect.";if(/already registered|already been registered/i.test(t))return"Un compte existe déjà avec cet e-mail.";if(/at least|weak|short/i.test(t))return"Mot de passe trop court (8 caractères minimum).";if(/not confirmed/i.test(t))return"Confirme d'abord ton e-mail (lien reçu par mail).";if(/rate|too many|seconds/i.test(t))return"Trop d'essais, réessaie dans un instant.";if(/at least 2 identities|manual linking/i.test(t))return"Action impossible : ajoute d'abord un e-mail + mot de passe, ou active la liaison manuelle côté Supabase.";return"Impossible : "+t.slice(0,120)}
 function profView(){
-  var B=$("profB");if(!B||(location.hash||"").indexOf("#profil")!==0)return;B.textContent="";
+  var B=$("profB");if(!B||(RH()||"").indexOf("#profil")!==0)return;B.textContent="";
   if(ME.state==="load"){B.appendChild(el("div","empty","Chargement…"));return}
   if(ME.state!=="in")return profOut(B);
   if(ME.view==="edit")return profEdit(B);
@@ -1616,12 +1630,12 @@ function bimgx(u){var i=document.createElement("img");i.src=u;i.alt="";i.classNa
 (function(){
   /* retour de connexion Discord : atterrit sur la page profil */
   var came=false;try{came=sessionStorage.getItem("snir_login")==="1"}catch(e){}
-  if(hasSess()){meLoad().then(function(){if(came){try{sessionStorage.removeItem("snir_login")}catch(e){}if(location.hash.indexOf("#profil")!==0)location.hash="#profil"}})}
+  if(hasSess()){meLoad().then(function(){if(came){try{sessionStorage.removeItem("snir_login")}catch(e){}if(RH().indexOf("#profil")!==0)goH("#profil")}})}
   else{ME.state="out"}
-  window.addEventListener("hashchange",function(){if((location.hash||"").indexOf("#profil")===0){if(ME.state==="out"&&hasSess())meLoad();else profView()}});
+  window.addEventListener("hashchange",function(){if((RH()||"").indexOf("#profil")===0){if(ME.state==="out"&&hasSess())meLoad();else profView()}});
 })();
 window.addEventListener("hashchange",function(){route();effView();decksView()});
-(function(){var x=$("pdx"),k=$("pbk");if(x)x.onclick=closeProf;if(k)k.onclick=closeProf;document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(location.hash||"").indexOf("#profil")===0)closeProf()})})();route();profView();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
+(function(){var x=$("pdx"),k=$("pbk");if(x)x.onclick=closeProf;if(k)k.onclick=closeProf;document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(RH()||"").indexOf("#profil")===0)closeProf()})})();route();profView();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
 /* Configuration des cartes modifiable depuis l'espace privé (Paramètres > SniRDecks). Sinon : valeurs ci-dessus. */
 function applyDeckCfg(cfg){
   if(!cfg||!Array.isArray(cfg.cards)||!Array.isArray(cfg.cats))return;
