@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js"><\/script>')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SniR Esport – Association esport Rocket League &amp; Valorant</title>
@@ -193,6 +194,8 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dslot.dhit{z-index:3}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
+.langb{margin-left:0;margin-right:8px;background:transparent;border:1px solid var(--bd,#2a3350);color:inherit;border-radius:999px;padding:7px 12px;font:700 12px/1 inherit;letter-spacing:.06em;cursor:pointer}.langb:hover{background:rgba(255,255,255,.08)}
+.langb+.hb{margin-left:0}
 .hb{display:inline-flex;align-items:center;gap:8px}#navAv{width:22px;height:22px;border-radius:50%;object-fit:cover}
 .pbk{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:59}.pbk.on{opacity:1;pointer-events:auto}
 .pdr{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--bg2);border-left:1px solid var(--bd);box-shadow:-20px 0 50px rgba(0,0,0,.45);transform:translateX(105%);transition:transform .38s cubic-bezier(.22,.8,.3,1);z-index:60;padding:22px 20px;overflow-y:auto;visibility:hidden}.pdr.on{transform:none;visibility:visible}
@@ -239,7 +242,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .tabs button{background:var(--card);border:1px solid var(--bd);color:var(--mu);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
 .tabs button.on{color:#fff;border-color:var(--ac);background:rgba(109,139,255,.18)}
 footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:14px;text-align:center}
-@media(max-width:640px){header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:6px;gap:6px}nav{order:3;width:100%;margin:0;overflow-x:auto}.hb{margin-left:auto}.dt{min-width:74px}.sc{font-size:17px}}
+@media(max-width:640px){header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:6px;gap:6px}nav{order:3;width:100%;margin:0;overflow-x:auto}.langb{margin-left:auto}.hb{margin-left:auto}.dt{min-width:74px}.sc{font-size:17px}}
 </style>
 </head>
 <body>
@@ -253,6 +256,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
     <a href="#sniredecks" data-p="sniredecks">SniRDecks</a>
     <a href="#tournament" data-p="tournament">SNIR TOURNAMENT</a>
   </nav>
+  <button type="button" class="langb notranslate" id="navLang" aria-label="Language / Langue" title="Language / Langue">EN</button>
   <a class="btn hb" href="#profil" id="navProfil"><img id="navAv" alt="" hidden>Profil</a>
 </div></header>
 
@@ -1644,7 +1648,8 @@ function bimgx(u){var i=document.createElement("img");i.src=u;i.alt="";i.classNa
   window.addEventListener("hashchange",function(){if((RH()||"").indexOf("#profil")===0){if(ME.state==="out"&&hasSess())meLoad();else profView()}});
 })();
 window.addEventListener("hashchange",function(){route();effView();decksView()});
-(function(){var x=$("pdx"),k=$("pbk");if(x)x.onclick=closeProf;if(k)k.onclick=closeProf;document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(RH()||"").indexOf("#profil")===0)closeProf()})})();route();profView();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
+(function(){var x=$("pdx"),k=$("pbk");if(x)x.onclick=closeProf;if(k)k.onclick=closeProf;document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(RH()||"").indexOf("#profil")===0)closeProf()})})();(function(){var b=$("navLang");if(!b)return;var en=false;try{en=localStorage.getItem("snir_lang")==="en"}catch(e){}b.textContent=en?"FR":"EN";b.title=en?"Switch to French":"Passer en anglais";b.setAttribute("data-notr","1");b.onclick=function(){try{localStorage.setItem("snir_lang",en?"fr":"en")}catch(e){}location.reload()}})();
+route();profView();buildDeck(DECK_CARDS.map(function(c){c.id=c.id||dkId(c.n);return c}));
 /* Configuration des cartes modifiable depuis l'espace privé (Paramètres > SniRDecks). Sinon : valeurs ci-dessus. */
 function applyDeckCfg(cfg){
   if(!cfg||!Array.isArray(cfg.cards)||!Array.isArray(cfg.cats))return;
