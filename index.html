@@ -421,6 +421,8 @@ function render(D){
   var sortP=function(a,b){return (a.order==null?99:a.order)-(b.order==null?99:b.order)||String(a.name).localeCompare(String(b.name),"fr")};
   var tops=poles.filter(function(p){return !p.parent||!byId[p.parent]}).sort(sortP);
   var kids=function(id){return poles.filter(function(p){return p.parent===id}).sort(sortP)};
+  /* adresse lisible d'un pôle : /effectif/rocketleague, /effectif/valorant (repli sur l'identifiant si vide ou en double) */
+  var PKEY={},PUSED={staff:1};poles.forEach(function(p){var k=String(p.name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"");if(!k||PUSED[k])k=p.id;PUSED[k]=1;PKEY[p.id]=k});
 
   var isStaff=function(m){return m.role&&m.role!=="Joueur"};
   /* joueurs non « visibles dans l'Effectif » (arrivés via le site) : masqués partout, y compris dans les listes tracker / Valorant */
@@ -444,7 +446,7 @@ function render(D){
   function chips(list){var w=el("div","pl");list.forEach(function(x){var c=el("span","chip",x.n);if(x.r&&x.r!=="Joueur"){var i=el("i",null,x.r);c.appendChild(i)}w.appendChild(c)});return w}
 
   var T=$("teams");T.textContent="";
-  var cat=function(title,lg,key){var d=el("div","cat");d.dataset.key=key;var h=el("div","ch");if(lg)h.appendChild(lg);h.appendChild(el("h3",null,title));d.appendChild(h);var g=el("div","grid");d.appendChild(g);T.appendChild(d);return g};
+  var cat=function(title,lg,key,pid){var d=el("div","cat");d.dataset.key=key;if(pid)d.dataset.pid=pid;var h=el("div","ch");if(lg)h.appendChild(lg);h.appendChild(el("h3",null,title));d.appendChild(h);var g=el("div","grid");d.appendChild(g);T.appendChild(d);return g};
   /* Staff (liste fixe : modifiable ici) */
   var STAFF=[
     {n:"WerTag",r:"Président & Fondateur",c:"France",p:"/photos/wertag.jpg"},
@@ -463,7 +465,7 @@ function render(D){
   STAFF.forEach(function(m){gs.appendChild(person(m))});
   /* Un bloc par jeu */
   tops.forEach(function(p){
-    var g=cat(p.name,logo(p.logo,p.name),p.id);
+    var g=cat(p.name,logo(p.logo,p.name),PKEY[p.id]||p.id,p.id);
     var ks=kids(p.id);
     if(/rocket/i.test(p.name)&&ks.length){
       g.className="rlist";
@@ -512,7 +514,7 @@ function render(D){
     var ks=kids(p.id);
     var desc=ks.length?ks.map(function(k){return k.name}).join(" · "):"Effectif bientôt présenté";
     var img;if(p.logo&&/^[0-9a-f]{32}$/.test(p.logo)){img=el("img");img.alt="";img.src="/_blob/"+p.logo}else img=el("b",null,(p.name||"?").charAt(0).toUpperCase());
-    card(p.id,p.name,desc,img,"Voir l'effectif");
+    card(PKEY[p.id]||p.id,p.name,desc,img,"Voir l'effectif");
   });
   effView();
 
@@ -567,7 +569,7 @@ function effView(){
   var parts=(RH()||"").slice(1).split("/"),key=parts[0]==="effectif"&&parts[1]?decodeURIComponent(parts[1]):"";
   var hub=$("hub"),det=$("detail");if(!hub||!det)return;
   var found=false;
-  Array.prototype.forEach.call(document.querySelectorAll("#teams .cat"),function(c){var on=c.dataset.key===key;if(on)found=true;c.style.display=on?"":"none"});
+  Array.prototype.forEach.call(document.querySelectorAll("#teams .cat"),function(c){var on=c.dataset.key===key||(!!key&&c.dataset.pid===key);if(on){found=true;if(c.dataset.key!==key){try{history.replaceState(null,"","/effectif/"+encodeURIComponent(c.dataset.key)+location.search)}catch(e){}}}c.style.display=on?"":"none"});
   var showDet=!!key&&found;hub.style.display=showDet?"none":"";det.style.display=showDet?"":"none";
 }
 var LASTH="#accueil";
