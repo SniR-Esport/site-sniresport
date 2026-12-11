@@ -730,8 +730,37 @@ var RAR={common:{l:"Commune",w:55},uncommon:{l:"Peu commune",w:20},rare:{l:"Rare
 var RAB={common:"C",uncommon:"PC",rare:"R",vrare:"SR",ultra:"UR",legendary:"L",mythic:"M"};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
 var DECK=[],DS={c:{},s:{}},SHINY=3;
-try{var _v=JSON.parse(localStorage.getItem("snir_decks_v1")||"null");if(_v&&_v.c){DS=_v;if(!DS.s)DS.s={}}}catch(e){}
-function dsSave(){try{localStorage.setItem("snir_decks_v1",JSON.stringify(DS))}catch(e){}}
+/* collection : enregistrée sur le compte (Supabase) quand on est connecté, sinon dans ce navigateur */
+var DSK="snir_decks_v1",DSOK=false,_dsT=null;
+function dsKey(){return DSK+(ME&&ME.state==="in"&&ME.user?":"+ME.user.id:"")}
+function dsRead(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");if(v&&v.c&&typeof v.c==="object")return{c:v.c,s:(v.s&&typeof v.s==="object")?v.s:{}}}catch(e){}return{c:{},s:{}}}
+function dsMax(a,b){var o={};[a,b].forEach(function(m){Object.keys(m||{}).forEach(function(k){var n=Math.floor(+m[k]);if(n>0&&(o[k]||0)<n)o[k]=n})});return o}
+function dsMerge(x){DS.c=dsMax(DS.c,x&&x.c);DS.s=dsMax(DS.s,x&&x.s)}
+(function(){var v=dsRead(DSK);DS.c=v.c;DS.s=v.s})();
+function dsPush(){
+  if(!(ME.state==="in"&&ME.user))return Promise.resolve(false);
+  return sbLoad().then(function(c){return c.rpc("deck_set",{p_data:{c:DS.c,s:DS.s}})}).then(function(r){DSOK=!(r&&r.error)&&!(r&&r.data===false);return DSOK},function(){return false})}
+function dsSave(){try{localStorage.setItem(dsKey(),JSON.stringify(DS))}catch(e){}
+  if(ME.state==="in"){clearTimeout(_dsT);_dsT=setTimeout(dsPush,350)}}
+function dsNote(){return ME.state==="in"?"Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Connecte-toi (page Profil) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils."}
+function dsRefreshUi(){Array.prototype.forEach.call(document.querySelectorAll(".dsn"),function(n){n.textContent=dsNote()});var cb=$("dk-coll");if(cb&&!cb.hidden&&typeof dkCollView==="function")dkCollView()}
+/* attend que l'état de connexion soit connu */
+function dsReady(){return new Promise(function(ok){var n=0;(function w(){if(ME.state!=="load"||n++>40)ok();else setTimeout(w,100)})()})}
+/* récupère la collection du compte, la fusionne avec ce navigateur (le plus grand nombre de chaque carte) puis la réenregistre */
+function dsSync(){
+  return dsReady().then(function(){
+    if(ME.state!=="in"||!ME.user){DSOK=false;return false}
+    var uid=ME.user.id;
+    dsMerge(dsRead(dsKey()));
+    var anon=dsRead(DSK);if(Object.keys(anon.c).length){dsMerge(anon);try{localStorage.removeItem(DSK)}catch(e){}}
+    return sbLoad().then(function(c){return c.rpc("deck_get")}).then(function(r){
+      if(r&&r.error)throw 1;
+      if(ME.user&&ME.user.id!==uid)return false;
+      if(r&&r.data&&r.data.c)dsMerge(r.data);
+      try{localStorage.setItem(dsKey(),JSON.stringify(DS))}catch(e){}
+      return dsPush()
+    }).catch(function(){DSOK=false;return false})})}
+function dsReset(){var v=dsRead(DSK);DS.c=v.c;DS.s=v.s;DSOK=false}
 function dkId(n){return String(n).toLowerCase()}
 /* réduit le nom pour qu'il tienne sur 2 lignes maximum */
 function dkFit(d,dn){
@@ -770,7 +799,7 @@ function dkOpenView(){
     var a=sl.animate([{transform:Tf(from)},{transform:Tf(to)}],{duration:dur,easing:o.ease||"cubic-bezier(.3,.7,.2,1)",delay:o.delay||0,fill:"both"});
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
   btn.onclick=async function(){
-    btn.disabled=true;row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
+    btn.disabled=true;await dsSync();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     if(pw.style.display==="none"||pbx.classList.contains("done")||pbx.classList.contains("gone")){pw.style.display="";pbx.className="dbp";await wait(450)}
     pbx.classList.remove("shake");void pbx.offsetWidth;pbx.classList.add("shake");await wait(560);pbx.classList.remove("shake");pbx.classList.add("tear");SND.swoosh();await wait(650);
     var cards=[],seen={};for(var z=0;z<5;z++){var dc=dkDraw();cards.push({id:dc.id,n:dc.n,r:dc.r,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:Math.random()*100<SHINY})}
@@ -890,7 +919,7 @@ function dkOpenView(){
   pb.appendChild(el("div","dbsh"));pt.appendChild(el("div","dbsh"));
   pbx.appendChild(el("div","dbg"));pbx.appendChild(pb);pbx.appendChild(pt);pw.appendChild(pbx);pbx.onclick=function(){if(!btn.disabled)btn.click()};
   pk.appendChild(pw);pk.appendChild(row);pk.appendChild(info);pk.appendChild(skip);pk.appendChild(rcp);pk.appendChild(btn);pk.appendChild(sb);
-  pk.appendChild(el("div","dnote","Ta collection est enregistrée dans ce navigateur."));box.appendChild(pk)}
+  pk.appendChild(el("div","dnote dsn",dsNote()));box.appendChild(pk)}
 function dkCollView(){
   var box=$("dk-coll");box.textContent="";
   if(!DECK.length){box.appendChild(el("div","empty","Les cartes arrivent bientôt."));return}
@@ -1274,7 +1303,7 @@ function meLoad(){
       c.from("docs").select("id,data").eq("collection","members").eq("data->>uid",ss.user.id).limit(1).then(function(x){return x.data&&x.data[0]||null},function(){return null})]).then(function(v){
       ME.member=v[1]?v[1].data:null;ME.access=!!(v[0]||ME.member);
       if(ME.member&&ME.member.pole)return c.from("docs").select("data").eq("collection","poles").eq("id",ME.member.pole).limit(1).then(function(x){ME.pole=x.data&&x.data[0]?x.data[0].data.name:null},function(){})})
-  })}).catch(function(){ME.state=ME.state==="load"?"out":ME.state}).then(function(){setAccessUi();profView()})}
+  })}).catch(function(){ME.state=ME.state==="load"?"out":ME.state}).then(function(){setAccessUi();profView();return dsSync()}).then(function(){dsRefreshUi()})}
 /* ---- Inscription d'une équipe à un tournoi (membres connectés) : demande stockée dans docs/tnreg, validée ensuite par un admin ---- */
 /* TEMPORAIRE (tests) : false = joueurs titulaires, tracker et MMR facultatifs. Remettre à true pour les rendre obligatoires. */
 var TN_REG_STRICT=false;
@@ -1509,7 +1538,7 @@ function profView(){
   var out=el("button","btn pout","Se déconnecter");out.type="button";out.onclick=pLogout;
   var ac2=el("div","pact");ac2.appendChild(out);B.appendChild(ac2);
 }
-function pLogout(){sbLoad().then(function(c){return c.auth.signOut()}).then(function(){ME.state="out";ME.user=null;ME.member=null;ME.pole=null;ME.access=false;ME.view="main";setAccessUi();profView()})}
+function pLogout(){sbLoad().then(function(c){return c.auth.signOut()}).then(function(){ME.state="out";ME.user=null;ME.member=null;ME.pole=null;ME.access=false;ME.view="main";dsReset();setAccessUi();profView();dsRefreshUi()})}
 function pFlag(){try{sessionStorage.setItem("snir_login","1")}catch(e){}}
 function discordIn(c){try{sessionStorage.setItem("snir_login","1")}catch(e){}return c.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/"}})}
 function profOut(B){
