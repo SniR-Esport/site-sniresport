@@ -368,7 +368,7 @@ function dtSort(a,b){return String(a).localeCompare(String(b))}
 /* Palmarès : une ligne par résultat. place = "1er", "2e", "Top 4"... ; roster et lien (https) facultatifs.
    ex: {y:2026,comp:"Nom du tournoi",place:"1er",date:"1 janvier 2026",prize:"500 €",players:["a","b","c"],roster:"",note:"",url:"lien du bracket"} */
 var PALMARES=[{y:2026,comp:"Ternois Games Cup 2026",place:"Top 3",date:"23 octobre 2026",prize:"600 €",players:["Yukoko","xanox","Yubii"],url:"https://challonge.com/fr/TGC2026"}];
-var ORDER={"roster_academique":["air0z","natsøø","aotiik"]};
+var ORDER={"roster_academique":["air0z","natsøø","aotiik"]},ORDER_ANY=["air0z","natsøø","natsoo","aotiik"];
 /* Casters (affichés sous les rosters Rocket League). photo par défaut : /photos/<pseudo>.jpg */
 var CASTERS=[{n:"Pineappl",c:"FR",x:"https://x.com/itspineappl",twitch:"https://www.twitch.tv/pineapplrl"},{n:"Faudy",c:"FR",tiktok:"https://www.tiktok.com/@faudyhno",twitch:"https://www.twitch.tv/faudy_cast"}];
 var PLAYERS={"natsøø":{photo:"/photos/natsoo.jpg",c:"FR",x:"https://x.com/xiroiww",tiktok:"https://www.tiktok.com/@.xiroiw"},"air0z":{c:"BE",x:"https://x.com/airoz_x",tiktok:"https://www.tiktok.com/@air0z_",twitch:"https://www.twitch.tv/air0zaur"},"aotiik":{c:"FR",x:"https://x.com/Aotiik8",tiktok:"https://www.tiktok.com/@ao.tki"},"taro":{c:"MQ",x:"https://x.com/TaroRL_",tiktok:"https://www.tiktok.com/@taro_rll",twitch:"https://www.twitch.tv/taro_rl"},"ghosttinhoo":{c:"MA",x:"https://x.com/Ghostt_Rrrr"},"k3lear":{c:"FR",x:"https://x.com/K3laer"}};
@@ -432,13 +432,13 @@ function render(D){
     var out=[],seen={};
     var add=function(n,extra){var k0=String(n||"").toLowerCase();if(!k0||HID[k0])return;var k=k0.replace(/[_\s]+$/,"")||k0;var cfg=PLAYERS[k0]||PLAYERS[k]||{};
       if(seen[k]){if(extra)for(var z in extra)if(extra[z]&&!seen[k][z])seen[k][z]=extra[z];return}
-      var o={n:n,r:cfg.r||"Joueur",c:cfg.c,photo:cfg.photo||"/photos/"+k.replace(/[^a-z0-9]+/g,"")+".jpg",x:cfg.x,twitch:cfg.twitch,youtube:cfg.youtube,instagram:cfg.instagram,tiktok:cfg.tiktok,discord:cfg.discord};
+      var o={n:String(n).replace(/[_\s]+$/,"")||n,r:cfg.r||"Joueur",c:cfg.c,photo:cfg.photo||"/photos/"+k.replace(/[^a-z0-9]+/g,"")+".jpg",x:cfg.x,twitch:cfg.twitch,youtube:cfg.youtube,instagram:cfg.instagram,tiktok:cfg.tiktok,discord:cfg.discord};
       if(extra)for(var z2 in extra)if(extra[z2])o[z2]=extra[z2];
       seen[k]=o;out.push(o)};
     (D.members||[]).filter(function(m){return m.pole===p.id&&!isStaff(m)}).forEach(function(m){add(m.pseudo)});
     ((D.trk||{})[p.id]||[]).forEach(function(t){var o=typeof t==="string"?{name:t}:t;add(o.name,{c:o.country,tracker:safeUrl(o.tracker,"tracker.network"),startgg:safeUrl(o.startgg,"start.gg")})});
     Object.keys(valoByPole[p.id]||{}).forEach(function(n){add(n)});
-    var ord=ORDER[p.id];if(ord){var rk=function(o){var i=ord.indexOf(String(o.n).toLowerCase());return i<0?999:i};out=out.map(function(o,i){return[o,i]}).sort(function(a,b){return rk(a[0])-rk(b[0])||a[1]-b[1]}).map(function(z){return z[0]})}
+    var ord=ORDER[p.id]||ORDER_ANY;if(ord){var rk=function(o){var i=ord.indexOf(String(o.n).toLowerCase());return i<0?999:i};out=out.map(function(o,i){return[o,i]}).sort(function(a,b){return rk(a[0])-rk(b[0])||a[1]-b[1]}).map(function(z){return z[0]})}
     return out;
   }
   function chips(list){var w=el("div","pl");list.forEach(function(x){var c=el("span","chip",x.n);if(x.r&&x.r!=="Joueur"){var i=el("i",null,x.r);c.appendChild(i)}w.appendChild(c)});return w}
