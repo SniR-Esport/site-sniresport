@@ -117,6 +117,25 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .pbr{margin-left:auto;flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--bd);font-size:14px;font-weight:600;color:var(--tx)}.pbr:hover{border-color:var(--ac)}
 .ptx{display:flex;flex-direction:column;gap:2px}.ptx small{color:var(--mu)}
 .dtabs{display:flex;gap:8px;margin:6px 0 22px}.dtabs a{padding:9px 20px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);font-weight:600}.dtabs a.on{background:var(--bg2);color:var(--tx);border-color:var(--ac)}
+.dbw{height:236px;width:100%;display:flex;justify-content:center;align-items:center;margin-bottom:-2px}
+.dbp{position:relative;width:150px;height:210px;cursor:pointer;filter:drop-shadow(0 16px 20px rgba(0,0,0,.55));animation:dbfloat 3.2s ease-in-out infinite;transition:transform .5s,opacity .5s}
+.dbp:hover{filter:drop-shadow(0 16px 20px rgba(0,0,0,.55)) brightness(1.08)}
+.dbt,.dbb{position:absolute;left:0;width:150px;overflow:hidden;background:linear-gradient(165deg,#ffe58f,#e3a51c 42%,#8e5a06);background-size:150px 210px}
+.dbt{top:0;height:36px;background-position:0 0;z-index:2;transform-origin:0 100%}
+.dbb{top:36px;height:174px;background-position:0 -36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#3a2403}
+.dbl{width:62px;height:62px;border-radius:50%;background:#1a1204;color:#f6cf5a;font:800 34px/62px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px #f6cf5a66 inset,0 4px 10px rgba(0,0,0,.35)}
+.dbn{font:800 24px/1 system-ui,sans-serif;letter-spacing:.5px;text-shadow:0 1px 0 #ffe9a5}
+.dbs{font:700 10px/1 system-ui,sans-serif;letter-spacing:1.6px;opacity:.8}
+.dbsh{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:260% 100%;animation:dbshine 3.4s ease-in-out infinite;mix-blend-mode:soft-light;pointer-events:none}
+.dbg{position:absolute;left:-25px;top:-20px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe08a 28%,rgba(255,200,60,0) 68%);opacity:0;z-index:1;pointer-events:none}
+.dbp.shake{animation:dbshake .55s linear 1}
+.dbp.tear{animation:none}.dbp.tear .dbt{animation:dbtear .7s ease-in forwards}.dbp.tear .dbg{animation:dbglow .9s ease-out forwards}
+.dbp.done{animation:none;transform:translateY(22px) scale(.8);opacity:.35}.dbp.done .dbt{opacity:0}
+@keyframes dbfloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+@keyframes dbshine{0%{background-position:130% 0}60%,100%{background-position:-30% 0}}
+@keyframes dbshake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-5px) rotate(-3deg)}30%{transform:translateX(6px) rotate(3deg)}45%{transform:translateX(-8px) rotate(-5deg)}60%{transform:translateX(8px) rotate(5deg)}75%{transform:translateX(-4px) rotate(-2deg)}}
+@keyframes dbtear{0%{transform:none;opacity:1}100%{transform:translate(-46px,-96px) rotate(-38deg);opacity:0}}
+@keyframes dbglow{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(2.3)}}
 .dpack{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0}
 .dbtn{padding:14px 34px;border-radius:14px;border:0;font:700 17px inherit;font-family:inherit;color:#0b1020;background:linear-gradient(135deg,#f2c14e,#d99c0f);cursor:pointer;box-shadow:0 8px 24px rgba(217,156,15,.3)}.dbtn:hover{filter:brightness(1.08)}.dbtn:disabled{opacity:.5;cursor:default}
 .dbtn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
@@ -729,6 +748,8 @@ function dkOpenView(){
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
   btn.onclick=async function(){
     btn.disabled=true;row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
+    if(pbx.classList.contains("done")){pbx.className="dbp";await wait(450)}
+    pbx.classList.remove("shake");void pbx.offsetWidth;pbx.classList.add("shake");await wait(560);pbx.classList.remove("shake");pbx.classList.add("tear");SND.swoosh();await wait(650);pbx.classList.add("done");
     var cards=[],seen={};for(var z=0;z<5;z++){var dc=dkDraw();cards.push({id:dc.id,n:dc.n,r:dc.r,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:Math.random()*100<SHINY})}
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
@@ -825,7 +846,12 @@ function dkOpenView(){
   var sbl=function(){sb.textContent=SND.on()?"Son : activé":"Son : désactivé"};sbl();sb.onclick=function(){SND.toggle();sbl()};
   var rcp=el("button","dbtn sec","Récap des cartes");rcp.type="button";rcp.hidden=true;rcp.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
   var skip=el("button","dbtn sec","Tout révéler");skip.type="button";skip.hidden=true;skip.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
-  pk.appendChild(btn);pk.appendChild(sb);pk.appendChild(skip);pk.appendChild(rcp);pk.appendChild(row);pk.appendChild(info);
+  var pw=el("div","dbw"),pbx=el("div","dbp"),pt=el("div","dbt"),pb=el("div","dbb");
+  var zz=function(top){var n=15,pts=[],i,y;if(top){for(i=0;i<=n;i++)pts.push((i*100/n)+"% "+(i%2?"0":"6px"));pts.push("100% 100%","0 100%")}else{pts.push("0 0","100% 0");for(i=n;i>=0;i--)pts.push((i*100/n)+"% "+(i%2?"calc(100% - 6px)":"100%"))}return "polygon("+pts.join(",")+")"};
+  pt.style.clipPath=zz(true);pb.style.clipPath=zz(false);
+  pb.appendChild(el("div","dbl","S"));pb.appendChild(el("div","dbn","SniR"));pb.appendChild(el("div","dbs","DECK · 5 CARTES"));pb.appendChild(el("div","dbsh"));pt.appendChild(el("div","dbsh"));
+  pbx.appendChild(el("div","dbg"));pbx.appendChild(pb);pbx.appendChild(pt);pw.appendChild(pbx);pbx.onclick=function(){if(!btn.disabled)btn.click()};
+  pk.appendChild(pw);pk.appendChild(btn);pk.appendChild(sb);pk.appendChild(skip);pk.appendChild(rcp);pk.appendChild(row);pk.appendChild(info);
   pk.appendChild(el("div","dnote","Ta collection est enregistrée dans ce navigateur."));box.appendChild(pk)}
 function dkCollView(){
   var box=$("dk-coll");box.textContent="";
