@@ -835,7 +835,8 @@ const DK_R=[["common","Commune"],["uncommon","Peu commune"],["rare","Rare"],["vr
 const DK_C=[["","—"],["FR","France"],["BE","Belgique"],["MA","Maroc"],["MQ","Martinique"],["GP","Guadeloupe"],["CZ","République tchèque"]];
 const DK_DEF={common:55,uncommon:20,rare:13,vrare:7,ultra:3,legendary:1.6,mythic:.4};
 let dkF="";
-function dkOpen(){
+async function dkOpen(){
+  try{const g=await db.doc("sniredecks/config").get();const v=g&&g.data?g.data():null;if(v&&Array.isArray(v.cards))dkc=v}catch(e){}
   const c=dkc&&Array.isArray(dkc.cards)&&dkc.cards.length?dkc:DK_SEED;
   dkd=JSON.parse(JSON.stringify({cats:c.cats||[],cards:c.cards||[],rates:{...DK_DEF,...(c.rates||{})},shiny:c.shiny==null?3:c.shiny}));dkF="";
   dkRender();$("#dkd").showModal();
@@ -888,7 +889,7 @@ async function dkSave(){
   const cards=d.cards.map(c=>({id:c.id,n:c.n.trim(),r:(c.r||"").trim(),cat:c.cat||"",q:c.q||"common",...(c.c?{c:c.c}:{}),...(c.photo?{photo:c.photo}:{})}));
   const rates={};DK_R.forEach(r=>{rates[r[0]]=Math.max(0,+d.rates[r[0]]||0)});
   st.textContent="Enregistrement…";
-  try{await db.doc("sniredecks/config").set({cats:d.cats.map(c=>({n:c.n.trim(),d:(c.d||"").trim()})),cards,rates,shiny:Math.min(100,Math.max(0,+d.shiny||0))});$("#dkd").close()}catch(e){st.textContent="Enregistrement impossible."}
+  try{const nv={cats:d.cats.map(c=>({n:c.n.trim(),d:(c.d||"").trim()})),cards,rates,shiny:Math.min(100,Math.max(0,+d.shiny||0))};await db.doc("sniredecks/config").set(nv);dkc=nv;$("#dkd").close()}catch(e){st.textContent="Enregistrement impossible."}
 }
 document.addEventListener("input",e=>{
   const t=e.target;if(!dkd||!t.dataset||!t.dataset.dk)return;const k=t.dataset.dk,i=+t.dataset.i;
