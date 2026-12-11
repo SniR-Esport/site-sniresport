@@ -195,7 +195,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dslot.dhit{z-index:3}
 .dnote{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 .empty{color:var(--mu);padding:18px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
-.langw{position:relative;margin-right:8px}.langb{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--bd,#2a3350);color:inherit;border-radius:999px;padding:7px 11px;font:700 12px/1 inherit;letter-spacing:.05em;cursor:pointer}.langb:hover{background:rgba(255,255,255,.08)}.langb img,.langm img{border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.langb i{font-style:normal;font-size:10px;opacity:.7}
+.langw{position:relative;margin-right:8px}.langb{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--bd,#2a3350);color:inherit;border-radius:999px;padding:7px 11px;font:700 12px/1 inherit;letter-spacing:.05em;cursor:pointer}.langb:hover{background:rgba(255,255,255,.08)}.langb img,.langm img{flex:none;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.langb i{font-style:normal;font-size:10px;opacity:.7}
 .langm{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:#12172a;border:1px solid var(--bd,#2a3350);border-radius:12px;padding:5px;z-index:300;box-shadow:0 12px 30px rgba(0,0,0,.5)}.langm[hidden]{display:none}.langm button{display:flex;align-items:center;gap:9px;width:100%;background:transparent;border:0;color:inherit;font:600 14px/1 inherit;padding:10px;border-radius:8px;cursor:pointer;text-align:left}.langm button:hover{background:rgba(255,255,255,.08)}.langm button.on{background:rgba(124,140,255,.18)}
 .langw+.hb{margin-left:0}
 .hb{display:inline-flex;align-items:center;gap:8px}#navAv{width:22px;height:22px;border-radius:50%;object-fit:cover}
@@ -259,7 +259,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
     <a href="#tournament" data-p="tournament">SNIR TOURNAMENT</a>
   </nav>
   <div class="langw notranslate" data-notr="1">
-    <button type="button" class="langb" id="navLang" aria-label="Language / Langue" aria-haspopup="true" aria-expanded="false"><img id="navLangF" alt="" width="20" height="14"><span id="navLangT">FR</span><i>▾</i></button>
+    <button type="button" class="langb" id="navLang" aria-label="Language / Langue" aria-haspopup="true" aria-expanded="false"><img id="navLangF" alt="" width="20" height="14"><span id="navLangT" hidden>FR</span><i>▾</i></button>
     <div class="langm" id="navLangM" hidden role="menu">
       <button type="button" data-l="fr" role="menuitem"><img src="/img/flags/fr.svg" alt="" width="20" height="14">Français</button>
       <button type="button" data-l="en" role="menuitem"><img src="/img/flags/gb.svg" alt="" width="20" height="14">English</button>
