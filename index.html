@@ -136,7 +136,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 @keyframes dbshake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-5px) rotate(-3deg)}30%{transform:translateX(6px) rotate(3deg)}45%{transform:translateX(-8px) rotate(-5deg)}60%{transform:translateX(8px) rotate(5deg)}75%{transform:translateX(-4px) rotate(-2deg)}}
 @keyframes dbtear{0%{transform:none;opacity:1}100%{transform:translate(-46px,-96px) rotate(-38deg);opacity:0}}
 @keyframes dbglow{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(2.3)}}
-.dpack{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0}
+.dstage:empty{height:0;margin:0}.dpack{overflow-anchor:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0}
 .dbtn{padding:14px 34px;border-radius:14px;border:0;font:700 17px inherit;font-family:inherit;color:#0b1020;background:linear-gradient(135deg,#f2c14e,#d99c0f);cursor:pointer;box-shadow:0 8px 24px rgba(217,156,15,.3)}.dbtn:hover{filter:brightness(1.08)}.dbtn:disabled{opacity:.5;cursor:default}
 .dbtn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
 .drow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:56px 0 30px;perspective:1200px}
@@ -851,7 +851,7 @@ function dkOpenView(){
   pt.style.clipPath=zz(true);pb.style.clipPath=zz(false);
   pb.appendChild(el("div","dbl","S"));pb.appendChild(el("div","dbn","SniR"));pb.appendChild(el("div","dbs","DECK · 5 CARTES"));pb.appendChild(el("div","dbsh"));pt.appendChild(el("div","dbsh"));
   pbx.appendChild(el("div","dbg"));pbx.appendChild(pb);pbx.appendChild(pt);pw.appendChild(pbx);pbx.onclick=function(){if(!btn.disabled)btn.click()};
-  pk.appendChild(pw);pk.appendChild(btn);pk.appendChild(sb);pk.appendChild(skip);pk.appendChild(rcp);pk.appendChild(row);pk.appendChild(info);
+  pk.appendChild(row);pk.appendChild(info);pk.appendChild(skip);pk.appendChild(rcp);pk.appendChild(pw);pk.appendChild(btn);pk.appendChild(sb);
   pk.appendChild(el("div","dnote","Ta collection est enregistrée dans ce navigateur."));box.appendChild(pk)}
 function dkCollView(){
   var box=$("dk-coll");box.textContent="";
