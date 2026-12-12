@@ -192,6 +192,7 @@ body{padding-bottom:88px}
 </main>
 <div id="sw"></div>
 <dialog id="dkd" class="wd2"><div id="dkb"></div></dialog>
+<dialog id="dkg" class="wd2"><div id="dkgb"></div></dialog>
 <dialog id="rsd" style="width:min(560px,94vw)"><div id="rsb"></div></dialog>
 <dialog id="acd" style="width:min(560px,94vw)"><div id="acb"></div></dialog>
 <dialog id="dlg" onclose="this.classList.remove('wd');this.classList.remove('wd2');this.classList.remove('big')"><form method="dialog" id="fm" onsubmit="return false"><div id="fb"></div><div class="act" id="fa"></div></form></dialog>
@@ -842,6 +843,43 @@ async function dkOpen(){
   dkd=JSON.parse(JSON.stringify({cats:c.cats||[],cards:c.cards||[],rates:{...DK_DEF,...(c.rates||{})},shiny:c.shiny==null?3:c.shiny}));dkF="";dkNew=[];
   dkRender();$("#dkd").showModal();
 }
+/* ===== SniRDecks : donner / retirer des cartes à un joueur (admin) ===== */
+let dkgU="",dkgD=null,dkgCards=[],dkgQ="",dkgConf="";
+const dkgRI=q=>{const k=DK_R.findIndex(r=>r[0]===q);return k<0?-1:k};
+async function dkgOpen(){
+  let cfg=null;try{const g=await db.doc("sniredecks/config").get();cfg=g&&g.data?g.data():null}catch(e){}
+  const c=cfg&&Array.isArray(cfg.cards)&&cfg.cards.length?cfg:DK_SEED;
+  dkgCards=(c.cards||[]).slice().sort((a,b)=>(c.cats||[]).findIndex(x=>x.n===a.cat)-(c.cats||[]).findIndex(x=>x.n===b.cat)||dkgRI(b.q)-dkgRI(a.q)||String(a.n).localeCompare(String(b.n),"fr"));
+  dkgU="";dkgD=null;dkgQ="";dkgConf="";dkgRender();$("#dkg").showModal()}
+function dkgRender(){
+  const seen={},people=members.filter(m=>m.uid&&!seen[m.uid]&&(seen[m.uid]=1)).sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr"));
+  const D=dkgD,tot=D?dkgCards.reduce((n,c)=>n+(+D.c[c.id]||0),0):0,own=D?dkgCards.filter(c=>(+D.c[c.id]||0)>0).length:0;
+  const q=dkgQ.trim().toLowerCase(),list=dkgCards.filter(c=>!q||String(c.n).toLowerCase().includes(q)||String(c.cat||"").toLowerCase().includes(q));
+  $("#dkgb").innerHTML=`<h2>Collections des joueurs (SniRDecks)</h2>
+  <p class="mut" style="font-size:13px;margin:0 0 10px">Choisis un joueur (membre lié à un compte), puis donne ou retire des cartes. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer ». La nouvelle collection remplace celle du joueur la prochaine fois qu’il ouvre le site.</p>
+  <select id="dkgU" data-g="user"><option value="">— Choisir un joueur —</option>${people.map(m=>`<option value="${esc(m.uid)}"${m.uid===dkgU?" selected":""}>${esc(m.pseudo)}</option>`).join("")}</select>
+  ${D?`<div class="mut" style="margin:10px 0 6px">${own} carte(s) différente(s) · ${tot} exemplaire(s) au total</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button data-g="all">Donner toutes les cartes</button><button class="dg" data-g="none">${dkgConf==="none"?"Confirmer : tout retirer":"Tout retirer"}</button><input id="dkgQ" data-g="q" value="${esc(dkgQ)}" placeholder="Chercher une carte…" style="flex:1 1 180px"></div>
+  ${list.map(c=>{const n=+D.c[c.id]||0,sh=+D.s[c.id]||0;return`<div class="card" style="padding:8px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px;min-width:0"><b>${esc(c.n)}</b> <span class="mut" style="font-size:12px">· ${esc((DK_R.find(r=>r[0]===c.q)||[0,c.q])[1])} · ${esc(c.cat||"")}</span></div><div style="display:flex;gap:6px;align-items:center"><button data-g="dec" data-id="${esc(c.id)}">−</button><b style="min-width:26px;text-align:center">${n}</b><button data-g="inc" data-id="${esc(c.id)}">+</button></div><div style="display:flex;gap:6px;align-items:center" title="Exemplaires brillants"><span class="mut">✦</span><button data-g="sdec" data-id="${esc(c.id)}">−</button><b style="min-width:22px;text-align:center">${sh}</b><button data-g="sinc" data-id="${esc(c.id)}">+</button></div></div>`}).join("")||`<div class="mut">Aucune carte.</div>`}`:""}
+  <div class="act"><span id="dkgS" class="mut" style="flex:1"></span><button data-g="close">Fermer</button>${D?`<button class="pri" data-g="save">Enregistrer</button>`:""}</div>`;
+  if(dkgQ){const i=$("#dkgQ");if(i){i.focus();i.setSelectionRange(dkgQ.length,dkgQ.length)}}}
+async function dkgLoad(uid){
+  dkgU=uid;dkgD=null;dkgConf="";if(!uid){dkgRender();return}
+  const st=()=>$("#dkgS");dkgRender();st().textContent="Chargement…";
+  try{const c=await window.__sbP,r=await c.rpc("admin_deck_get",{p_uid:uid});if(r.error)throw r.error;const v=r.data||{};dkgD={c:{...(v.c||{})},s:{...(v.s||{})}};dkgRender()}
+  catch(e){dkgRender();$("#dkgS").textContent="Lecture impossible"+(e&&e.message?" : "+e.message:"")+" (le SQL deck-admin.sql est-il installé ?)"}}
+$("#dkg").addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.g==="q"){dkgQ=t.value;dkgRender()}});
+$("#dkg").addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.g==="user")dkgLoad(t.value)});
+$("#dkg").addEventListener("click",async e=>{
+  const t=e.target.closest("[data-g]");if(!t||t.tagName==="SELECT"||t.tagName==="INPUT")return;const g=t.dataset.g,id=t.dataset.id,D=dkgD;
+  if(g==="close"){$("#dkg").close();return}
+  if(!D)return;
+  const bump=(m,k,d)=>{const n=Math.max(0,Math.min(99,(+m[k]||0)+d));if(n)m[k]=n;else delete m[k]};
+  if(g==="inc")bump(D.c,id,1);else if(g==="dec")bump(D.c,id,-1);else if(g==="sinc")bump(D.s,id,1);else if(g==="sdec")bump(D.s,id,-1);
+  else if(g==="all"){dkgCards.forEach(c=>{if(!(+D.c[c.id]>0))D.c[c.id]=1})}
+  else if(g==="none"){if(dkgConf!=="none"){dkgConf="none";dkgRender();return}const keep={};Object.keys(D.c).filter(k=>k[0]==="_").forEach(k=>keep[k]=D.c[k]);D.c=keep;D.s={};dkgConf=""}
+  else if(g==="save"){const st=$("#dkgS");st.textContent="Enregistrement…";try{const c=await window.__sbP,r=await c.rpc("admin_deck_set",{p_uid:dkgU,p_data:{c:D.c,s:D.s}});if(r.error)throw r.error;if(r.data===false)throw new Error("refusé (compte non admin ?)");st.textContent="✓ Enregistré. Le joueur la retrouvera en rouvrant le site."}catch(er){st.textContent="Enregistrement impossible : "+(er&&er.message||er)}return}
+  if(g!=="none")dkgConf="";dkgRender()});
 function dkRender(keep){
   const d=dkd,dlg=$("#dkd"),y=dlg.scrollTop;
   const tot=DK_R.reduce((a,r)=>a+(+d.rates[r[0]]||0),0);
@@ -934,7 +972,7 @@ function renderSettings(){
   V+=`<h2 style="font-size:15px;margin:22px 0 8px">Images des maps (Valorant)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Choisis plusieurs images d’un coup : chaque fichier doit porter le nom de la map (bind.png, haven.jpg, sunset.png…). Elles s’affichent sous le nom de la map dans les matchs.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="mpF" type="file" accept="image/*" multiple style="flex:1 1 220px"><button class="pri" data-a="mpImp">Importer</button></div><div id="mpS" class="mut" style="margin-top:6px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${VMAPS.map(n=>{const ok=!!mapLoc()[mapKey(n)];return `<span class="tag" style="${ok?"":"opacity:.45"}">${ok?"✓ ":""}${esc(n)}</span>`}).join("")}</div></div>`;
   let S=`  <h2 style="font-size:15px;margin:4px 0 8px">Notre histoire (Accueil)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Le texte s’affiche sous les résultats sur l’Accueil du site public. Laisse-le vide pour masquer la section.</div><button class="pri" data-a="histEdit">Modifier l’histoire</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">Résultats du site public</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute ou supprime les résultats affichés sur l’Accueil du site public (les scrims n’y sont plus affichés).</div><button class="pri" data-a="rsEdit">Gérer les résultats</button></div>
-  <h2 style="font-size:15px;margin:22px 0 8px">SniRDecks (jeu de cartes du site public)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute des catégories et des cartes, change les raretés, les photos et les pourcentages de drop. Les changements apparaissent sur le site public après l’enregistrement.</div><button class="pri" data-a="dkEdit">Ouvrir l’éditeur de cartes</button></div>`;
+  <h2 style="font-size:15px;margin:22px 0 8px">SniRDecks (jeu de cartes du site public)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute des catégories et des cartes, change les raretés, les photos et les pourcentages de drop. Les changements apparaissent sur le site public après l’enregistrement.</div><button class="pri" data-a="dkEdit">Ouvrir l’éditeur de cartes</button> <button data-a="dkGive">Gérer les collections des joueurs</button></div>`;
   if(!["pub","priv","tn"].includes(stab))stab="pub";
   if(!["poles","valo","mem"].includes(ptab))ptab="poles";
   const seg=(act,items,cur)=>items.map(t=>`<button data-a="${act}" data-id="${t[0]}"${t[0]===cur?' class="pri"':""}>${t[1]}</button>`).join("");
@@ -1651,7 +1689,7 @@ document.addEventListener("click",e=>{
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
   else if(a==="req"){const g=k=>document.getElementById(k).value.trim(),p=g("rq-p"),d=g("rq-d");if(p&&d&&myId)db.doc("requests/"+myId).set({pseudo:p,discord:d,email:g("rq-m"),at:Date.now()}).catch(()=>{$("#sync").textContent="Envoi impossible."})}
-  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnpOpen(null);else if(a==="tnSync")tnSync();else if(a==="tnTeams")tnpOpen(id,"pa");else if(a==="tmAdd")tmForm(id,null);else if(a==="tmUp"||a==="tmDown"){tmMove(id,a==="tmUp"?-1:1)}else if(a==="tmEdit"){const[ti,mi]=id.split("|");tmForm(ti,mi)}else if(a==="tnEdit")tnpOpen(id,"set");else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
+  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="dkGive")dkgOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnpOpen(null);else if(a==="tnSync")tnSync();else if(a==="tnTeams")tnpOpen(id,"pa");else if(a==="tmAdd")tmForm(id,null);else if(a==="tmUp"||a==="tmDown"){tmMove(id,a==="tmUp"?-1:1)}else if(a==="tmEdit"){const[ti,mi]=id.split("|");tmForm(ti,mi)}else if(a==="tnEdit")tnpOpen(id,"set");else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
   else if(a==="wkPrev"||a==="wkNext"){wk=ymd(addD(new Date(wk+"T12:00"),a==="wkNext"?7:-7));render()}
   else if(a==="wkNow"){wk=ymd(monday(new Date()));day=(new Date().getDay()+6)%7;render()}
   else if(a==="newM")formMember();else if(a==="newMA")accOpen();else if(a==="editM")formMember(members.find(m=>m.id===id));
