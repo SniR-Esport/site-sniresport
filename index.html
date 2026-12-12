@@ -617,7 +617,7 @@ function render(D){
     wrap.appendChild(bl);wrap.appendChild(br);box.appendChild(wrap);if(cnt)box.appendChild(cnt);upd();
   }
   var _rz=0,_lc=window.innerWidth<=560?1:window.innerWidth<=1000?2:4;
-  window.addEventListener("resize",function(){clearTimeout(_rz);_rz=setTimeout(function(){var c=window.innerWidth<=560?1:window.innerWidth<=1000?2:4;if(c!==_lc){_lc=c;draw()}},150)});
+  window.addEventListener("resize",function(){clearTimeout(_rz);_rz=setTimeout(function(){var c=window.innerWidth<=560?1:window.innerWidth<=1000?2:window.innerWidth<=1400?4:5;if(c!==_lc){_lc=c;draw()}},150)});
   window._redrawRes=function(){buildR();draw()};
   buildR();draw();
 }
