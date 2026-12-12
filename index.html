@@ -205,6 +205,9 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc.shiny .pf{top:32px;right:8px;z-index:5}.dc.shiny .dnew,.dc.shiny .dx{top:27px;z-index:5}.dc .dsh{position:absolute;top:6px;right:6px;z-index:3;background:linear-gradient(90deg,#f1f5f9,#aab4c4,#f8fafc);color:#1a2233;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px}
 .dc .dxs{position:absolute;bottom:8px;right:44px;z-index:3;background:linear-gradient(90deg,#f1f5f9,#aab4c4);color:#1a2233;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .dc .dq{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 inherit;font-family:inherit;color:#2a3350}
+.dclk{cursor:pointer;transition:transform .15s}.dclk:hover{transform:translateY(-3px)}.dclk:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dd{display:grid;grid-template-columns:minmax(220px,420px) 1fr;gap:40px;align-items:start;margin-top:6px}.ddc{width:100%}.ddi{min-width:0}.ddb{display:inline-block;color:var(--mu);font-weight:700;font-size:14px;margin-bottom:18px}.ddn{margin:0;font:italic 800 clamp(36px,6vw,64px)/1 "Barlow Condensed",Arial,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}.dds{color:var(--mu);font-size:14px;margin:12px 0}.ddp{display:inline-block;padding:5px 14px;border-radius:999px;color:#fff;font-weight:800;font-size:13px}.ddt{color:var(--mu);font-size:17px;line-height:1.5;margin:22px 0}.ddk{border:1px solid var(--bd);border-radius:18px;padding:20px 22px;background:rgba(10,14,30,.55);margin:22px 0 14px}.ddh{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--mu);margin-bottom:12px}.ddx{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.ddm b{font:italic 800 44px/1 "Barlow Condensed",Arial,sans-serif;margin-right:10px}.ddm span{color:var(--mu);font-size:14px}.ddl{font-size:14px;color:var(--mu);line-height:1.6}.ddl b{color:var(--tx,#fff);font-weight:600}.ddr{margin-top:14px;padding-top:14px;border-top:1px solid var(--bd);font-size:14px;color:var(--mu);display:grid;gap:6px}.ddr b{color:var(--tx,#fff)}.ddg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--bd);border-radius:14px;overflow:hidden}.ddg>div{padding:14px 18px;display:grid;gap:4px}.ddg>div+div{border-left:1px solid var(--bd)}.ddg small{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--mu)}
+@media(max-width:720px){.dd{grid-template-columns:1fr;gap:22px}.ddc{max-width:320px;margin:0 auto}}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
 .dbar{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#d99c0f)}
@@ -790,20 +793,21 @@ var DECK_CARDS=[
 var RAR={common:{l:"Commune",w:55},uncommon:{l:"Peu commune",w:20},rare:{l:"Rare",w:13},vrare:{l:"Très rare",w:7},ultra:{l:"Ultra rare",w:3},legendary:{l:"Légendaire",w:1.6},mythic:{l:"Mythique",w:0.4}};
 var RAB={common:"C",uncommon:"PC",rare:"R",vrare:"SR",ultra:"UR",legendary:"L",mythic:"M"};
 var ROR=["mythic","legendary","ultra","vrare","rare","uncommon","common"];
-var DECK=[],DS={c:{},s:{}},SHINY=3;
+var DECK=[],DS={c:{},s:{},t:{}},SHINY=3;
 /* collection : enregistrée sur le compte (Supabase) quand on est connecté, sinon dans ce navigateur */
 var DSK="snir_decks_v1",DSOK=false,_dsT=null;
 function dsKey(){return DSK+(ME&&ME.state==="in"&&ME.user?":"+ME.user.id:"")}
-function dsRead(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");if(v&&v.c&&typeof v.c==="object")return{c:v.c,s:(v.s&&typeof v.s==="object")?v.s:{}}}catch(e){}return{c:{},s:{}}}
+function dsRead(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");if(v&&v.c&&typeof v.c==="object")return{c:v.c,s:(v.s&&typeof v.s==="object")?v.s:{},t:(v.t&&typeof v.t==="object")?v.t:{}}}catch(e){}return{c:{},s:{},t:{}}}
 function dsMax(a,b){var o={};[a,b].forEach(function(m){Object.keys(m||{}).forEach(function(k){var n=Math.floor(+m[k]);if(n>0&&(o[k]||0)<n)o[k]=n})});return o}
-function dsMerge(x){DS.c=dsMax(DS.c,x&&x.c);DS.s=dsMax(DS.s,x&&x.s)}
+function dsMergeT(a,b){var o={};[a,b].forEach(function(m){Object.keys(m||{}).forEach(function(k){var v=m[k];if(!v||!(+v[0]>0))return;var f=+v[0],l=+v[1]||f,e=o[k];o[k]=e?[Math.min(e[0],f),Math.max(e[1],l)]:[f,l]})});return o}
+function dsMerge(x){DS.c=dsMax(DS.c,x&&x.c);DS.s=dsMax(DS.s,x&&x.s);DS.t=dsMergeT(DS.t,x&&x.t)}
 /* RÉINITIALISATION GÉNÉRALE : augmenter DSEP remet à zéro la collection de tout le monde (navigateurs + comptes) */
 var DSEP=1;
 try{if((+localStorage.getItem("snir_decks_ep")||0)<DSEP){Object.keys(localStorage).filter(function(k){return k.indexOf(DSK)===0}).forEach(function(k){localStorage.removeItem(k)});localStorage.setItem("snir_decks_ep",String(DSEP))}}catch(e){}
 (function(){var v=dsRead(DSK);DS.c=v.c;DS.s=v.s})();
 function dsPush(){
   if(!(ME.state==="in"&&ME.user))return Promise.resolve(false);
-  return sbLoad().then(function(c){return c.rpc("deck_set",{p_data:{c:dsMax(DS.c,{_ep:DSEP}),s:DS.s}})}).then(function(r){DSOK=!(r&&r.error)&&!(r&&r.data===false);return DSOK},function(){return false})}
+  return sbLoad().then(function(c){return c.rpc("deck_set",{p_data:{c:dsMax(DS.c,{_ep:DSEP}),s:DS.s,t:DS.t}})}).then(function(r){DSOK=!(r&&r.error)&&!(r&&r.data===false);return DSOK},function(){return false})}
 function dsSave(){try{localStorage.setItem(dsKey(),JSON.stringify(DS))}catch(e){}
   if(ME.state==="in"){clearTimeout(_dsT);_dsT=setTimeout(dsPush,350)}}
 /* packs : 10 maximum en stock, 1 de rechargé toutes les minutes (état = un horodatage _pb, enregistré avec la collection) */
@@ -829,13 +833,13 @@ function dsSync(){
       if(r&&r.error)throw 1;
       if(ME.user&&ME.user.id!==uid)return false;
       var sv=r&&r.data&&r.data.c?r.data:null;
-      if(sv&&(+sv.c._adm||0)>(+DS.c._adm||0)){/* collection modifiée à la main par un admin : elle remplace celle de ce navigateur */DS.c={};DS.s={};Object.keys(sv.c).forEach(function(k){DS.c[k]=sv.c[k]});Object.keys(sv.s||{}).forEach(function(k){DS.s[k]=sv.s[k]})}
+      if(sv&&(+sv.c._adm||0)>(+DS.c._adm||0)){/* collection modifiée à la main par un admin : elle remplace celle de ce navigateur */DS.c={};DS.s={};DS.t={};Object.keys(sv.c).forEach(function(k){DS.c[k]=sv.c[k]});Object.keys(sv.s||{}).forEach(function(k){DS.s[k]=sv.s[k]});DS.t=dsMergeT({},sv.t)}
       else if(sv&&(+sv.c._ep||0)>=DSEP)dsMerge(sv);
       delete DS.c._ep;
       try{localStorage.setItem(dsKey(),JSON.stringify(DS))}catch(e){}
       return dsPush()
     }).catch(function(){DSOK=false;return false})})}
-function dsReset(){var v=dsRead(DSK);DS.c=v.c;DS.s=v.s;DSOK=false}
+function dsReset(){var v=dsRead(DSK);DS.c=v.c;DS.s=v.s;DS.t=v.t;DSOK=false}
 function dkId(n){return String(n).toLowerCase()}
 /* réduit le nom pour qu'il tienne sur 2 lignes maximum */
 function dkFit(d,dn){
@@ -884,7 +888,7 @@ function dkOpenView(){
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
     var slots=[],ws=[];
     cards.forEach(function(c,i){
-      var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1;
+      var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;var nw=Date.now(),tt=DS.t[c.id];DS.t[c.id]=[tt?tt[0]:nw,nw];if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1;
       var sl=el("div","dslot");sl.style.setProperty("--rc",RCOL[c.q]);sl.style.zIndex=20-i;
       var w=el("div","dcw");w.appendChild(el("div","dback","S"));w.appendChild(dkCard(c,{isNew:isNew,shiny:c.shiny,dup:before+1}));
       sl.appendChild(w);row.appendChild(sl);slots.push(sl);ws.push(w)});
@@ -997,8 +1001,37 @@ function dkOpenView(){
   pbx.appendChild(el("div","dbg"));pbx.appendChild(pb);pbx.appendChild(pt);pw.appendChild(pbx);pbx.onclick=function(){if(!btn.disabled)btn.click()};
   pk.appendChild(pw);pk.appendChild(row);pk.appendChild(info);pk.appendChild(skip);pk.appendChild(rcp);pk.appendChild(pkc);pk.appendChild(btn);pk.appendChild(sb);
   pk.appendChild(el("div","dnote dsn",dsNote()));box.appendChild(pk);tick();var ti=setInterval(function(){if(!pk.isConnected){clearInterval(ti);return}tick()},1000)}
+var DKST=null,DKSTL=false;
+function dkStats(){if(DKSTL)return;DKSTL=true;sbLoad().then(function(c){return c.rpc("deck_stats")}).then(function(r){if(r&&!r.error&&r.data&&r.data.players){DKST=r.data;if($("dk-coll")&&!$("dk-coll").hidden)dkCollView()}}).catch(function(){})}
+function dkPct(n,t){var v=t?n/t*100:0;return (v>=10?Math.round(v):v>=1?Math.round(v*10)/10:Math.round(v*100)/100).toLocaleString("fr-FR")+" %"}
+function dkDate(t){var d=new Date(+t);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
+function dkDetail(id,box){
+  var i=-1;DECK.forEach(function(c,k){if(c.id===id)i=k});var c=DECK[i];
+  if(!c||!(DS.c[id]>0)){goH("#sniredecks/collection");return}
+  var n=DS.c[id],ns=(DS.s&&DS.s[id])||0,t=DS.t&&DS.t[id];dkStats();
+  var w=el("div","dd");var L=el("div","ddc"),R=el("div","ddi");
+  L.appendChild(dkCard(c,{shiny:ns>0}));w.appendChild(L);
+  var back=el("a","ddb","← Ma collection");back.href="/sniredecks/collection";back.onclick=function(e){e.preventDefault();goH("#sniredecks/collection")};R.appendChild(back);
+  R.appendChild(el("h2","ddn",c.n));
+  R.appendChild(el("div","dds","Carte n° "+(i+1)));
+  var pill=el("span","ddp",RAB[c.q]+" · "+RAR[c.q].l);pill.style.background=RCOL2[c.q];R.appendChild(pill);
+  if(c.d)R.appendChild(el("p","ddt",c.d));
+  var P=el("div","ddk");P.appendChild(el("div","ddh","MA COLLECTION"));
+  var top=el("div","ddx");var x=el("div","ddm");x.appendChild(el("b",null,"×"+n));x.appendChild(el("span",null,n>1?"exemplaires":"exemplaire"));top.appendChild(x);
+  if(t){var dl=el("div","ddl");dl.appendChild(el("div",null,"Première obtention : "));dl.firstChild.appendChild(el("b",null,dkDate(t[0])));var l2=el("div",null,"Dernière : ");l2.appendChild(el("b",null,dkDate(t[1])));dl.appendChild(l2);top.appendChild(dl)}
+  P.appendChild(top);
+  var ex=el("div","ddr");
+  if(ns>0)ex.appendChild(el("div",null,"✦ Brillante ×"+ns));
+  if(DKST){var o=(DKST.o&&DKST.o[id])||0,sh=(DKST.s&&DKST.s[id])||0,pl=DKST.players;
+    var a=el("div",null,"Possédée par ");a.appendChild(el("b",null,dkPct(o,pl)+" des joueurs"));a.appendChild(document.createTextNode(" ("+o.toLocaleString("fr-FR")+" joueur"+(o>1?"s":"")+")"));ex.appendChild(a);
+    if(sh){var b=el("div",null,"✦ Brillante : ");b.appendChild(el("b",null,dkPct(sh,pl)));b.appendChild(document.createTextNode(" ("+sh.toLocaleString("fr-FR")+" joueur"+(sh>1?"s":"")+")"));ex.appendChild(b)}}
+  if(ex.childNodes.length)P.appendChild(ex);
+  R.appendChild(P);
+  var I=el("div","ddg");[["CATÉGORIE",c.cat||"—"],["RARETÉ",RAR[c.q].l]].forEach(function(kv){var d=el("div");d.appendChild(el("small",null,kv[0]));d.appendChild(el("b",null,kv[1]));I.appendChild(d)});
+  R.appendChild(I);w.appendChild(R);box.appendChild(w)}
 function dkCollView(){
   var box=$("dk-coll");box.textContent="";
+  var hh=(RH()||"").slice(1).split("/");if(hh[0]==="sniredecks"&&hh[1]==="collection"&&hh[2]&&DECK.length){var q;try{q=decodeURIComponent(hh[2])}catch(e){q=hh[2]}return dkDetail(q,box)}
   if(!DECK.length){box.appendChild(el("div","empty","Les cartes arrivent bientôt."));return}
   var got=DECK.filter(function(c){return DS.c[c.id]>0}).length;
   var st=el("div","dstat");var t=el("span");t.appendChild(el("b",null,got+" / "+DECK.length));t.appendChild(document.createTextNode(" cartes"));st.appendChild(t);
@@ -1019,7 +1052,7 @@ function dkCollView(){
     if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
     list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
-      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0,count:n});if(n){g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
+      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0,count:n});if(n){cd.classList.add("dclk");cd.tabIndex=0;cd.onclick=function(){goH("#sniredecks/collection/"+encodeURIComponent(c.id))};cd.onkeydown=function(e){if(e.key==="Enter")cd.onclick()};g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
 }
 function decksView(){
@@ -1701,7 +1734,7 @@ function applyDeckCfg(cfg){
   var str=function(v,n){return typeof v==="string"?v.slice(0,n):""};
   var cats=[],desc={};cfg.cats.forEach(function(c){var n=str(c&&c.n,60);if(n&&cats.indexOf(n)<0){cats.push(n);desc[n]=str(c.d,200)}});
   var cards=[],ids={};cfg.cards.forEach(function(c){if(!c)return;var n=str(c.n,120);if(!n)return;var id=str(c.id,80)||dkId(n);if(ids[id])return;ids[id]=1;
-    cards.push({id:id,n:n,r:str(c.r,80),r2:str(c.r2,80),cat:str(c.cat,60),q:RAR[c.q]?c.q:"common",c:FLAGS[c.c]?c.c:"",photo:/^\/(?!\/)/.test(c.photo||"")?c.photo:""})});
+    cards.push({id:id,n:n,r:str(c.r,80),r2:str(c.r2,80),d:str(c.d,400),cat:str(c.cat,60),q:RAR[c.q]?c.q:"common",c:FLAGS[c.c]?c.c:"",photo:/^\/(?!\/)/.test(c.photo||"")?c.photo:""})});
   if(cfg.rates)Object.keys(RAR).forEach(function(k){var v=Number(cfg.rates[k]);if(isFinite(v)&&v>=0)RAR[k].w=v});
   if(cfg.shiny!=null){var sv=Number(cfg.shiny);if(isFinite(sv)&&sv>=0&&sv<=100)SHINY=sv}
   DECK_CATS=cats;DECK_CAT_DESC=desc;buildDeck(cards);
