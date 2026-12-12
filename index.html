@@ -804,10 +804,11 @@ function dsPush(){
 function dsSave(){try{localStorage.setItem(dsKey(),JSON.stringify(DS))}catch(e){}
   if(ME.state==="in"){clearTimeout(_dsT);_dsT=setTimeout(dsPush,350)}}
 /* packs : 10 maximum en stock, 1 de rechargé toutes les minutes (état = un horodatage _pb, enregistré avec la collection) */
-var PK_MAX=10,PK_MS=60000;
-function pkAvail(){var b=+DS.c._pb||0;if(!b)return PK_MAX;return Math.max(0,Math.min(PK_MAX,Math.floor((Date.now()-b)/PK_MS)))}
-function pkNext(){var b=+DS.c._pb||0;if(!b||pkAvail()>=PK_MAX)return 0;return PK_MS-((Date.now()-b)%PK_MS)}
-function pkTake(){var b=+DS.c._pb||0;DS.c._pb=Math.max(b,Date.now()-PK_MAX*PK_MS)+PK_MS;dsSave()}
+var PK_MAX=10,PK_MS=7200000;/* 1 pack rechargé toutes les 2 h ; champ _pc (l'ancien _pb, à 1 min, est ignoré : tout le monde repart avec 10 packs) */
+function pkFmt(n){var t=Math.ceil(n/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return (h?h+":"+("0"+m).slice(-2):m)+":"+("0"+x).slice(-2)}
+function pkAvail(){var b=+DS.c._pc||0;if(!b)return PK_MAX;return Math.max(0,Math.min(PK_MAX,Math.floor((Date.now()-b)/PK_MS)))}
+function pkNext(){var b=+DS.c._pc||0;if(!b||pkAvail()>=PK_MAX)return 0;return PK_MS-((Date.now()-b)%PK_MS)}
+function pkTake(){var b=+DS.c._pc||0;DS.c._pc=Math.max(b,Date.now()-PK_MAX*PK_MS)+PK_MS;dsSave()}
 function dsNote(){return ME.state==="in"?"Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Connecte-toi (page Profil) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils."}
 function dsRefreshUi(){Array.prototype.forEach.call(document.querySelectorAll(".dsn"),function(n){n.textContent=dsNote()});var cb=$("dk-coll");if(cb&&!cb.hidden&&typeof dkCollView==="function")dkCollView()}
 /* attend que l'état de connexion soit connu */
@@ -870,7 +871,7 @@ function dkOpenView(){
     var a=sl.animate([{transform:Tf(from)},{transform:Tf(to)}],{duration:dur,easing:o.ease||"cubic-bezier(.3,.7,.2,1)",delay:o.delay||0,fill:"both"});
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
   var opening=false,lbl="Ouvrir un deck",pkc=el("div","dpk");
-  var tick=function(){var a=pkAvail(),n=pkNext();pkc.textContent="Packs : "+a+" / "+PK_MAX+(a<PK_MAX&&n?" · prochain dans "+Math.floor(n/60000)+":"+("0"+Math.floor(n%60000/1000)).slice(-2):"");if(!opening){btn.disabled=a<1;btn.textContent=a<1?"Plus de pack · patiente "+Math.floor(n/60000)+":"+("0"+Math.floor(n%60000/1000)).slice(-2):lbl}};
+  var tick=function(){var a=pkAvail(),n=pkNext();pkc.textContent="Packs : "+a+" / "+PK_MAX+(a<PK_MAX&&n?" · prochain dans "+pkFmt(n):"");if(!opening){btn.disabled=a<1;btn.textContent=a<1?"Plus de pack · patiente "+pkFmt(n):lbl}};
   btn.onclick=async function(){
     if(opening)return;opening=true;btn.disabled=true;await dsSync();if(pkAvail()<1){opening=false;tick();return}pkTake();tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     if(pw.style.display==="none"||pbx.classList.contains("done")||pbx.classList.contains("gone")){pw.style.display="";pbx.className="dbp";await wait(450)}
