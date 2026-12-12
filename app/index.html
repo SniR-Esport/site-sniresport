@@ -1358,8 +1358,8 @@ function avAdd(){
 }
 function renderAvail(){
   const m0=new Date(wk+"T12:00"),iw=isoWeek(m0),pl=avPeople();
-  let h=`<div class="bar"><button data-a="wkPrev">‹</button><select id="wsel">${weeksIn(iw.y).map(m=>{const i=isoWeek(m);return `<option value="${ymd(m)}"${ymd(m)===wk?" selected":""}>Semaine ${i.w} · ${shortD(m)} – ${shortD(addD(m,6))}</option>`}).join("")}</select><button data-a="wkNext">›</button><button data-a="wkNow">Aujourd’hui</button></div>`;
-  h=h.replace(`<button data-a="wkNow">Aujourd’hui</button>`,`<button data-a="wkNow">Aujourd’hui</button>${canCal()?`<button data-a="avOrg"${avOrg?` class="pri"`:""}>${avOrg?"Terminé":"Organiser"}</button>`:""}${canCal()&&avOrg?`<button class="pri" data-a="avAdd">+ Ajouter une personne</button>`:""}`);
+  let h=`<div class="bar"><button data-a="wkPrev">‹</button><select id="wsel">${weeksIn(iw.y).map(m=>{const i=isoWeek(m);return `<option value="${ymd(m)}"${ymd(m)===wk?" selected":""}>Semaine ${i.w} · ${shortD(m)} – ${shortD(addD(m,6))}</option>`}).join("")}</select><button data-a="wkNext">›</button></div>`;
+  h=h.replace(`<button data-a="wkNext">›</button></div>`,`<button data-a="wkNext">›</button>${canCal()?`<button data-a="avOrg"${avOrg?` class="pri"`:""}>${avOrg?"Terminé":"Organiser"}</button>`:""}${canCal()&&avOrg?`<button class="pri" data-a="avAdd">+ Ajouter une personne</button>`:""}</div>`);
   if(!pl.length)return h+`<div class="empty card">Personne pour l’instant. Clique sur « Organiser » puis « Ajouter une personne » pour saisir des disponibilités, sans avoir besoin d’être membre du pôle.</div>`;
   const ok=pl.filter(m=>Object.values(((avail.find(x=>x.id===cur+"_"+m.id+"_"+wk)||{}).days)||{}).some(v=>v.length));
   const pTxt=`<p class="mut">${ok.length}/${pl.length} personnes ont renseigné leurs disponibilités cette semaine. Clique sur une case pour indiquer les heures de présence${canCal()?"":" (uniquement dans ta colonne)"}.</p>`;
@@ -1556,7 +1556,7 @@ const TYPES=["Scrim","Séance de coaching","Tournoi","Match tournoi","Réunion",
 const typeOpts=e=>{const r=[...TYPES];if(e&&e.title&&!r.includes(e.title))r.push(e.title);return r.map(x=>[x,x])};
 const span=e=>{if(e.title==="Day off")return[];const s=parseInt(e.time);if(isNaN(s))return[];let t=e.end?parseInt(e.end)+(+String(e.end).slice(3,5)>0?1:0):s+1;if(!(t>s))t=s+1;return Array.from({length:t-s},(_,i)=>s+i)};
 const canPlan=()=>["Président","Vice-Président","Directeur","Manager"].includes(rl());
-const wkBar=m0=>`<div class="bar"><button data-a="wkPrev">‹</button><select id="wsel">${weeksIn(isoWeek(m0).y).map(m=>{const i=isoWeek(m);return `<option value="${ymd(m)}"${ymd(m)===wk?" selected":""}>Semaine ${i.w} · ${shortD(m)} – ${shortD(addD(m,6))}</option>`}).join("")}</select><button data-a="wkNext">›</button><button data-a="wkNow">Aujourd’hui</button></div>`;
+const wkBar=m0=>`<div class="bar"><button data-a="wkPrev">‹</button><select id="wsel">${weeksIn(isoWeek(m0).y).map(m=>{const i=isoWeek(m);return `<option value="${ymd(m)}"${ymd(m)===wk?" selected":""}>Semaine ${i.w} · ${shortD(m)} – ${shortD(addD(m,6))}</option>`}).join("")}</select><button data-a="wkNext">›</button></div>`;
 function renderPlan(){
   const pl=polesOf(cur).filter(m=>hasR(m,"Joueur")),m0=new Date(wk+"T12:00");
   let h=wkBar(m0);
