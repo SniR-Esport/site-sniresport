@@ -193,6 +193,7 @@ body{padding-bottom:88px}
 <div id="sw"></div>
 <dialog id="dkd" class="wd2"><div id="dkb"></div></dialog>
 <dialog id="dkg" class="wd2"><div id="dkgb"></div></dialog>
+<dialog id="nwd" class="wd2"><div id="nwb"></div></dialog>
 <dialog id="rsd" style="width:min(560px,94vw)"><div id="rsb"></div></dialog>
 <dialog id="acd" style="width:min(560px,94vw)"><div id="acb"></div></dialog>
 <dialog id="dlg" onclose="this.classList.remove('wd');this.classList.remove('wd2');this.classList.remove('big')"><form method="dialog" id="fm" onsubmit="return false"><div id="fb"></div><div class="act" id="fa"></div></form></dialog>
@@ -294,13 +295,13 @@ function formPole(p,par){
 /* ===== Éditeur SniRDecks (admin) ===== */
 
 /* ---- Résultats publics (Paramètres) ---- */
-let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""};
+let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""},rsNews=[];
 const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",status:"fin",logo:"img/snir-tournament.png",about:"",rules:"",teams:[]}];
 let rsTn=TN_DEFAULT,tnOpen="";
 
-async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT;if(v&&Array.isArray(v.tournois))setTimeout(rsAutoSync,0)}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
+async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsNews=(v&&Array.isArray(v.news))?v.news:[];rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT;if(v&&Array.isArray(v.tournois))setTimeout(rsAutoSync,0)}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
 function syncErr(e){const m=e&&(e.message||e.error_description||e.details||e.hint||e.code)||"";$("#sync").textContent="Enregistrement impossible"+(m?" : "+String(m).slice(0,180):"")+".";try{console.error(e)}catch(x){}}
-const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,tournois:rsTn});
+const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,news:rsNews,tournois:rsTn});
 async function rsUp(file){
   const A=await claude.use("assets");if(!A)throw new Error("assets");
   let blob=file;
@@ -847,6 +848,37 @@ async function dkOpen(){
 let dkgU="",dkgD=null,dkgCards=[],dkgQ="",dkgConf="",dkgAcc=null,dkgAL=[],dkgAQ="",dkgAT=null;
 const dkgAv=u=>u&&u.avatar&&/^https:\/\//.test(u.avatar)?`<img src="${esc(u.avatar)}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none">`:`<div style="width:40px;height:40px;border-radius:50%;background:var(--bd);flex:none"></div>`;
 const dkgRI=q=>{const k=DK_R.findIndex(r=>r[0]===q);return k<0?-1:k};
+
+/* ---- Actualités de l'Accueil ---- */
+let nwL=[];
+async function nwOpen(){await rsLoad();nwL=rsNews.map(x=>({t:x.t||"",d:x.d||"",img:x.img||"",url:x.url||""}));nwRender();$("#nwd").showModal()}
+function nwRender(){
+  $("#nwb").innerHTML=`<h2>Actualités de l’Accueil</h2>
+  <p class="mut" style="font-size:13px;margin:0 0 10px">Image au format paysage de préférence (16/9). Le lien est facultatif : s’il est rempli, un clic sur l’actualité l’ouvre. Les 4 plus récentes (selon la date) s’affichent. Rien n’est publié tant que tu n’as pas cliqué sur « Enregistrer ».</p>
+  <div style="margin-bottom:10px"><button class="pri" data-n="add">+ Ajouter une actualité</button></div>
+  ${nwL.length?nwL.map((n,i)=>`<div class="card" style="padding:10px;display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start">
+    <div>${n.img?`<img src="${esc(n.img)}" alt="" style="width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block">`:`<div style="width:150px;aspect-ratio:16/9;border:1px dashed var(--bd);border-radius:8px;display:grid;place-items:center" class="mut">Pas d’image</div>`}
+      <label class="mut" style="display:block;margin-top:6px;font-size:12px;cursor:pointer;text-decoration:underline">${n.img?"Changer l’image":"Ajouter une image"}<input type="file" accept="image/*" data-n="img" data-i="${i}" style="display:none"></label></div>
+    <div style="display:grid;gap:6px"><input data-n="f" data-f="t" data-i="${i}" value="${esc(n.t)}" placeholder="Titre" maxlength="140">
+      <div style="display:flex;gap:6px"><input type="date" data-n="f" data-f="d" data-i="${i}" value="${esc(n.d)}" style="flex:0 0 160px"><input data-n="f" data-f="url" data-i="${i}" value="${esc(n.url)}" placeholder="Lien (facultatif, https://…)" style="flex:1"></div>
+      <div><button class="dg" data-n="del" data-i="${i}">Supprimer</button></div></div></div>`).join(""):`<div class="mut">Aucune actualité pour le moment.</div>`}
+  <div class="act"><span id="nwS" class="mut" style="flex:1"></span><button data-n="close">Fermer</button><button class="pri" data-n="save">Enregistrer</button></div>`}
+async function nwImg(i,file){
+  const st=$("#nwS");st.textContent="Envoi de l’image…";
+  try{const A=await claude.use("assets");if(!A)throw new Error("indisponible");let blob=file;
+    try{const bm=await createImageBitmap(file),r=Math.min(1,900/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(),"image/jpeg",.85))}catch(e){if(file.size>3e6)throw new Error("image trop lourde")}
+    const up=await A.upload(blob);nwL[i].img="/_blob/"+up.id;nwRender();$("#nwS").textContent="Image ajoutée (pense à enregistrer)."}
+  catch(e){const m=String((e&&(e.message||e.error))||e||"").slice(0,160);st.textContent="L’image n’a pas pu être envoyée"+(m?" ("+m+")":"")+"."}}
+$("#nwd").addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.n==="f")nwL[+t.dataset.i][t.dataset.f]=t.value});
+$("#nwd").addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.n==="img"&&t.files&&t.files[0])nwImg(+t.dataset.i,t.files[0])});
+$("#nwd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]");if(!t||t.tagName==="INPUT")return;const n=t.dataset.n;
+  if(n==="close"){$("#nwd").close();return}
+  if(n==="add"){nwL.unshift({t:"",d:new Date().toISOString().slice(0,10),img:"",url:""});nwRender();const f=$("#nwb [data-f=t]");if(f)f.focus();return}
+  if(n==="del"){nwL.splice(+t.dataset.i,1);nwRender();return}
+  if(n==="save"){const st=$("#nwS");st.textContent="Enregistrement…";
+    try{const out=nwL.map(x=>({t:(x.t||"").trim().slice(0,140),d:/^\d{4}-\d\d-\d\d$/.test(x.d||"")?x.d:"",img:x.img||"",url:/^https:\/\//.test((x.url||"").trim())?x.url.trim().slice(0,300):""})).filter(x=>x.t);
+      rsNews=out;await rsWrite(rsi,rsUs,rsGl,rsGc);nwL=out.slice();nwRender();$("#nwS").textContent="Enregistré : visible sur le site dans quelques secondes."}
+    catch(err){syncErr(err);$("#nwS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
 async function dkgOpen(){
   let cfg=null;try{const g=await db.doc("sniredecks/config").get();cfg=g&&g.data?g.data():null}catch(e){}
   const c=cfg&&Array.isArray(cfg.cards)&&cfg.cards.length?cfg:DK_SEED;
@@ -976,6 +1008,7 @@ function renderSettings(){
   let V=`<h2 style="font-size:15px;margin:4px 0 8px">Portraits des agents (Valorant)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Choisis plusieurs images d’un coup : chaque fichier doit porter le nom de l’agent (jett.png, sage.png, kayo.png…). Les agents sans portrait gardent leur pastille colorée.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="agF" type="file" accept="image/*" multiple style="flex:1 1 220px"><button class="pri" data-a="agImp">Importer</button></div><div id="agS" class="mut" style="margin-top:6px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${VAGENTS.map(n=>{const ok=!!agMap()[agKey(n)];return `<span class="tag" style="${ok?"":"opacity:.45"}">${ok?"✓ ":""}${esc(n)}</span>`}).join("")}</div></div>`;
   V+=`<h2 style="font-size:15px;margin:22px 0 8px">Images des maps (Valorant)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Choisis plusieurs images d’un coup : chaque fichier doit porter le nom de la map (bind.png, haven.jpg, sunset.png…). Elles s’affichent sous le nom de la map dans les matchs.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="mpF" type="file" accept="image/*" multiple style="flex:1 1 220px"><button class="pri" data-a="mpImp">Importer</button></div><div id="mpS" class="mut" style="margin-top:6px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${VMAPS.map(n=>{const ok=!!mapLoc()[mapKey(n)];return `<span class="tag" style="${ok?"":"opacity:.45"}">${ok?"✓ ":""}${esc(n)}</span>`}).join("")}</div></div>`;
   let S=`  <h2 style="font-size:15px;margin:4px 0 8px">Notre histoire (Accueil)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Le texte s’affiche sous les résultats sur l’Accueil du site public. Laisse-le vide pour masquer la section.</div><button class="pri" data-a="histEdit">Modifier l’histoire</button></div>
+  <h2 style="font-size:15px;margin:22px 0 8px">Actualités (Accueil)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Les actualités (image, titre, date) s’affichent au-dessus des résultats sur l’Accueil du site public, avec le calendrier des tournois à venir. Les 4 plus récentes sont visibles.</div><button class="pri" data-a="nwEdit">Gérer les actualités</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">Résultats du site public</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute ou supprime les résultats affichés sur l’Accueil du site public (les scrims n’y sont plus affichés).</div><button class="pri" data-a="rsEdit">Gérer les résultats</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">SniRDecks (jeu de cartes du site public)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute des catégories et des cartes, change les raretés, les photos et les pourcentages de drop. Les changements apparaissent sur le site public après l’enregistrement.</div><button class="pri" data-a="dkEdit">Ouvrir l’éditeur de cartes</button> <button data-a="dkGive">Gérer les collections des joueurs</button></div>`;
   if(!["pub","priv","tn"].includes(stab))stab="pub";
@@ -1696,7 +1729,7 @@ document.addEventListener("click",e=>{
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
   else if(a==="req"){const g=k=>document.getElementById(k).value.trim(),p=g("rq-p"),d=g("rq-d");if(p&&d&&myId)db.doc("requests/"+myId).set({pseudo:p,discord:d,email:g("rq-m"),at:Date.now()}).catch(()=>{$("#sync").textContent="Envoi impossible."})}
-  else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="dkGive")dkgOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnpOpen(null);else if(a==="tnSync")tnSync();else if(a==="tnTeams")tnpOpen(id,"pa");else if(a==="tmAdd")tmForm(id,null);else if(a==="tmUp"||a==="tmDown"){tmMove(id,a==="tmUp"?-1:1)}else if(a==="tmEdit"){const[ti,mi]=id.split("|");tmForm(ti,mi)}else if(a==="tnEdit")tnpOpen(id,"set");else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
+  else if(a==="nwEdit")nwOpen();else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="dkGive")dkgOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnpOpen(null);else if(a==="tnSync")tnSync();else if(a==="tnTeams")tnpOpen(id,"pa");else if(a==="tmAdd")tmForm(id,null);else if(a==="tmUp"||a==="tmDown"){tmMove(id,a==="tmUp"?-1:1)}else if(a==="tmEdit"){const[ti,mi]=id.split("|");tmForm(ti,mi)}else if(a==="tnEdit")tnpOpen(id,"set");else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
   else if(a==="wkPrev"||a==="wkNext"){wk=ymd(addD(new Date(wk+"T12:00"),a==="wkNext"?7:-7));render()}
   else if(a==="wkNow"){wkInit();render()}
   else if(a==="newM")formMember();else if(a==="newMA")accOpen();else if(a==="editM")formMember(members.find(m=>m.id===id));
