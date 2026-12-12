@@ -1771,13 +1771,13 @@ function actuSet(n){if(Array.isArray(n))NEWS=n.filter(function(x){return x&&type
 function actuDraw(){
   var sec=document.getElementById("actu-s");if(!sec)return;var G=document.getElementById("actuG"),C=document.getElementById("actuC"),W=document.getElementById("actu");G.textContent="";C.textContent="";
   var items=NEWS.slice(0,4),ev=window.ACAL||[];
-  if(!items.length&&!ev.length){sec.style.display="none";return}sec.style.display="";
-  W.className="actu"+(ev.length?"":" nocal")+(items.length?"":" nonews");
+  sec.style.display="";W.className="actu";
+  if(!items.length){var em=document.createElement("div");em.className="empty";em.style.gridColumn="1/-1";em.textContent="Aucune actualité pour le moment.";G.appendChild(em)}
   items.forEach(function(n){var c=document.createElement(n.url?"a":"div");c.className="anw";if(n.url){c.href=n.url;c.target="_blank";c.rel="noopener noreferrer"}
     var im=document.createElement("div");im.className="ai";if(n.img)im.style.backgroundImage="url("+n.img+")";c.appendChild(im);
     var b=document.createElement("div");b.className="ab";var t=document.createElement("div");t.className="at";t.textContent=n.t;b.appendChild(t);
     if(n.d){var d=document.createElement("div");d.className="ad";d.textContent=n.d.slice(8,10)+"/"+n.d.slice(5,7)+"/"+n.d.slice(0,4);b.appendChild(d)}c.appendChild(b);G.appendChild(c)});
-  if(!ev.length){C.style.display="none";return}C.style.display="";
+  C.style.display="";
   var h=document.createElement("div");h.className="ah";h.textContent="Calendrier";C.appendChild(h);
   var gs=[];ev.forEach(function(e){if(e.game&&gs.indexOf(e.game)<0)gs.push(e.game)});var GO=["Rocket League","Valorant"];gs.sort(function(a,b){var i=GO.indexOf(a),j=GO.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,"fr")});
   if(gs.indexOf(ACF)<0)ACF="";
