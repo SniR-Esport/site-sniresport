@@ -844,35 +844,38 @@ async function dkOpen(){
   dkRender();$("#dkd").showModal();
 }
 /* ===== SniRDecks : donner / retirer des cartes à un joueur (admin) ===== */
-let dkgU="",dkgD=null,dkgCards=[],dkgQ="",dkgConf="";
+let dkgU="",dkgD=null,dkgCards=[],dkgQ="",dkgConf="",dkgAcc=null,dkgAL=[],dkgAQ="",dkgAT=null;
+const dkgAv=u=>u&&u.avatar&&/^https:\/\//.test(u.avatar)?`<img src="${esc(u.avatar)}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none">`:`<div style="width:40px;height:40px;border-radius:50%;background:var(--bd);flex:none"></div>`;
 const dkgRI=q=>{const k=DK_R.findIndex(r=>r[0]===q);return k<0?-1:k};
 async function dkgOpen(){
   let cfg=null;try{const g=await db.doc("sniredecks/config").get();cfg=g&&g.data?g.data():null}catch(e){}
   const c=cfg&&Array.isArray(cfg.cards)&&cfg.cards.length?cfg:DK_SEED;
   dkgCards=(c.cards||[]).slice().sort((a,b)=>(c.cats||[]).findIndex(x=>x.n===a.cat)-(c.cats||[]).findIndex(x=>x.n===b.cat)||dkgRI(b.q)-dkgRI(a.q)||String(a.n).localeCompare(String(b.n),"fr"));
-  dkgU="";dkgD=null;dkgQ="";dkgConf="";dkgRender();$("#dkg").showModal()}
+  dkgU="";dkgD=null;dkgQ="";dkgConf="";dkgAcc=null;dkgAQ="";dkgAL=[];dkgRender();$("#dkg").showModal();dkgSearch()}
 function dkgRender(){
-  const seen={},people=members.filter(m=>m.uid&&!seen[m.uid]&&(seen[m.uid]=1)).sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr"));
   const D=dkgD,tot=D?dkgCards.reduce((n,c)=>n+(+D.c[c.id]||0),0):0,own=D?dkgCards.filter(c=>(+D.c[c.id]||0)>0).length:0;
   const q=dkgQ.trim().toLowerCase(),list=dkgCards.filter(c=>!q||String(c.n).toLowerCase().includes(q)||String(c.cat||"").toLowerCase().includes(q));
   $("#dkgb").innerHTML=`<h2>Collections des joueurs (SniRDecks)</h2>
-  <p class="mut" style="font-size:13px;margin:0 0 10px">Choisis un joueur (membre lié à un compte), puis donne ou retire des cartes. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer ». La nouvelle collection remplace celle du joueur la prochaine fois qu’il ouvre le site.</p>
-  <select id="dkgU" data-g="user"><option value="">— Choisir un joueur —</option>${people.map(m=>`<option value="${esc(m.uid)}"${m.uid===dkgU?" selected":""}>${esc(m.pseudo)}</option>`).join("")}</select>
+  <p class="mut" style="font-size:13px;margin:0 0 10px">Choisis un joueur parmi les comptes du site, puis donne ou retire des cartes. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer ». La nouvelle collection remplace celle du joueur la prochaine fois qu’il ouvre le site.</p>
+  ${dkgAcc?`<div class="row" style="display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--bd);border-radius:10px">${dkgAv(dkgAcc)}<div style="min-width:0;flex:1"><b>${esc(dkgAcc.name||"?")}</b><div class="mut" style="font-size:12px">${esc(dkgAcc.email||"")}</div></div><button data-g="change">Changer de joueur</button></div>`:`<input id="dkgA" data-g="acq" value="${esc(dkgAQ)}" placeholder="Pseudo ou adresse mail du compte…" autocomplete="off"><div id="dkgAR" style="margin-top:8px;max-height:34vh;overflow:auto"></div>`}
   ${D?`<div class="mut" style="margin:10px 0 6px">${own} carte(s) différente(s) · ${tot} exemplaire(s) au total</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button data-g="all">Donner toutes les cartes</button><button class="dg" data-g="none">${dkgConf==="none"?"Confirmer : tout retirer":"Tout retirer"}</button><input id="dkgQ" data-g="q" value="${esc(dkgQ)}" placeholder="Chercher une carte…" style="flex:1 1 180px"></div>
   ${list.map(c=>{const n=+D.c[c.id]||0,sh=+D.s[c.id]||0;return`<div class="card" style="padding:8px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 220px;min-width:0"><b>${esc(c.n)}</b> <span class="mut" style="font-size:12px">· ${esc((DK_R.find(r=>r[0]===c.q)||[0,c.q])[1])} · ${esc(c.cat||"")}</span></div><div style="display:flex;gap:6px;align-items:center"><button data-g="dec" data-id="${esc(c.id)}">−</button><b style="min-width:26px;text-align:center">${n}</b><button data-g="inc" data-id="${esc(c.id)}">+</button></div><div style="display:flex;gap:6px;align-items:center" title="Exemplaires brillants"><span class="mut">✦</span><button data-g="sdec" data-id="${esc(c.id)}">−</button><b style="min-width:22px;text-align:center">${sh}</b><button data-g="sinc" data-id="${esc(c.id)}">+</button></div></div>`}).join("")||`<div class="mut">Aucune carte.</div>`}`:""}
   <div class="act"><span id="dkgS" class="mut" style="flex:1"></span><button data-g="close">Fermer</button>${D?`<button class="pri" data-g="save">Enregistrer</button>`:""}</div>`;
   if(dkgQ){const i=$("#dkgQ");if(i){i.focus();i.setSelectionRange(dkgQ.length,dkgQ.length)}}}
+function dkgResults(){const r=$("#dkgAR");if(!r)return;r.innerHTML=dkgAL.length?dkgAL.map((u,i)=>`<div class="row acu" data-g="pick" data-i="${i}" style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px;cursor:pointer">${dkgAv(u)}<div style="min-width:0"><b>${esc(u.name||"?")}</b><div class="mut" style="font-size:12px">${esc(u.email||"")}${u.provider?" · "+esc(u.provider):""}</div></div></div>`).join(""):`<div class="mut">Aucun compte trouvé.</div>`}
+async function dkgSearch(){const r=$("#dkgAR");if(!r)return;r.innerHTML=`<div class="mut">Recherche…</div>`;try{const c=await window.__sbP,x=await c.rpc("list_accounts",{p_q:dkgAQ.trim()});if(x.error)throw x.error;dkgAL=x.data||[];dkgResults()}catch(e){r.innerHTML=`<div class="mut" style="color:#e5484d">Recherche impossible (le script accounts-search.sql a-t-il été lancé dans Supabase ?).</div>`}}
 async function dkgLoad(uid){
   dkgU=uid;dkgD=null;dkgConf="";if(!uid){dkgRender();return}
   const st=()=>$("#dkgS");dkgRender();st().textContent="Chargement…";
   try{const c=await window.__sbP,r=await c.rpc("admin_deck_get",{p_uid:uid});if(r.error)throw r.error;const v=r.data||{};dkgD={c:{...(v.c||{})},s:{...(v.s||{})}};dkgRender()}
   catch(e){dkgRender();$("#dkgS").textContent="Lecture impossible"+(e&&e.message?" : "+e.message:"")+" (le SQL deck-admin.sql est-il installé ?)"}}
-$("#dkg").addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.g==="q"){dkgQ=t.value;dkgRender()}});
-$("#dkg").addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.g==="user")dkgLoad(t.value)});
+$("#dkg").addEventListener("input",e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.g==="q"){dkgQ=t.value;dkgRender()}else if(t.dataset.g==="acq"){dkgAQ=t.value;clearTimeout(dkgAT);dkgAT=setTimeout(dkgSearch,300)}});
 $("#dkg").addEventListener("click",async e=>{
   const t=e.target.closest("[data-g]");if(!t||t.tagName==="SELECT"||t.tagName==="INPUT")return;const g=t.dataset.g,id=t.dataset.id,D=dkgD;
   if(g==="close"){$("#dkg").close();return}
+  if(g==="pick"){const u=dkgAL[+t.dataset.i];if(u){dkgAcc=u;dkgLoad(u.id)}return}
+  if(g==="change"){dkgAcc=null;dkgU="";dkgD=null;dkgConf="";dkgRender();dkgSearch();return}
   if(!D)return;
   const bump=(m,k,d)=>{const n=Math.max(0,Math.min(99,(+m[k]||0)+d));if(n)m[k]=n;else delete m[k]};
   if(g==="inc")bump(D.c,id,1);else if(g==="dec")bump(D.c,id,-1);else if(g==="sinc")bump(D.s,id,1);else if(g==="sdec")bump(D.s,id,-1);
