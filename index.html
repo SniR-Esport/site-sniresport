@@ -27,8 +27,8 @@ a{color:inherit;text-decoration:none}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
 header{position:sticky;top:0;z-index:10;background:rgba(11,13,19,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
 header .wrap{display:flex;align-items:center;gap:18px;height:60px}
-.actu{display:grid;gap:26px;margin-top:18px}
-.actug{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.actu{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+.actug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .anw{display:block;border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--bg2);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}a.anw:hover{transform:translateY(-3px);border-color:var(--ac)}
 .anw .ai{aspect-ratio:16/9;background:#10141f center/cover no-repeat;display:block;width:100%}.anw .ab{padding:12px 14px 14px}.anw .at{font-weight:800;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.anw .ad{color:var(--mu);font-size:12px;margin-top:4px}
 .acal{border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#17356a,#0c1b3f 70%);border:1px solid rgba(120,160,255,.2);padding:0 0 14px}
@@ -42,7 +42,10 @@ header .wrap{display:flex;align-items:center;gap:18px;height:60px}
 .aev .aet{display:flex;align-items:center;gap:4px;justify-content:space-between}.aev .atm{background:#fff;color:#111;border-radius:8px;padding:3px 6px;font:800 11px/1.2 inherit;font-family:inherit;white-space:nowrap}.aev .agw{width:26px;height:26px;border-radius:7px;background:#fff;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}.aev .agi{width:20px;height:20px;object-fit:contain}
 .aev .aen{font:800 12px/1.2 inherit;font-family:inherit;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(0,0,0,.3)}.aev .aes{font-size:11px;opacity:.9;overflow-wrap:anywhere}
 .acal .ao{padding:18px 16px 4px;text-align:center;color:#a9bde6;font-size:14px}
-@media(max-width:1000px){.actug{grid-template-columns:repeat(2,minmax(0,1fr))}.aweek{grid-template-columns:1fr;gap:10px}.acol{border-left:0;padding:0}.acol.empty0{display:none}.acol .adh{border-radius:12px}}
+.acal .ax{margin-left:0}.acal.side .ah{padding:12px 12px 2px}.acal.side .am b{font-size:16px}.acal.side .at2{padding:6px 10px}
+.acal.side .aweek,.aweek.one{grid-template-columns:1fr;gap:10px;min-height:0;padding:8px 12px 0}.acal.side .acol{border-left:0;padding:0}.acal.side .acol.empty0{display:none}.acal.side .adh{border-radius:12px;display:flex;justify-content:space-between;align-items:center;padding:6px 12px;margin-bottom:0}.acal.side .adh small{margin:0}
+.acd{border:0;padding:0;background:transparent;width:min(1400px,96vw);max-width:96vw;color:inherit}.acd::backdrop{background:rgba(0,0,0,.72)}.acd .acal{box-shadow:0 20px 60px rgba(0,0,0,.6)}
+@media(max-width:1000px){.actu{grid-template-columns:1fr}.actug{grid-template-columns:repeat(2,minmax(0,1fr))}.aweek{grid-template-columns:1fr;gap:10px}.acol{border-left:0;padding:0}.acol.empty0{display:none}.acol .adh{border-radius:12px}}
 @media(max-width:520px){.actug{grid-template-columns:1fr}}
 .brand{font-weight:800;font-size:18px;letter-spacing:.3px}
 .brand b{color:var(--ac)}.brand{display:flex;align-items:center}.brand img{height:40px;width:auto;display:block}
@@ -322,6 +325,8 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
     <h2>Notre actualité</h2>
     <div class="actu" id="actu"><div class="actug" id="actuG"></div><aside class="acal" id="actuC"></aside></div>
   </div></section>
+
+  <dialog id="actuD" class="acd"><div class="acal" id="actuM"></div></dialog>
 
   <section id="resultats"><div class="wrap">
     <h2>Résultats</h2><p class="sub">Les derniers matchs de l'association.</p>
@@ -1789,7 +1794,10 @@ function actuDraw(){
     var im=document.createElement("div");im.className="ai";if(n.img)im.style.backgroundImage="url("+n.img+")";c.appendChild(im);
     var b=document.createElement("div");b.className="ab";var t=document.createElement("div");t.className="at";t.textContent=n.t;b.appendChild(t);
     if(n.d){var d=document.createElement("div");d.className="ad";d.textContent=n.d.slice(8,10)+"/"+n.d.slice(5,7)+"/"+n.d.slice(0,4);b.appendChild(d)}c.appendChild(b);G.appendChild(c)});
-  /* calendrier hebdomadaire */
+  calRender(C,false);var M=document.getElementById("actuD");if(M&&M.open)calRender(document.getElementById("actuM"),true)}
+function calRender(C,big){
+  C.textContent="";C.className="acal"+(big?"":" side");
+  var G0=null,items=null,ev=(window.ACAL||[]).concat(CALM);
   var gs=[];ev.forEach(function(e){if(e.game&&gs.indexOf(e.game)<0)gs.push(e.game)});var GO=["Rocket League","Valorant"];gs.sort(function(a,b){var i=GO.indexOf(a),j=GO.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,"fr")});
   if(gs.indexOf(ACF)<0)ACF="";
   var td=new Date(),m0=new Date(td.getFullYear(),td.getMonth(),td.getDate()-((td.getDay()+6)%7)+ACW*7),ymd=function(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
@@ -1798,7 +1806,7 @@ function actuDraw(){
   var pv=document.createElement("button");pv.type="button";pv.className="aw";pv.textContent="‹";pv.setAttribute("aria-label","Semaine précédente");pv.onclick=function(){ACW--;actuDraw()};
   var nx=document.createElement("button");nx.type="button";nx.className="aw";nx.textContent="›";nx.setAttribute("aria-label","Semaine suivante");nx.onclick=function(){ACW++;actuDraw()};
   var mid=document.createElement("div");mid.className="am";var tt=document.createElement("b");tt.textContent="Calendrier";mid.appendChild(tt);var sp=document.createElement("small");sp.textContent=days[0].getDate()+" "+MON[days[0].getMonth()]+" – "+days[6].getDate()+" "+MON[days[6].getMonth()];mid.appendChild(sp);
-  hd.appendChild(pv);hd.appendChild(mid);hd.appendChild(nx);C.appendChild(hd);
+  hd.appendChild(pv);hd.appendChild(mid);hd.appendChild(nx);var xb=document.createElement("button");xb.type="button";xb.className="aw ax";if(big){xb.textContent="✕";xb.setAttribute("aria-label","Fermer");xb.onclick=function(){document.getElementById("actuD").close()}}else{xb.textContent="⤢";xb.title="Voir en grand";xb.setAttribute("aria-label","Voir le calendrier en grand");xb.onclick=function(){var d=document.getElementById("actuD");calRender(document.getElementById("actuM"),true);if(d.showModal)d.showModal()}}hd.appendChild(xb);C.appendChild(hd);
   if(gs.length>1){var tb=document.createElement("div");tb.className="at2";[""].concat(gs).forEach(function(g){var bt=document.createElement("button");bt.type="button";bt.textContent=g||"Tous";if(g===ACF)bt.className="on";bt.onclick=function(){ACF=g;actuDraw()};tb.appendChild(bt)});C.appendChild(tb)}
   var wk=document.createElement("div");wk.className="aweek";var L=ev.filter(function(e){return !ACF||e.game===ACF}),tds=ymd(td),any=false;
   days.forEach(function(d,k){var ds=ymd(d),col=document.createElement("div");col.className="acol"+(ds===tds?" today":"");
@@ -1813,6 +1821,7 @@ function actuDraw(){
     wk.appendChild(col)});
   C.appendChild(wk);if(!any){var o=document.createElement("div");o.className="ao";o.textContent="Aucun évènement à afficher cette semaine";C.appendChild(o)}}
 window.actuDraw=actuDraw;
+document.addEventListener("click",function(e){var d=document.getElementById("actuD");if(d&&e.target===d)d.close()});
 function renderHist(h){var sec=$("histoire-s"),B=$("histB");if(!sec||!B)return;B.textContent="";var t=h&&typeof h.text==="string"&&h.text.trim()?h.text.trim():HIST_DEFAULT;try{if(localStorage.getItem("snir_lang")==="en"){var fb=HIST_DEFAULT.split(/\n\s*\n/),eb=HIST_EN.split(/\n\s*\n/),mp={};if(fb.length===eb.length)fb.forEach(function(b,i){mp[b.trim()]=eb[i].trim()});t=t.split(/\n\s*\n/).map(function(b){b=b.trim();return mp[b]||b}).join("\n\n")}}catch(e){}sec.style.display="";$("histT").textContent=(h&&h.title)||"Notre histoire";
   var cur=null,tl=el("div","tl");B.appendChild(tl);
   var item=function(d,ti){cur=el("div","tli");if(d)cur.appendChild(el("div","tld",d));if(ti)cur.appendChild(el("h3","tlh",ti));tl.appendChild(cur)};
