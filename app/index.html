@@ -906,6 +906,7 @@ function dkRender(keep){
     <div style="flex:1 1 260px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px">
       <input data-dk="card" data-i="${i}" data-f="n" value="${esc(c.n)}" placeholder="Nom de la carte">
       <input data-dk="card" data-i="${i}" data-f="r" value="${esc(c.r||"")}" placeholder="${c.cat==='SniR Teams'?'Texte en haut de la carte':'Sous-titre'}" title="${c.cat==='SniR Teams'?'Affiché dans une étiquette centrée en haut de la carte':''}">
+      ${c.cat==='SniR Teams'?`<input data-dk="card" data-i="${i}" data-f="r2" value="${esc(c.r2||"")}" placeholder="2e étiquette (optionnel)" title="Deuxième étiquette, affichée sous la première (2 maximum)">`:""}
       <select data-dk="card" data-i="${i}" data-f="cat"><option value="">(sans catégorie)</option>${cats.map(n=>`<option value="${esc(n)}"${n===c.cat?" selected":""}>${esc(n)}</option>`).join("")}</select>
       <select data-dk="card" data-i="${i}" data-f="q">${DK_R.map(r=>`<option value="${r[0]}"${r[0]===c.q?" selected":""}>${r[1]}</option>`).join("")}</select>
       <select data-dk="card" data-i="${i}" data-f="c">${DK_C.map(r=>`<option value="${r[0]}"${r[0]===(c.c||"")?" selected":""}>${r[1]}</option>`).join("")}</select>
