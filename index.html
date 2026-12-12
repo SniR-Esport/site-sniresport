@@ -184,7 +184,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc .dov .dn,.dc .dov .dbar{position:relative;z-index:4}
 /* lueur intérieure de la couleur de la rareté, tout le long du contour */
 .dc:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:10px;box-shadow:inset 0 0 16px 1px color-mix(in srgb,var(--rc,#9ca3af) 80%,transparent),inset 0 0 38px 2px color-mix(in srgb,var(--rc,#9ca3af) 38%,transparent)}
-.dc .dov{z-index:2}.dc.locked:after{display:none}
+.dc .dov{z-index:auto}.dc.locked:after{display:none}
 /* contours dégradés : ultra rare, légendaire, mythique */
 .dc.r-ultra,.dc.r-legendary,.dc.r-mythic{border-color:transparent;background:linear-gradient(#0a1230,#0a1230) padding-box,var(--rg) border-box;background-size:calc(100% - 6px) calc(100% - 6px),300% 300%;background-repeat:no-repeat,no-repeat;background-position:center,0% 0%;animation:dgrad 3.6s ease-in-out infinite alternate}
 @keyframes dgrad{from{background-position:center,0% 0%}to{background-position:center,100% 100%}}
