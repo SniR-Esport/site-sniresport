@@ -595,7 +595,7 @@ function render(D){
     drawTabs();box.textContent="";
     var L=R.filter(function(x){return !filt||x.game===filt});
     if(!L.length){box.appendChild(el("div","empty","Aucun résultat pour le moment."));return}
-    var cols=window.innerWidth<=560?1:window.innerWidth<=1000?2:4;PER=cols;
+    var cols=window.innerWidth<=560?1:window.innerWidth<=1000?2:window.innerWidth<=1400?4:5;PER=cols;
     var mx=Math.max(0,L.length-cols);if(pg>mx)pg=mx;if(pg<0)pg=0;
     var wrap=el("div","mwrap"),view=el("div","mview"),track=el("div","mtrack");
     track.style.setProperty("--n",L.length);track.style.setProperty("--cols",cols);track.style.setProperty("--pg",pg);
