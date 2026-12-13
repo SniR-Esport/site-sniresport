@@ -179,7 +179,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dbg{position:absolute;left:-15px;top:-10px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe08a 28%,rgba(255,200,60,0) 68%);opacity:0;z-index:1;pointer-events:none}
 .dbp.shake{animation:dbshake .55s linear 1}
 .dbp.tear{animation:none}.dbp.tear .dbt{animation:dbtear .7s ease-in forwards}.dbp.tear .dbg{animation:dbglow .9s ease-out forwards}
-.dbp.gone{animation:none;transform:translateY(105vh);transition:transform .5s cubic-bezier(.55,0,.9,.45)}
+.dbp.gone{animation:none;transform:translateY(105vh);transition:transform .35s cubic-bezier(.55,0,.9,.45)}
 .dbp.done{animation:none;transform:translateY(22px) scale(.8);opacity:.35}.dbp.done .dbt{opacity:0}
 @keyframes dbturn{0%,100%{transform:rotateY(-11deg) translateY(0) rotateZ(-1deg)}50%{transform:rotateY(11deg) translateY(-8px) rotateZ(1deg)}}
 @keyframes dbtw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
@@ -981,7 +981,7 @@ function dkOpenView(){
       slots.forEach(function(sl){sl._t={x:0,y:dy+30,r:0,s:.6};sl.style.transform=Tf(sl._t);sl.style.zIndex=1});
       SND.swoosh();
       await Promise.all(slots.map(function(sl,i){return go(sl,{x:(i-2)*7,y:dy-205-i*6,r:(i-2)*3,s:.82},620,{delay:i*130,ease:"cubic-bezier(.2,.8,.25,1)"})}));
-      pbx.classList.add("gone");await wait(500);
+      pbx.classList.add("gone");await wait(350);
       var t0=row.getBoundingClientRect().top;pw.style.display="none";var sh=t0-row.getBoundingClientRect().top;
       slots.forEach(function(sl,i){sl.style.zIndex=20-i;sl._t={x:sl._t.x,y:sl._t.y+sh,r:sl._t.r,s:sl._t.s};sl.style.transform=Tf(sl._t)});
       await Promise.all(slots.map(function(sl,i){return go(sl,base[i],600,{delay:i*70})}));
@@ -1069,13 +1069,15 @@ function dkOpenView(){
         piled=slots.map(function(sl){return sl._t});
         var doRev=revAll;revAll=false;if(doRev)row.classList.add("dfast");
         var avail=Math.max(300,pk.clientWidth-20),sc=Math.min(1,avail/(5*190*DKZ)),step=190*DKZ*sc;
-        if(doRev){/* 1) toutes les cartes se retournent en même temps, en pile */
-          SND.flip();SND.reveal(cards[cards.length-1].q);
-          ws.forEach(function(w){if(!w.classList.contains("flip")){w.style.transitionDuration=".6s";w.classList.add("flip")}});
-          await wait(can?680:0)}
-        /* 2) puis elles se posent à plat, une par une */
-        await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},doRev?480:520,{delay:i*(doRev?130:70)})}));
-        if(doRev)row.classList.remove("dfast");
+        if(doRev){/* tout révéler : chaque carte glisse vers sa place en se retournant, en vague de gauche à droite */
+          var D=can?110:0,lastI=slots.length-1;
+          await Promise.all(slots.map(function(sl,i){
+            sl.style.zIndex=30+i;
+            setTimeout(function(){var w=ws[i];if(w&&!w.classList.contains("flip")){w.style.transitionDuration=".62s";w.classList.add("flip")}SND.flip();if(i===lastI)SND.reveal(cards[cards.length-1].q)},i*D+(can?170:0));
+            return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},can?640:1,{delay:i*D,ease:"cubic-bezier(.25,.8,.3,1)"})}));
+          await wait(can?560:0);row.classList.remove("dfast")
+        }else
+        await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},520,{delay:i*70})}));
       }else{
         spread=false;rcp.textContent="Récap des cartes";row.classList.remove("dspread");
         await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,piled[i],480,{delay:i*40})}));
