@@ -7,9 +7,9 @@ var N=function(s){return String(s).replace(/[’‘]/g,"'")};
 
 /* ---- textes entiers ---- */
 var EX0={
-"Accueil":"Home","Effectif":"Roster","Palmarès":"Achievements","SniRDecks":"SniRDecks","SNIR TOURNAMENT":"SNIR TOURNAMENT","Profil":"Profile",
+"Accueil":"Home","Effectif":"Roster","Palmarès":"Achievements","SniRDecks":"SniRDecks","SNIR TOURNAMENT":"SNIR TOURNAMENT","Profil":"Profile","Compte":"Account","Paramètres du compte":"Account settings",
 "Association esport. Retrouve nos équipes et nos résultats.":"Esports association. Check out our teams and our results.",
-"Découvrir l'effectif":"Discover the roster","Voir l'effectif":"See the roster","Voir le staff":"See the staff","Notre histoire":"Our story","Notre actualité":"Our news","Connecte-toi pour ouvrir des decks. Redirection vers ton profil…":"Log in to open decks. Redirecting to your profile…","Calendrier":"Calendar","Aucune actualité pour le moment.":"No news yet.","Aucun évènement à afficher":"No events to display",
+"Découvrir l'effectif":"Discover the roster","Voir l'effectif":"See the roster","Voir le staff":"See the staff","Notre histoire":"Our story","Notre actualité":"Our news","Connecte-toi pour ouvrir des decks. Redirection vers ton compte…":"Log in to open decks. Redirecting to your account…","Calendrier":"Calendar","Aucune actualité pour le moment.":"No news yet.","Aucun évènement à afficher":"No events to display",
 "Voir la suite de l'histoire":"Read more of our story","Réduire l'histoire":"Collapse the story",
 "Résultats":"Results","Résultat":"Result","Résultats plus anciens":"Older results","Résultats plus récents":"Newer results","Voir le classement complet":"See the full standings",
 "Le palmarès sera bientôt publié.":"The achievements will be published soon.","Les derniers matchs de l'association.":"The association's latest matches.",
@@ -81,7 +81,7 @@ var EX0={
 "Son : activé":"Sound: on","Son : désactivé":"Sound: off","NOUVEAU":"NEW","✦ BRILLANTE":"✦ SHINY","✦ BRILLANTE ✦":"✦ SHINY ✦","SÉRIE 1":"SERIES 1","ÉDITION SNIR · SÉRIE 1":"SNIR EDITION · SERIES 1","ÉDITION SNIR":"SNIR EDITION","Ranger dans la collection":"Add to collection","Rangement dans ta collection…":"Adding to your collection…","COLLECTION OFFICIELLE":"OFFICIAL COLLECTION","5 CARTES":"5 CARDS",
 "Commune":"Common","Peu commune":"Uncommon","Rare":"Rare","Très rare":"Very rare","Ultra rare":"Ultra rare","Légendaire":"Legendary","Mythique":"Mythic",
 "Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Your collection is saved on your account: you'll find it on all your devices.",
-"Connecte-toi (page Profil) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils.":"Sign in (Profile page) to keep your collection on your account and find it on all your devices.",
+"Connecte-toi (bouton Compte) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils.":"Sign in (Account button) to keep your collection on your account and find it on all your devices.",
 /* profil */
 "Paramètres du profil":"Profile settings","Se connecter":"Sign in","Se déconnecter":"Sign out","Créer un compte":"Create an account","Créer mon compte":"Create my account","Connexion…":"Signing in…","Création…":"Creating…","Réessayer":"Try again",
 "Continuer avec Discord":"Continue with Discord","Associer Discord":"Link Discord","Dissocier Discord":"Unlink Discord","Connexions":"Connections","E-mail et mot de passe":"Email and password","E-mail":"Email","Adresse e-mail":"Email address","Nouvel e-mail":"New email",

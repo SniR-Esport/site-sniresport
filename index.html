@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js?v=7"><\/script>')}catch(e){}</script>
+<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js?v=8"><\/script>')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SniR Esport – Association esport Rocket League &amp; Valorant</title>
@@ -343,7 +343,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
       <button type="button" data-l="en" role="menuitem"><img src="/img/flags/gb.svg" alt="" width="20" height="14">English</button>
     </div>
   </div>
-  <a class="btn hb" href="#profil" id="navProfil"><img id="navAv" alt="" hidden>Profil</a>
+  <a class="btn hb" href="#profil" id="navProfil"><img id="navAv" alt="" hidden>Compte</a>
 </div></header>
 
 <main id="top">
@@ -405,7 +405,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 </main>
 
 <div id="pbk" class="pbk"></div>
-<aside id="profD" class="pdr" aria-hidden="true"><div class="pdh"><h2>Profil</h2><button id="pdx" class="pdc" type="button" aria-label="Fermer">✕</button></div><div id="profB" class="profb"><div class="empty">Chargement…</div></div></aside>
+<aside id="profD" class="pdr" aria-hidden="true"><div class="pdh"><h2>Paramètres du compte</h2><button id="pdx" class="pdc" type="button" aria-label="Fermer">✕</button></div><div id="profB" class="profb"><div class="empty">Chargement…</div></div></aside>
 <footer><div class="wrap">© SniR Esport</div></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Fiche joueur"><div class="mbox" id="mbox"></div></div>
@@ -883,7 +883,7 @@ window.pkCfg=function(c){if(!c||typeof c!=="object")return;PK_LIMIT=!!c.limit;va
 function pkAvail(){if(!PK_LIMIT)return PK_MAX;var b=+DS.c._pc||0;if(!b)return PK_MAX;return Math.max(0,Math.min(PK_MAX,Math.floor((Date.now()-b)/PK_MS)))}
 function pkNext(){if(!PK_LIMIT)return 0;var b=+DS.c._pc||0;if(!b||pkAvail()>=PK_MAX)return 0;return PK_MS-((Date.now()-b)%PK_MS)}
 function pkTake(){if(!PK_LIMIT)return;var b=+DS.c._pc||0;DS.c._pc=Math.max(b,Date.now()-PK_MAX*PK_MS)+PK_MS;dsSave()}
-function dsNote(){return ME.state==="in"?"Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Connecte-toi (page Profil) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils."}
+function dsNote(){return ME.state==="in"?"Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Connecte-toi (bouton Compte) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils."}
 var DSDONE=false;setTimeout(function(){if(!DSDONE){DSDONE=true;if(window.__pkTick)window.__pkTick()}},7000);
 function dsRefreshUi(){DSDONE=true;if(window.__pkTick)window.__pkTick();Array.prototype.forEach.call(document.querySelectorAll(".dsn"),function(n){n.textContent=dsNote()});var cb=$("dk-coll");if(cb&&!cb.hidden&&typeof dkCollView==="function")dkCollView()}
 /* attend que l'état de connexion soit connu */
@@ -953,7 +953,7 @@ function dkOpenView(){
   btn.onclick=async function(){
     if(opening)return;info.style.color="";
     if(ME.state==="load"){info.textContent="Chargement…";return}
-    if(ME.state!=="in"||!ME.user){info.textContent="Connecte-toi pour ouvrir des decks. Redirection vers ton profil…";info.style.color="#f5c04a";info.style.fontWeight="700";clearTimeout(btn._rd);btn._rd=setTimeout(function(){info.style.fontWeight="";goH("#profil")},1800);return}opening=true;fin=false;btn.disabled=true;if(flyPrev){var fp=flyPrev;flyPrev=null;rg.disabled=true;rcp.disabled=true;await fp()}await dsSync();if(pkAvail()<1){opening=false;tick();return}pkTake();tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
+    if(ME.state!=="in"||!ME.user){info.textContent="Connecte-toi pour ouvrir des decks. Redirection vers ton compte…";info.style.color="#f5c04a";info.style.fontWeight="700";clearTimeout(btn._rd);btn._rd=setTimeout(function(){info.style.fontWeight="";goH("#profil")},1800);return}opening=true;fin=false;btn.disabled=true;if(flyPrev){var fp=flyPrev;flyPrev=null;rg.disabled=true;rcp.disabled=true;await fp()}await dsSync();if(pkAvail()<1){opening=false;tick();return}pkTake();tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     if(pw.style.display==="none"||pbx.classList.contains("done")||pbx.classList.contains("gone")){pw.style.display="";pw.classList.remove("nogl");pbx.className="dbp";await wait(450)}
     pbx.classList.remove("shake");void pbx.offsetWidth;pbx.classList.add("shake");await wait(560);pbx.classList.remove("shake");pbx.classList.add("tear");pw.classList.add("nogl");SND.swoosh();await wait(650);
     var cards=[],seen={},drawn={};for(var z=0;z<5;z++){var dc=dkDraw();var had=(DS.c[dc.id]||0)>0||!!drawn[dc.id];drawn[dc.id]=1;/* brillante possible seulement en doublon : jamais sur la première copie */cards.push({id:dc.id,n:dc.n,r:dc.r,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:had&&Math.random()*100<SHINY})}
