@@ -1007,8 +1007,8 @@ function dkOpenView(){
       if(pend>0){pend--;return Promise.resolve()}
       return new Promise(function(r){res=r})};
     for(var i=0;i<cards.length;i++){
-      if(fin){/* « Tout révéler » : plus d'animation, les cartes restantes sont retournées d'un coup */
-        for(var j=i;j<cards.length;j++){slots[j].classList.remove("dready","dtease");ws[j].classList.add("nt","flip")}
+      if(fin){/* « Tout révéler » : les cartes restantes seront retournées d'un coup pendant l'étalement */
+        for(var j=i;j<cards.length;j++)slots[j].classList.remove("dready","dtease");
         break}
       var q=cards[i].q,sl=slots[i],w=ws[i];
       var fa=null;
@@ -1039,7 +1039,8 @@ function dkOpenView(){
     }
     skip.hidden=true;row.classList.remove("dact");
     /* 4. la pile des cartes ouvertes revient au centre ; un clic la feuillette */
-    if(can)await Promise.all(slots.map(function(sl,i){return go(sl,{x:rnd(-4,4),y:-i*1.5,r:rnd(-4,4),s:1},560,{delay:i*30})}));
+    var revAll=fin;fin=false;
+    if(can&&!revAll)await Promise.all(slots.map(function(sl,i){return go(sl,{x:rnd(-4,4),y:-i*1.5,r:rnd(-4,4),s:1},560,{delay:i*30})}));
     var order=slots.slice();   /* du dessous au dessus */
     var busy=false;
     info.textContent="";
@@ -1066,6 +1067,7 @@ function dkOpenView(){
       if(!spread){
         spread=true;rcp.textContent="Remettre en pile";row.classList.add("dspread");
         piled=slots.map(function(sl){return sl._t});
+        if(revAll){revAll=false;SND.flip();SND.reveal(cards[cards.length-1].q);ws.forEach(function(w,i){if(!w.classList.contains("flip")){slots[i].style.zIndex=30+i;setTimeout(function(){w.style.transitionDuration=".6s";w.classList.add("flip")},can?i*45+60:0)}})}
         var avail=Math.max(300,pk.clientWidth-20),sc=Math.min(1,avail/(5*190*DKZ)),step=190*DKZ*sc;
         await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},520,{delay:i*70})}));
       }else{
@@ -1074,7 +1076,7 @@ function dkOpenView(){
       }
       busy=false};
     row.onclick=null;
-    await rcp.onclick();info.textContent="";fin=false;
+    await rcp.onclick();info.textContent="";
     lbl="Ouvrir un autre deck";opening=false;tick();
   };
   var sb=el("button","dbtn sec");sb.type="button";sb.className="dbtn sec dsnd";sb.style.cssText="";
