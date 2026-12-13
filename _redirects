@@ -1,1 +1,3 @@
-/app/* /app/index.html 200
+/app /prive/ 301
+/app/* /prive/:splat 301
+/prive/* /prive/index.html 200

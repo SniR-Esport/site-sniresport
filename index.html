@@ -1782,7 +1782,7 @@ function profView(){
   card.appendChild(info);B.appendChild(card);
   var own=0,tot=DECK.length;try{Object.keys(DS.c).forEach(function(k){if(DS.c[k]>0&&DECK.some(function(d){return d.id===k}))own++})}catch(e){}
   var ds=el("div","psec");ds.appendChild(el("b",null,"SniRDecks"));ds.appendChild(el("div","pm",own+" carte"+(own>1?"s":"")+" différente"+(own>1?"s":"")+" sur "+tot+" dans ta collection"));var dl=el("a","btn pbtn","Voir ma collection");dl.href="#sniredecks/collection";dl.style.marginTop="10px";ds.appendChild(dl);B.appendChild(ds);
-  if(ME.access){var es=el("div","psec");es.appendChild(el("b",null,"Espace membres"));es.appendChild(el("div","pm","Accède à la gestion interne de l'association."));var ap=el("a","btn appLink","Ouvrir l'espace membres");ap.href="/app/";ap.style.marginTop="10px";es.appendChild(ap);B.appendChild(es)}
+  if(ME.access){var es=el("div","psec");es.appendChild(el("b",null,"Espace membres"));es.appendChild(el("div","pm","Accède à la gestion interne de l'association."));var ap=el("a","btn appLink","Ouvrir l'espace membres");ap.href="/prive/";ap.style.marginTop="10px";es.appendChild(ap);B.appendChild(es)}
   var out=el("button","btn pout","Se déconnecter");out.type="button";out.onclick=pLogout;
   var ac2=el("div","pact");ac2.appendChild(out);B.appendChild(ac2);
 }

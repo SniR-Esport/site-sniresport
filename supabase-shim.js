@@ -39,7 +39,7 @@ function showLogin(client){
       '<div id="sl-e" style="color:#f87171;font-size:13px;margin-top:12px;min-height:16px"></div></div>';
     document.body.appendChild(ov);
     var $=function(i){return ov.querySelector("#"+i)},err=function(t){$("sl-e").textContent=t||""},email="";
-    $("sl-d").onclick=function(){err("");try{localStorage.setItem("snirNext",location.pathname)}catch(e){}client.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/app/"}}).then(function(r){if(r.error)err("Connexion Discord impossible.")})};
+    $("sl-d").onclick=function(){err("");try{localStorage.setItem("snirNext",location.pathname)}catch(e){}client.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/prive/"}}).then(function(r){if(r.error)err("Connexion Discord impossible.")})};
     $("sl-s").onclick=function(){
       email=$("sl-m").value.trim();if(!email){err("Entre ton email.");return}
       err("");$("sl-s").disabled=true;

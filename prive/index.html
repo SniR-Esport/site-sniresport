@@ -203,13 +203,13 @@ body{padding-bottom:88px}
 <script>
 let db=null,poles=[],members=[],events=[],avail=[],links=[],goals=[],results=[],teams=[],scOrd="desc",scRange="all",view="P",bootS=true,bootM=true,q="",flt="",cur=null,dt="S",who="",wk="",day=0,myId="",adm=false,big=false,reqs=[],ready=false,sw=false,org=false;
 
-/* URLs lisibles : /app/<pôle>/<sous-pôle>/<onglet> */
+/* URLs lisibles : /prive/<pôle>/<sous-pôle>/<onglet> */
 const SLG=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 const DTSLG={R:"scrims",S:"planning",A:"disponibilites",T:"trackers",W:"tournois"};
 function pathOfPole(p){const par=p.parent&&poles.find(x=>x.id===p.parent);return(par?SLG(par.name)+"/":"")+SLG(p.name)}
-function pathFor(){if(view==="M")return"/app/membres";if(view==="S")return"/app/parametres";if(view==="D"&&cur){const p=poles.find(x=>x.id===cur);if(p)return"/app/"+pathOfPole(p)+"/"+(DTSLG[dt]||"planning")}return"/app/"}
-function pathState(){let pn=location.pathname;if(/^\/app\/?$/.test(pn)){try{const n=localStorage.getItem("snirNext");if(n){localStorage.removeItem("snirNext");pn=n}}catch(e){}}
-  const m=pn.replace(/^\/app\/?/,"").replace(/\/+$/,"").split("/").filter(Boolean);if(!m.length)return null;
+function pathFor(){if(view==="M")return"/prive/membres";if(view==="S")return"/prive/parametres";if(view==="D"&&cur){const p=poles.find(x=>x.id===cur);if(p)return"/prive/"+pathOfPole(p)+"/"+(DTSLG[dt]||"planning")}return"/prive/"}
+function pathState(){let pn=location.pathname;if(/^\/prive\/?$/.test(pn)){try{const n=localStorage.getItem("snirNext");if(n){localStorage.removeItem("snirNext");pn=n}}catch(e){}}
+  const m=pn.replace(/^\/prive\/?/,"").replace(/\/+$/,"").split("/").filter(Boolean);if(!m.length)return null;
   if(m[0]==="membres"&&m.length===1)return{view:"M"};if(m[0]==="parametres"&&m.length===1)return{view:"S"};
   const tab=Object.keys(DTSLG).find(k=>DTSLG[k]===m[m.length-1]),rest=tab?m.slice(0,-1):m,key=rest.join("/"),p=poles.find(x=>pathOfPole(x)===key);
   return p?{view:"D",cur:p.id,dt:tab||"S"}:null}
