@@ -108,7 +108,7 @@ var EX0={
 /* ---- fragments (composés dynamiques) : remplacement à l'intérieur d'un texte ---- */
 var PH0=[
 ["(cliquer pour copier)","(click to copy)"],["Clique sur « Modifier » puis renvoie-la.","Click “Edit” then send it again."],
-[" · prochain dans "," · next in "],["Packs : ","Packs: "],["Plus de pack · patiente ","No packs left · wait "],
+[" · prochain dans "," · next in "],["Packs : ","Packs: "],["Plus de pack · patiente ","No packs left · wait "],["Prochain pack dans ","Next pack in "],
 ["+ Ajouter un sub (","+ Add a sub ("],["Clique sur la carte du dessus pour la retourner (","Click the top card to flip it ("],
 ["Pseudo Discord copié : ","Discord name copied: "],["Refusé : ","Declined: "],["Inscription — ","Registration — "],
 ["Ouvertes jusqu’au ","Open until "],["Ouvertes jusqu'au ","Open until "],["Closes depuis le ","Closed since "],
