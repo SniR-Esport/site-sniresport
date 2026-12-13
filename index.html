@@ -1045,7 +1045,7 @@ function dkOpenView(){
   var rcp=el("button","dbtn sec","Récap des cartes");rcp.type="button";rcp.hidden=true;rcp.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
   var skip=el("button","dbtn sec","Tout révéler");skip.type="button";skip.hidden=true;skip.style.cssText="padding:8px 16px;font-size:14px;box-shadow:none";
   var pw=el("div","dbw"),pbx=el("div","dbp"),pt=el("div","dbt"),pb=el("div","dbb");
-  var zz=function(top){var n=17,pts=[],i,H=270,y0=top?0:44,y1=top?44:270,ins=function(y){return 9*(1-Math.pow(Math.sin(Math.PI*y/H),.7))},f=function(v){return v.toFixed(1)+"px"};
+  var zz=function(top){var n=17,pts=[],i,H=270,y0=top?0:44,y1=top?44:270,ins=function(y){return 3*(1-Math.pow(Math.sin(Math.PI*y/H),.7))},f=function(v){return v.toFixed(1)+"px"};
     var zx=function(y){return 0};
     if(top){var a=ins(0),w=170-2*a;for(i=0;i<=n;i++)pts.push(f(a+i*w/n)+" "+(i%2?"0px":"6px"))}else pts.push(f(ins(44))+" 0px",f(170-ins(44))+" 0px");
     var ys=[];for(var y=y0+(top?6:0);y<=y1;y+=(top?19:12))ys.push(y);if(ys[ys.length-1]!==y1)ys.push(y1);
