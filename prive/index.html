@@ -187,8 +187,11 @@ dialog{max-height:90vh;overflow:auto}
 .tbf{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--bd);color:inherit;border-radius:999px;padding:7px 11px;font:700 12px/1 inherit;letter-spacing:.05em;cursor:pointer}.tbf:hover{background:rgba(255,255,255,.08)}.tbf img,.tbm img{flex:none;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.tbf i{font-style:normal;font-size:10px;opacity:.7}
 .tbm{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:#131b32;border:1px solid var(--bd);border-radius:12px;padding:5px;z-index:300;box-shadow:0 12px 30px rgba(0,0,0,.5)}.tbm[hidden]{display:none}.tbm button{display:flex;align-items:center;gap:9px;width:100%;background:transparent;border:0;color:inherit;font:600 14px/1 inherit;padding:10px;border-radius:8px;cursor:pointer;text-align:left}.tbm button:hover{background:rgba(255,255,255,.08)}.tbm button.on{background:rgba(235,184,58,.16)}
 .tbc{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,#ebb83a,#c88c12);color:#0b1020;font-weight:700;font-size:14px;border:0;text-decoration:none;white-space:nowrap}.tbc:hover{filter:brightness(1.08)}
-.sbr{top:72px!important}
-@media(max-width:640px){#tb{padding:0 16px;gap:10px}}
+.sbr{top:72px!important}.sbtop{display:none!important}
+.tbb{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}.tbb:hover{border-color:var(--ac)}
+.tbs{margin-left:12px;font-size:13px;color:#9aa5c0;white-space:nowrap}.tbs.bad{color:#ff6b81}
+.tbc img{width:22px;height:22px;border-radius:50%;object-fit:cover}.tbc img[hidden]{display:none}
+@media(max-width:640px){#tb{padding:0 12px;gap:8px}.tbb span{display:none}.tbb{padding:6px 10px}.tbs:not(.bad){display:none}.tbs{margin-left:6px;max-width:90px;white-space:normal;font-size:11px}}
 /* ===== Mobile ===== */
 @media(max-width:800px){
 body{padding-bottom:84px}
@@ -244,7 +247,7 @@ body{padding-bottom:88px}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 </head>
 <body>
-<div id="tb"><a class="tbl" href="/prive/" title="Espace membre"><img src="/img/logo-snir-header.png" alt="SniR Esport" width="40" height="40"></a><div class="tbr"><div class="tbw"><button type="button" class="tbf" id="tbLang" aria-label="Language / Langue" aria-haspopup="true" aria-expanded="false"><img id="tbLangF" alt="" width="20" height="14"><i>▾</i></button><div class="tbm" id="tbLangM" hidden role="menu"><button type="button" data-l="fr" role="menuitem"><img src="/img/flags/fr.svg" alt="" width="20" height="14">Français</button><button type="button" data-l="en" role="menuitem"><img src="/img/flags/gb.svg" alt="" width="20" height="14">English</button></div></div><a class="tbc" href="/#profil" id="tbAcc" title="Mon compte"><span>Compte</span></a></div></div>
+<div id="tb"><a class="tbb" href="/" title="Retour à l’espace public">←<span>Espace public</span></a><a class="tbl" href="/prive/" title="Espace membre"><img src="/img/logo-snir-header.png" alt="SniR Esport" width="40" height="40"></a><div class="tbr"><div class="tbw"><button type="button" class="tbf" id="tbLang" aria-label="Language / Langue" aria-haspopup="true" aria-expanded="false"><img id="tbLangF" alt="" width="20" height="14"><i>▾</i></button><div class="tbm" id="tbLangM" hidden role="menu"><button type="button" data-l="fr" role="menuitem"><img src="/img/flags/fr.svg" alt="" width="20" height="14">Français</button><button type="button" data-l="en" role="menuitem"><img src="/img/flags/gb.svg" alt="" width="20" height="14">English</button></div></div><a class="tbc" href="/#profil" id="tbAcc" title="Mon compte"><img id="tbAv" alt="" hidden><span>Compte</span></a><span class="tbs" id="tbSync"></span></div></div>
 <main>
 <header><h1></h1><a href="/" style="margin-left:auto;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap">← Espace public</a><div class="mut" id="sync">Chargement…</div><div class="mut" id="me" style="flex:1 1 auto;order:-1"></div></header>
 <div class="stats" id="stats"></div>
@@ -1879,7 +1882,7 @@ $("#tP").onclick=()=>{view="P";render()};$("#tM").onclick=()=>{view="M";render()
   let done=false;const timer=setTimeout(()=>{if(!done)$("#sync").textContent="Connexion à la base impossible. Réessaie plus tard."},10000);
   try{
     db=window.claude&&await claude.use("db");
-    try{const u=window.claude&&await claude.use("user");if(u){myId=await u.id();adm=!!(await u.isOwner())}}catch(e){}
+    try{const u=window.claude&&await claude.use("user");if(u){myId=await u.id();adm=!!(await u.isOwner());try{const av=u.avatar&&await u.avatar(),im=document.getElementById("tbAv");if(im&&typeof av==="string"&&/^https:\/\/cdn\.discordapp\.com\//.test(av)){im.src=av;im.hidden=false}}catch(e){}}}catch(e){}
     if(adm&&db)rsLoad();
     if(!db){$("#sync").textContent="Connecte-toi pour accéder aux données.";return}
     const sub=(c,set)=>db.collection(c).onSnapshot(s=>{done=true;clearTimeout(timer);set(s.docs.map(d=>({id:d.id,...d.data()})));$("#sync").textContent="Synchronisé";render()},()=>{$("#sync").textContent="Accès refusé aux données.";if(c==="members"){noAcc=true;render()}});
@@ -1896,7 +1899,7 @@ b.onclick=function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute("ari
 (function(){var v=document.getElementById("v"),sy=document.getElementById("sync");if(!v||!sy)return;
 function upd(){var sb=document.querySelector(".sbr");document.body.classList.toggle("hasSb",!!sb);
 if(sb&&!sb.querySelector(".sbtop")){var d=document.createElement("div");d.className="sbtop";d.innerHTML='<a href="/" class="sbpub">\u2190 Espace public</a><span class="mut sbsy"></span>';sb.insertBefore(d,sb.firstChild)}
-var t=document.querySelector(".sbsy");if(t&&t.textContent!==sy.textContent)t.textContent=sy.textContent;fitEv();if(window.__rsd){try{localStorage.setItem("snirApp",JSON.stringify({view:view,cur:cur,dt:dt,who:who,stab:stab,ptab:ptab}));var np=pathFor();if(location.pathname!==np)history.replaceState(null,"",np+location.search)}catch(e){}}}
+try{var tb=document.getElementById("tbSync");if(tb&&tb.textContent!==sy.textContent){tb.textContent=sy.textContent;tb.classList.toggle("bad",/impossible|indisponible|refus/i.test(sy.textContent))}}catch(e){}var t=document.querySelector(".sbsy");if(t&&t.textContent!==sy.textContent)t.textContent=sy.textContent;fitEv();if(window.__rsd){try{localStorage.setItem("snirApp",JSON.stringify({view:view,cur:cur,dt:dt,who:who,stab:stab,ptab:ptab}));var np=pathFor();if(location.pathname!==np)history.replaceState(null,"",np+location.search)}catch(e){}}}
 var fitT=0,fitRO=window.ResizeObserver?new ResizeObserver(function(){fitEv()}):null;function fitOne(x){x.style.fontSize="";if(x.scrollWidth<=x.clientWidth+.5)return;var hi=parseFloat(getComputedStyle(x).fontSize)||14,lo=7,k=0;while(hi-lo>.2&&k++<12){var m=(hi+lo)/2;x.style.fontSize=m+"px";if(x.scrollWidth<=x.clientWidth+.5)lo=m;else hi=m}x.style.fontSize=lo+"px"}
 function fitEv(){clearTimeout(fitT);fitT=setTimeout(function(){document.querySelectorAll(".pg .ev span").forEach(function(x){var p=x.parentNode;if(fitRO&&!p.__ro){p.__ro=1;fitRO.observe(p)}var key=x.textContent+"|"+p.clientWidth;if(x.dataset.fit===key)return;fitOne(x);x.dataset.fit=key})},40)}
 window.addEventListener("resize",fitEv);

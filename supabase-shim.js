@@ -132,6 +132,7 @@ function mkDb(client){
 function mkUser(client,session){
   return {
     id:function(){return Promise.resolve(session.user.id)},
+    avatar:function(){var m=(session.user&&session.user.user_metadata)||{};return Promise.resolve(m.avatar_url||m.picture||"")},
     isOwner:function(){return client.rpc("is_admin").then(function(r){return r.data===true})},
     signOut:function(){return client.auth.signOut().then(function(){location.reload()})}
   };
