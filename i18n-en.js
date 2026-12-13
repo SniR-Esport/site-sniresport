@@ -106,7 +106,7 @@ var EX0={
 };
 
 /* ---- fragments (composés dynamiques) : remplacement à l'intérieur d'un texte ---- */
-var PH0=[
+var PH0=[["MAINTENANT","NOW"],["Maintenant","Now"],["maintenant","now"],["AUJOURD'HUI","TODAY"],["Aujourd'hui","Today"],["aujourd'hui","today"],
 ["(cliquer pour copier)","(click to copy)"],["Clique sur « Modifier » puis renvoie-la.","Click “Edit” then send it again."],
 [" · prochain dans "," · next in "],["Packs : ","Packs: "],["Plus de pack · patiente ","No packs left · wait "],["Prochain pack dans ","Next pack in "],["Prochain deck dans ","Next deck in "],["+1 deck dans ","+1 deck in "],["DECKS","DECKS"],["Navigation","Navigation"],["Communauté","Community"],["Suivez-nous","Follow us"],["Mon compte","My account"],["Ouvrir un deck","Open a deck"],["Ma collection","My collection"],
 ["+ Ajouter un sub (","+ Add a sub ("],["Clique sur la carte du dessus pour la retourner (","Click the top card to flip it ("],
