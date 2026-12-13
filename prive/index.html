@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script src="/supabase-shim.js"></script>
+<script src="/supabase-shim.js?v=3"></script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <title>Gestion de l’association esport</title>
@@ -183,27 +183,26 @@ dialog{max-height:90vh;overflow:auto}
 @media(max-width:900px){.scx{flex-wrap:wrap}.scm{flex:1 1 60%}.sca{display:flex;flex-wrap:wrap;width:100%}}
 #tb{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;height:60px;padding:0 clamp(16px,12vw,240px);background:rgba(13,19,37,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
 .tbl{display:flex;align-items:center}.tbl img{display:block;height:40px;width:auto}
-.tbr{margin-left:auto;display:flex;align-items:center}.tbw{position:relative;margin-right:8px}
+.tbr{margin-left:auto;display:flex;align-items:center;position:relative}.tbw{position:relative;margin-right:8px}
 .tbf{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--bd);color:inherit;border-radius:999px;padding:7px 11px;font:700 12px/1 inherit;letter-spacing:.05em;cursor:pointer}.tbf:hover{background:rgba(255,255,255,.08)}.tbf img,.tbm img{flex:none;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.tbf i{font-style:normal;font-size:10px;opacity:.7}
 .tbm{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:#131b32;border:1px solid var(--bd);border-radius:12px;padding:5px;z-index:300;box-shadow:0 12px 30px rgba(0,0,0,.5)}.tbm[hidden]{display:none}.tbm button{display:flex;align-items:center;gap:9px;width:100%;background:transparent;border:0;color:inherit;font:600 14px/1 inherit;padding:10px;border-radius:8px;cursor:pointer;text-align:left}.tbm button:hover{background:rgba(255,255,255,.08)}.tbm button.on{background:rgba(235,184,58,.16)}
 .tbc{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,#ebb83a,#c88c12);color:#0b1020;font-weight:700;font-size:14px;border:0;text-decoration:none;white-space:nowrap}.tbc:hover{filter:brightness(1.08)}
-.sbr{top:72px!important}.sbtop{display:none!important}
+.sbr{top:72px!important}.sbtop{display:none!important}.sbtg{display:none}
 .tbb{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}.tbb:hover{border-color:var(--ac)}
 .tbs{margin-left:12px;font-size:13px;color:#9aa5c0;white-space:nowrap}.tbs.bad{color:#ff6b81}
 .tbc img{width:22px;height:22px;border-radius:50%;object-fit:cover}.tbc img[hidden]{display:none}
+@media(min-width:1300px){#tb .tbb{position:absolute;left:calc(clamp(16px,12vw,240px) - 18px);transform:translateX(-100%)}#tb .tbs{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:14px}}
 @media(max-width:640px){#tb{padding:0 12px;gap:8px}.tbb span{display:none}.tbb{padding:6px 10px}.tbs:not(.bad){display:none}.tbs{margin-left:6px;max-width:90px;white-space:normal;font-size:11px}}
 /* ===== Mobile ===== */
 @media(max-width:800px){
 body{padding-bottom:84px}
 body.wide main,main{padding-left:12px;padding-right:12px}
 .dl{grid-template-columns:minmax(0,1fr);gap:10px}.sbr,.dc{min-width:0;max-width:100%;box-sizing:border-box}
-.sbr{position:static!important;top:auto!important;display:flex;flex-wrap:wrap;gap:4px 8px;padding:8px}
-.sbr .sbtop{flex:0 0 100%;padding:0 0 6px}
-.sbr>div[data-flip]{flex:0 0 100%;display:flex;align-items:center;gap:4px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:2px}
-.sbr>div[data-flip]::-webkit-scrollbar{display:none}
-.sbr .sbg{flex:none;padding:0 8px 0 2px;white-space:nowrap}
-.sbr .sbrow{flex:none}.sbr .sbi{width:auto;white-space:nowrap;padding:9px 12px}
-.sbr>.swd,.sbr>button.sbi{display:none}
+.sbr{position:static!important;top:auto!important;padding:6px}
+.sbr .sbtg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:#222f55;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;font-size:15px;cursor:pointer;text-align:left}.sbtg i{font-style:normal;transition:transform .15s}.sbr.open .sbtg i{transform:rotate(180deg)}
+.sbr>div[data-flip],.sbr>.swd,.sbr>button.sbi{display:none}
+.sbr.open>div[data-flip]{display:block;padding-top:4px}.sbr.open>.swd,.sbr.open>button.sbi{display:block}
+.sbr .sbi{padding:11px 12px}
 /* scrims */
 .scx{display:flex!important;flex-wrap:wrap;gap:6px 10px;padding:8px 10px 8px 10px}
 .scx .scd{width:100%;min-height:0}
@@ -247,7 +246,7 @@ body{padding-bottom:88px}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 </head>
 <body>
-<div id="tb"><a class="tbb" href="/" title="Retour à l’espace public">←<span>Espace public</span></a><a class="tbl" href="/prive/" title="Espace membre"><img src="/img/logo-snir-header.png" alt="SniR Esport" width="40" height="40"></a><div class="tbr"><div class="tbw"><button type="button" class="tbf" id="tbLang" aria-label="Language / Langue" aria-haspopup="true" aria-expanded="false"><img id="tbLangF" alt="" width="20" height="14"><i>▾</i></button><div class="tbm" id="tbLangM" hidden role="menu"><button type="button" data-l="fr" role="menuitem"><img src="/img/flags/fr.svg" alt="" width="20" height="14">Français</button><button type="button" data-l="en" role="menuitem"><img src="/img/flags/gb.svg" alt="" width="20" height="14">English</button></div></div><a class="tbc" href="/#profil" id="tbAcc" title="Mon compte"><img id="tbAv" alt="" hidden><span>Compte</span></a><span class="tbs" id="tbSync"></span></div></div>
+<div id="tb"><a class="tbb" href="/" title="Retour à l’espace public">←<span>Espace public</span></a><a class="tbl" href="/prive/" title="Espace membre"><img src="/img/logo-snir-header.png" alt="SniR Esport" width="40" height="40"></a><div class="tbr"><div class="tbw"><button type="button" class="tbf" id="tbLang" aria-label="Language / Langue" aria-haspopup="true" aria-expanded="false"><img id="tbLangF" alt="" width="20" height="14"><i>▾</i></button><div class="tbm" id="tbLangM" hidden role="menu"><button type="button" data-l="fr" role="menuitem"><img src="/img/flags/fr.svg" alt="" width="20" height="14">Français</button><button type="button" data-l="en" role="menuitem"><img src="/img/flags/gb.svg" alt="" width="20" height="14">English</button></div></div><a class="tbc" href="#" id="tbAcc" title="Mon compte" role="button"><img id="tbAv" alt="" hidden><span>Compte</span></a><span class="tbs" id="tbSync"></span></div></div>
 <main>
 <header><h1></h1><a href="/" style="margin-left:auto;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap">← Espace public</a><div class="mut" id="sync">Chargement…</div><div class="mut" id="me" style="flex:1 1 auto;order:-1"></div></header>
 <div class="stats" id="stats"></div>
@@ -1859,7 +1858,7 @@ document.addEventListener("click",e=>{
   else if(a==="sw"){sw=!sw;render()}
   else if(a==="swp"){sw=false;if(id){cur=id;view="D";dt="S";who="";wkInit()}else view="P";render()}
   else if(a==="swnew"){sw=false;render();formPole()}else if(a==="swset"){sw=false;view="S";render()}
-  else if(a==="salon"){const[g,k]=id.split("|");cur=g;if(dt==="S"||dt==="A")wkSave[dt]=wk;dt=k;who="";if((k==="S"||k==="A")&&wkSave[k])wk=wkSave[k];render()}
+  else if(a==="salon"){window.__sbo=false;const[g,k]=id.split("|");cur=g;if(dt==="S"||dt==="A")wkSave[dt]=wk;dt=k;who="";if((k==="S"||k==="A")&&wkSave[k])wk=wkSave[k];render()}
   else if(a==="newLk")formLink();else if(a==="editLk")formLink(links.find(x=>x.id===id));
   else if(a==="newGo")formGoal();else if(a==="editGo")formGoal(goals.find(x=>x.id===id));
   else if(a==="gtoggle"&&canCal()){const x=goals.find(v=>v.id===id);if(x)db.doc("goals/"+id).update({done:!x.done})}
@@ -1896,10 +1895,22 @@ $("#tP").onclick=()=>{view="P";render()};$("#tM").onclick=()=>{view="M";render()
 document.getElementById("tbLangF").src="/img/flags/"+(cur==="en"?"gb":"fr")+".svg";
 Array.prototype.forEach.call(m.querySelectorAll("button"),function(x){x.classList.toggle("on",x.dataset.l===cur);x.onclick=function(){m.hidden=true;b.setAttribute("aria-expanded","false");try{localStorage.setItem("snir_lang",x.dataset.l)}catch(e){}document.getElementById("tbLangF").src="/img/flags/"+(x.dataset.l==="en"?"gb":"fr")+".svg";Array.prototype.forEach.call(m.querySelectorAll("button"),function(y){y.classList.toggle("on",y===x)})}});
 b.onclick=function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute("aria-expanded",m.hidden?"false":"true")};document.addEventListener("click",function(){m.hidden=true;b.setAttribute("aria-expanded","false")})})();
+(function(){var a=document.getElementById("tbAcc");if(!a)return;
+async function av(){try{var im=document.getElementById("tbAv");if(!im||!im.hidden)return;var u=window.claude&&await claude.use("user");var x=u&&u.avatar&&await u.avatar();if(typeof x==="string"&&/^https:\/\/cdn\.discordapp\.com\//.test(x)){im.src=x;im.hidden=false}}catch(e){}}
+setTimeout(av,1500);setTimeout(av,5000);
+a.addEventListener("click",async function(e){e.preventDefault();var m=null;try{m=meM()}catch(x){}var im=document.getElementById("tbAv"),src=im&&!im.hidden?im.src:"";
+var dlg=document.getElementById("dlg"),fb=document.getElementById("fb"),fa=document.getElementById("fa");if(!dlg||!fb||!fa)return;
+fb.innerHTML='<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">'+(src?'<img src="'+esc(src)+'" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">':'<span style="width:64px;height:64px;border-radius:50%;background:#222f55;display:inline-flex;align-items:center;justify-content:center;font-size:26px;font-weight:700">'+esc(((m&&m.pseudo)||"?").charAt(0).toUpperCase())+'</span>')+'<div><h2 style="margin:0">'+esc(m&&m.pseudo?m.pseudo:(adm?"Administrateur":"Mon compte"))+'</h2><div class="mut">'+esc(m?rolesTxt(m):(adm?"Tous les droits":"Connecté"))+'</div></div></div>'+(m&&pOf(m).length?'<div class="mut" style="margin-top:8px">'+pOf(m).map(function(id){return esc(poleName(id))}).join(" · ")+'</div>':"");
+fa.innerHTML='<a href="/#profil" class="sbpub" style="margin-right:auto">Mon profil sur le site</a><button type="button" class="dg" id="acOut">Se déconnecter</button><button type="button" class="pri" id="bc">Fermer</button>';
+document.getElementById("bc").onclick=function(){dlg.close()};
+document.getElementById("acOut").onclick=async function(){try{var u=await claude.use("user");if(u&&u.signOut)await u.signOut()}catch(x){}};
+dlg.showModal()})})();
 (function(){var v=document.getElementById("v"),sy=document.getElementById("sync");if(!v||!sy)return;
 function upd(){var sb=document.querySelector(".sbr");document.body.classList.toggle("hasSb",!!sb);
 if(sb&&!sb.querySelector(".sbtop")){var d=document.createElement("div");d.className="sbtop";d.innerHTML='<a href="/" class="sbpub">\u2190 Espace public</a><span class="mut sbsy"></span>';sb.insertBefore(d,sb.firstChild)}
-try{var tb=document.getElementById("tbSync");if(tb&&tb.textContent!==sy.textContent){tb.textContent=sy.textContent;tb.classList.toggle("bad",/impossible|indisponible|refus/i.test(sy.textContent))}}catch(e){}var t=document.querySelector(".sbsy");if(t&&t.textContent!==sy.textContent)t.textContent=sy.textContent;fitEv();if(window.__rsd){try{localStorage.setItem("snirApp",JSON.stringify({view:view,cur:cur,dt:dt,who:who,stab:stab,ptab:ptab}));var np=pathFor();if(location.pathname!==np)history.replaceState(null,"",np+location.search)}catch(e){}}}
+try{var tb=document.getElementById("tbSync");if(tb&&tb.textContent!==sy.textContent){tb.textContent=sy.textContent;tb.classList.toggle("bad",/impossible|indisponible|refus/i.test(sy.textContent))}}catch(e){}if(sb&&!sb.querySelector(".sbtg")){var tg=document.createElement("button");tg.type="button";tg.className="sbtg";tg.innerHTML='<span class="sbtl"></span><i>\u25BE</i>';sb.insertBefore(tg,sb.firstChild);tg.onclick=function(){window.__sbo=!window.__sbo;sb.classList.toggle("open",!!window.__sbo)}}
+if(sb){var on=sb.querySelector(".sbi.on"),tl=sb.querySelector(".sbtl");if(on&&tl){var gg=on.closest("[data-flip^='g|']"),gs=gg&&gg.querySelector(".sbg span"),gn=gs?gs.textContent.split("|").pop().trim():"";tl.textContent=(gn?gn+" \u00B7 ":"")+on.textContent.trim()}sb.classList.toggle("open",!!window.__sbo)}
+var t=document.querySelector(".sbsy");if(t&&t.textContent!==sy.textContent)t.textContent=sy.textContent;fitEv();if(window.__rsd){try{localStorage.setItem("snirApp",JSON.stringify({view:view,cur:cur,dt:dt,who:who,stab:stab,ptab:ptab}));var np=pathFor();if(location.pathname!==np)history.replaceState(null,"",np+location.search)}catch(e){}}}
 var fitT=0,fitRO=window.ResizeObserver?new ResizeObserver(function(){fitEv()}):null;function fitOne(x){x.style.fontSize="";if(x.scrollWidth<=x.clientWidth+.5)return;var hi=parseFloat(getComputedStyle(x).fontSize)||14,lo=7,k=0;while(hi-lo>.2&&k++<12){var m=(hi+lo)/2;x.style.fontSize=m+"px";if(x.scrollWidth<=x.clientWidth+.5)lo=m;else hi=m}x.style.fontSize=lo+"px"}
 function fitEv(){clearTimeout(fitT);fitT=setTimeout(function(){document.querySelectorAll(".pg .ev span").forEach(function(x){var p=x.parentNode;if(fitRO&&!p.__ro){p.__ro=1;fitRO.observe(p)}var key=x.textContent+"|"+p.clientWidth;if(x.dataset.fit===key)return;fitOne(x);x.dataset.fit=key})},40)}
 window.addEventListener("resize",fitEv);
