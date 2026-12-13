@@ -187,6 +187,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 @keyframes dbshake{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-5px) rotate(-3deg)}30%{transform:translateX(6px) rotate(3deg)}45%{transform:translateX(-8px) rotate(-5deg)}60%{transform:translateX(8px) rotate(5deg)}75%{transform:translateX(-4px) rotate(-2deg)}}
 @keyframes dbtear{0%{transform:none;opacity:1}100%{transform:translate(-50px,-100px) rotate(-38deg);opacity:0}}
 @keyframes dbglow{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(2.3)}}
+.dpack,.dstage,.dslot,.dbw,.dbp,.dc,.dback,.dgrid,.drow,.dclk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.dc *,.dback *,.dbp *{-webkit-user-select:none;user-select:none}
 .dstage:empty{height:0;margin:0}.dpack{overflow-anchor:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 0}
 .dbtn{padding:14px 34px;border-radius:14px;border:0;font:700 17px inherit;font-family:inherit;color:#0b1020;background:linear-gradient(135deg,#f2c14e,#d99c0f);cursor:pointer;box-shadow:0 8px 24px rgba(217,156,15,.3)}.dbtn:hover{filter:brightness(1.08)}.dbtn:disabled{opacity:.5;cursor:default}
 .dpk{font-size:14px;font-weight:700;color:#f6e3a3;letter-spacing:.2px}
@@ -1116,6 +1117,7 @@ function decksView(){
   var sub=h[1]==="collection"?"collection":"ouvrir";
   Array.prototype.forEach.call(document.querySelectorAll(".dtabs a"),function(a){a.className=a.dataset.d===sub?"on":""});
   $("dk-open").hidden=sub!=="ouvrir";$("dk-coll").hidden=sub!=="collection";
+  if(sub==="collection"&&window.__dkSub==="ouvrir"&&typeof dkOpenView==="function")dkOpenView();window.__dkSub=sub;
   if(sub==="collection")dkCollView();}
 function buildDeck(cards){
   DECK=cards;
