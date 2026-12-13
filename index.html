@@ -1069,11 +1069,13 @@ function dkOpenView(){
         piled=slots.map(function(sl){return sl._t});
         var doRev=revAll;revAll=false;if(doRev)row.classList.add("dfast");
         var avail=Math.max(300,pk.clientWidth-20),sc=Math.min(1,avail/(5*190*DKZ)),step=190*DKZ*sc;
-        await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},doRev?460:520,{delay:i*(doRev?40:70)})}));
-        if(doRev){/* tout se retourne d'un coup une fois en ligne */
+        if(doRev){/* 1) toutes les cartes se retournent en même temps, en pile */
           SND.flip();SND.reveal(cards[cards.length-1].q);
-          ws.forEach(function(w){if(!w.classList.contains("flip")){w.style.transitionDuration=".55s";w.classList.add("flip")}});
-          await wait(can?620:0);row.classList.remove("dfast")}
+          ws.forEach(function(w){if(!w.classList.contains("flip")){w.style.transitionDuration=".6s";w.classList.add("flip")}});
+          await wait(can?680:0)}
+        /* 2) puis elles se posent à plat, une par une */
+        await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},doRev?480:520,{delay:i*(doRev?130:70)})}));
+        if(doRev)row.classList.remove("dfast");
       }else{
         spread=false;rcp.textContent="Récap des cartes";row.classList.remove("dspread");
         await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,piled[i],480,{delay:i*40})}));
