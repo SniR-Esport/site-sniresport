@@ -1139,7 +1139,7 @@ function renderDetail(){
   const side=`<aside class="sbr">${groups.map(g=>`<div data-flip="g|${esc(g.id)}"><div class="sbg">${g.id===root.id?poleLogo(root):""}<span>${esc(root.name)}${g.id!==root.id?" | "+esc(g.name):""}</span>${org&&g.id!==root.id?`<span class="grip" data-drag="1" style="margin-left:auto" title="Glisser pour déplacer">⠿</span>`:""}</div>${salonsOf(g).map(s=>`<div class="sbrow" data-flip="s|${esc(g.id)}|${s[0]}"><button class="sbi${g.id===cur&&dt===s[0]?" on":""}" data-a="salon" data-id="${esc(g.id)}|${s[0]}"><span class="ic">${s[2]}</span>${esc(s[1])}</button>${org?`<span class="grip" data-drag="1" title="Glisser pour déplacer">⠿</span>`:""}</div>`).join("")}</div>`).join("")}${isP()?`<div class="swd" style="margin:8px 0"></div><button class="sbi" data-a="org"><span class="ic">⇅</span>${org?"Terminer":"Organiser"}</button>`:""}</aside>`;
   let c;
   if(dt==="A")c=renderAvail();else if(dt==="T")c=renderLinks();else if(dt==="W")c=renderTourn();else if(dt==="R")c=isVal(cur)?renderValo():renderScrims();else{dt="S";c=renderPlan()}
-  return `<div class="dl">${side}<div class="dc"><h2 style="margin-bottom:10px">${esc(poleName(cur))}</h2>${c}</div></div>`;
+  return `<div class="dl">${side}<div class="dc">${c}</div></div>`;
 }
 const FLAGS=(()=>{
   const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`,V=(a,b,c)=>R(0,0,10,20,a)+R(10,0,10,20,b)+R(20,0,10,20,c),H=(a,b,c)=>R(0,0,30,6.67,a)+R(0,6.67,30,6.66,b)+R(0,13.33,30,6.67,c);
