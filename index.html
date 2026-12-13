@@ -179,7 +179,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dbg{position:absolute;left:-15px;top:-10px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe08a 28%,rgba(255,200,60,0) 68%);opacity:0;z-index:1;pointer-events:none}
 .dbp.shake{animation:dbshake .55s linear 1}
 .dbp.tear{animation:none}.dbp.tear .dbt{animation:dbtear .7s ease-in forwards}.dbp.tear .dbg{animation:dbglow .9s ease-out forwards}
-.dbp.gone{animation:none;opacity:0;transition:opacity .4s}
+.dbp.gone{animation:none;transform:translateY(105vh);transition:transform .7s cubic-bezier(.55,0,.9,.45)}
 .dbp.done{animation:none;transform:translateY(22px) scale(.8);opacity:.35}.dbp.done .dbt{opacity:0}
 @keyframes dbturn{0%,100%{transform:rotateY(-11deg) translateY(0) rotateZ(-1deg)}50%{transform:rotateY(11deg) translateY(-8px) rotateZ(1deg)}}
 @keyframes dbtw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
@@ -981,7 +981,7 @@ function dkOpenView(){
       slots.forEach(function(sl){sl._t={x:0,y:dy+30,r:0,s:.6};sl.style.transform=Tf(sl._t);sl.style.zIndex=1});
       SND.swoosh();
       await Promise.all(slots.map(function(sl,i){return go(sl,{x:(i-2)*7,y:dy-205-i*6,r:(i-2)*3,s:.82},620,{delay:i*130,ease:"cubic-bezier(.2,.8,.25,1)"})}));
-      pbx.classList.add("gone");await wait(420);
+      pbx.classList.add("gone");await wait(700);
       var t0=row.getBoundingClientRect().top;pw.style.display="none";var sh=t0-row.getBoundingClientRect().top;
       slots.forEach(function(sl,i){sl.style.zIndex=20-i;sl._t={x:sl._t.x,y:sl._t.y+sh,r:sl._t.r,s:sl._t.s};sl.style.transform=Tf(sl._t)});
       await Promise.all(slots.map(function(sl,i){return go(sl,base[i],600,{delay:i*70})}));
