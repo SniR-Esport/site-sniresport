@@ -1075,8 +1075,8 @@ function dkOpenView(){
           var D=can?110:0,lastI=slots.length-1;
           await Promise.all(slots.map(function(sl,i){
             sl.style.zIndex=30+i;
-            setTimeout(function(){var w=ws[i];if(w&&!w.classList.contains("flip")){w.style.transitionDuration=".62s";w.classList.add("flip")}SND.flip();if(i===0)SND.reveal(cards[cards.length-1].q)},(lastI-i)*D+(can?170:0));
-            return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},can?640:1,{delay:(lastI-i)*D,ease:"cubic-bezier(.25,.8,.3,1)"})}));
+            setTimeout(function(){var w=ws[i];if(w&&!w.classList.contains("flip")){w.style.transitionDuration=".62s";w.classList.add("flip")}SND.flip();if(i===lastI)SND.reveal(cards[cards.length-1].q)},i*D+(can?170:0));
+            return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},can?640:1,{delay:i*D,ease:"cubic-bezier(.25,.8,.3,1)"})}));
           await wait(can?560:0);row.classList.remove("dfast")
         }else
         await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,{x:(i-2)*step,y:(1-sc)*-30,r:0,s:sc},520,{delay:i*70})}));
