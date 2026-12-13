@@ -214,6 +214,7 @@ function myPole(){return pOf(meM())[0]||""}
 function myPoles(){return pOf(meM())}
 function seeP(id){if(fullV())return true;const mps=myPoles();if(!mps.length||!id)return false;if(mps.includes(id))return true;const x=poles.find(v=>v.id===id);if(x&&mps.includes(x.parent))return true;return poles.some(k=>k.parent===id&&mps.includes(k.id))}
 function render(){
+  if(!window.__rsd&&ready&&poles.length&&!gate()){window.__rsd=1;try{var sv=JSON.parse(localStorage.getItem("snirApp")||"null");if(sv&&((["S","M","P"].includes(sv.view)&&canManage())||(sv.view==="D"&&poles.some(function(p){return p.id===sv.cur})&&seeP(sv.cur)))){view=sv.view;if(view==="D"){cur=sv.cur;dt=sv.dt||"S";who=sv.who||"";wkInit()}if(sv.stab)stab=sv.stab;if(sv.ptab)ptab=sv.ptab;bootS=false;bootM=false}}catch(e){}}
   if(!adm&&canManage()&&db&&!window.__rsVP){window.__rsVP=1;try{rsLoad()}catch(e){}}
   if(!adm&&((noAcc&&!ready)||(ready&&!members.length))){$("#v").innerHTML=`<div class="card" style="max-width:460px;margin:0 auto;text-align:center"><div style="font-size:42px">🔒</div><h2 style="margin:8px 0">Accès insuffisant</h2><p class="mut">Ton compte peut ouvrir la page mais pas lire ni écrire les données. Demande au propriétaire du site de te donner le niveau <b>Contributeur</b> (menu Partager), puis recharge la page.</p></div>`;$("#stats").innerHTML="";return}
   $("#sw").innerHTML=renderSw();document.body.className=(canManage()?"cm ":"")+(canCal()?"cc ":"")+((adm||meM())?"cr ":"")+(isP()?"cd ":"")+((view==="D"||(view==="S"&&canManage()))?"wide":"")+(gate()?" gt":"");
@@ -1812,7 +1813,7 @@ $("#tP").onclick=()=>{view="P";render()};$("#tM").onclick=()=>{view="M";render()
 (function(){var v=document.getElementById("v"),sy=document.getElementById("sync");if(!v||!sy)return;
 function upd(){var sb=document.querySelector(".sbr");document.body.classList.toggle("hasSb",!!sb);
 if(sb&&!sb.querySelector(".sbtop")){var d=document.createElement("div");d.className="sbtop";d.innerHTML='<a href="../" class="sbpub">\u2190 Espace public</a><span class="mut sbsy"></span>';sb.insertBefore(d,sb.firstChild)}
-var t=document.querySelector(".sbsy");if(t&&t.textContent!==sy.textContent)t.textContent=sy.textContent;fitEv()}
+var t=document.querySelector(".sbsy");if(t&&t.textContent!==sy.textContent)t.textContent=sy.textContent;fitEv();if(window.__rsd){try{localStorage.setItem("snirApp",JSON.stringify({view:view,cur:cur,dt:dt,who:who,stab:stab,ptab:ptab}))}catch(e){}}}
 var fitT=0,fitRO=window.ResizeObserver?new ResizeObserver(function(){fitEv()}):null;function fitOne(x){x.style.fontSize="";if(x.scrollWidth<=x.clientWidth+.5)return;var hi=parseFloat(getComputedStyle(x).fontSize)||14,lo=7,k=0;while(hi-lo>.2&&k++<12){var m=(hi+lo)/2;x.style.fontSize=m+"px";if(x.scrollWidth<=x.clientWidth+.5)lo=m;else hi=m}x.style.fontSize=lo+"px"}
 function fitEv(){clearTimeout(fitT);fitT=setTimeout(function(){document.querySelectorAll(".pg .ev span").forEach(function(x){var p=x.parentNode;if(fitRO&&!p.__ro){p.__ro=1;fitRO.observe(p)}var key=x.textContent+"|"+p.clientWidth;if(x.dataset.fit===key)return;fitOne(x);x.dataset.fit=key})},40)}
 window.addEventListener("resize",fitEv);
