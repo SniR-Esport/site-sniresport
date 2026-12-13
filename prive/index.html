@@ -161,8 +161,9 @@ body:not(.cc) [data-a="newLk"],body:not(.cc) [data-a="editLk"],body:not(.cc) [da
 dialog{max-height:90vh;overflow:auto}
 .rng{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .mini{padding:2px 9px;font-size:12px}
-.scx{display:flex;align-items:center;gap:12px;padding:5px 12px 5px 8px;margin:5px 0;border:1px solid var(--bd);border-left:4px solid var(--rc);border-radius:8px;background:rgba(255,255,255,.025)}
+.scx{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:5px 12px 5px 8px;margin:5px 0;border:1px solid var(--bd);border-left:4px solid var(--rc);border-radius:8px;background:rgba(255,255,255,.025)}
 .sclk{cursor:pointer}.sclk:hover{text-decoration:underline;text-decoration-color:var(--ac)}.scq{flex:none;display:flex;flex-direction:row;gap:5px;align-items:center}.scq .chp{font-size:11px;padding:1px 8px}
+.scinfo{flex:0 0 100%;border-top:1px solid var(--bd);margin-top:4px;padding:10px 6px 4px;max-width:520px}
 .scx:hover{background:rgba(255,255,255,.05)}
 .scd{flex:none;width:48px;text-align:center;line-height:1.1;display:flex;flex-direction:column;align-items:center}.scd small{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu,#9aa5c0)}.scd b{font-size:19px;font-weight:800;line-height:1.05}.scd em{font-style:normal;font-size:10.5px;font-weight:700;margin-top:2px;padding:0 6px;border-radius:99px;background:rgba(255,255,255,.08)}
 .scm{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.sct{display:flex;align-items:center;gap:10px;min-width:0}.sct b{font-size:15px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sct .mut{flex:none;font-size:12px}.scs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
@@ -1221,7 +1222,7 @@ function renderScrims(){
   h+=l.map(x=>{const lg=isTry(teamOf(x).structure||x.structure)?"":teamOf(x).logo,ev=eloOf(x),e=ELOS.find(v=>v[0]===ev),r=RES.find(v=>v[0]===x.result),up=!r&&scUp(x),col=r?r[2]:(up?"#3b82f6":"var(--bd)"),dd=new Date(x.when),ok=!isNaN(dd),hh=ok?hLbl(String(x.when).slice(11,16)):"";
     const date=ok?`<div class="scd"><small>${esc(dd.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".",""))}</small><b>${dd.getDate()}</b><small>${esc(dd.toLocaleDateString("fr-FR",{month:"short"}).replace(".",""))}</small><em>${esc(hh)}</em></div>`:`<div class="scd"><small>—</small></div>`;
     const badge=r?`<span class="scr" style="background:${r[2]}${r[2]==="#e8b923"?";color:#1b1b1d":""}">${esc(x.result)}${x.score?`<b>${esc(x.score)}</b>`:""}</span>`:(up?`<span class="scr" style="background:#3b82f6">À venir</span>`:"");
-    return `<li class="scx" style="--rc:${col}">${date}<div class="scm"><div class="sct"><b class="sclk" data-a="infoRs" data-id="${esc(x.id)}" title="Ouvrir la fiche d’équipe">${esc(fmtPlayers(x.players))}</b></div>${(x.structure||lg)?`<div class="scs">${lg?`<img src="/_blob/${esc(lg)}" alt="" style="height:16px;width:16px;object-fit:contain;border-radius:4px">`:""}${x.structure?`<span class="mut">${esc(x.structure)}</span>`:""}</div>`:""}</div><div class="scq">${e?chip(ev,e[2]):""}${x.format?chip(x.format,"#555a6b"):""}</div>${badge}<div class="sca"><button class="mini" data-a="gameRs" data-id="${esc(x.id)}" title="Replays et récap des games">${(x.games&&x.games.length)?"🎬 Replays ●":"🎬 Replays"}</button><button class="mini" data-a="noteRs" data-id="${esc(x.id)}" title="Notes du scrim">${(x.nUs||x.nOpp||x.nOppC||x.nFeel)?"📝 Notes ●":"📝 Notes"}</button><button class="mini" data-a="editRs" data-id="${esc(x.id)}">Modifier</button></div></li>`}).join("");
+    return `<li class="scx" style="--rc:${col}">${date}<div class="scm"><div class="sct"><b class="sclk" data-a="infoRs" data-id="${esc(x.id)}" title="Ouvrir la fiche d’équipe">${esc(fmtPlayers(x.players))}</b></div>${(x.structure||lg)?`<div class="scs">${lg?`<img src="/_blob/${esc(lg)}" alt="" style="height:16px;width:16px;object-fit:contain;border-radius:4px">`:""}${x.structure?`<span class="mut">${esc(x.structure)}</span>`:""}</div>`:""}</div><div class="scq">${e?chip(ev,e[2]):""}${x.format?chip(x.format,"#555a6b"):""}</div>${badge}<div class="sca"><button class="mini" data-a="gameRs" data-id="${esc(x.id)}" title="Replays et récap des games">${(x.games&&x.games.length)?"🎬 Replays ●":"🎬 Replays"}</button><button class="mini" data-a="noteRs" data-id="${esc(x.id)}" title="Notes du scrim">${(x.nUs||x.nOpp||x.nOppC||x.nFeel)?"📝 Notes ●":"📝 Notes"}</button><button class="mini" data-a="editRs" data-id="${esc(x.id)}">Modifier</button></div>${scInfo===x.id?`<div class="scinfo">${infoBody(x)}<div style="text-align:right;margin-top:10px"><button class="mini" data-a="infoRs" data-id="${esc(x.id)}">Fermer</button></div></div>`:""}</li>`}).join("");
   return h+`</ul></div>`+flt;
 }
 const normUrl=u=>{u=String(u||"").trim();return !u?"":/^https:\/\//i.test(u)?u:"https://"+u.replace(/^https?:\/\//i,"")};
@@ -1257,18 +1258,22 @@ const LOGOS={SSL:SSLLOGO,GC3:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAA
 const rkIcon=(i,c)=>{const t=TIERS[i];if(LOGOS[t[2]])return `<span class="rkimg"><img src="${LOGOS[t[2]]}" alt="${t[1]}"></span>`;const ch=Array.from({length:t[4]},(_,k)=>`<path d="M7.5 ${15.5-k*3.4}L12 ${11.5-k*3.4}L16.5 ${15.5-k*3.4}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`).join("");return `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5L21 5.5V13c0 5-4 8.2-9 10-5-1.8-9-5-9-10V5.5z" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>${ch}</svg>`};
 const mmrChip=m=>{m=parseInt(m,10);if(isNaN(m)||m<0)return "";const i=TIERS.reduce((n,v,k)=>m>=v[0]?k:n,0),t=TIERS[i];return `<span class="mmr" title="Peak MMR : ${t[1]}">${rkIcon(i,t[3])}${m}</span>`};
 const ico=(kind,url,title)=>{const on=okU(url),inner=kind==="trk"?"RL":`<img src="${GGLOGO}" alt="start.gg" width="22" height="22">`;return on?`<a class="ico ${kind}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(title)}">${inner}</a>`:""};
-function showInfo(x,ov){
-  if(!x)return;
+function infoBody(x,ov){
+  if(!x)return "";
   const t=ov?enrichTeam(ov,x):teamOf(x),names=playersArr(x.players);if(isTry(t.structure||x.structure))t.logo="";
   const pl=[0,1,2].map(i=>{const p=(t.players||[])[i]||{};return {name:p.name||names[i]||"",tracker:p.tracker||"",startgg:p.startgg||"",mmr:p.mmr??""}}).filter(p=>p.name||p.tracker||p.startgg||p.mmr!=="");
   const title=pl.map(p=>p.name).filter(Boolean).join(" / ")||fmtPlayers(x.players)||"Équipe affrontée",ct=normDiscord(t.contact);
   const trkU=p=>p.tracker;
-  $("#fb").innerHTML=`<div class="hd"><h2>${esc(title)}</h2><button data-a="editTeam" data-id="${esc(x.id)}" title="Modifier la fiche équipe">✏️</button></div>`
+  return `<div class="hd"><h2>${esc(title)}</h2><button data-a="editTeam" data-id="${esc(x.id)}" title="Modifier la fiche équipe">✏️</button></div>`
     +(cleanStruct(t.structure||x.structure)||t.logo?`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--bd)"><span class="mut">Structure</span><span style="display:flex;align-items:center;gap:8px">${t.logo?`<img src="/_blob/${esc(t.logo)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px;flex:none">`:""}<span>${esc(cleanStruct(t.structure||x.structure))}</span></span></div>`:"")
     +`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--bd)"><span class="mut">Contact Discord</span><span style="text-align:right;overflow-wrap:anywhere">${okU(ct)?`<a href="${esc(ct)}" target="_blank" rel="noopener noreferrer">${esc(ct)}</a>`:esc(ct||"—")}${ct&&!okU(ct)?` <button class="mini" data-a="copyCt" data-id="${esc(ct.replace(/^@+/,""))}" title="Copier le pseudo (sans le @)" aria-label="Copier le pseudo">📎</button>`:""}</span></div>`
     +`<div class="mut" style="padding:8px 0 2px">Joueurs</div>`
     +(pl.length?pl.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--bd)"><span style="display:flex;align-items:center;gap:10px"><b>${esc(p.name||"Joueur")}</b>${mmrChip(p.mmr)}</span><span style="display:flex;gap:6px">${ico("trk",trkU(p),"Tracker Rocket League")}${ico("gg",p.startgg,"start.gg")}</span></div>`).join(""):`<div class="mut" style="padding:7px 0;border-top:1px solid var(--bd)">Aucun joueur renseigné.</div>`)
     +(avgMmr(t)!=null?`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0 0;margin-top:8px;border-top:2px solid var(--bd)"><span class="mut">Moyenne des peak MMR</span><span style="display:flex;align-items:center;gap:8px">${(()=>{const m=avgMmr(t),e=ELOS.find(v=>v[0]===eloFromMmr(m));return e?chip(String(m),e[2]):`<b>${m}</b>`})()}</span></div>`:"");
+}
+function showInfo(x,ov){
+  if(!x)return;
+  $("#fb").innerHTML=infoBody(x,ov);
   $("#fa").innerHTML=`<button type="button" id="bc">Fermer</button>`;$("#bc").onclick=()=>$("#dlg").close();$("#dlg").showModal();
 }
 function formTeam(x){
@@ -1288,7 +1293,7 @@ function formTeam(x){
       }catch(e){warn="Le logo n'a pas pu être enregistré ("+((e&&e.code)||"erreur")+")."}
     }
     if(warn)$("#sync").textContent=warn;
-    const doc={logo,structure:cleanStruct(d.structure),contact:normDiscord(d.contact),players:[0,1,2].map(i=>({name:d["n"+i],tracker:normUrl(d["t"+i]),startgg:normUrl(d["g"+i]),mmr:Number.isFinite(parseInt(d["m"+i],10))?parseInt(d["m"+i],10):""}))};await db.doc("teaminfo/"+id).set(doc);setTimeout(()=>showInfo(x,doc),150)});
+    const doc={logo,structure:cleanStruct(d.structure),contact:normDiscord(d.contact),players:[0,1,2].map(i=>({name:d["n"+i],tracker:normUrl(d["t"+i]),startgg:normUrl(d["g"+i]),mmr:Number.isFinite(parseInt(d["m"+i],10))?parseInt(d["m"+i],10):""}))};await db.doc("teaminfo/"+id).set(doc);setTimeout(()=>{scInfo=x.id;render()},150)});
   const inp=$("#logoF"),dlg=$("#dlg");
   const syncLogo=()=>{const sv=$("#structure").value,tr=isTry(sv)||(!sv.trim()&&isTry(t.structure||x.structure));["logoF","logoDel"].forEach(k=>{const el=$("#"+k);if(el){el.style.display=tr?"none":"";if(el.previousElementSibling&&el.previousElementSibling.tagName==="LABEL")el.previousElementSibling.style.display=tr?"none":""}});const pv=$("#logoF")&&$("#logoF").nextElementSibling;if(pv&&pv.tagName==="DIV")pv.style.display=tr?"none":(pv.firstChild?"block":"none")};
   $("#structure").addEventListener("input",syncLogo);
@@ -1522,7 +1527,7 @@ const meM=()=>members.find(x=>x.uid&&x.uid===myId);
 const rolesOf=m=>m?(Array.isArray(m.roles)&&m.roles.length?m.roles:(m.role?[m.role]:[])):[],hasR=(m,r)=>rolesOf(m).includes(r),rolesTxt=m=>rolesOf(m).join(", ");
 const rl=()=>adm?"Président":(ROLES.find(r=>hasR(meM(),r))||(meM()||{}).role||"");
 
-let valm=[],vmDel="",vmOpen=new Set(),vmOpp=new Set();
+let scInfo="",valm=[],vmDel="",vmOpen=new Set(),vmOpp=new Set();
 const isVal=id=>{const p=poles.find(x=>x.id===id),r=poles.find(x=>x.id===(p&&p.parent))||p;return !!r&&/valorant/i.test(r.name||"")};
 const VMAPS=["Abyss","Ascent","Bind","Breeze","Corrode","Fracture","Haven","Icebox","Lotus","Pearl","Split","Sunset"];
 const VAGENTS=["Hush","Astra","Breach","Brimstone","Chamber","Clove","Cypher","Deadlock","Fade","Gekko","Harbor","Iso","Jett","KAY/O","Killjoy","Miks","Neon","Omen","Phoenix","Raze","Reyna","Sage","Skye","Sova","Tejo","Veto","Viper","Vyse","Waylay","Yoru"];
@@ -1803,7 +1808,7 @@ document.addEventListener("click",e=>{
   else if(a==="newLk")formLink();else if(a==="editLk")formLink(links.find(x=>x.id===id));
   else if(a==="newGo")formGoal();else if(a==="editGo")formGoal(goals.find(x=>x.id===id));
   else if(a==="gtoggle"&&canCal()){const x=goals.find(v=>v.id===id);if(x)db.doc("goals/"+id).update({done:!x.done})}
-  else if(a==="newTo")formEvent(null,"Tournoi");else if(a==="scrange"){scRange=id;render()}else if(a==="scord"){scOrd=scOrd==="asc"?"desc":"asc";render()}else if(a==="copyCt")copyText(id,t);else if(a==="editTeam"){const x=results.find(r=>r.id===id);if(x){$("#dlg").close();formTeam(x)}}else if(a==="gameRs")showGames(results.find(x=>x.id===id));else if(a==="noteRs")showNote(results.find(x=>x.id===id));else if(a==="infoRs")showInfo(results.find(x=>x.id===id));else if(a==="newRs")formResult();else if(a==="editRs")formResult(results.find(x=>x.id===id));
+  else if(a==="newTo")formEvent(null,"Tournoi");else if(a==="scrange"){scRange=id;render()}else if(a==="scord"){scOrd=scOrd==="asc"?"desc":"asc";render()}else if(a==="copyCt")copyText(id,t);else if(a==="editTeam"){const x=results.find(r=>r.id===id);if(x){$("#dlg").close();formTeam(x)}}else if(a==="gameRs")showGames(results.find(x=>x.id===id));else if(a==="noteRs")showNote(results.find(x=>x.id===id));else if(a==="infoRs"){scInfo=scInfo===id?"":id;render()}else if(a==="newRs")formResult();else if(a==="editRs")formResult(results.find(x=>x.id===id));
   else if(a==="org"&&isP()){org=!org;render()}
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
