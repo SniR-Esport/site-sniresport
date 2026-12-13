@@ -1813,7 +1813,8 @@ $("#tP").onclick=()=>{view="P";render()};$("#tM").onclick=()=>{view="M";render()
 function upd(){var sb=document.querySelector(".sbr");document.body.classList.toggle("hasSb",!!sb);
 if(sb&&!sb.querySelector(".sbtop")){var d=document.createElement("div");d.className="sbtop";d.innerHTML='<a href="../" class="sbpub">\u2190 Espace public</a><span class="mut sbsy"></span>';sb.insertBefore(d,sb.firstChild)}
 var t=document.querySelector(".sbsy");if(t&&t.textContent!==sy.textContent)t.textContent=sy.textContent;fitEv()}
-var fitT=0;function fitEv(){clearTimeout(fitT);fitT=setTimeout(function(){document.querySelectorAll(".pg .ev span").forEach(function(x){if(x.dataset.fit===x.textContent+"|"+x.clientWidth)return;x.style.fontSize="";var fs=parseFloat(getComputedStyle(x).fontSize)||14,n=0;while(x.scrollWidth>x.clientWidth+1&&fs>8&&n++<30){fs-=.5;x.style.fontSize=fs+"px"}x.dataset.fit=x.textContent+"|"+x.clientWidth})},60)}
+var fitT=0,fitRO=window.ResizeObserver?new ResizeObserver(function(){fitEv()}):null;function fitOne(x){x.style.fontSize="";if(x.scrollWidth<=x.clientWidth+.5)return;var hi=parseFloat(getComputedStyle(x).fontSize)||14,lo=7,k=0;while(hi-lo>.2&&k++<12){var m=(hi+lo)/2;x.style.fontSize=m+"px";if(x.scrollWidth<=x.clientWidth+.5)lo=m;else hi=m}x.style.fontSize=lo+"px"}
+function fitEv(){clearTimeout(fitT);fitT=setTimeout(function(){document.querySelectorAll(".pg .ev span").forEach(function(x){var p=x.parentNode;if(fitRO&&!p.__ro){p.__ro=1;fitRO.observe(p)}var key=x.textContent+"|"+p.clientWidth;if(x.dataset.fit===key)return;fitOne(x);x.dataset.fit=key})},40)}
 window.addEventListener("resize",fitEv);
 new MutationObserver(upd).observe(v,{childList:true,subtree:true});new MutationObserver(upd).observe(sy,{childList:true,characterData:true,subtree:true});upd()})();
 </script>
