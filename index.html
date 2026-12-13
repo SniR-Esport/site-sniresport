@@ -263,7 +263,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 @media(max-width:560px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .dstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;color:var(--mu)}.dstat b{color:var(--tx)}
 .dbar{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#d99c0f)}
-.drar{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 8px}.drc{--rc:#9ca3af;display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;background:rgba(15,19,36,.9);border:1px solid var(--bd);font-size:14px;font-weight:700;color:var(--tx)}.drd{width:10px;height:10px;border-radius:50%;background:var(--rc);flex:none}
+.drar{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 8px}.drc{cursor:pointer;user-select:none;transition:border-color .15s,background .15s}.drc:hover{border-color:var(--rc)}.drc.on{border-color:var(--rc);background:rgba(255,255,255,.08);box-shadow:0 0 0 1px var(--rc) inset}.drc{--rc:#9ca3af;display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;background:rgba(15,19,36,.9);border:1px solid var(--bd);font-size:14px;font-weight:700;color:var(--tx)}.drd{width:10px;height:10px;border-radius:50%;background:var(--rc);flex:none}
 .drc.r-uncommon{--rc:#22c55e}.drc.r-rare{--rc:#3b82f6}.drc.r-vrare{--rc:#a855f7}.drc.r-ultra{--rc:#f472b6}.drc.r-legendary{--rc:#f2b822}.drc.r-mythic{--rc:#22d3ee}
 .dch{font-size:20px;margin:26px 0 12px}.dch small{color:var(--mu);font-weight:500;font-size:14px}
 .dcd{color:var(--mu);margin:-6px 0 12px;font-size:14px}
@@ -1161,6 +1161,7 @@ function dkDetail(id,box){
   R.appendChild(P);
   var I=el("div","ddg");[["CATÉGORIE",c.cat||"—"],["RARETÉ",RAR[c.q].l]].forEach(function(kv){var d=el("div");d.appendChild(el("small",null,kv[0]));d.appendChild(el("b",null,kv[1]));I.appendChild(d)});
   R.appendChild(I);w.appendChild(R);box.appendChild(w)}
+var DKRF=null;
 function dkCollView(){
   var box=$("dk-coll");box.textContent="";
   var hh=(RH()||"").slice(1).split("/");if(hh[0]==="sniredecks"&&hh[1]==="collection"&&hh[2]&&DECK.length){var q;try{q=decodeURIComponent(hh[2])}catch(e){q=hh[2]}return dkDetail(q,box)}
@@ -1173,11 +1174,11 @@ function dkCollView(){
     var tot=DECK.filter(function(c){return c.q===q}).length;if(!tot)return;
     var own=DECK.filter(function(c){return c.q===q&&DS.c[c.id]>0}).length;
     var ch=el("div","drc r-"+q);ch.title=RAR[q].l;ch.appendChild(el("i","drd"));
-    ch.appendChild(el("span",null,RAB[q]+" "+own+"/"+tot));rb.appendChild(ch)});
+    ch.appendChild(el("span",null,RAB[q]+" "+own+"/"+tot));ch.setAttribute("role","button");ch.tabIndex=0;if(DKRF===q)ch.classList.add("on");ch.onclick=function(){DKRF=DKRF===q?null:q;dkCollView()};ch.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ch.onclick()}};rb.appendChild(ch)});
   box.appendChild(rb);
   var cats=DECK_CATS.slice();DECK.forEach(function(c){var k=c.cat||"Autres";if(cats.indexOf(k)<0)cats.push(k)});
   cats.forEach(function(k){
-    var list=DECK.filter(function(c){return (c.cat||"Autres")===k});
+    var list=DECK.filter(function(c){return (c.cat||"Autres")===k&&(!DKRF||c.q===DKRF)});if(DKRF&&!list.length)return;
     var have=list.filter(function(c){return DS.c[c.id]>0}).length;
     var h=el("h3","dch",k);h.appendChild(el("small",null," "+have+" / "+list.length));box.appendChild(h);
     if(DECK_CAT_DESC[k])box.appendChild(el("div","dcd",DECK_CAT_DESC[k]));
