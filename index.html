@@ -1042,9 +1042,9 @@ function dkOpenView(){
     if(can)await Promise.all(slots.map(function(sl,i){return go(sl,{x:rnd(-4,4),y:-i*1.5,r:rnd(-4,4),s:1},560,{delay:i*30})}));
     var order=slots.slice();   /* du dessous au dessus */
     var busy=false;
-    row.classList.add("dpile");info.textContent="Clique sur la pile pour étaler tes 5 cartes.";
+    info.textContent="";
     var spread=false,piled=null;
-    rcp.hidden=false;rg.hidden=false;rg.disabled=false;rcp.disabled=false;
+    rcp.hidden=true;rg.hidden=false;rg.disabled=false;rcp.disabled=false;
     var fly=async function(){
       SND.swoosh();info.textContent="Rangement dans ta collection…";
       var tab=document.querySelector('.dtabs a[data-d="collection"]'),tr=tab?tab.getBoundingClientRect():null;
@@ -1073,8 +1073,8 @@ function dkOpenView(){
         await Promise.all(slots.map(function(sl,i){sl.style.zIndex=30+i;return go(sl,piled[i],480,{delay:i*40})}));
       }
       busy=false};
-    row.onclick=function(){if(!busy&&!spread)rcp.onclick()};
-    if(fin){await rcp.onclick();info.textContent=""}fin=false;
+    row.onclick=null;
+    await rcp.onclick();info.textContent="";fin=false;
     lbl="Ouvrir un autre deck";opening=false;tick();
   };
   var sb=el("button","dbtn sec");sb.type="button";sb.className="dbtn sec dsnd";sb.style.cssText="";
