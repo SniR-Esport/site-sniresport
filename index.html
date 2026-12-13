@@ -938,7 +938,7 @@ function dkOpenView(){
   var info=el("div","dnote","");
   var RCOL={common:"#9ca3af",uncommon:"#22c55e",rare:"#3b82f6",vrare:"#a855f7",ultra:"#f472b6",legendary:"#f2b822",mythic:"#22d3ee"};
   var rnd=function(a,b){return a+Math.random()*(b-a)};
-  var fin=false,lastClk=0,hot=function(){return Date.now()-lastClk<450},wait=function(ms){return new Promise(function(r){setTimeout(r,fin?0:ms)})};
+  var fin=false,lastClk=0,spam=false,hot=function(){return spam&&Date.now()-lastClk<800},wait=function(ms){return new Promise(function(r){setTimeout(r,fin?0:ms)})};
   var Tf=function(t){return "translate("+t.x+"px,"+t.y+"px) rotate("+t.r+"deg) scale("+t.s+")"};
   /* déplace une carte (état conservé dans sl._t) */
   var go=function(sl,to,dur,o){
@@ -998,7 +998,7 @@ function dkOpenView(){
     /* 3. ouverture à la main : un clic retourne la carte du dessus, un autre clic la range et passe à la suivante */
     var auto=false,res=null,pend=0;
     row.classList.add("dact");
-    row.onclick=function(){lastClk=Date.now();if(res){var r=res;res=null;r()}else if(pend<2)pend++};
+    row.onclick=function(){var nw=Date.now();spam=nw-lastClk<500;lastClk=nw;if(res){var r=res;res=null;r()}else if(pend<2)pend++};
     skip.hidden=false;skip.onclick=function(){auto=true;fin=true;skip.hidden=true;if(res){var r=res;res=null;r()}};
     var waitClick=function(minMs,autoMs){
       if(auto)return wait(autoMs);
