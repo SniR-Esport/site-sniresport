@@ -1275,7 +1275,7 @@ function renderScrims(){
   const n=k=>l.filter(x=>x.result===k).length;
   const btn=`<button class="pri" data-a="newRs">+ Ajouter un résultat</button>`;let h="";
   if(!all.length)return `<div class="empty card">Aucun résultat de scrim enregistré.</div><div class="bar" style="justify-content:flex-end">${btn}</div>`;
-  const flt=`<nav class="rng">${[["all","Tout le temps"],["7","7 derniers jours"],["30","30 derniers jours"]].map(r=>`<button data-a="scrange" data-id="${r[0]}" class="${scRange===r[0]?"on":""}">${r[1]}</button>`).join("")}<span style="margin-left:auto">${btn}</span></nav>`;
+  const flt=`<nav class="rng"><span style="margin-right:auto">${btn}</span>${[["all","Tout le temps"],["7","7 derniers jours"],["30","30 derniers jours"]].map(r=>`<button data-a="scrange" data-id="${r[0]}" class="${scRange===r[0]?"on":""}">${r[1]}</button>`).join("")}</nav>`;
   if(!l.length)return `<div class="scwrap"><div>`+h+`<div class="empty card">Aucun scrim sur cette période.</div></div>`+flt+`</div>`;
   h=`<div class="card" style="margin-top:0"><ul>`;
   h+=l.map(x=>{const sn=cleanStruct(teamOf(x).structure||x.structure),lg=isTry(teamOf(x).structure||x.structure)?"":teamOf(x).logo,ev=eloOf(x),e=ELOS.find(v=>v[0]===ev),r=RES.find(v=>v[0]===x.result),up=!r&&scUp(x),col=r?r[2]:(up?"#3b82f6":"var(--bd)"),dd=new Date(x.when),ok=!isNaN(dd),hh=ok?hLbl(String(x.when).slice(11,16)):"";
