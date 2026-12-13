@@ -1101,7 +1101,7 @@ function dkOpenView(){
   pb.appendChild(el("div","dbsh"));pt.appendChild(el("div","dbsh"));
   pbx.appendChild(el("div","dbg"));pbx.appendChild(pb);pbx.appendChild(pt);pw.appendChild(pbx);pbx.onclick=function(){if(!btn.disabled)btn.click()};
   pk.appendChild(pw);pk.appendChild(row);pk.appendChild(info);pk.appendChild(skip);pk.appendChild(rcp);pk.appendChild(rg);pk.appendChild(pkc);pk.appendChild(btn);pk.appendChild(sb);
-  pk.appendChild(el("div","dnote dsn",dsNote()));box.appendChild(pk);window.__pkTick=tick;tick();var ti=setInterval(function(){if(!pk.isConnected){clearInterval(ti);return}tick()},1000)}
+  box.appendChild(pk);window.__pkTick=tick;tick();var ti=setInterval(function(){if(!pk.isConnected){clearInterval(ti);return}tick()},1000)}
 var DKST=null,DKSTL=false;
 function dkStats(){if(DKSTL)return;DKSTL=true;sbLoad().then(function(c){return c.rpc("deck_stats")}).then(function(r){if(r&&!r.error&&r.data&&r.data.players){DKST=r.data;if($("dk-coll")&&!$("dk-coll").hidden)dkCollView()}}).catch(function(){})}
 function dkPct(n,t){var v=t?n/t*100:0;return (v>=10?Math.round(v):v>=1?Math.round(v*10)/10:Math.round(v*100)/100).toLocaleString("fr-FR")+" %"}
@@ -1156,6 +1156,7 @@ function dkCollView(){
     list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
       var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0,count:n});if(n){cd.classList.add("dclk");cd.tabIndex=0;cd.onclick=function(){goH("#sniredecks/collection/"+encodeURIComponent(c.id))};cd.onkeydown=function(e){if(e.key==="Enter")cd.onclick()};g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
+  box.appendChild(el("div","dnote dsn",dsNote()));
 }
 function decksView(){
   var h=(RH()||"").slice(1).split("/");if(h[0]!=="sniredecks")return;
