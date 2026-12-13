@@ -161,9 +161,9 @@ body:not(.cc) [data-a="newLk"],body:not(.cc) [data-a="editLk"],body:not(.cc) [da
 dialog{max-height:90vh;overflow:auto}
 .rng{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .mini{padding:2px 9px;font-size:12px}
-.scx{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:5px 12px 5px 8px;margin:5px 0;border:1px solid var(--bd);border-left:4px solid var(--rc);border-radius:8px;background:rgba(255,255,255,.025)}
+.scx{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:5px 12px 5px 8px;margin:5px 0;border:1px solid var(--bd);border-left:4px solid var(--rc);border-radius:8px;background:rgba(255,255,255,.025)}
 .sclk{cursor:pointer}.sclk:hover{text-decoration:underline;text-decoration-color:var(--ac)}.scq{flex:none;display:flex;flex-direction:row;gap:5px;align-items:center}.scq .chp{font-size:11px;padding:1px 8px}
-.scinfo{flex:0 0 100%;width:100%;margin:2px 0 4px}.scin{max-width:440px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.scinfo{position:absolute;left:10px;top:calc(100% - 2px);z-index:30;width:440px;max-width:calc(100% - 20px)}.scin{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ib{position:relative;width:34px;height:30px;padding:0;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center}.ib i{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--ac)}
 .scx:hover{background:rgba(255,255,255,.05)}
 .scd{flex:none;width:48px;text-align:center;line-height:1.1;display:flex;flex-direction:column;align-items:center}.scd small{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu,#9aa5c0)}.scd b{font-size:19px;font-weight:800;line-height:1.05}.scd em{font-style:normal;font-size:10.5px;font-weight:700;margin-top:2px;padding:0 6px;border-radius:99px;background:rgba(255,255,255,.08)}
@@ -1797,7 +1797,7 @@ async function toggleSlot(k){
   try{await db.doc("avail/"+id).set({pole:cur,member:who,slots:[...s]})}catch(e){syncErr(e)}
 }
 document.addEventListener("click",e=>{
-  if(sw&&!e.target.closest("#sw")){sw=false;render()}const t=e.target.closest("[data-a]");if(!t)return;
+  if(sw&&!e.target.closest("#sw")){sw=false;render()}if(scInfo&&!e.target.closest(".scinfo,.sclk")){scInfo="";render()}const t=e.target.closest("[data-a]");if(!t)return;
   const a=t.dataset.a,id=t.dataset.id;
   if(a==="newP")formPole();else if(a==="editP")formPole(poles.find(p=>p.id===id));else if(a==="newSub")formPole(null,id);
   else if(a==="open"){cur=id;view="D";dt="S";who="";wkInit();render()}else if(a==="back"){view="P";render()}else if(a==="stab"){stab=id;if(id==="tn"){rsLoad().then(render)}else render()}else if(a==="ptab"){ptab=id;render()}else if(a==="tab"){dt=id;render()}
