@@ -125,7 +125,7 @@ var PH0=[
 /* ---- motifs ---- */
 var MONTHS={"janvier":"January","février":"February","mars":"March","avril":"April","mai":"May","juin":"June","juillet":"July","août":"August","septembre":"September","octobre":"October","novembre":"November","décembre":"December",
 "janv.":"Jan","févr.":"Feb","avr.":"Apr","juil.":"Jul","sept.":"Sep","oct.":"Oct","nov.":"Nov","déc.":"Dec"};
-var MRX=/(^|[^A-Za-zÀ-ÿ])(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|janv\.|févr\.|avr\.|juil\.|sept\.|oct\.|nov\.|déc\.)(?![A-Za-zÀ-ÿ])/g;
+var MRX=/(^|[^A-Za-zÀ-ÿ])(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|janv\.|févr\.|avr\.|juil\.|sept\.|oct\.|nov\.|déc\.)(?![A-Za-zÀ-ÿ])/gi;
 var DAYE={"dimanche":"Sunday","lundi":"Monday","mardi":"Tuesday","mercredi":"Wednesday","jeudi":"Thursday","vendredi":"Friday","samedi":"Saturday"};
 var MONE={"janv":"Jan","févr":"Feb","mars":"Mar","avr":"Apr","mai":"May","juin":"Jun","juil":"Jul","août":"Aug","sept":"Sep","oct":"Oct","nov":"Nov","déc":"Dec"};
 function lc(x){return x.toLowerCase()}
@@ -173,7 +173,7 @@ function tr(s){
   var d=dates(hit?out:core);if(d!==(hit?out:core)){return lead+d+trail}
   return hit?lead+out+trail:s;
 }
-function dates(t){return /\d/.test(t)?t.replace(MRX,function(a,p,mo){return p+MONTHS[mo]}):t}
+function dates(t){return /\d/.test(t)?t.replace(MRX,function(a,p,mo){var en=MONTHS[mo.toLowerCase()];if(!en)return a;return p+(mo.length>1&&mo===mo.toUpperCase()?en.toUpperCase():en)}):t}
 
 /* ---- parcours de la page ---- */
 var ATTR=["placeholder","title","aria-label","alt"],SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1,CODE:1};
