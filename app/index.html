@@ -996,7 +996,6 @@ function dkRender(keep){
       <input data-dk="card" data-i="${i}" data-f="d" value="${esc(c.d||"")}" placeholder="Description (page de la carte)" maxlength="400" style="grid-column:1/-1">
       <select data-dk="card" data-i="${i}" data-f="cat"><option value="">(sans catégorie)</option>${cats.map(n=>`<option value="${esc(n)}"${n===c.cat?" selected":""}>${esc(n)}</option>`).join("")}</select>
       <select data-dk="card" data-i="${i}" data-f="q">${DK_R.map(r=>`<option value="${r[0]}"${r[0]===c.q?" selected":""}>${r[1]}</option>`).join("")}</select>
-      <select data-dk="card" data-i="${i}" data-f="c">${DK_C.map(r=>`<option value="${r[0]}"${r[0]===(c.c||"")?" selected":""}>${r[1]}</option>`).join("")}</select>
       <div style="display:flex;gap:6px;align-items:center"><input type="file" accept="image/*" data-dk="photo" data-i="${i}" style="flex:1;min-width:0">${c.photo?`<button data-dk="photoDel" data-i="${i}">Retirer</button>`:""}</div>
     </div>
     <button class="dg" data-dk="cardDel" data-i="${i}">✕</button></div></div>`;
