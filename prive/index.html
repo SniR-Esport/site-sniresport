@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script src="/supabase-shim.js?v=3"></script>
+<script src="/supabase-shim.js?v=4"></script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <title>Gestion de l’association esport</title>
@@ -186,6 +186,11 @@ dialog{max-height:90vh;overflow:auto}
 .tbr{margin-left:auto;display:flex;align-items:center;position:relative}.tbw{position:relative;margin-right:8px}
 .tbf{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--bd);color:inherit;border-radius:999px;padding:7px 11px;font:700 12px/1 inherit;letter-spacing:.05em;cursor:pointer}.tbf:hover{background:rgba(255,255,255,.08)}.tbf img,.tbm img{flex:none;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.tbf i{font-style:normal;font-size:10px;opacity:.7}
 .tbm{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:#131b32;border:1px solid var(--bd);border-radius:12px;padding:5px;z-index:300;box-shadow:0 12px 30px rgba(0,0,0,.5)}.tbm[hidden]{display:none}.tbm button{display:flex;align-items:center;gap:9px;width:100%;background:transparent;border:0;color:inherit;font:600 14px/1 inherit;padding:10px;border-radius:8px;cursor:pointer;text-align:left}.tbm button:hover{background:rgba(255,255,255,.08)}.tbm button.on{background:rgba(235,184,58,.16)}
+#acBk{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:1999}#acBk.on{opacity:1;pointer-events:auto}
+#acDr{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:#0f1730;border-left:1px solid var(--bd);box-shadow:-20px 0 50px rgba(0,0,0,.45);transform:translateX(105%);transition:transform .38s cubic-bezier(.22,.8,.3,1);z-index:2000;padding:22px 20px;overflow-y:auto;visibility:hidden}#acDr.on{transform:none;visibility:visible}
+.acH{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.acH h2{margin:0}.acX{background:transparent;border:1px solid var(--bd);color:inherit;border-radius:9px;width:36px;height:36px;cursor:pointer}.acX:hover{border-color:var(--ac)}
+.acC{background:#162040;border:1px solid var(--bd);border-radius:14px;padding:20px;display:flex;gap:16px;align-items:center}.acC img,.acA{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none}.acA{background:#222f55;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}.acN{font-size:20px;font-weight:800;margin-bottom:4px}
+.acS{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:9px;border:1px solid var(--bd);color:inherit;text-decoration:none;font-weight:700;font-size:14px}.acS:hover{border-color:var(--ac)}.acO{margin-top:16px;width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,107,129,.5);background:transparent;color:#ff6b81;font-weight:700;cursor:pointer}
 .tbc{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,#ebb83a,#c88c12);color:#0b1020;font-weight:700;font-size:14px;border:0;text-decoration:none;white-space:nowrap}.tbc:hover{filter:brightness(1.08)}
 .sbr{top:72px!important}.sbtop{display:none!important}.sbtg{display:none}
 .tbb{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}.tbb:hover{border-color:var(--ac)}
@@ -1898,13 +1903,15 @@ b.onclick=function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute("ari
 (function(){var a=document.getElementById("tbAcc");if(!a)return;
 async function av(){try{var im=document.getElementById("tbAv");if(!im||!im.hidden)return;var u=window.claude&&await claude.use("user");var x=u&&u.avatar&&await u.avatar();if(typeof x==="string"&&/^https:\/\/cdn\.discordapp\.com\//.test(x)){im.src=x;im.hidden=false}}catch(e){}}
 setTimeout(av,1500);setTimeout(av,5000);
-a.addEventListener("click",async function(e){e.preventDefault();var m=null;try{m=meM()}catch(x){}var im=document.getElementById("tbAv"),src=im&&!im.hidden?im.src:"";
-var dlg=document.getElementById("dlg"),fb=document.getElementById("fb"),fa=document.getElementById("fa");if(!dlg||!fb||!fa)return;
-fb.innerHTML='<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">'+(src?'<img src="'+esc(src)+'" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">':'<span style="width:64px;height:64px;border-radius:50%;background:#222f55;display:inline-flex;align-items:center;justify-content:center;font-size:26px;font-weight:700">'+esc(((m&&m.pseudo)||"?").charAt(0).toUpperCase())+'</span>')+'<div><h2 style="margin:0">'+esc(m&&m.pseudo?m.pseudo:(adm?"Administrateur":"Mon compte"))+'</h2><div class="mut">'+esc(m?rolesTxt(m):(adm?"Tous les droits":"Connecté"))+'</div></div></div>'+(m&&pOf(m).length?'<div class="mut" style="margin-top:8px">'+pOf(m).map(function(id){return esc(poleName(id))}).join(" · ")+'</div>':"");
-fa.innerHTML='<a href="/#profil" class="sbpub" style="margin-right:auto">Mon profil sur le site</a><button type="button" class="dg" id="acOut">Se déconnecter</button><button type="button" class="pri" id="bc">Fermer</button>';
-document.getElementById("bc").onclick=function(){dlg.close()};
-document.getElementById("acOut").onclick=async function(){try{var u=await claude.use("user");if(u&&u.signOut)await u.signOut()}catch(x){}};
-dlg.showModal()})})();
+var bk=document.createElement("div"),dr=document.createElement("aside");bk.id="acBk";dr.id="acDr";dr.setAttribute("aria-hidden","true");
+dr.innerHTML='<div class="acH"><h2>Compte</h2><button type="button" class="acX" aria-label="Fermer">\u2715</button></div><div id="acB"></div>';document.body.appendChild(bk);document.body.appendChild(dr);
+function cl(){dr.classList.remove("on");bk.classList.remove("on");dr.setAttribute("aria-hidden","true")}
+bk.onclick=cl;dr.querySelector(".acX").onclick=cl;document.addEventListener("keydown",function(e){if(e.key==="Escape")cl()});
+a.addEventListener("click",function(e){e.preventDefault();dr.classList.add("on");bk.classList.add("on");dr.setAttribute("aria-hidden","false");var B=document.getElementById("acB");B.textContent="Chargement\u2026";
+Promise.resolve(window.claude&&claude.use("user")).then(function(u){return u&&u.info?u.info():{}}).then(function(i){var m=null;try{m=meM()}catch(x){}
+var nm=i.name||(m&&m.pseudo)||"Membre",sub=(i.discord&&i.discord!==nm)?"Discord : "+i.discord:(i.email||""),ok=/^https:\/\/cdn\.discordapp\.com\//.test(i.avatar||"");
+B.innerHTML='<div class="acC">'+(ok?'<img src="'+esc(i.avatar)+'" alt="">':'<span class="acA">'+esc(nm.charAt(0).toUpperCase())+'</span>')+'<div><div class="acN">'+esc(nm)+'</div>'+(m&&(rolesTxt(m))?'<div class="mut">'+esc(rolesTxt(m))+'</div>':'')+'<div class="mut">'+esc(sub)+'</div><a class="acS" href="/#profil">Param\u00e8tres du compte</a></div></div><button type="button" class="acO" id="acOut">Se d\u00e9connecter</button>';
+document.getElementById("acOut").onclick=function(){Promise.resolve(claude.use("user")).then(function(u){if(u&&u.signOut)return u.signOut()}).catch(function(){})}}).catch(function(){B.textContent="Compte indisponible."})})})();
 (function(){var v=document.getElementById("v"),sy=document.getElementById("sync");if(!v||!sy)return;
 function upd(){var sb=document.querySelector(".sbr");document.body.classList.toggle("hasSb",!!sb);
 if(sb&&!sb.querySelector(".sbtop")){var d=document.createElement("div");d.className="sbtop";d.innerHTML='<a href="/" class="sbpub">\u2190 Espace public</a><span class="mut sbsy"></span>';sb.insertBefore(d,sb.firstChild)}

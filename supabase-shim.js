@@ -133,6 +133,7 @@ function mkUser(client,session){
   return {
     id:function(){return Promise.resolve(session.user.id)},
     avatar:function(){var m=(session.user&&session.user.user_metadata)||{};return Promise.resolve(m.avatar_url||m.picture||"")},
+    info:function(){var u=session.user||{},m=u.user_metadata||{};return Promise.resolve({email:u.email||"",name:m.pseudo||(m.custom_claims&&m.custom_claims.global_name)||m.full_name||m.name||(u.email||"").split("@")[0],discord:m.full_name||m.name||"",avatar:m.avatar_url||m.picture||""})},
     isOwner:function(){return client.rpc("is_admin").then(function(r){return r.data===true})},
     signOut:function(){return client.auth.signOut().then(function(){location.reload()})}
   };
