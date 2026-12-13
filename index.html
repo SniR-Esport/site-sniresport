@@ -939,12 +939,12 @@ function dkOpenView(){
     o=o||{};var from=sl._t;sl._t=to;
     var a=sl.animate([{transform:Tf(from)},{transform:Tf(to)}],{duration:dur,easing:o.ease||"cubic-bezier(.3,.7,.2,1)",delay:o.delay||0,fill:"both"});
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
-  var opening=false,lbl="Ouvrir un deck",pkc=el("div","dpk");
+  var flyPrev=null,opening=false,lbl="Ouvrir un deck",pkc=el("div","dpk");
   var tick=function(){if(!DSDONE){pkc.textContent="Packs : …";if(!opening){btn.disabled=true;btn.textContent="Chargement…"}return}var a=pkAvail(),n=pkNext();pkc.textContent="Packs : "+a+" / "+PK_MAX+(a<PK_MAX&&n?" · prochain dans "+pkFmt(n):"");if(!opening){btn.disabled=a<1;btn.textContent=a<1?"Plus de pack · patiente "+pkFmt(n):lbl}};
   btn.onclick=async function(){
     if(opening)return;info.style.color="";
     if(ME.state==="load"){info.textContent="Chargement…";return}
-    if(ME.state!=="in"||!ME.user){info.textContent="Connecte-toi pour ouvrir des decks. Redirection vers ton profil…";info.style.color="#f5c04a";info.style.fontWeight="700";clearTimeout(btn._rd);btn._rd=setTimeout(function(){info.style.fontWeight="";goH("#profil")},1800);return}opening=true;btn.disabled=true;await dsSync();if(pkAvail()<1){opening=false;tick();return}pkTake();tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
+    if(ME.state!=="in"||!ME.user){info.textContent="Connecte-toi pour ouvrir des decks. Redirection vers ton profil…";info.style.color="#f5c04a";info.style.fontWeight="700";clearTimeout(btn._rd);btn._rd=setTimeout(function(){info.style.fontWeight="";goH("#profil")},1800);return}opening=true;btn.disabled=true;if(flyPrev){var fp=flyPrev;flyPrev=null;rg.disabled=true;rcp.disabled=true;await fp()}await dsSync();if(pkAvail()<1){opening=false;tick();return}pkTake();tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     if(pw.style.display==="none"||pbx.classList.contains("done")||pbx.classList.contains("gone")){pw.style.display="";pw.classList.remove("nogl");pbx.className="dbp";await wait(450)}
     pbx.classList.remove("shake");void pbx.offsetWidth;pbx.classList.add("shake");await wait(560);pbx.classList.remove("shake");pbx.classList.add("tear");pw.classList.add("nogl");SND.swoosh();await wait(650);
     var cards=[],seen={},drawn={};for(var z=0;z<5;z++){var dc=dkDraw();var had=(DS.c[dc.id]||0)>0||!!drawn[dc.id];drawn[dc.id]=1;/* brillante possible seulement en doublon : jamais sur la première copie */cards.push({id:dc.id,n:dc.n,r:dc.r,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:had&&Math.random()*100<SHINY})}
@@ -1031,9 +1031,9 @@ function dkOpenView(){
     var busy=false;
     row.classList.add("dpile");info.textContent="Clique sur la pile pour étaler tes 5 cartes.";
     var spread=false,piled=null;
-    rcp.hidden=false;rg.hidden=false;
-    rg.onclick=async function(){
-      if(busy)return;busy=true;rg.disabled=true;rcp.disabled=true;SND.swoosh();info.textContent="Rangement dans ta collection…";
+    rcp.hidden=false;rg.hidden=false;rg.disabled=false;rcp.disabled=false;
+    var fly=async function(){
+      SND.swoosh();info.textContent="Rangement dans ta collection…";
       var tab=document.querySelector('.dtabs a[data-d="collection"]'),tr=tab?tab.getBoundingClientRect():null;
       if(can&&tr){
         await Promise.all(slots.map(function(sl,i){
@@ -1043,7 +1043,11 @@ function dkOpenView(){
           return go(sl,to,640,{delay:i*90,ease:"cubic-bezier(.55,0,.8,.4)"}).then(function(){sl.style.opacity="0"})}));
         if(tab){tab.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:320})}
       }
-      SND.thud();dkOpenView()};
+      SND.thud()};
+    flyPrev=fly;
+    rg.onclick=async function(){
+      if(busy)return;busy=true;rg.disabled=true;rcp.disabled=true;
+      flyPrev=null;await fly();goH("#sniredecks/collection")};
     rcp.onclick=async function(){
       if(busy)return;busy=true;SND.swoosh();
       if(!spread){
