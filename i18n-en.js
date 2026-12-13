@@ -79,7 +79,7 @@ var EX0={
 "Ouvrir un deck":"Open a deck","Ouvrir un autre deck":"Open another deck","Mélange des cartes…":"Shuffling the cards…","Clique pour terminer":"Click to finish","Clique pour passer à la carte suivante":"Click for the next card",
 "Clique sur la pile pour étaler tes 5 cartes.":"Click the pile to spread out your 5 cards.","Tout révéler":"Reveal all","Récap des cartes":"Card recap","Voir ma collection":"See my collection",
 "Son : activé":"Sound: on","Son : désactivé":"Sound: off","NOUVEAU":"NEW","✦ BRILLANTE":"✦ SHINY","✦ BRILLANTE ✦":"✦ SHINY ✦","SÉRIE 1":"SERIES 1","ÉDITION SNIR · SÉRIE 1":"SNIR EDITION · SERIES 1","ÉDITION SNIR":"SNIR EDITION","Ranger dans la collection":"Add to collection","Rangement dans ta collection…":"Adding to your collection…","COLLECTION OFFICIELLE":"OFFICIAL COLLECTION","5 CARTES":"5 CARDS",
-"Commune":"Common","Peu commune":"Uncommon","Rare":"Rare","Très rare":"Very rare","Ultra rare":"Ultra rare","Légendaire":"Legendary","Mythique":"Mythic",
+"PC":"UC","+1 deck dans":"+1 deck in","Prochain deck dans":"Next deck in","Prochain pack dans":"Next deck in","+1 pack dans":"+1 deck in","Commune":"Common","Peu commune":"Uncommon","Rare":"Rare","Très rare":"Very rare","Ultra rare":"Ultra rare","Légendaire":"Legendary","Mythique":"Mythic",
 "Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Your collection is saved on your account: you'll find it on all your devices.",
 "Connecte-toi (bouton Compte) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils.":"Sign in (Account button) to keep your collection on your account and find it on all your devices.",
 /* profil */
@@ -134,7 +134,7 @@ function matchDate(m){var up=m[0]===m[0].toUpperCase(),d=DAYE[lc(m[1])],mo=MONE[
 var RX=[
 [/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi) (\d{1,2}) (janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\.?( · (\d{1,2})[Hh:](\d{2}))?$/i,matchDate],
 [/^VICTOIRE$/,"VICTORY"],[/^DÉFAITE$/,"DEFEAT"],[/^ÉGALITÉ$/,"DRAW"],
-[/^(\d+) cartes? différentes? sur (\d+) dans ta collection$/,function(m){return m[1]+" different card"+(+m[1]>1?"s":"")+" out of "+m[2]+" in your collection"}],
+[/^PC (\d+\/\d+)$/,"UC $1"],[/^(\d+) cartes? différentes? sur (\d+) dans ta collection$/,function(m){return m[1]+" different card"+(+m[1]>1?"s":"")+" out of "+m[2]+" in your collection"}],
 [/^Résultats (\d+) à (\d+) sur (\d+)$/,"Results $1 to $2 of $3"],
 [/^DOUBLON ×(\d+)$/,"DUPLICATE ×$1"],
 [/^Choisis un compte pour « (.*) »\.$/,"Pick an account for “$1”."],
