@@ -17,7 +17,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:960px;margin:0 auto;padding:4px 16px 48px}
 h1{font-size:22px;margin:0}h2{font-size:17px;margin:0}
-header{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:4px}header h1:empty{display:none}.stats:empty{display:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:4px}header h1:empty{display:none}
+.sbtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 2px 8px}.sbpub{color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}.sbpub:hover{border-color:var(--ac)}.sbsy{font-size:12px}body.hasSb header>a,body.hasSb #sync{display:none}.stats:empty{display:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
 .stat,.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
 .stat b{display:block;font-size:26px}.stat span,.mut{color:var(--mut);font-size:13px}
@@ -1806,6 +1807,12 @@ $("#tP").onclick=()=>{view="P";render()};$("#tM").onclick=()=>{view="M";render()
     sub("members",v=>{members=v;ready=true});sub("events",v=>events=v);if(adm)sub("requests",v=>reqs=v);else if(myId)db.doc("requests/"+myId).onSnapshot(d=>{const x=d&&d.data?d.data():null;reqs=x?[{id:myId,...x}]:[];render()},()=>{});sub("links",v=>links=v);sub("goals",v=>goals=v);sub("scrimres",v=>results=v);sub("valmatch",v=>valm=v);sub("teaminfo",v=>teams=v);sub("avail",v=>avail=v);
   }catch(e){$("#sync").textContent="Données indisponibles."}
 })();
+
+(function(){var v=document.getElementById("v"),sy=document.getElementById("sync");if(!v||!sy)return;
+function upd(){var sb=document.querySelector(".sbr");document.body.classList.toggle("hasSb",!!sb);
+if(sb&&!sb.querySelector(".sbtop")){var d=document.createElement("div");d.className="sbtop";d.innerHTML='<a href="../" class="sbpub">\u2190 Espace public</a><span class="mut sbsy"></span>';sb.insertBefore(d,sb.firstChild)}
+var t=document.querySelector(".sbsy");if(t&&t.textContent!==sy.textContent)t.textContent=sy.textContent}
+new MutationObserver(upd).observe(v,{childList:true,subtree:true});new MutationObserver(upd).observe(sy,{childList:true,characterData:true,subtree:true});upd()})();
 </script>
 </body>
 </html>
