@@ -1564,7 +1564,7 @@ function renderAvail(){
     h+=`<td style="padding:6px 8px 20px;line-height:1.35;${rr.length?"color:#2ea44f;font-weight:700":""}">${all.length===HRS.length?"Tout le temps disponible":rr.length?rr.map(esc).join("<br>"):pc.some(m=>!isF(m.id,i))?`<span style="color:#f08c2e;font-weight:700">En attente des disponibilités</span>`:`<span style="color:#e5484d;font-weight:600">Pas disponible</span>`}</td>`;
   }
   h+=`</tr>`;
-  if(plS.length){h+=`<tr><td colspan="8" style="padding:14px 8px 4px;border-top:3px solid var(--bd)"><b style="font-size:13px">Staff</b> <span class="mut" style="font-size:12px">· coachs et managers, non comptés dans « Tous dispo »</span></td></tr>`;plS.forEach(m=>rowOf(m,pl.indexOf(m)))}
+  if(plS.length){h+=`<tr><td colspan="8" style="padding:0;border-top:3px solid var(--bd)"></td></tr>`;plS.forEach(m=>rowOf(m,pl.indexOf(m)))}
   return h+`</table></div>`;
 }
 function avDlg(mid,d){
