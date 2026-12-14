@@ -1243,8 +1243,9 @@ function renderPerso(root){
   const del=(a,id)=>own?`<button class="dg pxx" data-a="${a}" data-id="${esc(id)}" aria-label="Supprimer">${pxDel===id?"Confirmer ?":"✕"}</button>`:"";
   let c="";
   if(dt==="PP"){
-    const w0=pxw?new Date(pxw+"T12:00"):monday(new Date()),days=[0,1,2,3,4,5,6].map(i=>addD(w0,i)),iw=isoWeek(w0),plan=D.plan||[],td=ymd(new Date());
-    c=`<div class="bar"><button data-a="pxWk" data-id="-1">‹</button><b>Semaine ${iw.w}</b><span class="mut">${shortD(days[0])} – ${shortD(days[6])}</span><button data-a="pxWk" data-id="1">›</button><button data-a="pxWk" data-id="0">Aujourd’hui</button></div><div class="pxg">${days.map(d=>{const k=ymd(d),l=plan.filter(e=>e.date===k).sort((a,b)=>String(a.time).localeCompare(String(b.time)));return `<div class="pxd${k===td?" now":""}"><div class="pxh">${esc(cap(d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","")))} <span class="mut">${esc(shortD(d))}</span></div>${l.map(e=>`<div class="pxi"><span class="mut">${esc(e.time||"")}${e.end?" – "+esc(e.end):""}</span><span>${own?`<button class="pxl" data-a="pxEditE" data-id="${esc(e.id)}">${esc(e.title)}</button>`:esc(e.title)}</span>${del("pxDelE",e.id)}</div>`).join("")||`<div class="mut pxn">—</div>`}${own?`<button class="pxa" data-a="pxAddE" data-id="${k}">+ Ajouter</button>`:""}</div>`}).join("")}</div>`;
+    const w0=pxw?new Date(pxw+"T12:00"):monday(new Date()),days=[0,1,2,3,4,5,6].map(i=>addD(w0,i)),iw=isoWeek(w0);
+    const gr=planGrid([],(D.plan||[]).map(e=>({...e})),w0,!own,false).replace(/data-a="planEdit"/g,'data-a="pxEditE"').replace(/data-a="plan" data-id=/g,'data-a="pxAddH" data-id=').replace("Clique sur une case vide pour planifier une séance, ou sur une séance pour la modifier.",own?"Clique sur une case vide pour ajouter un élément, ou sur un élément pour le modifier.":"Lecture seule.");
+    c=`<div class="bar"><button data-a="pxWk" data-id="-1">‹</button><b>Semaine ${iw.w}</b><span class="mut">${shortD(days[0])} – ${shortD(days[6])}</span><button data-a="pxWk" data-id="1">›</button><button data-a="pxWk" data-id="0">Aujourd’hui</button></div>${gr}`;
   }else if(dt==="PN"){
     const nt=[...(D.notes||[])].sort((a,b)=>(b.at||0)-(a.at||0));
     c=`<div class="bar" style="justify-content:flex-end">${own?`<button class="pri" data-a="pxAddN">+ Nouvelle note</button>`:""}</div>${nt.length?`<div class="pxn2">${nt.map(n=>`<div class="card pxc"><div class="pxt"><b>${esc(n.title)}</b><span class="mut">${n.at?esc(new Date(n.at).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})):""}</span></div><div class="pxb">${esc(n.text||"")}</div>${own?`<div class="pxs"><button data-a="pxEditN" data-id="${esc(n.id)}">Modifier</button>${del("pxDelN",n.id)}</div>`:""}</div>`).join("")}</div>`:`<div class="empty card">Aucune note.</div>`}`;
@@ -1258,9 +1259,10 @@ function pxAct(a,id){
   if(!myPid())return;
   const D=pxDoc(myPid()),L=k=>[...(D[k]||[])];
   if(a==="pxWk"){const b=pxw?new Date(pxw+"T12:00"):monday(new Date());pxw=id==="0"?"":ymd(addD(b,7*(+id)));render();return}
-  if(a==="pxAddE"||a==="pxEditE"){const e=a==="pxEditE"?(D.plan||[]).find(x=>x.id===id):null;if(a==="pxEditE"&&!e)return;
-    openForm(e?"Modifier":"Nouvel élément",[{k:"title",l:"Titre",v:e&&e.title},{k:"date",l:"Date",t:"date",v:e?e.date:id},{k:"time",l:"Heure de début",type:"select",v:e&&e.time||"21:00",o:timeOpts(e&&e.time)},{k:"end",l:"Heure de fin",type:"select",v:e&&e.end||"",o:[["","—"],...timeOpts(e&&e.end)]}],
-      async d=>{const l=L("plan"),it={id:e?e.id:pxUid(),title:d.title,date:d.date,time:d.time,end:d.end};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({plan:l})});return}
+  if(a==="pxAddE"||a==="pxEditE"||a==="pxAddH"){const e=a==="pxEditE"?(D.plan||[]).find(x=>x.id===id):null;if(a==="pxEditE"&&!e)return;
+    let dd=id,tt="21:00";if(a==="pxAddH"){const[di,hh]=id.split("-"),b0=pxw?new Date(pxw+"T12:00"):monday(new Date());dd=ymd(addD(b0,+di));tt=String(hh).padStart(2,"0")+":00"}
+    openForm(e?"Modifier":"Nouvel élément",[{k:"title",l:"Titre",v:e&&e.title},{k:"date",l:"Date",t:"date",v:e?e.date:dd},{k:"time",l:"Heure de début",type:"select",v:e&&e.time||tt,o:timeOpts(e&&e.time||tt)},{k:"end",l:"Heure de fin",type:"select",v:e&&e.end||"",o:[["","—"],...timeOpts(e&&e.end)]},...(e?[{k:"del",l:"Supprimer cet élément",type:"check"}]:[])],
+      async d=>{let l=L("plan");if(e&&d.del){pxSave({plan:l.filter(x=>x.id!==e.id)});return}const it={id:e?e.id:pxUid(),title:d.title,date:d.date,time:d.time,end:d.end};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({plan:l})});return}
   if(a==="pxAddN"||a==="pxEditN"){const n=a==="pxEditN"?(D.notes||[]).find(x=>x.id===id):null;if(a==="pxEditN"&&!n)return;
     openForm(n?"Modifier la note":"Nouvelle note",[{k:"title",l:"Titre",v:n&&n.title},{k:"text",l:"Note",type:"textarea",rows:10,v:n&&n.text}],
       async d=>{const l=L("notes"),it={id:n?n.id:pxUid(),title:d.title,text:d.text,at:n?n.at:Date.now()};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({notes:l})});return}
