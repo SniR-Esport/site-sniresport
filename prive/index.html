@@ -1886,7 +1886,7 @@ function planEvent(i,x){
   formEvent(null,"Scrim",{date:ds,time:String(x).padStart(2,"0")+":00",end:x<23?String(x+1).padStart(2,"0")+":00":"23:30"});
 }
 const tl=t=>t?hLbl(t):"";
-const PTIMES=Array.from({length:12},(_,i)=>{const t=String(14+Math.floor(i/4)).padStart(2,"0")+":"+String(i%4*15).padStart(2,"0");return [t,hLbl(t)]});
+const PTIMES=Array.from({length:68},(_,i)=>{const t=String(Math.floor(i/4)).padStart(2,"0")+":"+String(i%4*15).padStart(2,"0");return [t,hLbl(t)]});
 const timeOpts=v=>{const l=[...PTIMES,...TIMES];if(v&&!l.some(o=>o[0]===v)){l.push([v,hLbl(v)]);l.sort((a,b)=>a[0].localeCompare(b[0]))}return l};
 const upLogo=async(file,old)=>{const A=await claude.use("assets");if(!A)throw {code:"indisponible"};let blob=file;
   try{const bm=await createImageBitmap(file),r=Math.min(1,256/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*r));c.height=Math.max(1,Math.round(bm.height*r));c.getContext("2d").drawImage(bm,0,0,c.width,c.height);blob=await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(),"image/png"))}catch(x){if(file.size>2e6||!/^image\//.test(file.type))throw {code:"image invalide"}}
