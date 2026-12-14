@@ -1807,14 +1807,14 @@ const wkBar=m0=>`<div class="bar"><button data-a="wkPrev">‹</button><select id
 function renderPlan(){
   const pl=polesOf(cur).filter(m=>hasR(m,"Joueur")),m0=new Date(wk+"T12:00");
   let h=wkBar(m0);
-  if(!canPlan())return h+planGrid(pl,events.filter(e=>e.pole===cur),m0,true,false);
-  const evs=events.filter(e=>e.pole===cur);h+=planGrid(pl,evs,m0,false,false);if(0)
+  if(!canPlan())return h+planGrid(pl,events.filter(e=>e.pole===cur),m0,true,false,true);
+  const evs=events.filter(e=>e.pole===cur);h+=planGrid(pl,evs,m0,false,false,true);if(0)
   h+=`<div class="card tw"><table><tr><th></th>${DAYS.map((n,i)=>`<th>${n} ${addD(m0,i).getDate()}</th>`).join("")}</tr>${HRS.map(x=>`<tr><th>${hLbl(String(x).padStart(2,"0")+":00")}</th>${DAYS.map((n,i)=>{const w=pl.filter(m=>hoursOf(m.id,i).includes(x)),ds=ymd(addD(m0,i)),ev=evs.find(e=>e.date===ds&&span(e).includes(x)),a=w.length/pl.length;return `<td data-a="plan" data-id="${i}-${x}" title="${esc("Dispo : "+(w.map(m=>m.pseudo).join(", ")||"personne"))}" style="text-align:center;cursor:pointer;background:color-mix(in srgb,var(--ac) ${Math.round(a*85)}%,transparent);${a===1?"font-weight:700;color:var(--acx)":""}">${ev?"◆ ":""}${w.length}/${pl.length}</td>`}).join("")}</tr>`).join("")}</table></div><p class="mut">Plus la case est colorée, plus il y a de joueurs disponibles. Clique sur une case pour planifier une séance : elle est ajoutée au calendrier. ◆ = séance déjà prévue.</p>`;
   return h;
 }
-function planGrid(pl,evs,m0,ro,full){
+function planGrid(pl,evs,m0,ro,full,d24){
   const all=[];evs.forEach(e=>all.push(...span(e)));
-  const lo=Math.min(14,...all),hi=Math.max(23,...all),PH=Array.from({length:hi-lo+1},(_,k)=>lo+k),today=ymd(new Date()),iw=isoWeek(m0),off=[],dof=[];
+  const lo=d24?0:Math.min(14,...all),hi=Math.max(23,...all),PH=Array.from({length:hi-lo+1},(_,k)=>lo+k),today=ymd(new Date()),iw=isoWeek(m0),off=[],dof=[];
   let g=`<div class="h hd" style="grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;padding-top:36px;padding-bottom:10px"><b style="font-size:17px;white-space:nowrap">Semaine ${iw.w}</b><small style="display:block;position:relative;top:-7px">${iw.y}</small></div>`;
   for(let i=0;i<7;i++){
     const d=addD(m0,i),ds=ymd(d);
