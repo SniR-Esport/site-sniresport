@@ -191,6 +191,7 @@ dialog{max-height:90vh;overflow:auto}
 .acH{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.acH h2{margin:0}.acX{background:transparent;border:1px solid var(--bd);color:inherit;border-radius:9px;width:36px;height:36px;cursor:pointer}.acX:hover{border-color:var(--ac)}
 .acC{background:#162040;border:1px solid var(--bd);border-radius:14px;padding:20px;display:flex;gap:16px;align-items:center}.acC img,.acA{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none}.acA{background:#222f55;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}.acN{font-size:20px;font-weight:800;margin-bottom:4px}
 .acS{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:9px;border:1px solid var(--bd);color:inherit;text-decoration:none;font-weight:700;font-size:14px}.acS:hover{border-color:var(--ac)}.acO{margin-top:16px;width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,107,129,.5);background:transparent;color:#ff6b81;font-weight:700;cursor:pointer}
+.dgh{cursor:grab;color:var(--mut,#9aa5c0);padding:6px 6px;margin-left:-6px;touch-action:none;user-select:none;font-size:18px;line-height:1;letter-spacing:-3px;border-radius:6px}.dgh:hover{color:var(--ac);background:rgba(255,255,255,.06)}li.dgging{opacity:.55;background:rgba(235,184,58,.08)}body.dgdrag,body.dgdrag *{cursor:grabbing!important}
 .tbc{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,#ebb83a,#c88c12);color:#0b1020;font-weight:700;font-size:14px;border:0;text-decoration:none;white-space:nowrap}.tbc:hover{filter:brightness(1.08)}
 .sbr{top:72px!important}.sbtop{display:none!important}.sbtg{display:none}
 .tbb{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}.tbb:hover{border-color:var(--ac)}
@@ -1137,7 +1138,7 @@ let stab="pub",ptab="poles";
 
 function renderSettings(){
   const roots=rootsOf();
-  const row=(x,ind,i,n)=>`<li style="align-items:center;padding-left:${ind?28:0}px"><span style="display:flex;align-items:center;gap:10px">${poleLogo(x)}<b>${esc(x.name)}</b><span class="mut">${polesOf(x.id).length} membre${polesOf(x.id).length>1?"s":""}${x.lead?" · "+esc(x.lead):""}</span></span><span style="display:flex;gap:6px">${isP()?`<button data-a="mvk" data-id="${esc(x.id)}|-1" aria-label="Monter"${i===0?" disabled":""}>▲</button><button data-a="mvk" data-id="${esc(x.id)}|1" aria-label="Descendre"${i===n-1?" disabled":""}>▼</button>`:""}${ind?"":`<button data-a="newSub" data-id="${esc(x.id)}">+ Sous-pôle</button>`}<button data-a="editP" data-id="${esc(x.id)}">Modifier</button></span></li>`;
+  const row=(x,ind,i,n)=>`<li data-k="${ind?"k":"r"}" data-id="${esc(x.id)}" data-par="${esc(x.parent||"")}" style="align-items:center;padding-left:${ind?28:0}px"><span style="display:flex;align-items:center;gap:10px">${isP()?`<span class="dgh" title="Glisser pour réordonner">⋮⋮</span>`:""}${poleLogo(x)}<b>${esc(x.name)}</b><span class="mut">${polesOf(x.id).length} membre${polesOf(x.id).length>1?"s":""}${x.lead?" · "+esc(x.lead):""}</span></span><span style="display:flex;gap:6px">${ind?"":`<button data-a="newSub" data-id="${esc(x.id)}">+ Sous-pôle</button>`}<button data-a="editP" data-id="${esc(x.id)}">Modifier</button></span></li>`;
   let P=`<div class="hd" style="margin-top:14px"><h2 style="font-size:15px">Pôles et sous-pôles</h2><button class="pri" data-a="newP">+ Ajouter un pôle</button></div>`;
   P+=roots.length?`<div class="card"><ul>${roots.map((r,i)=>row(r,0,i,roots.length)+kidsOf(r.id).map((k,j,ks)=>row(k,1,j,ks.length)).join("")).join("")}</ul></div>`:`<div class="empty card">Aucun pôle pour l’instant.</div>`;
   let V=`<h2 style="font-size:15px;margin:4px 0 8px">Portraits des agents (Valorant)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Choisis plusieurs images d’un coup : chaque fichier doit porter le nom de l’agent (jett.png, sage.png, kayo.png…). Les agents sans portrait gardent leur pastille colorée.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="agF" type="file" accept="image/*" multiple style="flex:1 1 220px"><button class="pri" data-a="agImp">Importer</button></div><div id="agS" class="mut" style="margin-top:6px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${VAGENTS.map(n=>{const ok=!!agMap()[agKey(n)];return `<span class="tag" style="${ok?"":"opacity:.45"}">${ok?"✓ ":""}${esc(n)}</span>`}).join("")}</div></div>`;
@@ -1933,6 +1934,24 @@ var fitT=0,fitRO=window.ResizeObserver?new ResizeObserver(function(){fitEv()}):n
 function fitEv(){clearTimeout(fitT);fitT=setTimeout(function(){document.querySelectorAll(".pg .ev span").forEach(function(x){var p=x.parentNode;if(fitRO&&!p.__ro){p.__ro=1;fitRO.observe(p)}var key=x.textContent+"|"+p.clientWidth;if(x.dataset.fit===key)return;fitOne(x);x.dataset.fit=key})},40)}
 window.addEventListener("resize",fitEv);
 new MutationObserver(upd).observe(v,{childList:true,subtree:true});new MutationObserver(upd).observe(sy,{childList:true,characterData:true,subtree:true});upd()})();
+(function(){
+function unitsOf(li){var k=li.dataset.k,ul=li.parentNode,all=[].slice.call(ul.children).filter(function(x){return x.dataset&&x.dataset.k});
+ if(k==="k"){return all.filter(function(x){return x.dataset.k==="k"&&x.dataset.par===li.dataset.par}).map(function(x){return [x]})}
+ var u=[];all.forEach(function(x){if(x.dataset.k==="r")u.push([x]);else if(u.length)u[u.length-1].push(x)});return u}
+document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest(".dgh");if(!h)return;var li=h.closest("li[data-k]");if(!li||!isP())return;e.preventDefault();
+ var units=unitsOf(li),me=units.find(function(u){return u[0]===li}),ul=li.parentNode;if(!me||units.length<2)return;
+ me.forEach(function(x){x.classList.add("dgging")});document.body.classList.add("dgdrag");
+ function mv(ev){var y=ev.clientY,others=units.filter(function(u){return u!==me}),tgt=null;
+  for(var i=0;i<others.length;i++){var r0=others[i][0].getBoundingClientRect(),r1=others[i][others[i].length-1].getBoundingClientRect();if(y<(r0.top+r1.bottom)/2){tgt=others[i];break}}
+  var ref=tgt?tgt[0]:(function(){var l=others[others.length-1],n=l[l.length-1].nextSibling;return n})();
+  if(ref===me[0]||(!tgt&&me[me.length-1].nextSibling===ref))return;
+  me.forEach(function(x){ul.insertBefore(x,ref)})}
+ function up(){document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+  me.forEach(function(x){x.classList.remove("dgging")});document.body.classList.remove("dgdrag");
+  var ids=[].slice.call(ul.children).filter(function(x){return x.dataset&&x.dataset.k===li.dataset.k&&(li.dataset.k==="r"||x.dataset.par===li.dataset.par)}).map(function(x){return x.dataset.id});
+  saveKidOrder(ids)}
+ document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
+})();
 </script>
 </body>
 </html>
