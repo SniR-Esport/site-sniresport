@@ -1555,10 +1555,11 @@ function renderAvail(){
     for(let i=0;i<7;i++){const r=rngs(hoursOf(m.id,i)),ed=canAv(m.id);h+=`<td>${ed?`<button class="avc" data-a="avCell" data-id="${esc(m.id)}|${i}" style="width:100%;text-align:left;padding:6px 8px;line-height:1.35${meM()&&meM().id===m.id?";border-color:var(--ac)":""}">`:`<div style="padding:6px 8px;line-height:1.35">`}${HRS.every(x=>hoursOf(m.id,i).includes(x))?"Tout le temps disponible":r.length?r.map(esc).join("<br>"):isF(m.id,i)?"Pas disponible":`<span class="mut">À remplir</span>`}${ed?`</button>`:`</div>`}</td>`}
     h+=`</tr>`;
   });
+  const pc0=pl.filter(m=>!(/Coach|Manager/.test(rolesTxt(m))&&!/Joueur/.test(rolesTxt(m)))),pc=pc0.length?pc0:pl;/* le calcul « Tous dispo » ignore les coachs et managers */
   h+=`<tr><th ${TH}>Tous dispo</th>`;
   for(let i=0;i<7;i++){
-    const all=HRS.filter(x=>pl.every(m=>hoursOf(m.id,i).includes(x))),rr=rngs(all);
-    h+=`<td style="padding:6px 8px;line-height:1.35;${rr.length?"color:#2ea44f;font-weight:700":""}">${all.length===HRS.length?"Tout le temps disponible":rr.length?rr.map(esc).join("<br>"):pl.some(m=>!isF(m.id,i))?`<span style="color:#f08c2e;font-weight:700">En attente des disponibilités</span>`:`<span style="color:#e5484d;font-weight:600">Pas disponible</span>`}</td>`;
+    const all=HRS.filter(x=>pc.every(m=>hoursOf(m.id,i).includes(x))),rr=rngs(all);
+    h+=`<td style="padding:6px 8px;line-height:1.35;${rr.length?"color:#2ea44f;font-weight:700":""}">${all.length===HRS.length?"Tout le temps disponible":rr.length?rr.map(esc).join("<br>"):pc.some(m=>!isF(m.id,i))?`<span style="color:#f08c2e;font-weight:700">En attente des disponibilités</span>`:`<span style="color:#e5484d;font-weight:600">Pas disponible</span>`}</td>`;
   }
   h+=`</tr>`;
   return h+`</table></div>`;
