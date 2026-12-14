@@ -1269,7 +1269,10 @@ const fmtWhen=w=>{const d=new Date(w);if(isNaN(d))return "";return cap(d.toLocal
 const TIMES=Array.from({length:96},(_,i)=>{const t=String(Math.floor(i/4)).padStart(2,"0")+":"+String(i%4*15).padStart(2,"0");return [t,hLbl(t)]}).filter(v=>v[0]>="17:00"&&(v[0]<="23:00"||v[0]==="23:30"));
 const half=t=>{const h=String(t||"").slice(0,2),m=+String(t||"").slice(3,5);const r=/^\d\d$/.test(h)?h+":"+(h==="23"?(m>=30?"30":"00"):String(Math.floor(m/15)*15).padStart(2,"0")):"21:00";return r<"17:00"?"17:00":r};
 function renderScrims(){
-  const td=ymd(new Date()),all=results.filter(x=>x.pole===cur&&!(!canPlan()&&String(x.id).startsWith("sc_")&&String(x.when||"").slice(0,10)>td));/* un scrim venu du planning n'apparaît qu'à partir du jour J, 00h, pour les joueurs seulement ; Président, Vice-Président, Directeur et Manager le voient dès sa création */
+  const td=ymd(new Date());let all=results.filter(x=>x.pole===cur&&!(!canPlan()&&String(x.id).startsWith("sc_")&&String(x.when||"").slice(0,10)>td));/* un scrim venu du planning n'apparaît qu'à partir du jour J, 00h, pour les joueurs seulement ; Président, Vice-Président, Directeur et Manager le voient dès sa création */
+  const dk=x=>String(x.when||"")+"|"+slug(fmtPlayers(x.players)),dsc=x=>(x.score||(x.games&&x.games.length)?4:0)+(cleanStruct(x.structure)?2:0)+(String(x.id).startsWith("sc_")?1:0),best={};
+  all.forEach(x=>{if(!fmtPlayers(x.players))return;const k=dk(x);if(!best[k]||dsc(x)>dsc(best[k]))best[k]=x});
+  const all0=all;all=all.filter(x=>!fmtPlayers(x.players)||best[dk(x)]===x);/* même créneau + mêmes joueurs : une seule ligne */
   const cut=scRange==="all"?"":ymd(addD(new Date(),-parseInt(scRange,10)));
   const l=all.filter(x=>!cut||String(x.when||"").slice(0,10)>=cut).sort((a,b)=>(scUp(a)-scUp(b))||String(a.when||"9").localeCompare(String(b.when||"9")));
   const n=k=>l.filter(x=>x.result===k).length;
@@ -1306,7 +1309,9 @@ function enrichTeam(t,x){
     if(name){const k=pk(name);for(const o of teams){if(o.id===t.id||o.id===teamKey(x))continue;for(const q of (o.players||[])){if(pk(q.name)!==k)continue;if(!p.tracker&&q.tracker)p.tracker=q.tracker;if(!p.startgg&&q.startgg)p.startgg=q.startgg;if(p.mmr===""&&q.mmr!==""&&q.mmr!=null)p.mmr=q.mmr}}}
     out.push(p);
   }
-  return {...t,players:out};
+  const st=slug(cleanStruct(t.structure||(x&&x.structure))),pk3=slug(fmtPlayers(x&&x.players));let lg=t.logo||"";
+  if(!lg&&!isTry(t.structure||(x&&x.structure))){const o=teams.find(o=>o.logo&&o.id!==t.id&&((st&&slug(cleanStruct(o.structure))===st)||(pk3&&o.id===pk3)));if(o)lg=o.logo}
+  return {...t,players:out,logo:lg};
 }
 const teamOf=x=>enrichTeam(teams.find(v=>v.id===teamKey(x)),x);
 const okU=u=>/^https:\/\//i.test(u||"");
@@ -1835,6 +1840,7 @@ function formEvent(e,def,pre){
     {k:"elo",l:"Elo affronté",type:"select",v:lk.eloM?lk.elo:(P.se||""),o:[["","Auto (moyenne des peak MMR)"],...ELOS.map(v=>[v[0],v[1]+" "+v[0]])]},
     {k:"date",l:"Date",t:"date",v:P.date},{k:"time",l:"Heure de début",type:"select",v:P.time||"21:00",o:timeOpts(P.time)},{k:"end",l:"Heure de fin",type:"select",v:P.end||"",o:[["","—"],...timeOpts(P.end)]},{k:"note",l:"Note",v:e&&e.note},{k:"lock",l:"Scrim locké (confirmé)",type:"check",v:e&&e.lock},{k:"cancel",l:"Séance annulée",type:"check",v:e&&e.cancel}],
     async d=>{
+      if(window.__evBusy)return;window.__evBusy=1;setTimeout(()=>{window.__evBusy=0},2500);
       const sc={players:fmtPlayers(d.players),structure:d.structure,elo:d.elo},isS=d.title==="Scrim";d.sp=sc.players;d.ss=sc.structure;d.se=sc.elo;delete d.players;delete d.structure;delete d.elo;if(d.title==="Day off")d.cancel="";if(d.title!=="Scrim")d.lock="";
       if(d.title!=="Tournoi"&&d.title!=="Match tournoi")d.tname="";if(d.title==="Day off"){d.time="00:00";d.end=""}if(e&&e.tlogo){await delLogo(e.tlogo);d.tlogo=""}
       const id=e?e.id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
