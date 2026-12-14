@@ -193,6 +193,11 @@ dialog{max-height:90vh;overflow:auto}
 .acS{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:9px;border:1px solid var(--bd);color:inherit;text-decoration:none;font-weight:700;font-size:14px}.acS:hover{border-color:var(--ac)}.acO{margin-top:16px;width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,107,129,.5);background:transparent;color:#ff6b81;font-weight:700;cursor:pointer}
 .dgh{cursor:grab;color:var(--mut,#9aa5c0);padding:6px 6px;margin-left:-6px;touch-action:none;user-select:none;font-size:18px;line-height:1;letter-spacing:-3px;border-radius:6px}.dgh:hover{color:var(--ac);background:rgba(255,255,255,.06)}li.dgging{opacity:.8;background:rgba(235,184,58,.12);box-shadow:0 6px 18px rgba(0,0,0,.35);position:relative;z-index:2}li[data-k]{will-change:transform}body.dgdrag,body.dgdrag *{cursor:grabbing!important}
 li[data-k="r"]{background:rgba(255,255,255,.035)}li[data-k="r"] b{font-size:15.5px}li[data-k="k"]{border-top-color:transparent!important;margin-left:26px;padding-left:16px!important;border-left:2px solid rgba(235,184,58,.5);border-radius:0}li[data-k="k"] b{font-weight:600;font-size:14px}li[data-k="k"]+li[data-k="r"]{border-top:1px solid var(--bd)}
+.pxg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.pxd{background:var(--card,#162040);border:1px solid var(--bd);border-radius:12px;padding:10px;min-height:150px;display:flex;flex-direction:column;gap:6px}.pxd.now{border-color:var(--ac)}.pxh{font-weight:700;font-size:14px}.pxi{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.05);border-left:3px solid var(--ac);border-radius:6px;padding:6px 8px;font-size:13px}.pxl{background:transparent;border:0;color:inherit;padding:0;text-align:left;font:inherit;cursor:pointer}.pxl:hover{text-decoration:underline}.pxa{margin-top:auto;background:transparent;border:1px dashed var(--bd);color:var(--mut,#9aa5c0);border-radius:8px;padding:5px;font-size:12px;cursor:pointer}.pxa:hover{border-color:var(--ac);color:var(--tx)}.pxn{font-size:12px}.pxx{padding:2px 8px;font-size:12px;align-self:flex-start}
+.pxn2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.pxc{padding:14px}.pxt{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.pxb{white-space:pre-wrap;line-height:1.5;font-size:14px}.pxs{display:flex;gap:6px;margin-top:10px}
+.pxl2{padding:6px 14px}.pxr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}.pxr:first-child{border-top:0}.pxr.on .pxy{text-decoration:line-through;opacity:.55}.pxy{flex:1}.pxk{width:24px;height:24px;border-radius:7px;border:2px solid var(--bd);background:transparent;color:#0b1020;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;flex:none}.pxk.on{background:var(--ac);border-color:var(--ac)}
+#pxSel{max-width:260px}
+@media(max-width:800px){.pxg{grid-template-columns:minmax(0,1fr)}.pxd{min-height:0}}
 .tbc{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,#ebb83a,#c88c12);color:#0b1020;font-weight:700;font-size:14px;border:0;text-decoration:none;white-space:nowrap}.tbc:hover{filter:brightness(1.08)}
 .sbr{top:72px!important}.sbtop{display:none!important}.sbtg{display:none}
 .tbb{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}.tbb:hover{border-color:var(--ac)}
@@ -274,7 +279,7 @@ let db=null,poles=[],members=[],events=[],avail=[],links=[],goals=[],results=[],
 
 /* URLs lisibles : /prive/<pôle>/<sous-pôle>/<onglet> */
 const SLG=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-const DTSLG={R:"scrims",S:"planning",A:"disponibilites",T:"trackers",W:"tournois"};
+const DTSLG={R:"scrims",S:"planning",A:"disponibilites",T:"trackers",W:"tournois",PP:"planning-perso",PN:"notes",PD:"taches"};
 function pathOfPole(p){const par=p.parent&&poles.find(x=>x.id===p.parent);return(par?SLG(par.name)+"/":"")+SLG(p.name)}
 function pathFor(){if(view==="M")return"/prive/membres";if(view==="S")return"/prive/parametres";if(view==="D"&&cur){const p=poles.find(x=>x.id===cur);if(p)return"/prive/"+pathOfPole(p)+"/"+(DTSLG[dt]||"planning")}return"/prive/"}
 function pathState(){let pn=location.pathname;if(/^\/prive\/?$/.test(pn)){try{const n=localStorage.getItem("snirNext");if(n){localStorage.removeItem("snirNext");pn=n}}catch(e){}}
@@ -292,7 +297,7 @@ let noAcc=false;
 function fullV(){return adm||canManage()}
 function myPole(){return pOf(meM())[0]||""}
 function myPoles(){return pOf(meM())}
-function seeP(id){if(fullV())return true;const mps=myPoles();if(!mps.length||!id)return false;if(mps.includes(id))return true;const x=poles.find(v=>v.id===id);if(x&&mps.includes(x.parent))return true;return poles.some(k=>k.parent===id&&mps.includes(k.id))}
+function seeP(id){if(id&&isPersoId(id)&&(adm||meM()))return true;if(fullV())return true;const mps=myPoles();if(!mps.length||!id)return false;if(mps.includes(id))return true;const x=poles.find(v=>v.id===id);if(x&&mps.includes(x.parent))return true;return poles.some(k=>k.parent===id&&mps.includes(k.id))}
 function render(){
   if(!window.__rsd&&ready&&poles.length&&!gate()){window.__rsd=1;try{var sv=JSON.parse(localStorage.getItem("snirApp")||"null"),pv=pathState();if(pv)sv=pv;if(sv&&((["S","M","P"].includes(sv.view)&&canManage())||(sv.view==="D"&&poles.some(function(p){return p.id===sv.cur})&&seeP(sv.cur)))){view=sv.view;if(view==="D"){cur=sv.cur;dt=sv.dt||"S";who=sv.who||"";wkInit();if((dt==="S"||dt==="A")&&wkSave[dt])wk=wkSave[dt]}if(sv.stab)stab=sv.stab;if(sv.ptab)ptab=sv.ptab;bootS=false;bootM=false}}catch(e){}}
   if(!adm&&canManage()&&db&&!window.__rsVP){window.__rsVP=1;try{rsLoad()}catch(e){}}
@@ -311,7 +316,7 @@ function renderPoles(){
   let h=`<div class="bar"><button class="pri" data-a="newP">+ Ajouter un pôle</button></div>`;
   if(!poles.length)return h+`<div class="empty card">Aucun pôle pour l’instant. Ajoute le premier (ex. Valorant, Communication, Événements).</div>`;
   h+=`<div class="grid">`;
-  for(const p of (fullV()?poles.filter(x=>!poles.some(y=>y.id===x.parent)):poles.filter(x=>myPoles().includes(x.id)))){
+  for(const p of (fullV()?poles.filter(x=>!poles.some(y=>y.id===x.parent)):poles.filter(x=>myPoles().includes(x.id)||isPersoRoot(x)))){
     const ms=fullV()||myPoles().includes(p.id)?polesOf(p.id):[],kids=poles.filter(k=>k.parent===p.id&&seeP(k.id));const li=a=>a.map(m=>`<li><span>${esc(m.pseudo)}</span><span class="mut">${esc(rolesTxt(m))}</span></li>`).join("")||`<li class="mut">Aucun membre</li>`;
     h+=`<div class="card"><div class="hd"><h2><span class="dot"></span>${esc(fullV()?p.name:poleName(p.id))}</h2><span class="tag">${ms.length}</span></div>
     <div class="mut">Responsable : ${esc(p.lead||"non défini")}</div>
@@ -1217,8 +1222,59 @@ document.addEventListener("pointerdown",e=>{
 });
 async function moveKid(root,id,d){const l=root&&poles.some(y=>y.id===root)?kidsOf(root):rootsOf(),i=l.findIndex(x=>x.id===id),j=i+d;if(!isP()||i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];try{for(let k=0;k<l.length;k++)if(l[k].order!==k)await db.doc("poles/"+l[k].id).update({order:k})}catch(e){$("#sync").textContent="Déplacement impossible."}}
 async function moveSalon(gid,key,d){const g=poles.find(x=>x.id===gid);if(!isP()||!g)return;const l=salonsOf(g).map(x=>x[0]),i=l.indexOf(key),j=i+d;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];try{await db.doc("poles/"+gid).update({salons:l})}catch(e){$("#sync").textContent="Déplacement impossible."}}
+/* ---- Espace personnel : un espace par membre (planning, notes, tâches) ---- */
+var PX={},PXS={},pxv="",pxw="",pxDel="";
+function isPersoRoot(p){return !!p&&!p.parent&&SLG(p.name)==="espace-personnel"}
+function isPersoId(id){const p=poles.find(x=>x.id===id);return !!p&&(isPersoRoot(p)||isPersoRoot(poles.find(x=>x.id===p.parent)))}
+const PSAL=[["PP","Planning","🗓️"],["PN","Notes","📝"],["PD","Tâches","✅"]];
+function myPid(){return meM()?meM().id:(adm&&myId?"adm_"+myId:"")}
+function pxSub(id){if(!id||PXS[id]||!db)return;PXS[id]=1;try{db.doc("perso/"+id).onSnapshot(d=>{PX[id]=(d&&d.data&&d.data())||{};render()},()=>{})}catch(e){}}
+const pxDoc=id=>PX[id]||{};
+const pxUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function pxSave(patch){const id=myPid();if(!id||!db)return;const nd={...pxDoc(id),...patch};PX[id]=nd;render();db.doc("perso/"+id).set(nd).catch(syncErr)}
+function renderPerso(root){
+  const me=myPid(),sel=isP()?(pxv||me):me,own=sel===me;
+  if(sel)pxSub(sel);
+  const D=pxDoc(sel);if(!["PP","PN","PD"].includes(dt))dt="PP";
+  const side=`<aside class="sbr"><div data-flip="g|${esc(root.id)}"><div class="sbg">${poleLogo(root)}<span>${esc(root.name)}</span></div>${PSAL.map(s=>`<div class="sbrow" data-flip="s|${esc(root.id)}|${s[0]}"><button class="sbi${dt===s[0]?" on":""}" data-a="salon" data-id="${esc(root.id)}|${s[0]}"><span class="ic">${s[2]}</span>${esc(s[1])}</button></div>`).join("")}</div></aside>`;
+  if(!me)return `<div class="dl">${side}<div class="dc"><div class="empty card">Ton compte n’est pas encore lié à une fiche de membre : ton espace personnel sera créé dès que ce sera fait.</div></div></div>`;
+  let top="";
+  if(isP()){const others=members.filter(m=>m.id!==me).sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr"));top=`<div class="bar"><select id="pxSel"><option value="${esc(me)}"${own?" selected":""}>Mon espace</option>${others.map(m=>`<option value="${esc(m.id)}"${m.id===sel?" selected":""}>${esc(m.pseudo)}</option>`).join("")}</select>${own?"":`<span class="mut">Lecture seule : tu consultes l’espace de ${esc((members.find(m=>m.id===sel)||{}).pseudo||"?")}</span>`}</div>`}
+  const del=(a,id)=>own?`<button class="dg pxx" data-a="${a}" data-id="${esc(id)}" aria-label="Supprimer">${pxDel===id?"Confirmer ?":"✕"}</button>`:"";
+  let c="";
+  if(dt==="PP"){
+    const w0=pxw?new Date(pxw+"T12:00"):monday(new Date()),days=[0,1,2,3,4,5,6].map(i=>addD(w0,i)),iw=isoWeek(w0),plan=D.plan||[],td=ymd(new Date());
+    c=`<div class="bar"><button data-a="pxWk" data-id="-1">‹</button><b>Semaine ${iw.w}</b><span class="mut">${shortD(days[0])} – ${shortD(days[6])}</span><button data-a="pxWk" data-id="1">›</button><button data-a="pxWk" data-id="0">Aujourd’hui</button></div><div class="pxg">${days.map(d=>{const k=ymd(d),l=plan.filter(e=>e.date===k).sort((a,b)=>String(a.time).localeCompare(String(b.time)));return `<div class="pxd${k===td?" now":""}"><div class="pxh">${esc(cap(d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","")))} <span class="mut">${esc(shortD(d))}</span></div>${l.map(e=>`<div class="pxi"><span class="mut">${esc(e.time||"")}${e.end?" – "+esc(e.end):""}</span><span>${own?`<button class="pxl" data-a="pxEditE" data-id="${esc(e.id)}">${esc(e.title)}</button>`:esc(e.title)}</span>${del("pxDelE",e.id)}</div>`).join("")||`<div class="mut pxn">—</div>`}${own?`<button class="pxa" data-a="pxAddE" data-id="${k}">+ Ajouter</button>`:""}</div>`}).join("")}</div>`;
+  }else if(dt==="PN"){
+    const nt=[...(D.notes||[])].sort((a,b)=>(b.at||0)-(a.at||0));
+    c=`<div class="bar" style="justify-content:flex-end">${own?`<button class="pri" data-a="pxAddN">+ Nouvelle note</button>`:""}</div>${nt.length?`<div class="pxn2">${nt.map(n=>`<div class="card pxc"><div class="pxt"><b>${esc(n.title)}</b><span class="mut">${n.at?esc(new Date(n.at).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})):""}</span></div><div class="pxb">${esc(n.text||"")}</div>${own?`<div class="pxs"><button data-a="pxEditN" data-id="${esc(n.id)}">Modifier</button>${del("pxDelN",n.id)}</div>`:""}</div>`).join("")}</div>`:`<div class="empty card">Aucune note.</div>`}`;
+  }else{
+    const td2=D.todos||[],open=td2.filter(t=>!t.done),done=td2.filter(t=>t.done),row=t=>`<div class="pxr${t.done?" on":""}">${own?`<button class="pxk${t.done?" on":""}" data-a="pxTog" data-id="${esc(t.id)}" aria-label="Cocher">${t.done?"✓":""}</button>`:`<span class="pxk${t.done?" on":""}">${t.done?"✓":""}</span>`}<span class="pxy">${esc(t.text)}</span>${del("pxDelT",t.id)}</div>`;
+    c=`<div class="bar" style="justify-content:flex-end">${own&&done.length?`<button data-a="pxClr">Retirer les tâches terminées</button>`:""}${own?`<button class="pri" data-a="pxAddT">+ Nouvelle tâche</button>`:""}</div>${td2.length?`<div class="card pxl2">${open.map(row).join("")}${done.map(row).join("")}</div>`:`<div class="empty card">Aucune tâche.</div>`}`;
+  }
+  return `<div class="dl">${side}<div class="dc">${top}${c}</div></div>`;
+}
+function pxAct(a,id){
+  if(!myPid())return;
+  const D=pxDoc(myPid()),L=k=>[...(D[k]||[])];
+  if(a==="pxWk"){const b=pxw?new Date(pxw+"T12:00"):monday(new Date());pxw=id==="0"?"":ymd(addD(b,7*(+id)));render();return}
+  if(a==="pxAddE"||a==="pxEditE"){const e=a==="pxEditE"?(D.plan||[]).find(x=>x.id===id):null;if(a==="pxEditE"&&!e)return;
+    openForm(e?"Modifier":"Nouvel élément",[{k:"title",l:"Titre",v:e&&e.title},{k:"date",l:"Date",t:"date",v:e?e.date:id},{k:"time",l:"Heure de début",type:"select",v:e&&e.time||"21:00",o:timeOpts(e&&e.time)},{k:"end",l:"Heure de fin",type:"select",v:e&&e.end||"",o:[["","—"],...timeOpts(e&&e.end)]}],
+      async d=>{const l=L("plan"),it={id:e?e.id:pxUid(),title:d.title,date:d.date,time:d.time,end:d.end};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({plan:l})});return}
+  if(a==="pxAddN"||a==="pxEditN"){const n=a==="pxEditN"?(D.notes||[]).find(x=>x.id===id):null;if(a==="pxEditN"&&!n)return;
+    openForm(n?"Modifier la note":"Nouvelle note",[{k:"title",l:"Titre",v:n&&n.title},{k:"text",l:"Note",type:"textarea",rows:10,v:n&&n.text}],
+      async d=>{const l=L("notes"),it={id:n?n.id:pxUid(),title:d.title,text:d.text,at:n?n.at:Date.now()};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({notes:l})});return}
+  if(a==="pxAddT"){openForm("Nouvelle tâche",[{k:"text",l:"Tâche"}],async d=>{const l=L("todos");l.push({id:pxUid(),text:d.text,done:false});pxSave({todos:l})});return}
+  if(a==="pxTog"){pxSave({todos:L("todos").map(t=>t.id===id?{...t,done:!t.done}:t)});return}
+  if(a==="pxClr"){pxSave({todos:L("todos").filter(t=>!t.done)});return}
+  const K={pxDelE:"plan",pxDelN:"notes",pxDelT:"todos"}[a];
+  if(K){if(pxDel!==id){pxDel=id;render();setTimeout(()=>{if(pxDel===id){pxDel="";render()}},3500);return}pxDel="";pxSave({[K]:L(K).filter(x=>x.id!==id)})}
+}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="pxSel"){pxv=e.target.value;render()}});
+
 function renderDetail(){
   let p=poles.find(x=>x.id===cur);if(!p||!seeP(p.id)){view="P";return renderPoles()}
+  {const pr=isPersoRoot(p)?p:poles.find(x=>x.id===p.parent&&isPersoRoot(x));if(pr){cur=pr.id;return renderPerso(pr)}}
   if(!p.parent){const k=poles.find(x=>x.parent===p.id&&seeP(x.id));if(k){cur=k.id;p=k}}
   const root=poles.find(x=>x.id===p.parent)||p,kids=kidsOf(root.id).filter(k=>seeP(k.id)),groups=kids.length?kids:[root];
   const side=`<aside class="sbr">${groups.map(g=>`<div data-flip="g|${esc(g.id)}"><div class="sbg">${g.id===root.id?poleLogo(root):""}<span>${esc(root.name)}${g.id!==root.id?" | "+esc(g.name):""}</span>${org&&g.id!==root.id?`<span class="grip" data-drag="1" style="margin-left:auto" title="Glisser pour déplacer">⠿</span>`:""}</div>${salonsOf(g).map(s=>`<div class="sbrow" data-flip="s|${esc(g.id)}|${s[0]}"><button class="sbi${g.id===cur&&dt===s[0]?" on":""}" data-a="salon" data-id="${esc(g.id)}|${s[0]}"><span class="ic">${s[2]}</span>${esc(s[1])}</button>${org?`<span class="grip" data-drag="1" title="Glisser pour déplacer">⠿</span>`:""}</div>`).join("")}</div>`).join("")}${isP()?`<div class="swd" style="margin:8px 0"></div><button class="sbi" data-a="org"><span class="ic">⇅</span>${org?"Terminer":"Organiser"}</button>`:""}</aside>`;
@@ -1815,7 +1871,7 @@ const poleLogo=(p,fb)=>p&&p.logo?`<span class="logo" style="background:none;over
 function renderSw(){
   if(!db||gate())return "";
   const lg=s=>`<span class="logo">${esc(String(s||"?").trim().charAt(0).toUpperCase())}</span>`;
-  const top=fullV()?poles.filter(x=>!poles.some(y=>y.id===x.parent)):poles.filter(x=>myPoles().includes(x.id));
+  const top=fullV()?poles.filter(x=>!poles.some(y=>y.id===x.parent)):poles.filter(x=>myPoles().includes(x.id)||isPersoRoot(x));
   const curP=view==="D"?poles.find(p=>p.id===cur):null;
   const label=curP?(poles.find(x=>x.id===curP.parent)||curP).name:view==="S"?"Paramètres":"Tous les pôles";
   const vis=members.filter(m=>fullV()||pOf(m).some(x=>myPoles().includes(x))),n=curP?vis.filter(m=>pOf(m).some(x=>x===cur||poles.some(k=>k.parent===cur&&k.id===x))).length:vis.length;
@@ -1881,6 +1937,7 @@ document.addEventListener("click",e=>{
   else if(a==="newGo")formGoal();else if(a==="editGo")formGoal(goals.find(x=>x.id===id));
   else if(a==="gtoggle"&&canCal()){const x=goals.find(v=>v.id===id);if(x)db.doc("goals/"+id).update({done:!x.done})}
   else if(a==="newTo")formEvent(null,"Tournoi");else if(a==="scrange"){scRange=id;render()}else if(a==="scord"){scOrd=scOrd==="asc"?"desc":"asc";render()}else if(a==="copyCt")copyText(id,t);else if(a==="editTeam"){const x=results.find(r=>r.id===id);if(x){$("#dlg").close();formTeam(x)}}else if(a==="gameRs")showGames(results.find(x=>x.id===id));else if(a==="noteRs")showNote(results.find(x=>x.id===id));else if(a==="pk"){scPk=scPk===id?"":id;render()}else if(a==="pkScore"){const sc=($("#scpS")?$("#scpS").value:"").trim(),m=/(\d+)\s*[-–:]\s*(\d+)/.exec(sc);scPk="";render();db.doc("scrimres/"+id).update({score:sc,result:m?(+m[1]>+m[2]?"Victoire":+m[1]<+m[2]?"Défaite":"Égalité"):""}).catch(syncErr)}else if(a==="pkDate"){const dv=$("#scpD")&&$("#scpD").value,tv=$("#scpT")&&$("#scpT").value;if(!dv)return;scPk="";render();db.doc("scrimres/"+id).update({when:dv+"T"+(tv||"21:00")}).catch(syncErr)}else if(a==="pkSet"){const q=id.split("|"),rid=q[0],kind=q[1],v=q.slice(2).join("|");scPk="";render();db.doc("scrimres/"+rid).update(kind==="elo"?{elo:v,eloM:!!v}:{format:v}).catch(syncErr)}else if(a==="infoRs"){scInfo=scInfo===id?"":id;render()}else if(a==="newRs")formResult();else if(a==="editRs"){scPk="";render();formResult(results.find(x=>x.id===id))}
+  else if(a&&a.slice(0,2)==="px"){pxAct(a,id)}
   else if(a==="org"&&isP()){org=!org;render()}
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
