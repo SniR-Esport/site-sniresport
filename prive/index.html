@@ -412,13 +412,13 @@ function formPole(p,par){
 /* ===== Éditeur SniRDecks (admin) ===== */
 
 /* ---- Résultats publics (Paramètres) ---- */
-let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""},rsNews=[],rsSouv=[],rsCal=[],rsPk={limit:false,max:10,min:120};
+let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""},rsNews=[],rsSouv=[],rsSouvC=[],rsCal=[],rsPk={limit:false,max:10,min:120};
 const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",status:"fin",logo:"img/snir-tournament.png",about:"",rules:"",teams:[]}];
 let rsTn=TN_DEFAULT,tnOpen="";
 
-async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsNews=(v&&Array.isArray(v.news))?v.news:[];rsSouv=(v&&Array.isArray(v.souv))?v.souv:[];rsCal=(v&&Array.isArray(v.cal))?v.cal:[];rsPk=(v&&v.pk&&typeof v.pk==="object")?{limit:!!v.pk.limit,max:+v.pk.max||10,min:+v.pk.min||120}:{limit:false,max:10,min:120};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT;if(v&&Array.isArray(v.tournois))setTimeout(rsAutoSync,0)}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
+async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsNews=(v&&Array.isArray(v.news))?v.news:[];rsSouv=(v&&Array.isArray(v.souv))?v.souv:[];rsSouvC=(v&&Array.isArray(v.souvC))?v.souvC:[];rsCal=(v&&Array.isArray(v.cal))?v.cal:[];rsPk=(v&&v.pk&&typeof v.pk==="object")?{limit:!!v.pk.limit,max:+v.pk.max||10,min:+v.pk.min||120}:{limit:false,max:10,min:120};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT;if(v&&Array.isArray(v.tournois))setTimeout(rsAutoSync,0)}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
 function syncErr(e){const m=e&&(e.message||e.error_description||e.details||e.hint||e.code)||"";$("#sync").textContent="Enregistrement impossible"+(m?" : "+String(m).slice(0,180):"")+".";try{console.error(e)}catch(x){}}
-const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,news:rsNews,souv:rsSouv,cal:rsCal,pk:rsPk,tournois:rsTn});
+const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,news:rsNews,souv:rsSouv,souvC:rsSouvC,cal:rsCal,pk:rsPk,tournois:rsTn});
 async function rsUp(file){
   const A=await claude.use("assets");if(!A)throw new Error("assets");
   let blob=file;
@@ -998,48 +998,66 @@ $("#nwd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]"
     catch(err){syncErr(err);$("#nwS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
 
 
-/* ---- Souvenirs de l'Accueil (photos + légendes, ordre par glisser-déposer) ---- */
-let svL=[];
-async function svOpen(){await rsLoad();svL=rsSouv.map(x=>({src:x.src||"",cap:x.cap||""}));svRender();$("#svd").showModal()}
+/* ---- Souvenirs de l'Accueil (photos, légendes, catégories, ordre par glisser-déposer) ---- */
+let svL=[],svC=[],svF="all";
+async function svOpen(){await rsLoad();svC=rsSouvC.filter(c=>c&&c.id&&c.n).map(c=>({id:String(c.id),n:String(c.n)}));svL=rsSouv.map(x=>({src:x.src||"",cap:x.cap||"",cat:svC.some(c=>c.id===x.cat)?x.cat:""}));svF="all";svRender();$("#svd").showModal()}
+const svVis=()=>svL.map((x,i)=>i).filter(i=>svF==="all"||(svF==="none"?!svL[i].cat:svL[i].cat===svF));
 function svRender(){
+  const vis=svVis(),cnt=id=>svL.filter(x=>id==="all"?true:id==="none"?!x.cat:x.cat===id).length;
+  const chip=(id,lb)=>`<button class="chip${svF===id?" on":""}" data-n="flt" data-c="${esc(id)}" style="border:1px solid var(--bd);background:${svF===id?"var(--ac,#ebb83a)":"var(--card)"};color:${svF===id?"#1b1d2a":"inherit"};border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px">${esc(lb)} (${cnt(id)})</button>`;
   $("#svb").innerHTML=`<h2>Souvenirs de l’Accueil</h2>
-  <p class="mut" style="font-size:13px;margin:0 0 10px">Les photos s’affichent dans la bande « Nos souvenirs » de l’Accueil, dans l’ordre de cette liste. Glisse la poignée ⋮⋮ pour changer l’ordre. Rien n’est publié tant que tu n’as pas cliqué sur « Enregistrer ». Liste vide = section masquée.</p>
-  <div style="margin-bottom:10px"><button class="pri" data-n="pick">+ Ajouter des photos</button><input type="file" id="svf" accept="image/*" multiple style="display:none"></div>
-  <div id="svl">${svL.length?svL.map((n,i)=>`<div class="card svr" data-i="${i}" style="padding:10px;display:grid;grid-template-columns:26px 130px 1fr;gap:12px;align-items:center;background:var(--card)">
+  <p class="mut" style="font-size:13px;margin:0 0 10px">Les photos s’affichent dans la bande « Nos souvenirs » de l’Accueil. Crée des catégories (ex. Tournois, Équipes, Événements) : les visiteurs pourront filtrer par catégorie. Glisse la poignée ⋮⋮ pour changer l’ordre. Rien n’est publié tant que tu n’as pas cliqué sur « Enregistrer ». Liste vide = section masquée.</p>
+  <h3 style="font-size:14px;margin:6px 0 6px">Catégories</h3>
+  <div id="svcl">${svC.map((c,i)=>`<div class="svr" data-i="${i}" style="display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:4px 0;background:var(--card)"><span class="dgh" data-n="sh" title="Glisser pour changer l’ordre" style="margin:0;padding:6px 4px;text-align:center">⋮⋮</span><input data-n="cn" data-i="${i}" value="${esc(c.n)}" placeholder="Nom de la catégorie" maxlength="40"><button class="dg" data-n="cdel" data-i="${i}">Supprimer</button></div>`).join("")}</div>
+  <div style="margin:6px 0 14px"><button data-n="cadd">+ Ajouter une catégorie</button></div>
+  <h3 style="font-size:14px;margin:6px 0 6px">Photos</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${chip("all","Toutes")}${svC.map(c=>chip(c.id,c.n)).join("")}${svC.length&&cnt("none")?chip("none","Sans catégorie"):""}</div>
+  <div style="margin-bottom:10px"><button class="pri" data-n="pick">+ Ajouter des photos${svC.some(c=>c.id===svF)?" dans « "+esc(svC.find(c=>c.id===svF).n)+" »":""}</button><input type="file" id="svf" accept="image/*" multiple style="display:none"></div>
+  <div id="svl">${vis.length?vis.map(i=>{const n=svL[i];return `<div class="card svr" data-i="${i}" style="padding:10px;display:grid;grid-template-columns:26px 130px 1fr;gap:12px;align-items:center;background:var(--card)">
     <span class="dgh" data-n="sh" title="Glisser pour changer l’ordre" style="margin:0;padding:6px 4px;text-align:center">⋮⋮</span>
     <img src="${esc(n.src)}" alt="" style="width:130px;height:90px;object-fit:cover;border-radius:8px;display:block;pointer-events:none">
-    <div style="display:grid;gap:6px"><input data-n="f" data-i="${i}" value="${esc(n.cap)}" placeholder="Légende (facultatif)" maxlength="80"><div><button class="dg" data-n="del" data-i="${i}">Supprimer</button></div></div></div>`).join(""):`<div class="mut">Aucune photo pour le moment.</div>`}</div>
+    <div style="display:grid;gap:6px"><input data-n="f" data-i="${i}" value="${esc(n.cap)}" placeholder="Légende (facultatif)" maxlength="80">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-n="pc" data-i="${i}"><option value="">Sans catégorie</option>${svC.map(c=>`<option value="${esc(c.id)}"${n.cat===c.id?" selected":""}>${esc(c.n||"(sans nom)")}</option>`).join("")}</select><button class="dg" data-n="del" data-i="${i}">Supprimer</button></div></div></div>`}).join(""):`<div class="mut">Aucune photo ici pour le moment.</div>`}</div>
   <div class="act"><span id="svS" class="mut" style="flex:1"></span><button data-n="close">Fermer</button><button class="pri" data-n="save">Enregistrer</button></div>`}
 async function svUp(files){
-  const st=$("#svS");let ok=0,ko=0;
+  const st=$("#svS");let ok=0,ko=0;const cat=svC.some(c=>c.id===svF)?svF:"";
   try{const A=await claude.use("assets");if(!A)throw new Error("indisponible");
-    for(const file of files){if(svL.length>=24){st.textContent="24 photos maximum.";break}
+    for(const file of files){if(svL.length>=60){st.textContent="60 photos maximum.";break}
       st.textContent="Envoi de la photo "+(ok+ko+1)+" / "+files.length+"…";
       try{let blob=file;
         try{const bm=await createImageBitmap(file),r=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((o,k)=>cv.toBlob(b=>b?o(b):k(),"image/jpeg",.86))}catch(e){if(file.size>4e6)throw new Error("image trop lourde")}
-        const up=await A.upload(blob);svL.push({src:"/_blob/"+up.id,cap:""});ok++}catch(e){ko++}}
+        const up=await A.upload(blob);svL.push({src:"/_blob/"+up.id,cap:"",cat});ok++}catch(e){ko++}}
   }catch(e){ko=files.length-ok}
   svRender();$("#svS").textContent=(ok?ok+" photo"+(ok>1?"s":"")+" ajoutée"+(ok>1?"s":"")+" (pense à enregistrer)":"")+(ko?(ok?" · ":"")+ko+" n’a"+(ko>1?"ont":"")+" pas pu être envoyée"+(ko>1?"s":"")+".":"")}
-$("#svd").addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.n==="f")svL[+t.dataset.i].cap=t.value});
-$("#svd").addEventListener("change",e=>{const t=e.target;if(t.id==="svf"&&t.files&&t.files.length){const f=Array.from(t.files);t.value="";svUp(f)}});
-$("#svd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]");if(!t||t.tagName==="INPUT")return;const n=t.dataset.n;
+$("#svd").addEventListener("input",e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.n==="f")svL[+t.dataset.i].cap=t.value;else if(t.dataset.n==="cn")svC[+t.dataset.i].n=t.value});
+$("#svd").addEventListener("change",e=>{const t=e.target;if(t.id==="svf"&&t.files&&t.files.length){const f=Array.from(t.files);t.value="";svUp(f);return}
+  if(t.dataset&&t.dataset.n==="pc"){svL[+t.dataset.i].cat=t.value;svRender();return}
+  if(t.dataset&&t.dataset.n==="cn")svRender()});
+$("#svd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]");if(!t||t.tagName==="INPUT"||t.tagName==="SELECT")return;const n=t.dataset.n;
   if(n==="close"){$("#svd").close();return}
   if(n==="pick"){$("#svf").click();return}
+  if(n==="flt"){svF=t.dataset.c;svRender();return}
+  if(n==="cadd"){svC.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:""});svRender();const f=$("#svcl .svr:last-child input");if(f)f.focus();return}
+  if(n==="cdel"){const c=svC[+t.dataset.i];svL.forEach(x=>{if(x.cat===c.id)x.cat=""});svC.splice(+t.dataset.i,1);if(svF===c.id)svF="all";svRender();return}
   if(n==="del"){svL.splice(+t.dataset.i,1);svRender();return}
   if(n==="save"){const st=$("#svS");st.textContent="Enregistrement…";
-    try{const out=svL.map(x=>({src:String(x.src||""),cap:(x.cap||"").trim().slice(0,80)})).filter(x=>/^(\/_blob\/|https:\/\/)/.test(x.src));
-      rsSouv=out;await rsWrite(rsi,rsUs,rsGl,rsGc);svL=out.slice();svRender();$("#svS").textContent="Enregistré : visible sur le site dans quelques secondes."}
+    try{const cs=svC.map(c=>({id:c.id,n:(c.n||"").trim().slice(0,40)})).filter(c=>c.n),ids=new Set(cs.map(c=>c.id));
+      const out=svL.map(x=>({src:String(x.src||""),cap:(x.cap||"").trim().slice(0,80),cat:ids.has(x.cat)?x.cat:""})).filter(x=>/^(\/_blob\/|https:\/\/)/.test(x.src));
+      rsSouv=out;rsSouvC=cs;await rsWrite(rsi,rsUs,rsGl,rsGc);svC=cs.slice();svL=out.slice();if(svF!=="all"&&svF!=="none"&&!ids.has(svF))svF="all";svRender();$("#svS").textContent="Enregistré : visible sur le site dans quelques secondes."}
     catch(err){syncErr(err);$("#svS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
-/* glisser-déposer de l'ordre (poignée ⋮⋮) */
+/* glisser-déposer de l'ordre (poignée ⋮⋮) : photos (#svl) et catégories (#svcl) */
 (function(){var drag=null;
-  document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("#svd .dgh");if(!h)return;var card=h.closest(".svr"),box=$("#svl");if(!card||!box)return;e.preventDefault();
+  document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("#svd .dgh");if(!h)return;var card=h.closest(".svr"),box=card&&card.parentElement;if(!card||!box||(box.id!=="svl"&&box.id!=="svcl"))return;e.preventDefault();
     var r=card.getBoundingClientRect();drag={card:card,box:box,grab:e.clientY-r.top};card.style.position="relative";card.style.zIndex="5";card.style.boxShadow="0 12px 30px rgba(0,0,0,.45)";card.style.transition="none";try{h.setPointerCapture(e.pointerId)}catch(x){}});
   document.addEventListener("pointermove",function(e){if(!drag)return;var c=drag.card,box=drag.box,sibs=Array.prototype.filter.call(box.children,function(x){return x!==c&&x.classList.contains("svr")});
     var before=null;for(var k=0;k<sibs.length;k++){var q=sibs[k].getBoundingClientRect();if(e.clientY<q.top+q.height/2){before=sibs[k];break}}
     var cur=c.nextElementSibling;while(cur&&!cur.classList.contains("svr"))cur=cur.nextElementSibling;
     if(before!==cur){var pos=sibs.map(function(x){return x.getBoundingClientRect().top});box.insertBefore(c,before);sibs.forEach(function(x,i){var d=pos[i]-x.getBoundingClientRect().top;if(d){x.style.transition="none";x.style.transform="translateY("+d+"px)";x.getBoundingClientRect();x.style.transition="transform .18s ease";x.style.transform=""}})}
     c.style.transform="none";var nt=c.getBoundingClientRect().top;c.style.transform="translateY("+(e.clientY-drag.grab-nt)+"px)"});
-  function end(){if(!drag)return;var c=drag.card,box=drag.box;drag=null;var order=Array.prototype.map.call(box.querySelectorAll(".svr"),function(x){return +x.dataset.i});svL=order.map(function(i){return svL[i]});svRender()}
+  function end(){if(!drag)return;var box=drag.box;drag=null;var order=Array.prototype.map.call(box.querySelectorAll(".svr"),function(x){return +x.dataset.i});
+    if(box.id==="svcl"){svC=order.map(function(i){return svC[i]})}
+    else{var slots=order.slice().sort(function(a,b){return a-b}),nl=svL.slice();order.forEach(function(oi,k){nl[slots[k]]=svL[oi]});svL=nl}
+    svRender()}
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
 
 /* ---- Calendrier de l'Accueil (évènements saisis à la main) ---- */
