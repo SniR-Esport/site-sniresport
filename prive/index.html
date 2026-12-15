@@ -999,16 +999,17 @@ $("#nwd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]"
 
 
 /* ---- Souvenirs de l'Accueil (photos, légendes, catégories, ordre par glisser-déposer) ---- */
-let svL=[],svC=[],svF="all";
-async function svOpen(){await rsLoad();svC=rsSouvC.filter(c=>c&&c.id&&c.n).map(c=>({id:String(c.id),n:String(c.n)}));svL=rsSouv.map(x=>({src:x.src||"",cap:x.cap||"",cat:svC.some(c=>c.id===x.cat)?x.cat:""}));svF="all";svRender();$("#svd").showModal()}
+let svL=[],svC=[],svF="all",svLI=-1;
+async function svOpen(){await rsLoad();svC=rsSouvC.filter(c=>c&&c.id&&c.n).map(c=>({id:String(c.id),n:String(c.n),logo:/^(\/_blob\/|https:\/\/)/.test(c.logo||"")?c.logo:""}));svL=rsSouv.map(x=>({src:x.src||"",cap:x.cap||"",cat:svC.some(c=>c.id===x.cat)?x.cat:""}));svF="all";svRender();$("#svd").showModal()}
 const svVis=()=>svL.map((x,i)=>i).filter(i=>svF==="all"||(svF==="none"?!svL[i].cat:svL[i].cat===svF));
 function svRender(){
   const vis=svVis(),cnt=id=>svL.filter(x=>id==="all"?true:id==="none"?!x.cat:x.cat===id).length;
   const chip=(id,lb)=>`<button class="chip${svF===id?" on":""}" data-n="flt" data-c="${esc(id)}" style="border:1px solid var(--bd);background:${svF===id?"var(--ac,#ebb83a)":"var(--card)"};color:${svF===id?"#1b1d2a":"inherit"};border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px">${esc(lb)} (${cnt(id)})</button>`;
   $("#svb").innerHTML=`<h2>Souvenirs de l’Accueil</h2>
-  <p class="mut" style="font-size:13px;margin:0 0 10px">Les photos s’affichent dans la bande « Nos souvenirs » de l’Accueil. Crée des catégories (ex. Tournois, Équipes, Événements) : les visiteurs pourront filtrer par catégorie. Glisse la poignée ⋮⋮ pour changer l’ordre. Rien n’est publié tant que tu n’as pas cliqué sur « Enregistrer ». Liste vide = section masquée.</p>
-  <h3 style="font-size:14px;margin:6px 0 6px">Catégories</h3>
-  <div id="svcl">${svC.map((c,i)=>`<div class="svr" data-i="${i}" style="display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:4px 0;background:var(--card)"><span class="dgh" data-n="sh" title="Glisser pour changer l’ordre" style="margin:0;padding:6px 4px;text-align:center">⋮⋮</span><input data-n="cn" data-i="${i}" value="${esc(c.n)}" placeholder="Nom de la catégorie" maxlength="40"><button class="dg" data-n="cdel" data-i="${i}">Supprimer</button></div>`).join("")}</div>
+  <p class="mut" style="font-size:13px;margin:0 0 10px">Les photos s’affichent dans la bande « Nos souvenirs » de l’Accueil. Crée des catégories (ex. Tournois, Équipes, Événements) : chaque catégorie devient un album sur l’Accueil, qui s’ouvre au clic avec toutes ses photos. Glisse la poignée ⋮⋮ pour changer l’ordre. Rien n’est publié tant que tu n’as pas cliqué sur « Enregistrer ». Liste vide = section masquée.</p>
+  <h3 style="font-size:14px;margin:6px 0 2px">Catégories</h3><div class="mut" style="font-size:12px;margin-bottom:6px">Le logo d’une catégorie s’affiche en badge sur sa photo de couverture (la première photo de la catégorie) sur l’Accueil.</div>
+  <div id="svcl">${svC.map((c,i)=>`<div class="svr" data-i="${i}" style="display:grid;grid-template-columns:26px 46px 1fr auto;gap:8px;align-items:center;padding:4px 0;background:var(--card)"><span class="dgh" data-n="sh" title="Glisser pour changer l’ordre" style="margin:0;padding:6px 4px;text-align:center">⋮⋮</span>${c.logo?`<img src="${esc(c.logo)}" alt="" style="width:46px;height:46px;object-fit:contain;border-radius:8px;background:rgba(127,127,127,.18);display:block;pointer-events:none">`:`<div style="width:46px;height:46px;border:1px dashed var(--bd);border-radius:8px;display:grid;place-items:center;font-size:10px" class="mut">logo</div>`}<input data-n="cn" data-i="${i}" value="${esc(c.n)}" placeholder="Nom de la catégorie" maxlength="40"><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-n="clogo" data-i="${i}">${c.logo?"Changer le logo":"Ajouter un logo"}</button>${c.logo?`<button data-n="clogox" data-i="${i}">Retirer le logo</button>`:""}<button class="dg" data-n="cdel" data-i="${i}">Supprimer</button></span></div>`).join("")}</div>
+  <input type="file" id="svlf" accept="image/*" style="display:none">
   <div style="margin:6px 0 14px"><button data-n="cadd">+ Ajouter une catégorie</button></div>
   <h3 style="font-size:14px;margin:6px 0 6px">Photos</h3>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${chip("all","Toutes")}${svC.map(c=>chip(c.id,c.n)).join("")}${svC.length&&cnt("none")?chip("none","Sans catégorie"):""}</div>
@@ -1029,8 +1030,14 @@ async function svUp(files){
         const up=await A.upload(blob);svL.push({src:"/_blob/"+up.id,cap:"",cat});ok++}catch(e){ko++}}
   }catch(e){ko=files.length-ok}
   svRender();$("#svS").textContent=(ok?ok+" photo"+(ok>1?"s":"")+" ajoutée"+(ok>1?"s":"")+" (pense à enregistrer)":"")+(ko?(ok?" · ":"")+ko+" n’a"+(ko>1?"ont":"")+" pas pu être envoyée"+(ko>1?"s":"")+".":"")}
+async function svLogo(i,file){const st=$("#svS");if(st)st.textContent="Envoi du logo…";
+  try{const A=await claude.use("assets");if(!A)throw new Error("indisponible");let blob=file;
+    try{const bm=await createImageBitmap(file),r=Math.min(1,400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((o,k)=>cv.toBlob(b=>b?o(b):k(),"image/png"))}catch(e){if(file.size>2e6)throw new Error("image trop lourde")}
+    const up=await A.upload(blob);svC[i].logo="/_blob/"+up.id;svRender();$("#svS").textContent="Logo ajouté (pense à enregistrer)."}
+  catch(e){const m=String((e&&(e.message||e.error))||e||"").slice(0,160);if(st)st.textContent="Le logo n’a pas pu être envoyé"+(m?" ("+m+")":"")+"."}}
 $("#svd").addEventListener("input",e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.n==="f")svL[+t.dataset.i].cap=t.value;else if(t.dataset.n==="cn")svC[+t.dataset.i].n=t.value});
 $("#svd").addEventListener("change",e=>{const t=e.target;if(t.id==="svf"&&t.files&&t.files.length){const f=Array.from(t.files);t.value="";svUp(f);return}
+  if(t.id==="svlf"&&t.files&&t.files[0]){const f=t.files[0];t.value="";if(svLI>=0&&svC[svLI])svLogo(svLI,f);return}
   if(t.dataset&&t.dataset.n==="pc"){svL[+t.dataset.i].cat=t.value;svRender();return}
   if(t.dataset&&t.dataset.n==="cn")svRender()});
 $("#svd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]");if(!t||t.tagName==="INPUT"||t.tagName==="SELECT")return;const n=t.dataset.n;
@@ -1038,10 +1045,12 @@ $("#svd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]"
   if(n==="pick"){$("#svf").click();return}
   if(n==="flt"){svF=t.dataset.c;svRender();return}
   if(n==="cadd"){svC.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:""});svRender();const f=$("#svcl .svr:last-child input");if(f)f.focus();return}
+  if(n==="clogo"){svLI=+t.dataset.i;$("#svlf").click();return}
+  if(n==="clogox"){svC[+t.dataset.i].logo="";svRender();return}
   if(n==="cdel"){const c=svC[+t.dataset.i];svL.forEach(x=>{if(x.cat===c.id)x.cat=""});svC.splice(+t.dataset.i,1);if(svF===c.id)svF="all";svRender();return}
   if(n==="del"){svL.splice(+t.dataset.i,1);svRender();return}
   if(n==="save"){const st=$("#svS");st.textContent="Enregistrement…";
-    try{const cs=svC.map(c=>({id:c.id,n:(c.n||"").trim().slice(0,40)})).filter(c=>c.n),ids=new Set(cs.map(c=>c.id));
+    try{const cs=svC.map(c=>({id:c.id,n:(c.n||"").trim().slice(0,40),logo:/^(\/_blob\/|https:\/\/)/.test(c.logo||"")?c.logo:""})).filter(c=>c.n),ids=new Set(cs.map(c=>c.id));
       const out=svL.map(x=>({src:String(x.src||""),cap:(x.cap||"").trim().slice(0,80),cat:ids.has(x.cat)?x.cat:""})).filter(x=>/^(\/_blob\/|https:\/\/)/.test(x.src));
       rsSouv=out;rsSouvC=cs;await rsWrite(rsi,rsUs,rsGl,rsGc);svC=cs.slice();svL=out.slice();if(svF!=="all"&&svF!=="none"&&!ids.has(svF))svF="all";svRender();$("#svS").textContent="Enregistré : visible sur le site dans quelques secondes."}
     catch(err){syncErr(err);$("#svS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
