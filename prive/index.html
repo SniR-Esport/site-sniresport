@@ -2033,7 +2033,7 @@ function isTimeSel(sl){var n=0,t=0;for(var i=0;i<sl.options.length;i++){var o=sl
 document.addEventListener("keydown",function(e){var sl=e.target;if(!sl||sl.tagName!=="SELECT"||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==="Backspace"&&buf){buf=buf.slice(0,-1);e.preventDefault();return}
  if(!/^\d$/.test(e.key)||!isTimeSel(sl))return;
- e.preventDefault();clearTimeout(tm);buf+=e.key;tm=setTimeout(function(){buf=""},1600);
+ e.preventDefault();clearTimeout(tm);buf+=e.key;if(buf.length===1&&+buf>2)buf="0"+buf;tm=setTimeout(function(){buf=""},1600);
  var pad=function(x){return x.length<2?x:x},hit=-1;
  for(var i=0;i<sl.options.length;i++){var d=digs(sl.options[i]);if(d.length===3)d="0"+d;if(d&&d.indexOf(buf)===0){hit=i;break}}
  if(hit<0&&buf.length>1){buf=e.key;for(var j=0;j<sl.options.length;j++){var d2=digs(sl.options[j]);if(d2.length===3)d2="0"+d2;if(d2&&d2.indexOf(buf)===0){hit=j;break}}}
