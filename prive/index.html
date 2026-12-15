@@ -1026,14 +1026,15 @@ function svLkAdd(){const f=$("#svlu"),u=(f&&f.value||"").trim();
   if(svL.length>=60){$("#svS").textContent="60 éléments maximum.";return}
   svL.push({src:u.slice(0,500),cap:"",cat:svC.some(c=>c.id===svF)?svF:"",t:"v"});svLk=false;svRender();$("#svS").textContent="Lien ajouté (pense à enregistrer)."}
 $("#svd").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="svlu"){e.preventDefault();svLkAdd()}});
+async function svPut(A,b){let er;for(let k=0;k<4;k++){try{return await A.upload(b)}catch(e){er=e;await new Promise(r=>setTimeout(r,700*(k+1)))}}throw er}
 async function svUp(files,vid){
   const st=$("#svS");let ok=0,ko=0;const cat=svC.some(c=>c.id===svF)?svF:"",nom=vid?"vidéo":"photo";let why="";
   try{const A=await claude.use("assets");if(!A)throw new Error("indisponible");
     for(const file of files){if(svL.length>=60){st.textContent="60 photos maximum.";break}
       st.textContent="Envoi de la "+nom+" "+(ok+ko+1)+" / "+files.length+(vid?" (peut être long)":"")+"…";
-      try{let blob=file;if(vid){const up=await A.upload(file);svL.push({src:"/_blob/"+up.id,cap:"",cat,t:"v"});ok++;continue}
+      try{let blob=file;if(vid){const up=await svPut(A,file);svL.push({src:"/_blob/"+up.id,cap:"",cat,t:"v"});ok++;continue}
         try{const bm=await createImageBitmap(file),r=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((o,k)=>cv.toBlob(b=>b?o(b):k(),"image/jpeg",.86))}catch(e){if(file.size>4e6)throw new Error("image trop lourde")}
-        const up=await A.upload(blob);svL.push({src:"/_blob/"+up.id,cap:"",cat,t:""});ok++}catch(e){ko++;why=String((e&&(e.message||e.error))||e||"").slice(0,140)}}
+        const up=await svPut(A,blob);svL.push({src:"/_blob/"+up.id,cap:"",cat,t:""});ok++}catch(e){ko++;why=String((e&&(e.message||e.error))||e||"").slice(0,140)}}
   }catch(e){ko=files.length-ok}
   svRender();$("#svS").textContent=(ok?ok+" "+nom+(ok>1?"s":"")+" ajoutée"+(ok>1?"s":"")+" (pense à enregistrer)":"")+(ko?(ok?" · ":"")+ko+" n’a"+(ko>1?"ont":"")+" pas pu être envoyée"+(ko>1?"s":"")+(why?" ("+why+")":"")+".":"")}
 async function svThumb(i,file){const st=$("#svS");if(st)st.textContent="Envoi de la miniature…";
