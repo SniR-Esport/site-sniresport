@@ -1444,8 +1444,8 @@ function renderCpt(){
   return `<div class="bar cpb"><button data-a="cptMo" data-id="-1" aria-label="Mois précédent">‹</button><h2>${cpMo(M)}</h2><button data-a="cptMo" data-id="1" aria-label="Mois suivant">›</button>${M!==now?`<button data-a="cptMo" data-id="0">Ce mois-ci</button>`:""}<span class="sp"></span><button class="pri" data-a="cptNew" data-id="in">+ Entrée</button><button class="pri" data-a="cptNew" data-id="out">+ Sortie</button></div>
   <div class="stats"><div class="stat"><span>Solde actuel</span><b class="${cpCls(bal)}">${cpE(bal)}</b><span>${cpE(prev)} prévus fin ${esc(new Date(now+"-15T12:00").toLocaleDateString("fr-FR",{month:"long"}))}</span></div><div class="stat"><span>Entrées du mois</span><b class="cin">${cpE(cpSum(mv,"in"))}</b></div><div class="stat"><span>Sorties du mois</span><b class="cout">${cpE(cpSum(mv,"out"))}</b></div><div class="stat"><span>Charges mensuelles</span><b>${cpE(rm)}</b>${ri?`<span>${cpE(ri)} de revenus mensuels</span>`:""}</div></div>
   ${CPT.cfg?"":`<div class="card cpw"><span>Indique ce qu’il y a déjà sur le compte pour que le solde soit juste.</span><button data-a="cptCfg">Régler le solde de départ</button></div>`}
-  ${late.length?`<div class="card cpw"><span><b>${late.length} paiement${late.length>1?"s":""} mensuel${late.length>1?"s":""} non réglé${late.length>1?"s":""}</b> sur les mois passés, dont ${esc(late[0].r.label)} (${esc(cpMo(late[0].m).toLowerCase())}).</span><button data-a="cptGo" data-id="${late[0].m}">Voir ${esc(cpMo(late[0].m).toLowerCase())}</button></div>`:""}
-  <div class="card cpc"><div class="hd"><h2>Paiements mensuels</h2><div><button data-a="cptNewR">+ Paiement mensuel</button></div></div>${rec.map(rrow).join("")||`<div class="empty">Aucun paiement mensuel en ${esc(cpMo(M).toLowerCase())}. Ajoute par exemple un abonnement, un serveur ou un sponsor régulier.</div>`}</div>
+  ${late.length?`<div class="card cpw"><span><b>${late.length} mensualité${late.length>1?"s":""} non réglée${late.length>1?"s":""}</b> sur les mois passés, dont ${esc(late[0].r.label)} (${esc(cpMo(late[0].m).toLowerCase())}).</span><button data-a="cptGo" data-id="${late[0].m}">Voir ${esc(cpMo(late[0].m).toLowerCase())}</button></div>`:""}
+  ${[["in","Entrées mensuelles","+ Entrée mensuelle","Aucune entrée mensuelle","un sponsor régulier ou des cotisations"],["out","Paiements mensuels","+ Paiement mensuel","Aucun paiement mensuel","un abonnement ou un serveur"]].map(([t,h,b,n,x])=>`<div class="card cpc"><div class="hd"><h2>${h}</h2><div><button data-a="cptNewR" data-id="${t}">${b}</button></div></div>${rec.filter(r=>r.t===t).map(rrow).join("")||`<div class="empty">${n} en ${esc(cpMo(M).toLowerCase())}. Ajoute par exemple ${x}.</div>`}</div>`).join("")}
   <div class="card cpc"><div class="hd"><h2>Mouvements</h2><div>${[["","Tout"],["in","Entrées"],["out","Sorties"]].map(x=>`<button class="mini${cptF===x[0]?" on":""}" data-a="cptFil" data-id="${x[0]}">${x[1]}</button>`).join("")}</div></div>${fl.map(row).join("")||`<div class="empty">Aucun mouvement à afficher ce mois-ci.</div>`}</div>
   <div class="cpg"><div class="card"><h2>Par catégorie</h2>${co||ci?(co?`<div class="mut" style="margin-top:10px">Sorties</div>`+co:"")+(ci?`<div class="mut" style="margin-top:10px">Entrées</div>`+ci:""):`<div class="empty">Rien ce mois-ci.</div>`}</div>
   <div class="card tw"><h2>Année ${Y}</h2><table><tr><th>Mois</th><th>Entrées</th><th>Sorties</th><th>Résultat</th></tr>${mon.map(([m,l])=>`<tr class="${m===M?"on":""}">${yl(l,`<button data-a="cptGo" data-id="${m}">${esc(cpMo(m).split(" ")[0])}</button>`)}</tr>`).join("")}<tr>${yl(yr,"<b>Total</b>")}</tr></table></div></div>
@@ -1464,15 +1464,15 @@ function cptForm(x,t){
     await cptWrite(x&&x.id,o)},x?cptDel(x.id):null);
   $("#ca").inputMode="decimal";
 }
-function cptFormR(r){
-  const M=cptM||todayS().slice(0,7);
-  openForm(r?"Modifier le paiement mensuel":"Nouveau paiement mensuel",[{k:"cl",l:"Nom",v:r&&r.label},{k:"ct",l:"Type",type:"select",v:r?r.t:"out",o:[["out","Sortie d’argent"],["in","Entrée d’argent"]]},{k:"ca",l:"Montant par mois en euros",v:r?cpTxt(r.amt):"",req:true},{k:"cj",l:"Jour du mois",type:"select",v:String(r?r.day:+todayS().slice(8)),o:Array.from({length:31},(_,i)=>[String(i+1),i?String(i+1):"1er"])},{k:"cc",l:"Catégorie",type:"select",v:r&&r.cat,o:cpCats(r?r.t:"out",r&&r.cat)},{k:"cs",l:"Premier mois",t:"month",v:r?r.start:M,req:true},{k:"ce",l:"Dernier mois (vide = sans fin)",t:"month",v:r&&r.end}],async d=>{
+function cptFormR(r,t){
+  t=r?r.t:t==="in"?"in":"out";const M=cptM||todayS().slice(0,7);
+  openForm(t==="in"?(r?"Modifier l’entrée mensuelle":"Nouvelle entrée mensuelle"):(r?"Modifier le paiement mensuel":"Nouveau paiement mensuel"),[{k:"cl",l:"Nom",v:r&&r.label},{k:"ca",l:"Montant par mois en euros",v:r?cpTxt(r.amt):"",req:true},{k:"cj",l:"Jour du mois",type:"select",v:String(r?r.day:+todayS().slice(8)),o:Array.from({length:31},(_,i)=>[String(i+1),i?String(i+1):"1er"])},{k:"cc",l:"Catégorie",type:"select",v:r&&r.cat,o:cpCats(t,r&&r.cat)},{k:"cs",l:"Premier mois",t:"month",v:r?r.start:M,req:true},{k:"ce",l:"Dernier mois (vide = sans fin)",t:"month",v:r&&r.end}],async d=>{
     const amt=cpAmt(d.ca);if(amt==null)cptFail("Montant invalide. Exemple : 12,50","ca");
     if(!/^\d{4}-\d{2}$/.test(d.cs))cptFail("Écris le mois sous la forme 2026-12.","cs");
     if(d.ce&&!/^\d{4}-\d{2}$/.test(d.ce))cptFail("Écris le mois sous la forme 2026-12.","ce");
     if(d.ce&&d.ce<d.cs)cptFail("Le dernier mois est avant le premier.","ce");
-    await cptWrite(r&&r.id,{k:"r",t:d.ct,label:d.cl,amt,day:+d.cj,cat:d.cc,start:d.cs,end:d.ce})},r?cptDel(r.id):null);
-  $("#ca").inputMode="decimal";$("#ct").onchange=()=>{$("#cc").innerHTML=cpCats($("#ct").value).map(o=>`<option>${esc(o[0])}</option>`).join("")};
+    await cptWrite(r&&r.id,{k:"r",t,label:d.cl,amt,day:+d.cj,cat:d.cc,start:d.cs,end:d.ce})},r?cptDel(r.id):null);
+  $("#ca").inputMode="decimal";
 }
 async function cptAct(a,id,el){
   if(!isP())return;
@@ -1486,7 +1486,7 @@ async function cptAct(a,id,el){
   else if(a==="cptFil"){cptF=id;render()}
   else if(a==="cptNew")cptForm(null,id);
   else if(a==="cptEdit"&&x)cptForm(x,x.t);
-  else if(a==="cptNewR")cptFormR(null);
+  else if(a==="cptNewR")cptFormR(null,id);
   else if(a==="cptEditR"&&x)cptFormR(x);
   else if(a==="cptPay"&&x){el.disabled=true;const p=cpPaid(x,M),due=cpDue(x,M),td=todayS();await cptWrite("p_"+x.id+"_"+M,p?{...p,id:undefined,void:true}:{k:"m",t:x.t,label:x.label,amt:x.amt,date:due<td?due:td,cat:x.cat,note:"",rid:x.id,per:M,at:Date.now()});el.disabled=false}
   else if(a==="cptCfg"){openForm("Solde de départ",[{k:"ca",l:"Argent sur le compte avant le premier mouvement saisi ici, en euros",v:CPT.cfg?cpTxt(CPT.cfg.start):""}],async d=>{const c=cpAmt(d.ca,true);if(c==null)cptFail("Montant invalide. Exemple : 250 ou 250,40","ca");await cptWrite("_cfg",{k:"c",start:c})});$("#ca").inputMode="decimal"}
