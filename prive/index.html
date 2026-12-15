@@ -1261,7 +1261,7 @@ function pxAct(a,id){
   if(a==="pxWk"){const b=pxw?new Date(pxw+"T12:00"):monday(new Date());pxw=id==="0"?"":ymd(addD(b,7*(+id)));render();return}
   if(a==="pxAddE"||a==="pxEditE"||a==="pxAddH"){const e=a==="pxEditE"?(D.plan||[]).find(x=>x.id===id):null;if(a==="pxEditE"&&!e)return;
     let dd=id,tt="21:00";if(a==="pxAddH"){const[di,hh]=id.split("-"),b0=pxw?new Date(pxw+"T12:00"):monday(new Date());dd=ymd(addD(b0,+di));tt=String(hh).padStart(2,"0")+":00"}
-    openForm(e?"Modifier":"Nouvel élément",[{k:"title",l:"Titre",v:e&&e.title},{k:"date",l:"Date",t:"date",v:e?e.date:dd},{k:"time",l:"Heure de début",type:"select",v:e&&e.time||tt,o:timeOpts(e&&e.time||tt)},{k:"end",l:"Heure de fin",type:"select",v:e&&e.end||"",o:[["","—"],...timeOpts(e&&e.end)]},...(e?[{k:"del",l:"Supprimer cet élément",type:"check"}]:[])],
+    openForm(e?"Modifier":"Nouvel élément",[{k:"title",l:"Titre",v:e&&e.title},{k:"date",l:"Date",t:"date",v:e?e.date:dd},{k:"time",l:"Heure de début",type:"select",v:e&&e.time||tt,o:timeOpts(e&&e.time||tt,1)},{k:"end",l:"Heure de fin",type:"select",v:e&&e.end||"",o:[["","—"],...timeOpts(e&&e.end,1)]},...(e?[{k:"del",l:"Supprimer cet élément",type:"check"}]:[])],
       async d=>{let l=L("plan");if(e&&d.del){pxSave({plan:l.filter(x=>x.id!==e.id)});return}const it={id:e?e.id:pxUid(),title:d.title,date:d.date,time:d.time,end:d.end};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({plan:l})});return}
   if(a==="pxAddN"||a==="pxEditN"){const n=a==="pxEditN"?(D.notes||[]).find(x=>x.id===id):null;if(a==="pxEditN"&&!n)return;
     openForm(n?"Modifier la note":"Nouvelle note",[{k:"title",l:"Titre",v:n&&n.title},{k:"text",l:"Note",type:"textarea",rows:10,v:n&&n.text}],
@@ -1807,8 +1807,8 @@ const wkBar=m0=>`<div class="bar"><button data-a="wkPrev">‹</button><select id
 function renderPlan(){
   const pl=polesOf(cur).filter(m=>hasR(m,"Joueur")),m0=new Date(wk+"T12:00");
   let h=wkBar(m0);
-  if(!canPlan())return h+planGrid(pl,events.filter(e=>e.pole===cur),m0,true,false,true);
-  const evs=events.filter(e=>e.pole===cur);h+=planGrid(pl,evs,m0,false,false,true);if(0)
+  if(!canPlan())return h+planGrid(pl,events.filter(e=>e.pole===cur),m0,true,false);
+  const evs=events.filter(e=>e.pole===cur);h+=planGrid(pl,evs,m0,false,false);if(0)
   h+=`<div class="card tw"><table><tr><th></th>${DAYS.map((n,i)=>`<th>${n} ${addD(m0,i).getDate()}</th>`).join("")}</tr>${HRS.map(x=>`<tr><th>${hLbl(String(x).padStart(2,"0")+":00")}</th>${DAYS.map((n,i)=>{const w=pl.filter(m=>hoursOf(m.id,i).includes(x)),ds=ymd(addD(m0,i)),ev=evs.find(e=>e.date===ds&&span(e).includes(x)),a=w.length/pl.length;return `<td data-a="plan" data-id="${i}-${x}" title="${esc("Dispo : "+(w.map(m=>m.pseudo).join(", ")||"personne"))}" style="text-align:center;cursor:pointer;background:color-mix(in srgb,var(--ac) ${Math.round(a*85)}%,transparent);${a===1?"font-weight:700;color:var(--acx)":""}">${ev?"◆ ":""}${w.length}/${pl.length}</td>`}).join("")}</tr>`).join("")}</table></div><p class="mut">Plus la case est colorée, plus il y a de joueurs disponibles. Clique sur une case pour planifier une séance : elle est ajoutée au calendrier. ◆ = séance déjà prévue.</p>`;
   return h;
 }
@@ -1886,8 +1886,9 @@ function planEvent(i,x){
   formEvent(null,"Scrim",{date:ds,time:String(x).padStart(2,"0")+":00",end:x<23?String(x+1).padStart(2,"0")+":00":"23:30"});
 }
 const tl=t=>t?hLbl(t):"";
-const PTIMES=Array.from({length:68},(_,i)=>{const t=String(Math.floor(i/4)).padStart(2,"0")+":"+String(i%4*15).padStart(2,"0");return [t,hLbl(t)]});
-const timeOpts=v=>{const l=[...PTIMES,...TIMES];if(v&&!l.some(o=>o[0]===v)){l.push([v,hLbl(v)]);l.sort((a,b)=>a[0].localeCompare(b[0]))}return l};
+const PTIMES0=Array.from({length:68},(_,i)=>{const t=String(Math.floor(i/4)).padStart(2,"0")+":"+String(i%4*15).padStart(2,"0");return [t,hLbl(t)]});
+const PTIMES=Array.from({length:12},(_,i)=>{const t=String(14+Math.floor(i/4)).padStart(2,"0")+":"+String(i%4*15).padStart(2,"0");return [t,hLbl(t)]});
+const timeOpts=(v,all)=>{const l=[...(all?PTIMES0:PTIMES),...TIMES];if(v&&!l.some(o=>o[0]===v)){l.push([v,hLbl(v)]);l.sort((a,b)=>a[0].localeCompare(b[0]))}return l};
 const upLogo=async(file,old)=>{const A=await claude.use("assets");if(!A)throw {code:"indisponible"};let blob=file;
   try{const bm=await createImageBitmap(file),r=Math.min(1,256/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*r));c.height=Math.max(1,Math.round(bm.height*r));c.getContext("2d").drawImage(bm,0,0,c.width,c.height);blob=await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(),"image/png"))}catch(x){if(file.size>2e6||!/^image\//.test(file.type))throw {code:"image invalide"}}
   const up=await A.upload(blob);if(old&&old!==up.id){try{await A.delete(old)}catch(x){}}return up.id};
