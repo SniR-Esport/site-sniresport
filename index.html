@@ -1974,7 +1974,7 @@ function renderHist(h){var sec=$("histoire-s"),B=$("histB");if(!sec||!B)return;B
   /* en-tête mis en avant : collage de photos (img/histoire-1.jpg … 5, logo si absentes) + titre + début du récit */
   (function(){var wr=sec.querySelector(".wrap"),old=$("histH");if(old)old.remove();
     var hh=el("div","hh");hh.id="histH";var c=el("div","hhc");
-    for(var i=1;i<=5;i++){(function(i){var d=el("div","t t"+i),im=document.createElement("img");im.alt="";im.loading="lazy";im.onerror=function(){d.classList.add("ph");im.onerror=null;im.src="/img/logo-snir-or.png"};im.src="/img/histoire-"+i+".jpg?v=5";d.appendChild(im);c.appendChild(d)})(i)}
+    for(var i=1;i<=5;i++){(function(i){var d=el("div","t t"+i),im=document.createElement("img");im.alt="";im.loading="lazy";im.onerror=function(){d.classList.add("ph");im.onerror=null;im.src="/img/logo-snir-or.png"};im.src="/img/histoire-"+i+".jpg?v=6";d.appendChild(im);c.appendChild(d)})(i)}
     var tx=el("div","hht"),h2=el("h2");[["y","SNIR "],["","TEAM D'AMIS"]].forEach(function(x){h2.appendChild(el("span",x[0]||null,x[1]))});h2.appendChild(document.createElement("br"));h2.appendChild(el("span","b","DEPUIS 2020"));tx.appendChild(h2);
     var first="";t.split(/\n\s*\n/).some(function(b){b=b.trim();if(b.indexOf("# ")===0){var n=b.indexOf("\n");b=n<0?"":b.slice(n+1).trim()}if(b&&b.indexOf("> ")!==0&&b.indexOf("~ ")!==0){first=b.replace(/\*\*/g,"");return true}return false});
     if(first.length>330){first=first.slice(0,330);first=first.slice(0,first.lastIndexOf(" "))+"…"}
