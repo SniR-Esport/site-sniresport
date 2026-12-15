@@ -1244,7 +1244,7 @@ function renderPerso(root){
   let c="";
   if(dt==="PP"){
     const w0=pxw?new Date(pxw+"T12:00"):monday(new Date()),days=[0,1,2,3,4,5,6].map(i=>addD(w0,i)),iw=isoWeek(w0);
-    const mm=members.find(m=>m.id===sel),pids=mm?pOf(mm):[],team=events.filter(e=>pids.includes(e.pole)),gr=planGrid([],[...team,...(D.plan||[]).map(e=>({...e}))],w0,!own,false).replace(/data-a="planEdit"/g,'data-a="pxEditE"').replace(/data-a="plan" data-id=/g,'data-a="pxAddH" data-id=').replace("Clique sur une case vide pour planifier une séance, ou sur une séance pour la modifier.",own?"Les séances de tes équipes (scrims, coaching, tournois, day off…) apparaissent automatiquement. Clique sur une case vide pour ajouter un élément perso, ou sur un de tes éléments pour le modifier.":"Lecture seule.");
+    const mm=members.find(m=>m.id===sel),pids=mm?pOf(mm):[],team=events.filter(e=>pids.includes(e.pole)),gr=planGrid([],[...team,...(D.plan||[]).map(e=>({...e}))],w0,!own,false,true).replace(/data-a="planEdit"/g,'data-a="pxEditE"').replace(/data-a="plan" data-id=/g,'data-a="pxAddH" data-id=').replace("Clique sur une case vide pour planifier une séance, ou sur une séance pour la modifier.",own?"Les séances de tes équipes (scrims, coaching, tournois, day off…) apparaissent automatiquement. Clique sur une case vide pour ajouter un élément perso, ou sur un de tes éléments pour le modifier.":"Lecture seule.");
     c=`<div class="bar"><button data-a="pxWk" data-id="-1">‹</button><b>Semaine ${iw.w}</b><span class="mut">${shortD(days[0])} – ${shortD(days[6])}</span><button data-a="pxWk" data-id="1">›</button><button data-a="pxWk" data-id="0">Aujourd’hui</button></div>${gr}`;
   }else if(dt==="PN"){
     const nt=[...(D.notes||[])].sort((a,b)=>(b.at||0)-(a.at||0));
