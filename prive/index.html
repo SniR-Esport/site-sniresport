@@ -999,8 +999,9 @@ $("#nwd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]"
 
 
 /* ---- Souvenirs de l'Accueil (photos, légendes, catégories, ordre par glisser-déposer) ---- */
-let svL=[],svC=[],svF="all",svLI=-1;
-async function svOpen(){await rsLoad();svC=rsSouvC.filter(c=>c&&c.id&&c.n).map(c=>({id:String(c.id),n:String(c.n),logo:/^(\/_blob\/|https:\/\/)/.test(c.logo||"")?c.logo:""}));svL=rsSouv.map(x=>({src:x.src||"",cap:x.cap||"",cat:svC.some(c=>c.id===x.cat)?x.cat:"",t:x.t==="v"?"v":""}));svF="all";svRender();$("#svd").showModal()}
+let svL=[],svC=[],svF="all",svLI=-1,svLk=false;
+const svYt=u=>{const m=/^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)([\w-]{11})/.exec(u||"")||/^https:\/\/youtu\.be\/([\w-]{11})/.exec(u||"");return m?m[1]:""};
+async function svOpen(){await rsLoad();svC=rsSouvC.filter(c=>c&&c.id&&c.n).map(c=>({id:String(c.id),n:String(c.n),logo:/^(\/_blob\/|https:\/\/)/.test(c.logo||"")?c.logo:""}));svL=rsSouv.map(x=>({src:x.src||"",cap:x.cap||"",cat:svC.some(c=>c.id===x.cat)?x.cat:"",t:x.t==="v"?"v":""}));svF="all";svLk=false;svRender();$("#svd").showModal()}
 const svVis=()=>svL.map((x,i)=>i).filter(i=>svF==="all"||(svF==="none"?!svL[i].cat:svL[i].cat===svF));
 function svRender(){
   const vis=svVis(),cnt=id=>svL.filter(x=>id==="all"?true:id==="none"?!x.cat:x.cat===id).length;
@@ -1013,13 +1014,18 @@ function svRender(){
   <div style="margin:6px 0 14px"><button data-n="cadd">+ Ajouter une catégorie</button></div>
   <h3 style="font-size:14px;margin:6px 0 6px">Photos et vidéos</h3>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${chip("all","Toutes")}${svC.map(c=>chip(c.id,c.n)).join("")}${svC.length&&cnt("none")?chip("none","Sans catégorie"):""}</div>
-  <div style="margin-bottom:10px"><button class="pri" data-n="pick">+ Ajouter des photos${svC.some(c=>c.id===svF)?" dans « "+esc(svC.find(c=>c.id===svF).n)+" »":""}</button><input type="file" id="svf" accept="image/*" multiple style="display:none"> <button data-n="pickv">+ Ajouter des vidéos</button><input type="file" id="svv" accept="video/*" multiple style="display:none"><div class="mut" style="font-size:12px;margin-top:6px">Les vidéos s’affichent tout en bas de l’album, sous les photos. Plus elles sont lourdes, plus l’envoi est long : laisse la page ouverte jusqu’à la fin.</div></div>
+  <div style="margin-bottom:10px"><button class="pri" data-n="pick">+ Ajouter des photos${svC.some(c=>c.id===svF)?" dans « "+esc(svC.find(c=>c.id===svF).n)+" »":""}</button><input type="file" id="svf" accept="image/*" multiple style="display:none"> <button data-n="pickv">+ Ajouter des vidéos</button><input type="file" id="svv" accept="video/*" multiple style="display:none"> <button data-n="lk">+ Ajouter un lien vidéo</button><div class="mut" style="font-size:12px;margin-top:6px">Les vidéos s’affichent tout en bas de l’album, sous les photos. Un fichier trop lourd pour ton stockage ? Utilise « Ajouter un lien vidéo » (YouTube, Vimeo ou lien direct .mp4) : aucune limite de taille.</div>${svLk?`<div style="display:flex;gap:6px;margin-top:8px"><input id="svlu" placeholder="Colle le lien de la vidéo (https://youtube.com/…, https://vimeo.com/…)" style="flex:1"><button class="pri" data-n="lkok">Ajouter</button><button data-n="lkno">Annuler</button></div>`:""}</div>
   <div id="svl">${vis.length?vis.map(i=>{const n=svL[i];return `<div class="card svr" data-i="${i}" style="padding:10px;display:grid;grid-template-columns:26px 130px 1fr;gap:12px;align-items:center;background:var(--card)">
     <span class="dgh" data-n="sh" title="Glisser pour changer l’ordre" style="margin:0;padding:6px 4px;text-align:center">⋮⋮</span>
-    ${n.t==="v"?`<div style="position:relative;width:130px;height:90px"><video src="${esc(n.src)}#t=0.1" preload="metadata" muted playsinline style="width:130px;height:90px;object-fit:cover;border-radius:8px;display:block;pointer-events:none;background:#000"></video><span style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px">Vidéo</span></div>`:`<img src="${esc(n.src)}" alt="" style="width:130px;height:90px;object-fit:cover;border-radius:8px;display:block;pointer-events:none">`}
-    <div style="display:grid;gap:6px"><input data-n="f" data-i="${i}" value="${esc(n.cap)}" placeholder="Légende (facultatif)" maxlength="80">
+    ${n.t==="v"?`<div style="position:relative;width:130px;height:90px">${n.src.startsWith("/_blob/")?`<video src="${esc(n.src)}#t=0.1" preload="metadata" muted playsinline style="width:130px;height:90px;object-fit:cover;border-radius:8px;display:block;pointer-events:none;background:#000"></video>`:svYt(n.src)?`<img src="https://i.ytimg.com/vi/${svYt(n.src)}/mqdefault.jpg" alt="" style="width:130px;height:90px;object-fit:cover;border-radius:8px;display:block;pointer-events:none">`:`<div style="width:130px;height:90px;border-radius:8px;background:linear-gradient(135deg,#1c2850,#0d1325);display:grid;place-items:center;color:#ebb83a;font-size:30px">▶</div>`}<span style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px">${n.src.startsWith("/_blob/")?"Vidéo":svYt(n.src)?"YouTube":"Lien vidéo"}</span></div>`:`<img src="${esc(n.src)}" alt="" style="width:130px;height:90px;object-fit:cover;border-radius:8px;display:block;pointer-events:none">`}
+    <div style="display:grid;gap:6px"><input data-n="f" data-i="${i}" value="${esc(n.cap)}" placeholder="Légende (facultatif)" maxlength="80">${n.t==="v"&&!n.src.startsWith("/_blob/")?`<div class="mut" style="font-size:11px;word-break:break-all">${esc(n.src)}</div>`:""}
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-n="pc" data-i="${i}"><option value="">Sans catégorie</option>${svC.map(c=>`<option value="${esc(c.id)}"${n.cat===c.id?" selected":""}>${esc(c.n||"(sans nom)")}</option>`).join("")}</select><button class="dg" data-n="del" data-i="${i}">Supprimer</button></div></div></div>`}).join(""):`<div class="mut">Aucune photo ici pour le moment.</div>`}</div>
   <div class="act"><span id="svS" class="mut" style="flex:1"></span><button data-n="close">Fermer</button><button class="pri" data-n="save">Enregistrer</button></div>`}
+function svLkAdd(){const f=$("#svlu"),u=(f&&f.value||"").trim();
+  if(!/^https:\/\/[^\s]{4,}$/.test(u)){$("#svS").textContent="Colle un lien complet qui commence par https://";return}
+  if(svL.length>=60){$("#svS").textContent="60 éléments maximum.";return}
+  svL.push({src:u.slice(0,500),cap:"",cat:svC.some(c=>c.id===svF)?svF:"",t:"v"});svLk=false;svRender();$("#svS").textContent="Lien ajouté (pense à enregistrer)."}
+$("#svd").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="svlu"){e.preventDefault();svLkAdd()}});
 async function svUp(files,vid){
   const st=$("#svS");let ok=0,ko=0;const cat=svC.some(c=>c.id===svF)?svF:"",nom=vid?"vidéo":"photo";let why="";
   try{const A=await claude.use("assets");if(!A)throw new Error("indisponible");
@@ -1045,6 +1051,9 @@ $("#svd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]"
   if(n==="close"){$("#svd").close();return}
   if(n==="pick"){$("#svf").click();return}
   if(n==="pickv"){$("#svv").click();return}
+  if(n==="lk"){svLk=true;svRender();const f=$("#svlu");if(f)f.focus();return}
+  if(n==="lkno"){svLk=false;svRender();return}
+  if(n==="lkok"){svLkAdd();return}
   if(n==="flt"){svF=t.dataset.c;svRender();return}
   if(n==="cadd"){svC.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:""});svRender();const f=$("#svcl .svr:last-child input");if(f)f.focus();return}
   if(n==="clogo"){svLI=+t.dataset.i;$("#svlf").click();return}
