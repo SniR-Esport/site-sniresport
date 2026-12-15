@@ -7,7 +7,7 @@ var N=function(s){return String(s).replace(/[’‘]/g,"'")};
 
 /* ---- textes entiers ---- */
 var EX0={
-"Accueil":"Home","Effectif":"Roster","Palmarès":"Achievements","SniRDecks":"SniRDecks","SNIR TOURNAMENT":"SNIR TOURNAMENT","Profil":"Profile","Compte":"Account","Paramètres du compte":"Account settings",
+"Accueil":"Home","Mode sombre":"Dark mode","Effectif":"Roster","Palmarès":"Achievements","SniRDecks":"SniRDecks","SNIR TOURNAMENT":"SNIR TOURNAMENT","Profil":"Profile","Compte":"Account","Paramètres du compte":"Account settings",
 "Association esport. Retrouve nos équipes et nos résultats.":"Esports association. Check out our teams and our results.",
 "Découvrir l'effectif":"Discover the roster","Voir l'effectif":"See the roster","Voir le staff":"See the staff","Notre histoire":"Our story","Notre actualité":"Our news","Connecte-toi pour ouvrir des decks. Redirection vers ton compte…":"Log in to open decks. Redirecting to your account…","Calendrier":"Calendar","Aucune actualité pour le moment.":"No news yet.","Aucun évènement à afficher":"No events to display",
 "Voir la suite de l'histoire":"Read more of our story","Réduire l'histoire":"Collapse the story",
