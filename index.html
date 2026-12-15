@@ -540,10 +540,8 @@ function render(D){
   var poles=(function(){var all=D.poles||[],m={},k=function(n){return String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"")};all.forEach(function(p){m[p.id]=p});
     var priv=function(p){var n=0;while(p&&n++<8){if(k(p.name)==="espacepersonnel")return true;p=p.parent?m[p.parent]:null}return false};
     return all.filter(function(p){return !priv(p)})})(),byId={};poles.forEach(function(p){byId[p.id]=p});
-  /* calendrier public : uniquement les tournois (pas les scrims, coachings ni entraînements) */
-  (function(){var root=function(id){var p=byId[id],n=0;while(p&&p.parent&&byId[p.parent]&&n++<6)p=byId[p.parent];return p?String(p.name||""):""},td=new Date(),ts=td.getFullYear()+"-"+("0"+(td.getMonth()+1)).slice(-2)+"-"+("0"+td.getDate()).slice(-2);
-    window.ACAL=(D.events||[]).filter(function(e){return e&&(e.title==="Tournoi"||e.title==="Match tournoi")&&typeof e.date==="string"}).map(function(e){return{date:e.date,time:e.time||"",end:e.end||"",game:root(e.pole),title:e.title,tname:e.tname||"",opp:e.opp||"",cancel:!!e.cancel}});
-    if(window.actuDraw)window.actuDraw()})();
+  /* calendrier public : rien ne vient de l'espace privé (ni tournois, ni scrims, ni coachings) */
+  window.ACAL=[];if(window.actuDraw)window.actuDraw();
   var sortP=function(a,b){return (a.order==null?99:a.order)-(b.order==null?99:b.order)||String(a.name).localeCompare(String(b.name),"fr")};
   var tops=poles.filter(function(p){return !p.parent||!byId[p.parent]}).sort(sortP);
   var kids=function(id){return poles.filter(function(p){return p.parent===id}).sort(sortP)};
