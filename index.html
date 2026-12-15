@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <script>try{var _t=localStorage.getItem("snirTheme");if(_t!=="light")_t="dark";document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
-<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js?v=19"><\/script>')}catch(e){}</script>
+<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js?v=20"><\/script>')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SniR Esport – Association esport Rocket League &amp; Valorant</title>
@@ -352,6 +352,13 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:1
 .svc img{height:100%;width:auto;display:block}
 .svc figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-weight:700;font-size:14px;letter-spacing:.01em}
 .svt{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.svt button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 16px;font:600 14px system-ui;cursor:pointer;transition:filter .2s}.svt button:hover{filter:brightness(1.25)}.svt button.on{background:var(--ac);border-color:var(--ac);color:#1b1d2a}
+.svc.alb figcaption{display:flex;flex-direction:column;gap:2px;font-size:16px}.svc.alb figcaption small{font-weight:600;font-size:12px;opacity:.85}
+dialog.sva{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:16px;padding:20px;width:min(1100px,94vw);max-height:90vh;overflow:auto}dialog.sva::backdrop{background:rgba(5,8,18,.85)}
+.svah{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}.svah h3{margin:0;font-size:clamp(20px,2.6vw,28px)}
+.svx,.svlbx,.svlbn{width:42px;height:42px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:filter .2s}.svx:hover,.svlbx:hover,.svlbn:hover{filter:brightness(1.3)}
+.svag{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.svag figure{margin:0;aspect-ratio:4/3;border-radius:10px;overflow:hidden;cursor:zoom-in;position:relative;border:1px solid var(--bd);background:var(--card)}.svag img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}.svag figure:hover img{transform:scale(1.05)}
+.svag figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700;font-size:13px}
+dialog.svlb .svlbx{position:fixed;top:16px;right:16px;z-index:3}dialog.svlb .svlbn{position:fixed;top:50%;margin-top:-21px;z-index:3}dialog.svlb .svlbn.p{left:16px}dialog.svlb .svlbn.n{right:16px}dialog.svlb.one .svlbn{display:none}
 dialog.svlb{border:0;background:transparent;padding:0;max-width:94vw;max-height:94vh;overflow:visible}dialog.svlb::backdrop{background:rgba(5,8,18,.88)}
 dialog.svlb img{max-width:94vw;max-height:88vh;border-radius:12px;display:block;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:zoom-out}
 dialog.svlb div{color:#fff;text-align:center;font-weight:700;margin-top:12px}
@@ -1975,14 +1982,28 @@ function calRender(C,big,inl){
 window.actuDraw=actuDraw;
 document.addEventListener("click",function(e){var d=document.getElementById("actuD");if(d&&e.target===d)d.close()});
 function souvEl(SOUV,CATS){var w=el("div","sv");w.id="souvS";var hd=el("div","svh"),tt=el("div");tt.appendChild(el("h2",null,"Nos souvenirs"));tt.appendChild(el("p","svsub","Quelques moments qui font notre histoire."));hd.appendChild(tt);
-  var nv=el("div","svn"),st=el("div","svs"),mk=function(d){var b=el("button");b.type="button";b.setAttribute("aria-label",d<0?"Précédent":"Suivant");var sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 24 24");sv.setAttribute("width","20");sv.setAttribute("height","20");var pa=document.createElementNS("http://www.w3.org/2000/svg","path");pa.setAttribute("d",d<0?"M15 5l-7 7 7 7":"M9 5l7 7-7 7");pa.setAttribute("fill","none");pa.setAttribute("stroke","currentColor");pa.setAttribute("stroke-width","2.6");pa.setAttribute("stroke-linecap","round");pa.setAttribute("stroke-linejoin","round");sv.appendChild(pa);b.appendChild(sv);b.onclick=function(){st.scrollBy({left:d*Math.min(560,st.clientWidth*.8),behavior:"smooth"})};return b};
-  nv.appendChild(mk(-1));nv.appendChild(mk(1));hd.appendChild(nv);w.appendChild(hd);
-  var lb=document.createElement("dialog");lb.className="svlb";var li=document.createElement("img"),lc=el("div");li.alt="";lb.appendChild(li);lb.appendChild(lc);lb.onclick=function(){lb.close()};w.appendChild(lb);
-  var cats=(Array.isArray(CATS)?CATS:[]).filter(function(c){return c&&typeof c.id==="string"&&typeof c.n==="string"&&c.n&&SOUV.some(function(x){return x.cat===c.id})}),cur="",tabs=null;
-  var draw=function(){st.textContent="";SOUV.filter(function(x){return !cur||x.cat===cur}).forEach(function(x){var f=el("figure","svc"),im=document.createElement("img");im.src=x.src;im.alt=x.cap||"";f.appendChild(im);if(x.cap)f.appendChild(el("figcaption",null,x.cap));f.onclick=function(){li.src=x.src;lc.textContent=x.cap||"";if(lb.showModal)lb.showModal()};st.appendChild(f)});st.scrollLeft=0;
-    if(tabs)Array.prototype.forEach.call(tabs.children,function(b){b.classList.toggle("on",b.dataset.c===cur)})};
-  if(cats.length){tabs=el("div","svt");[{id:"",n:"Toutes"}].concat(cats).forEach(function(c){var b=el("button",null,c.n);b.type="button";b.dataset.c=c.id;b.onclick=function(){cur=c.id;draw()};tabs.appendChild(b)});w.appendChild(tabs)}
-  draw();w.appendChild(st);return w}
+  var ic=function(d,sz){var sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 24 24");sv.setAttribute("width",sz||"20");sv.setAttribute("height",sz||"20");var pa=document.createElementNS("http://www.w3.org/2000/svg","path");pa.setAttribute("d",d);pa.setAttribute("fill","none");pa.setAttribute("stroke","currentColor");pa.setAttribute("stroke-width","2.6");pa.setAttribute("stroke-linecap","round");pa.setAttribute("stroke-linejoin","round");sv.appendChild(pa);return sv};
+  var btn=function(d,lbl,cls,fn){var b=el("button",cls||null);b.type="button";b.setAttribute("aria-label",lbl);b.appendChild(ic(d));b.onclick=function(e){e.stopPropagation();fn()};return b};
+  var PL="M15 5l-7 7 7 7",PR="M9 5l7 7-7 7",PX="M6 6l12 12M18 6L6 18";
+  var nv=el("div","svn"),st=el("div","svs");nv.appendChild(btn(PL,"Précédent",null,function(){st.scrollBy({left:-Math.min(560,st.clientWidth*.8),behavior:"smooth"})}));nv.appendChild(btn(PR,"Suivant",null,function(){st.scrollBy({left:Math.min(560,st.clientWidth*.8),behavior:"smooth"})}));hd.appendChild(nv);w.appendChild(hd);
+  /* agrandissement d'une photo, avec précédent / suivant dans la liste en cours */
+  var lb=document.createElement("dialog");lb.className="svlb";var li=document.createElement("img"),lc=el("div"),L=[],I=0;li.alt="";
+  var show=function(k){I=(k+L.length)%L.length;li.src=L[I].src;lc.textContent=(L[I].cap||"")+(L.length>1?(L[I].cap?"  ·  ":"")+(I+1)+" / "+L.length:"")};
+  lb.appendChild(li);lb.appendChild(lc);lb.appendChild(btn(PX,"Fermer","svlbx",function(){lb.close()}));
+  if(true){lb.appendChild(btn(PL,"Photo précédente","svlbn p",function(){show(I-1)}));lb.appendChild(btn(PR,"Photo suivante","svlbn n",function(){show(I+1)}))}
+  lb.onclick=function(e){if(e.target===lb)lb.close()};li.onclick=function(){if(L.length>1)show(I+1);else lb.close()};
+  lb.addEventListener("keydown",function(e){if(L.length>1&&e.key==="ArrowLeft")show(I-1);else if(L.length>1&&e.key==="ArrowRight")show(I+1)});
+  var openLb=function(list,k){L=list;lb.classList.toggle("one",list.length<2);show(k);if(lb.showModal)lb.showModal()};
+  w.appendChild(lb);
+  /* albums (catégories) */
+  var cats=(Array.isArray(CATS)?CATS:[]).filter(function(c){return c&&typeof c.id==="string"&&typeof c.n==="string"&&c.n}),albums=[];
+  cats.forEach(function(c){var ph=SOUV.filter(function(x){return x.cat===c.id});if(ph.length)albums.push({n:c.n,ph:ph})});
+  if(albums.length){var rest=SOUV.filter(function(x){return !cats.some(function(c){return c.id===x.cat})});if(rest.length)albums.push({n:"Autres photos",ph:rest})}
+  var al=document.createElement("dialog");al.className="sva";var ah=el("div","svah"),at=el("h3"),ag=el("div","svag");ah.appendChild(at);ah.appendChild(btn(PX,"Fermer","svx",function(){al.close()}));al.appendChild(ah);al.appendChild(ag);al.onclick=function(e){if(e.target===al)al.close()};w.appendChild(al);
+  var openAl=function(a){at.textContent=a.n;ag.textContent="";a.ph.forEach(function(x,k){var f=el("figure"),im=document.createElement("img");im.src=x.src;im.alt=x.cap||"";f.appendChild(im);if(x.cap)f.appendChild(el("figcaption",null,x.cap));f.onclick=function(){openLb(a.ph,k)};ag.appendChild(f)});al.scrollTop=0;if(al.showModal)al.showModal()};
+  if(albums.length){albums.forEach(function(a){var f=el("figure","svc alb"),im=document.createElement("img");im.src=a.ph[0].src;im.alt=a.n;f.appendChild(im);var cp=el("figcaption");cp.appendChild(el("span",null,a.n));cp.appendChild(el("small",null,a.ph.length+" photo"+(a.ph.length>1?"s":"")));f.appendChild(cp);f.onclick=function(){openAl(a)};st.appendChild(f)})}
+  else SOUV.forEach(function(x,k){var f=el("figure","svc"),im=document.createElement("img");im.src=x.src;im.alt=x.cap||"";f.appendChild(im);if(x.cap)f.appendChild(el("figcaption",null,x.cap));f.onclick=function(){openLb(SOUV,k)};st.appendChild(f)});
+  w.appendChild(st);return w}
 function renderHist(h,sv,svc){var sec=$("histoire-s"),B=$("histB");if(!sec||!B)return;B.textContent="";var t=h&&typeof h.text==="string"&&h.text.trim()?h.text.trim():HIST_DEFAULT;try{if(localStorage.getItem("snir_lang")==="en"){var fb=HIST_DEFAULT.split(/\n\s*\n/),eb=HIST_EN.split(/\n\s*\n/),mp={};if(fb.length===eb.length)fb.forEach(function(b,i){mp[b.trim()]=eb[i].trim()});t=t.split(/\n\s*\n/).map(function(b){b=b.trim();return mp[b]||b}).join("\n\n")}}catch(e){}sec.style.display="";$("histT").textContent=(h&&h.title)||"Notre histoire";
   var cur=null,tl=el("div","tl");B.appendChild(tl);
   var item=function(d,ti){cur=el("div","tli");if(d)cur.appendChild(el("div","tld",d));if(ti)cur.appendChild(el("h3","tlh",ti));tl.appendChild(cur)};
