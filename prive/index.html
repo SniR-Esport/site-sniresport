@@ -2027,6 +2027,19 @@ document.addEventListener("mousemove",function(e){var g=e.target.closest&&e.targ
  var R=parseInt(row,10);g.querySelectorAll(".hr,.c").forEach(function(x){var gr=x.style.gridRow||"",st=parseInt(x.style.gridRowStart||gr.split("/")[0],10),m=/span\s+(\d+)/.exec(gr),n=m?+m[1]:1;if(x!==hv&&!x.classList.contains("to")&&R>=st&&R<st+n)x.classList.add("hl")})});
 document.addEventListener("mouseleave",clr);
 })();
+(function(){var buf="",tm=0;
+function digs(o){return String(o.textContent||o.label||"").replace(/\D/g,"")}
+function isTimeSel(sl){var n=0,t=0;for(var i=0;i<sl.options.length;i++){var o=sl.options[i];if(!o.value&&!o.textContent.trim().replace(/[—-]/g,""))continue;n++;if(/^\s*\d{1,2}\s*[h:]\s*\d{2}\s*$/i.test(o.textContent))t++}return n>3&&t>=n*0.8}
+document.addEventListener("keydown",function(e){var sl=e.target;if(!sl||sl.tagName!=="SELECT"||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==="Backspace"&&buf){buf=buf.slice(0,-1);e.preventDefault();return}
+ if(!/^\d$/.test(e.key)||!isTimeSel(sl))return;
+ e.preventDefault();clearTimeout(tm);buf+=e.key;tm=setTimeout(function(){buf=""},1600);
+ var pad=function(x){return x.length<2?x:x},hit=-1;
+ for(var i=0;i<sl.options.length;i++){var d=digs(sl.options[i]);if(d.length===3)d="0"+d;if(d&&d.indexOf(buf)===0){hit=i;break}}
+ if(hit<0&&buf.length>1){buf=e.key;for(var j=0;j<sl.options.length;j++){var d2=digs(sl.options[j]);if(d2.length===3)d2="0"+d2;if(d2&&d2.indexOf(buf)===0){hit=j;break}}}
+ if(hit>=0&&sl.selectedIndex!==hit){sl.selectedIndex=hit;sl.dispatchEvent(new Event("input",{bubbles:true}));sl.dispatchEvent(new Event("change",{bubbles:true}))}
+},true);
+})();
 </script>
 </body>
 </html>
