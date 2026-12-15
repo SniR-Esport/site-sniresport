@@ -295,6 +295,7 @@ body{padding-bottom:88px}
 <dialog id="dkd" class="wd2"><div id="dkb"></div></dialog>
 <dialog id="dkg" class="wd2"><div id="dkgb"></div></dialog>
 <dialog id="nwd" class="wd2"><div id="nwb"></div></dialog>
+<dialog id="svd" class="wd2"><div id="svb"></div></dialog>
 <dialog id="cld" class="wd2"><div id="clb"></div></dialog>
 <dialog id="pkd" class="wd2"><div id="pkb"></div></dialog>
 <dialog id="rsd" style="width:min(560px,94vw)"><div id="rsb"></div></dialog>
@@ -411,13 +412,13 @@ function formPole(p,par){
 /* ===== Éditeur SniRDecks (admin) ===== */
 
 /* ---- Résultats publics (Paramètres) ---- */
-let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""},rsNews=[],rsCal=[],rsPk={limit:false,max:10,min:120};
+let rsi=[],rsUs={name:"",logo:""},rsGl={},rsGc={},rsHist={title:"",text:""},rsNews=[],rsSouv=[],rsCal=[],rsPk={limit:false,max:10,min:120};
 const TN_DEFAULT=[{id:"t8",name:"SNIR TOURNAMENT #8 All-Rank 3v3",format:"All-Rank 3v3",date:"7 mars 2026 - 8 mars 2026",status:"fin",logo:"img/snir-tournament.png",about:"",rules:"",teams:[]}];
 let rsTn=TN_DEFAULT,tnOpen="";
 
-async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsNews=(v&&Array.isArray(v.news))?v.news:[];rsCal=(v&&Array.isArray(v.cal))?v.cal:[];rsPk=(v&&v.pk&&typeof v.pk==="object")?{limit:!!v.pk.limit,max:+v.pk.max||10,min:+v.pk.min||120}:{limit:false,max:10,min:120};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT;if(v&&Array.isArray(v.tournois))setTimeout(rsAutoSync,0)}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
+async function rsLoad(){try{const d=await db.doc("pubres/list").get();const v=d&&d.data?d.data():null;rsi=(v&&v.items)||[];rsUs=(v&&v.us)||{name:"",logo:""};rsGl=(v&&v.gl)||{};rsGc=(v&&v.gc)||{};rsHist=(v&&v.history)||{title:"",text:""};rsNews=(v&&Array.isArray(v.news))?v.news:[];rsSouv=(v&&Array.isArray(v.souv))?v.souv:[];rsCal=(v&&Array.isArray(v.cal))?v.cal:[];rsPk=(v&&v.pk&&typeof v.pk==="object")?{limit:!!v.pk.limit,max:+v.pk.max||10,min:+v.pk.min||120}:{limit:false,max:10,min:120};rsTn=(v&&Array.isArray(v.tournois))?v.tournois:TN_DEFAULT;if(v&&Array.isArray(v.tournois))setTimeout(rsAutoSync,0)}catch(e){rsi=[];rsUs={name:"",logo:""};rsGl={};rsGc={}}if(!Object.keys(rsGl).length)rsGl={"Rocket League":"","Valorant":""}}
 function syncErr(e){const m=e&&(e.message||e.error_description||e.details||e.hint||e.code)||"";$("#sync").textContent="Enregistrement impossible"+(m?" : "+String(m).slice(0,180):"")+".";try{console.error(e)}catch(x){}}
-const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,news:rsNews,cal:rsCal,pk:rsPk,tournois:rsTn});
+const rsWrite=(items,us,gl,gc)=>db.doc("pubres/list").set({items,us,gl,gc:gc||rsGc,history:rsHist,news:rsNews,souv:rsSouv,cal:rsCal,pk:rsPk,tournois:rsTn});
 async function rsUp(file){
   const A=await claude.use("assets");if(!A)throw new Error("assets");
   let blob=file;
@@ -996,6 +997,51 @@ $("#nwd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]"
       rsNews=out;await rsWrite(rsi,rsUs,rsGl,rsGc);nwL=out.slice();nwRender();$("#nwS").textContent="Enregistré : visible sur le site dans quelques secondes."}
     catch(err){syncErr(err);$("#nwS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
 
+
+/* ---- Souvenirs de l'Accueil (photos + légendes, ordre par glisser-déposer) ---- */
+let svL=[];
+async function svOpen(){await rsLoad();svL=rsSouv.map(x=>({src:x.src||"",cap:x.cap||""}));svRender();$("#svd").showModal()}
+function svRender(){
+  $("#svb").innerHTML=`<h2>Souvenirs de l’Accueil</h2>
+  <p class="mut" style="font-size:13px;margin:0 0 10px">Les photos s’affichent dans la bande « Nos souvenirs » de l’Accueil, dans l’ordre de cette liste. Glisse la poignée ⋮⋮ pour changer l’ordre. Rien n’est publié tant que tu n’as pas cliqué sur « Enregistrer ». Liste vide = section masquée.</p>
+  <div style="margin-bottom:10px"><button class="pri" data-n="pick">+ Ajouter des photos</button><input type="file" id="svf" accept="image/*" multiple style="display:none"></div>
+  <div id="svl">${svL.length?svL.map((n,i)=>`<div class="card svr" data-i="${i}" style="padding:10px;display:grid;grid-template-columns:26px 130px 1fr;gap:12px;align-items:center;background:var(--card)">
+    <span class="dgh" data-n="sh" title="Glisser pour changer l’ordre" style="margin:0;padding:6px 4px;text-align:center">⋮⋮</span>
+    <img src="${esc(n.src)}" alt="" style="width:130px;height:90px;object-fit:cover;border-radius:8px;display:block;pointer-events:none">
+    <div style="display:grid;gap:6px"><input data-n="f" data-i="${i}" value="${esc(n.cap)}" placeholder="Légende (facultatif)" maxlength="80"><div><button class="dg" data-n="del" data-i="${i}">Supprimer</button></div></div></div>`).join(""):`<div class="mut">Aucune photo pour le moment.</div>`}</div>
+  <div class="act"><span id="svS" class="mut" style="flex:1"></span><button data-n="close">Fermer</button><button class="pri" data-n="save">Enregistrer</button></div>`}
+async function svUp(files){
+  const st=$("#svS");let ok=0,ko=0;
+  try{const A=await claude.use("assets");if(!A)throw new Error("indisponible");
+    for(const file of files){if(svL.length>=24){st.textContent="24 photos maximum.";break}
+      st.textContent="Envoi de la photo "+(ok+ko+1)+" / "+files.length+"…";
+      try{let blob=file;
+        try{const bm=await createImageBitmap(file),r=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((o,k)=>cv.toBlob(b=>b?o(b):k(),"image/jpeg",.86))}catch(e){if(file.size>4e6)throw new Error("image trop lourde")}
+        const up=await A.upload(blob);svL.push({src:"/_blob/"+up.id,cap:""});ok++}catch(e){ko++}}
+  }catch(e){ko=files.length-ok}
+  svRender();$("#svS").textContent=(ok?ok+" photo"+(ok>1?"s":"")+" ajoutée"+(ok>1?"s":"")+" (pense à enregistrer)":"")+(ko?(ok?" · ":"")+ko+" n’a"+(ko>1?"ont":"")+" pas pu être envoyée"+(ko>1?"s":"")+".":"")}
+$("#svd").addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.n==="f")svL[+t.dataset.i].cap=t.value});
+$("#svd").addEventListener("change",e=>{const t=e.target;if(t.id==="svf"&&t.files&&t.files.length){const f=Array.from(t.files);t.value="";svUp(f)}});
+$("#svd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]");if(!t||t.tagName==="INPUT")return;const n=t.dataset.n;
+  if(n==="close"){$("#svd").close();return}
+  if(n==="pick"){$("#svf").click();return}
+  if(n==="del"){svL.splice(+t.dataset.i,1);svRender();return}
+  if(n==="save"){const st=$("#svS");st.textContent="Enregistrement…";
+    try{const out=svL.map(x=>({src:String(x.src||""),cap:(x.cap||"").trim().slice(0,80)})).filter(x=>/^(\/_blob\/|https:\/\/)/.test(x.src));
+      rsSouv=out;await rsWrite(rsi,rsUs,rsGl,rsGc);svL=out.slice();svRender();$("#svS").textContent="Enregistré : visible sur le site dans quelques secondes."}
+    catch(err){syncErr(err);$("#svS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
+/* glisser-déposer de l'ordre (poignée ⋮⋮) */
+(function(){var drag=null;
+  document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("#svd .dgh");if(!h)return;var card=h.closest(".svr"),box=$("#svl");if(!card||!box)return;e.preventDefault();
+    var r=card.getBoundingClientRect();drag={card:card,box:box,grab:e.clientY-r.top};card.style.position="relative";card.style.zIndex="5";card.style.boxShadow="0 12px 30px rgba(0,0,0,.45)";card.style.transition="none";try{h.setPointerCapture(e.pointerId)}catch(x){}});
+  document.addEventListener("pointermove",function(e){if(!drag)return;var c=drag.card,box=drag.box,sibs=Array.prototype.filter.call(box.children,function(x){return x!==c&&x.classList.contains("svr")});
+    var before=null;for(var k=0;k<sibs.length;k++){var q=sibs[k].getBoundingClientRect();if(e.clientY<q.top+q.height/2){before=sibs[k];break}}
+    var cur=c.nextElementSibling;while(cur&&!cur.classList.contains("svr"))cur=cur.nextElementSibling;
+    if(before!==cur){var pos=sibs.map(function(x){return x.getBoundingClientRect().top});box.insertBefore(c,before);sibs.forEach(function(x,i){var d=pos[i]-x.getBoundingClientRect().top;if(d){x.style.transition="none";x.style.transform="translateY("+d+"px)";x.getBoundingClientRect();x.style.transition="transform .18s ease";x.style.transform=""}})}
+    c.style.transform="none";var nt=c.getBoundingClientRect().top;c.style.transform="translateY("+(e.clientY-drag.grab-nt)+"px)"});
+  function end(){if(!drag)return;var c=drag.card,box=drag.box;drag=null;var order=Array.prototype.map.call(box.querySelectorAll(".svr"),function(x){return +x.dataset.i});svL=order.map(function(i){return svL[i]});svRender()}
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
+
 /* ---- Calendrier de l'Accueil (évènements saisis à la main) ---- */
 let clL=[];
 const clT=(v,z)=>{const l=RS_TIMES.slice(1);if(v&&!l.some(o=>o[0]===v)){l.push([v,v]);l.sort((a,b)=>a[0].localeCompare(b[0]))}return [["",z],...l]};
@@ -1177,6 +1223,7 @@ function renderSettings(){
   V+=`<h2 style="font-size:15px;margin:22px 0 8px">Images des maps (Valorant)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Choisis plusieurs images d’un coup : chaque fichier doit porter le nom de la map (bind.png, haven.jpg, sunset.png…). Elles s’affichent sous le nom de la map dans les matchs.</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="mpF" type="file" accept="image/*" multiple style="flex:1 1 220px"><button class="pri" data-a="mpImp">Importer</button></div><div id="mpS" class="mut" style="margin-top:6px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${VMAPS.map(n=>{const ok=!!mapLoc()[mapKey(n)];return `<span class="tag" style="${ok?"":"opacity:.45"}">${ok?"✓ ":""}${esc(n)}</span>`}).join("")}</div></div>`;
   let S=`  <h2 style="font-size:15px;margin:4px 0 8px">Notre histoire (Accueil)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Le texte s’affiche sous les résultats sur l’Accueil du site public. Laisse-le vide pour masquer la section.</div><button class="pri" data-a="histEdit">Modifier l’histoire</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">Actualités (Accueil)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Les actualités (image, titre, date) s’affichent au-dessus des résultats sur l’Accueil du site public, avec le calendrier des tournois à venir. Les 4 plus récentes sont visibles.</div><button class="pri" data-a="nwEdit">Gérer les actualités</button></div>
+  <h2 style="font-size:15px;margin:22px 0 8px">Souvenirs (Accueil)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute des photos de l’association : elles s’affichent dans la bande « Nos souvenirs » sous « Notre histoire » sur l’Accueil. Sans photo, la section n’apparaît pas.</div><button class="pri" data-a="svEdit">Gérer les souvenirs</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">Calendrier (Accueil)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute à la main des évènements dans le calendrier de l’Accueil (matchs, tournois, annonces…). Ils s’affichent dans la vue semaine (lundi → dimanche) avec les tournois déjà créés dans les plannings.</div><button class="pri" data-a="clEdit">Gérer le calendrier</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">Résultats du site public</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute ou supprime les résultats affichés sur l’Accueil du site public (les scrims n’y sont plus affichés).</div><button class="pri" data-a="rsEdit">Gérer les résultats</button></div>
   <h2 style="font-size:15px;margin:22px 0 8px">SniRDecks (jeu de cartes du site public)</h2><div class="card" style="padding:12px"><div class="mut" style="margin-bottom:8px">Ajoute des catégories et des cartes, change les raretés, les photos et les pourcentages de drop. Les changements apparaissent sur le site public après l’enregistrement.</div><button class="pri" data-a="dkEdit">Ouvrir l’éditeur de cartes</button> <button data-a="dkGive">Gérer les collections des joueurs</button> <button data-a="pkEdit">Régler les decks (stock, temps)</button></div>`;
@@ -1971,7 +2018,7 @@ document.addEventListener("click",e=>{
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
   else if(a==="req"){const g=k=>document.getElementById(k).value.trim(),p=g("rq-p"),d=g("rq-d");if(p&&d&&myId)db.doc("requests/"+myId).set({pseudo:p,discord:d,email:g("rq-m"),at:Date.now()}).catch(()=>{$("#sync").textContent="Envoi impossible."})}
-  else if(a==="pkEdit")pkOpen();else if(a==="nwEdit")nwOpen();else if(a==="clEdit")clOpen();else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="dkGive")dkgOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnpOpen(null);else if(a==="tnSync")tnSync();else if(a==="tnTeams")tnpOpen(id,"pa");else if(a==="tmAdd")tmForm(id,null);else if(a==="tmUp"||a==="tmDown"){tmMove(id,a==="tmUp"?-1:1)}else if(a==="tmEdit"){const[ti,mi]=id.split("|");tmForm(ti,mi)}else if(a==="tnEdit")tnpOpen(id,"set");else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
+  else if(a==="pkEdit")pkOpen();else if(a==="nwEdit")nwOpen();else if(a==="svEdit")svOpen();else if(a==="clEdit")clOpen();else if(a==="acc")acceptReq(id);else if(a==="rej"&&adm)db.doc("requests/"+id).delete();else if(a==="hr")toggleHour(+id);else if(a==="avAdd")avAdd();else if(a==="agImp")agImport();else if(a==="dkEdit")dkOpen();else if(a==="dkGive")dkgOpen();else if(a==="rsEdit")rsOpen();else if(a==="histEdit")histOpen();else if(a==="tnAdd")tnpOpen(null);else if(a==="tnSync")tnSync();else if(a==="tnTeams")tnpOpen(id,"pa");else if(a==="tmAdd")tmForm(id,null);else if(a==="tmUp"||a==="tmDown"){tmMove(id,a==="tmUp"?-1:1)}else if(a==="tmEdit"){const[ti,mi]=id.split("|");tmForm(ti,mi)}else if(a==="tnEdit")tnpOpen(id,"set");else if(a==="mpImp")mapImport();else if(a==="togOpp"){vmOpp.has(id)?vmOpp.delete(id):vmOpp.add(id);render()}else if(a==="togVm"){if(e.target.closest("a"))return;vmOpen.has(id)?vmOpen.delete(id):vmOpen.add(id);render()}else if(a==="newVm")formVal();else if(a==="editVm")formVal(valm.find(x=>x.id===id));else if(a==="dupVm")formVal(valm.find(x=>x.id===id),true);else if(a==="delVm"){if(vmDel===id){vmDel="";db.doc("valmatch/"+id).delete().catch(()=>{$("#sync").textContent="Suppression impossible."})}else{vmDel=id;render()}}else if(a==="editTrk")formTrk();else if(a==="gate")gateGo();else if(a==="avOrg"){avOrg=!avOrg;avDelId="";render()}else if(a==="avRm"){if(avDelId===id){avDelId="";avRemove(id)}else{avDelId=id;render()}}else if(a==="avBack")avRestore(id);else if(a==="avUp")avMove(id,-1);else if(a==="avDn")avMove(id,1);else if(a==="avCell"){const q=id.split("|");avDlg(q[0],+q[1])}else if(a==="day"){day=+id;render()}
   else if(a==="wkPrev"||a==="wkNext"){wk=ymd(addD(new Date(wk+"T12:00"),a==="wkNext"?7:-7));render()}
   else if(a==="wkNow"){wkInit();render()}
   else if(a==="newM")formMember();else if(a==="newMA")accOpen();else if(a==="editM")formMember(members.find(m=>m.id===id));
