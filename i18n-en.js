@@ -13,7 +13,7 @@ var EX0={
 "Voir la suite de l'histoire":"Read more of our story","Réduire l'histoire":"Collapse the story",
 "Résultats":"Results","Résultat":"Result","Résultats plus anciens":"Older results","Résultats plus récents":"Newer results","Voir le classement complet":"See the full standings",
 "Le palmarès sera bientôt publié.":"The achievements will be published soon.","Les derniers matchs de l'association.":"The association's latest matches.",
-"Les pôles de l'association et leurs joueurs.":"The association's divisions and their players.","Les titres et performances de l'association.":"The association's titles and performances.",
+"Les pôles de l'association et leurs joueurs.":"The association's divisions and their players.","Voir le bracket":"View bracket","1er":"1st","victoire":"win","victoires":"wins","deuxième place":"second place","deuxièmes places":"second places","troisième place":"third place","troisièmes places":"third places","de gains":"in prize money","Les titres et performances de l'association.":"The association's titles and performances.",
 "Les tournois organisés par SniR Esport.":"The tournaments organised by SniR Esport.","Les responsables de l'association.":"The association's leaders.",
 "Ouvre des decks, découvre les cartes SniR Esport et complète ta collection.":"Open decks, discover the SniR Esport cards and complete your collection.",
 "Chaque deck contient 5 cartes.":"Each deck contains 5 cards.",
