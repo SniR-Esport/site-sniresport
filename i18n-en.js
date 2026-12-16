@@ -132,6 +132,7 @@ function lc(x){return x.toLowerCase()}
 function hm(h,m){h=+h;var ap=h>=12?"PM":"AM",h2=h%12||12;return h2+":"+m+" "+ap}
 function matchDate(m){var up=m[0]===m[0].toUpperCase(),d=DAYE[lc(m[1])],mo=MONE[lc(m[3])];if(!d||!mo)return m[0];var o=d.slice(0,3)+", "+mo+" "+m[2];if(m[4])o+=" · "+hm(m[5],m[6]);return up?o.toUpperCase():o}
 var RX=[
+[/^(\d{1,2}(?:er)?(?: [a-zéû]+)?(?: \d{4})?) au (\d{1,2}(?:er)? [a-zéû]+ \d{4})$/,function(m){return(m[1]+" to "+m[2]).replace(/\b1er\b/g,"1")}],
 [/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi) (\d{1,2}) (janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\.?( · (\d{1,2})[Hh:](\d{2}))?$/i,matchDate],
 [/^VICTOIRE$/,"VICTORY"],[/^DÉFAITE$/,"DEFEAT"],[/^ÉGALITÉ$/,"DRAW"],
 [/^PC (\d+\/\d+)$/,"UC $1"],[/^(\d+) cartes? différentes? sur (\d+) dans ta collection$/,function(m){return m[1]+" different card"+(+m[1]>1?"s":"")+" out of "+m[2]+" in your collection"}],
