@@ -13,7 +13,7 @@ var EX0={
 "Voir la suite de l'histoire":"Read more of our story","Réduire l'histoire":"Collapse the story",
 "Résultats":"Results","Résultat":"Result","Résultats plus anciens":"Older results","Résultats plus récents":"Newer results","Voir le classement complet":"See the full standings",
 "Le palmarès sera bientôt publié.":"The achievements will be published soon.","Les derniers matchs de l'association.":"The association's latest matches.",
-"Les pôles de l'association et leurs joueurs.":"The association's divisions and their players.","Voir le bracket":"View bracket","1er":"1st","Podiums":"Podiums","Podium":"Podium","Tournois remportés":"Tournaments won","Tournoi remporté":"Tournament won","De cash-prize remportés":"in prize money won","Les titres et performances de l'association.":"The association's titles and performances.",
+"Les pôles de l'association et leurs joueurs.":"The association's divisions and their players.","Voir le bracket":"View bracket","Date":"Date","Place":"Place","Type":"Type","Tournoi":"Tournament","Joueurs":"Players","2e":"2nd","3e":"3rd","Gain":"Prize","Mensuel":"Monthly","Hebdomadaire":"Weekly","Ligue":"League","Coupe":"Cup","1er":"1st","Podiums":"Podiums","Podium":"Podium","Tournois remportés":"Tournaments won","Tournoi remporté":"Tournament won","De cash-prize remportés":"in prize money won","Les titres et performances de l'association.":"The association's titles and performances.",
 "Les tournois organisés par SniR Esport.":"The tournaments organised by SniR Esport.","Les responsables de l'association.":"The association's leaders.",
 "Ouvre des decks, découvre les cartes SniR Esport et complète ta collection.":"Open decks, discover the SniR Esport cards and complete your collection.",
 "Chaque deck contient 5 cartes.":"Each deck contains 5 cards.",
@@ -132,6 +132,7 @@ function lc(x){return x.toLowerCase()}
 function hm(h,m){h=+h;var ap=h>=12?"PM":"AM",h2=h%12||12;return h2+":"+m+" "+ap}
 function matchDate(m){var up=m[0]===m[0].toUpperCase(),d=DAYE[lc(m[1])],mo=MONE[lc(m[3])];if(!d||!mo)return m[0];var o=d.slice(0,3)+", "+mo+" "+m[2];if(m[4])o+=" · "+hm(m[5],m[6]);return up?o.toUpperCase():o}
 var RX=[
+[/^(\d+)e$/,"$1th"],
 [/^(\d{1,2}(?:er)?(?: [a-zéû]+)?(?: \d{4})?) au (\d{1,2}(?:er)? [a-zéû]+ \d{4})$/,function(m){return(m[1]+" to "+m[2]).replace(/\b1er\b/g,"1")}],
 [/^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi) (\d{1,2}) (janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)\.?( · (\d{1,2})[Hh:](\d{2}))?$/i,matchDate],
 [/^VICTOIRE$/,"VICTORY"],[/^DÉFAITE$/,"DEFEAT"],[/^ÉGALITÉ$/,"DRAW"],
