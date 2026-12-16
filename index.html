@@ -1292,7 +1292,7 @@ function palLink(r,t){var u=r.url?safeUrl(r.url):"";if(!u)return null;var a=el("
    Les résultats plus anciens sont déjà dans ce total ; s'ils le dépassent, c'est leur somme qui compte. */
 var PALTOT={p:"15",w:"8",g:"1668,35",d:"2026-12-15"};
 function palTot(box){
-  var ref=+String(PALTOT.d||"2026-12-15").replace(/-/g,""),f={p:function(r){return palN(r)<4?1:0},w:function(r){return palN(r)===1?1:0},g:palG};
+  var ref=+String(PALTOT.d||"2026-12-15").replace(/-/g,""),f={p:function(r){var n=palN(r);return n===2||n===3?1:0}/* les victoires ont leur propre chiffre */,w:function(r){return palN(r)===1?1:0},g:palG};
   var v=function(k){var t=parseFloat(String(PALTOT[k]==null?"":PALTOT[k]).replace(/\s/g,"").replace(",",".")),o=0,n=0;PALMARES.forEach(function(r){if(palD(r)>ref)n+=f[k](r);else o+=f[k](r)});return Math.round((Math.max(t>=0?t:0,o)+n)*100)/100},g=v("g");
   var ul=el("ul","ptal"),nb=function(n,o){return n.toLocaleString("fr-FR",o).replace(/\s/g,"\u00a0")};
   [[nb(v("p")),v("p")>1?"Podiums":"Podium"],[nb(v("w")),v("w")>1?"Tournois remportés":"Tournoi remporté"],[nb(g,{minimumFractionDigits:g%1?2:0,maximumFractionDigits:2})+"\u00a0€","De cash-prize remportés"]].forEach(function(c){var li=el("li");li.appendChild(el("b",null,c[0]));li.appendChild(el("span",null,c[1]));ul.appendChild(li)});
