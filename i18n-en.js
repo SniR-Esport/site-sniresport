@@ -99,7 +99,7 @@ var EX0={
 "activé":"enabled","non activé (utilise « Ajouter un mot de passe » ci-dessus)":"not enabled (use “Add a password” above)","associé":"linked","non associé":"not linked","aucun":"none",
 "Choisis un compte pour « ":"Pick an account for “",
 /* pays */
-"Algérie":"Algeria","Allemagne":"Germany","Belgique":"Belgium","Canada":"Canada","Danemark":"Denmark","Espagne":"Spain","États-Unis":"United States","France":"France","Guadeloupe":"Guadeloupe","Irlande":"Ireland","Italie":"Italy","Luxembourg":"Luxembourg","Maroc":"Morocco","Martinique":"Martinique","Pays-Bas":"Netherlands","Pologne":"Poland","Portugal":"Portugal","République tchèque":"Czech Republic","Royaume-Uni":"United Kingdom","Suède":"Sweden","Suisse":"Switzerland","Tunisie":"Tunisia","Turquie":"Turkey",
+"Algérie":"Algeria","Angleterre":"England","Allemagne":"Germany","Belgique":"Belgium","Canada":"Canada","Danemark":"Denmark","Espagne":"Spain","États-Unis":"United States","France":"France","Guadeloupe":"Guadeloupe","Irlande":"Ireland","Italie":"Italy","Luxembourg":"Luxembourg","Maroc":"Morocco","Martinique":"Martinique","Pays-Bas":"Netherlands","Pologne":"Poland","Portugal":"Portugal","République tchèque":"Czech Republic","Royaume-Uni":"United Kingdom","Suède":"Sweden","Suisse":"Switzerland","Tunisie":"Tunisia","Turquie":"Turkey",
 /* divers */
 "Tracker RL : —":"Tracker RL: —","Titulaire ":"Starter","Valider":"Confirm","Confirmer":"Confirm","Modifier":"Edit","Supprimer":"Delete","Enregistrer":"Save","Retirer":"Remove","Reset":"Reset","Retour":"Back",
 "Esport":"Esport","ou":"or","© SniR Esport":"© SniR Esport"
