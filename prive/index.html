@@ -266,7 +266,7 @@ body .pg .h.hd{padding:10px 8px}body .pg .hd b{font-size:14px}body .pg small{fon
 .cpc{margin-bottom:16px}.cpc .hd{flex-wrap:wrap}.cpc .hd>div{display:flex;gap:6px;flex-wrap:wrap}.cpr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}.cpr .d{width:92px;flex:none;color:var(--mut);font-size:13px}.cpr .n{flex:1;min-width:0}.cpr .n b{display:block;overflow-wrap:anywhere}.cpr .n span{color:var(--mut);font-size:13px;overflow-wrap:anywhere}.cpr .a{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.cpr .k{display:flex;gap:6px;flex:none}.cpr .k .pd{min-width:104px}
 .cpg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}.cpg table{min-width:0}.cpg td,.cpg th{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding:8px 6px}.cpg td:first-child,.cpg th:first-child{text-align:left}.cpg tr.on td{background:rgba(235,184,58,.1)}.cpg td button{border:0;background:none;padding:0;color:inherit;text-decoration:underline;text-decoration-color:var(--bd)}
 .cpk{padding:8px 0}.cpk div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.cpk i{display:block;height:6px;border-radius:3px;background:var(--dg);margin-top:5px;min-width:3px}.cpk.in i{background:#2ec36b}
-.cpo{padding-left:22px;margin:12px 0}.cpo li{display:list-item;border:0;padding:4px 0}.cpr .n span.cout{color:var(--dg);font-weight:600}.cpw{border-color:var(--ac);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.cpw span{flex:1;min-width:200px}.cpe{color:var(--dg);font-size:13px;margin:12px 0 0}
+.cpr .n p{margin:3px 0 0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.cpo{padding-left:22px;margin:12px 0}.cpo li{display:list-item;border:0;padding:4px 0}.cpr .n span.cout{color:var(--dg);font-weight:600}.cpw{border-color:var(--ac);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.cpw span{flex:1;min-width:200px}.cpe{color:var(--dg);font-size:13px;margin:12px 0 0}
 @media(max-width:1100px){.cpg{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.cpr{flex-wrap:wrap;gap:4px 10px}.cpr .d{width:auto;order:3}.cpr .n{flex:1 1 60%}.cpr .k{order:4;margin-left:auto}.cpc .hd>div button{flex:1 1 auto}.cpb .sp{flex:1 0 100%;height:0}.cpb .pri{flex:1 1 0}.cpg .card.tw table{display:table;width:100%}.cpg .card.tw tbody{display:table-row-group}.cpg .card.tw tr{display:table-row}.cpg .card.tw td,.cpg .card.tw th{display:table-cell;width:auto;padding:8px 3px;font-size:13px;border-bottom:1px solid var(--bd)}}
 .grip{cursor:grab;touch-action:none;user-select:none;padding:4px 8px;color:#9a9a9a;font-size:16px;line-height:1}.grip:active{cursor:grabbing}
 .dragging{position:relative;z-index:5;background:#2f2f33;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
@@ -1412,6 +1412,7 @@ const cpAdd=(m,n)=>{const[y,k]=m.split("-").map(Number),d=new Date(y,k-1+n,15);r
 function cpAmt(v,neg){v=String(v||"").replace(/[\s  €]/g,"").replace(",",".");if(!(neg?/^-?\d{1,8}(\.\d{1,2})?$/:/^\d{1,8}(\.\d{1,2})?$/).test(v))return null;const c=Math.round(parseFloat(v)*100);return !neg&&c<=0?null:c}
 const cpTxt=c=>c==null?"":String((c/100).toFixed(2)).replace(".",",").replace(/,00$/,"");
 const cpDue=(r,m)=>{const[y,k]=m.split("-").map(Number);return m+"-"+String(Math.min(+r.day||1,new Date(y,k,0).getDate())).padStart(2,"0")};
+const cpNote=n=>n?`<p>${esc(n)}</p>`:"";
 const cpMov=()=>CPT.list.filter(x=>x.k==="m"&&!x.void),cpRec=m=>CPT.list.filter(x=>x.k==="r"&&x.start<=m&&(!x.end||x.end>=m)).sort((a,b)=>(+a.day)-(+b.day)||String(a.label).localeCompare(String(b.label),"fr"));
 const cpPaid=(r,m)=>CPT.list.find(x=>x.id==="p_"+r.id+"_"+m&&!x.void);
 const cpSum=(l,t)=>l.reduce((n,x)=>x.t===t?n+x.amt:n,0);
@@ -1436,8 +1437,8 @@ function renderCpt(){
   /* paiements mensuels non réglés des mois passés (12 derniers) */
   const late=[];for(let i=-12;i<0;i++){const m=cpAdd(now,i);cpRec(m).forEach(r=>{if(!cpPaid(r,m))late.push({r,m})})}
   const due=cpRec(now).filter(r=>!cpPaid(r,now)),prev=base+net(all.filter(x=>x.date.slice(0,7)<=now))+net(due)+net(late.map(x=>x.r));
-  const row=x=>`<div class="cpr"><span class="d">${esc(fmtDate(x.date))}</span><div class="n"><b>${esc(x.label)}</b><span>${esc([x.cat,x.rid?"Mensuel":"",x.date>td?"À venir":"",x.note].filter(Boolean).join(" · "))}</span></div><span class="a ${x.t==="in"?"cin":"cout"}">${cpS(x.t,x.amt)}</span><span class="k"><button class="mini" data-a="cptEdit" data-id="${esc(x.id)}">Modifier</button></span></div>`;
-  const rrow=r=>{const p=cpPaid(r,M),d=cpDue(r,M),lt=!p&&d<td;return `<div class="cpr"><span class="d">${esc(p?fmtDate(p.date):fmtDate(d))}</span><div class="n"><b>${esc(r.label)}</b><span>${esc([r.cat,"le "+(+r.day===1?"1er":r.day)+" du mois",r.end?"jusqu’à "+cpMo(r.end).toLowerCase():""].filter(Boolean).join(" · "))}${lt?` · <span class="cout">En retard</span>`:""}</span></div><span class="a ${r.t==="in"?"cin":"cout"}">${cpS(r.t,p?p.amt:r.amt)}</span><span class="k"><button class="mini pd${p?" on":""}" data-a="cptPay" data-id="${esc(r.id)}" aria-pressed="${p?"true":"false"}">${p?(r.t==="in"?"✓ Reçu":"✓ Payé"):(r.t==="in"?"Marquer reçu":"Marquer payé")}</button><button class="mini" data-a="cptEditR" data-id="${esc(r.id)}">Modifier</button></span></div>`};
+  const row=x=>`<div class="cpr"><span class="d">${esc(fmtDate(x.date))}</span><div class="n"><b>${esc(x.label)}</b><span>${esc([x.cat,x.rid?"Mensuel":"",x.date>td?"À venir":""].filter(Boolean).join(" · "))}</span>${cpNote(x.note)}</div><span class="a ${x.t==="in"?"cin":"cout"}">${cpS(x.t,x.amt)}</span><span class="k"><button class="mini" data-a="cptEdit" data-id="${esc(x.id)}">Modifier</button></span></div>`;
+  const rrow=r=>{const p=cpPaid(r,M),d=cpDue(r,M),lt=!p&&d<td;return `<div class="cpr"><span class="d">${esc(p?fmtDate(p.date):fmtDate(d))}</span><div class="n"><b>${esc(r.label)}</b><span>${esc([r.cat,"le "+(+r.day===1?"1er":r.day)+" du mois",r.end?"jusqu’à "+cpMo(r.end).toLowerCase():""].filter(Boolean).join(" · "))}${lt?` · <span class="cout">En retard</span>`:""}</span>${cpNote(r.note)}</div><span class="a ${r.t==="in"?"cin":"cout"}">${cpS(r.t,p?p.amt:r.amt)}</span><span class="k"><button class="mini pd${p?" on":""}" data-a="cptPay" data-id="${esc(r.id)}" aria-pressed="${p?"true":"false"}">${p?(r.t==="in"?"✓ Reçu":"✓ Payé"):(r.t==="in"?"Marquer reçu":"Marquer payé")}</button><button class="mini" data-a="cptEditR" data-id="${esc(r.id)}">Modifier</button></span></div>`};
   const fl=mv.filter(x=>!cptF||x.t===cptF),cats=t=>{const o={};mv.filter(x=>x.t===t).forEach(x=>{o[x.cat||"Autre"]=(o[x.cat||"Autre"]||0)+x.amt});const l=Object.entries(o).sort((a,b)=>b[1]-a[1]),mx=l.length?l[0][1]:1;return l.map(([n,v])=>`<div class="cpk ${t}"><div><span>${esc(n)}</span><b>${cpE(v)}</b></div><i style="width:${(v/mx*100).toFixed(1)}%"></i></div>`).join("")};
   const Y=M.slice(0,4),yr=all.filter(x=>x.date.slice(0,4)===Y),co=cats("out"),ci=cats("in"),mon=[];for(let k=1;k<=12;k++){const m=Y+"-"+String(k).padStart(2,"0"),l=yr.filter(x=>x.date.slice(0,7)===m);if(l.length||m===M)mon.push([m,l])}
   const yl=(l,n)=>`<td>${n}</td><td class="cin">${cpE(cpSum(l,"in"))}</td><td class="cout">${cpE(cpSum(l,"out"))}</td><td class="${cpCls(net(l))}"><b>${cpE(net(l))}</b></td>`;
@@ -1458,7 +1459,7 @@ const cptDel=id=>isPres()?async()=>{await db.doc("compta/"+id).delete()}:null;
 const cpCats=(t,v)=>{const l=t==="in"?CPCI:CPCO;return(v&&!l.includes(v)?[v,...l]:l).map(x=>[x,x])};
 function cptForm(x,t){
   const M=cptM||todayS().slice(0,7),d0=M===todayS().slice(0,7)?todayS():M+"-01";
-  openForm(x?(t==="in"?"Modifier l’entrée":"Modifier la sortie"):(t==="in"?"Nouvelle entrée d’argent":"Nouvelle sortie d’argent"),[{k:"cl",l:"Nom",v:x&&x.label},{k:"ca",l:"Montant en euros",v:x?cpTxt(x.amt):"",req:true},{k:"cd",l:"Date",t:"date",v:x?x.date:d0,req:true},{k:"cc",l:"Catégorie",type:"select",v:x&&x.cat,o:cpCats(t,x&&x.cat)},{k:"cn",l:"Note (facultatif)",v:x&&x.note}],async d=>{
+  openForm(x?(t==="in"?"Modifier l’entrée":"Modifier la sortie"):(t==="in"?"Nouvelle entrée d’argent":"Nouvelle sortie d’argent"),[{k:"cl",l:"Nom",v:x&&x.label},{k:"ca",l:"Montant en euros",v:x?cpTxt(x.amt):"",req:true},{k:"cd",l:"Date",t:"date",v:x?x.date:d0,req:true},{k:"cc",l:"Catégorie",type:"select",v:x&&x.cat,o:cpCats(t,x&&x.cat)},{k:"cn",l:"Description (facultatif)",type:"textarea",rows:3,v:x&&x.note}],async d=>{
     const amt=cpAmt(d.ca);if(amt==null)cptFail("Montant invalide. Exemple : 12,50","ca");
     const o={k:"m",t,label:d.cl,amt,date:d.cd,cat:d.cc,note:d.cn,at:x?x.at||0:Date.now()};if(x&&x.rid){o.rid=x.rid;o.per=x.per}
     await cptWrite(x&&x.id,o)},x?cptDel(x.id):null);
@@ -1466,12 +1467,12 @@ function cptForm(x,t){
 }
 function cptFormR(r,t){
   t=r?r.t:t==="in"?"in":"out";const M=cptM||todayS().slice(0,7);
-  openForm(t==="in"?(r?"Modifier l’entrée mensuelle":"Nouvelle entrée mensuelle"):(r?"Modifier le paiement mensuel":"Nouveau paiement mensuel"),[{k:"cl",l:"Nom",v:r&&r.label},{k:"ca",l:"Montant par mois en euros",v:r?cpTxt(r.amt):"",req:true},{k:"cj",l:"Jour du mois",type:"select",v:String(r?r.day:+todayS().slice(8)),o:Array.from({length:31},(_,i)=>[String(i+1),i?String(i+1):"1er"])},{k:"cc",l:"Catégorie",type:"select",v:r&&r.cat,o:cpCats(t,r&&r.cat)},{k:"cs",l:"Premier mois",t:"month",v:r?r.start:M,req:true},{k:"ce",l:"Dernier mois (vide = sans fin)",t:"month",v:r&&r.end}],async d=>{
+  openForm(t==="in"?(r?"Modifier l’entrée mensuelle":"Nouvelle entrée mensuelle"):(r?"Modifier le paiement mensuel":"Nouveau paiement mensuel"),[{k:"cl",l:"Nom",v:r&&r.label},{k:"ca",l:"Montant par mois en euros",v:r?cpTxt(r.amt):"",req:true},{k:"cj",l:"Jour du mois",type:"select",v:String(r?r.day:+todayS().slice(8)),o:Array.from({length:31},(_,i)=>[String(i+1),i?String(i+1):"1er"])},{k:"cc",l:"Catégorie",type:"select",v:r&&r.cat,o:cpCats(t,r&&r.cat)},{k:"cs",l:"Premier mois",t:"month",v:r?r.start:M,req:true},{k:"ce",l:"Dernier mois (vide = sans fin)",t:"month",v:r&&r.end},{k:"cn",l:"Description (facultatif)",type:"textarea",rows:3,v:r&&r.note}],async d=>{
     const amt=cpAmt(d.ca);if(amt==null)cptFail("Montant invalide. Exemple : 12,50","ca");
     if(!/^\d{4}-\d{2}$/.test(d.cs))cptFail("Écris le mois sous la forme 2026-12.","cs");
     if(d.ce&&!/^\d{4}-\d{2}$/.test(d.ce))cptFail("Écris le mois sous la forme 2026-12.","ce");
     if(d.ce&&d.ce<d.cs)cptFail("Le dernier mois est avant le premier.","ce");
-    await cptWrite(r&&r.id,{k:"r",t,label:d.cl,amt,day:+d.cj,cat:d.cc,start:d.cs,end:d.ce})},r?cptDel(r.id):null);
+    await cptWrite(r&&r.id,{k:"r",t,label:d.cl,amt,day:+d.cj,cat:d.cc,start:d.cs,end:d.ce,note:d.cn})},r?cptDel(r.id):null);
   $("#ca").inputMode="decimal";
 }
 async function cptAct(a,id,el){
@@ -1488,7 +1489,7 @@ async function cptAct(a,id,el){
   else if(a==="cptEdit"&&x)cptForm(x,x.t);
   else if(a==="cptNewR")cptFormR(null,id);
   else if(a==="cptEditR"&&x)cptFormR(x);
-  else if(a==="cptPay"&&x){el.disabled=true;const p=cpPaid(x,M),due=cpDue(x,M),td=todayS();await cptWrite("p_"+x.id+"_"+M,p?{...p,id:undefined,void:true}:{k:"m",t:x.t,label:x.label,amt:x.amt,date:due<td?due:td,cat:x.cat,note:"",rid:x.id,per:M,at:Date.now()});el.disabled=false}
+  else if(a==="cptPay"&&x){el.disabled=true;const p=cpPaid(x,M),due=cpDue(x,M),td=todayS();await cptWrite("p_"+x.id+"_"+M,p?{...p,id:undefined,void:true}:{k:"m",t:x.t,label:x.label,amt:x.amt,date:due<td?due:td,cat:x.cat,note:x.note||"",rid:x.id,per:M,at:Date.now()});el.disabled=false}
   else if(a==="cptCfg"){openForm("Solde de départ",[{k:"ca",l:"Argent sur le compte avant le premier mouvement saisi ici, en euros",v:CPT.cfg?cpTxt(CPT.cfg.start):""}],async d=>{const c=cpAmt(d.ca,true);if(c==null)cptFail("Montant invalide. Exemple : 250 ou 250,40","ca");await cptWrite("_cfg",{k:"c",start:c})});$("#ca").inputMode="decimal"}
 }
 
