@@ -154,13 +154,13 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .badge .bi{width:16px;height:16px;flex:none}.badge img{height:18px;width:auto;flex:none;margin:-3px 0 -3px -4px}
 .back{display:inline-block;margin-bottom:18px;color:var(--mu);font-size:14px}.back:hover{color:var(--tx)}
 .cat{margin-bottom:38px}.ph .tag{display:inline-block;margin-top:4px}.ph .sub{margin:0}.card>h3{margin:0 0 10px;font-size:17px}.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ch h3{margin:0;font-size:21px}.ch .logo{width:38px;height:38px}
-#p-palmares .wrap{max-width:1240px}#p-palmares h2{font-size:clamp(34px,5vw,60px);line-height:1.02;font-weight:900;letter-spacing:-.02em}#p-palmares .sub{font-size:17px}
+#p-palmares .wrap{max-width:none;padding:0 clamp(16px,3vw,56px)}#p-palmares h2{font-size:clamp(34px,5vw,60px);line-height:1.02;font-weight:900;letter-spacing:-.02em}#p-palmares .sub{font-size:17px}
 .pal .m1{--m1:#ffe596;--m2:#efb52c;--m3:#8f5c06;--mt:#ffd667}.pal .m2{--m1:#fff;--m2:#b9c4d6;--m3:#647189;--mt:#dde5f2}.pal .m3{--m1:#ffd0a6;--m2:#d17f42;--m3:#6f3610;--mt:#f2a66c}.pal .m0{--m1:#a9c4ff;--m2:#5277c9;--m3:#243c78;--mt:#a3bdf7}
 @font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url(/img/fonts/chakra-petch-700.woff2) format("woff2")}
 .ptal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0 0 44px;padding:0;list-style:none}.ptal li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:176px;padding:24px 16px;border-radius:14px;background:#1b2f57;border:1px solid rgba(255,255,255,.14);text-align:center}
 .ptal b{font:700 clamp(38px,4.9vw,64px)/1 "Chakra Petch",system-ui,sans-serif;white-space:nowrap;padding:0 .04em;background:linear-gradient(100deg,#f7cf62,#dd9630 55%,#9a5514);-webkit-background-clip:text;background-clip:text;color:transparent}.ptal span{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#b9c5e2}
 .pyr{margin-bottom:40px}.pal h3.pyh{margin:0 0 10px;font-size:30px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
-.palt{margin:0;padding:0;list-style:none;border:1px solid var(--bd);border-radius:12px;overflow:hidden}.palt li{display:grid;grid-template-columns:var(--pc);gap:0 18px;align-items:center;min-height:58px;padding:9px 20px 9px 16px;border-left:4px solid transparent;background:var(--bg2);font-size:15px}.palt li:nth-child(odd){background:color-mix(in srgb,var(--bg2) 88%,var(--tx))}
+.pal{--pd:150px}@media(min-width:1200px){.pal{--pd:minmax(190px,.5fr)}}.palt{margin:0;padding:0;list-style:none;border:1px solid var(--bd);border-radius:12px;overflow:hidden}.palt li{display:grid;grid-template-columns:var(--pc);gap:0 clamp(18px,2vw,40px);align-items:center;min-height:62px;padding:9px clamp(16px,1.8vw,34px) 9px clamp(14px,1.6vw,30px);border-left:4px solid transparent;background:var(--bg2);font-size:15px}.palt li:nth-child(odd){background:color-mix(in srgb,var(--bg2) 88%,var(--tx))}
 .palt .m1,.palt .m2,.palt .m3{border-left-color:var(--m2)}.palt li.m1:nth-child(n){background:color-mix(in srgb,var(--bg2) 78%,#efb52c)}
 .palt .pth{min-height:0;padding-top:10px;padding-bottom:10px;font-size:13px;color:var(--mu)}.palt li.pth:nth-child(n){background:none;border-bottom:1px solid var(--bd)}
 .ptd{color:var(--mu);font-variant-numeric:tabular-nums;line-height:1.3}.ptp{display:grid;place-items:center;min-height:30px;padding:3px 6px;border-radius:5px;font-weight:800;font-size:14px;text-align:center;line-height:1.15;background:linear-gradient(160deg,var(--m1),var(--m2) 60%);color:#1a1003}.m0 .ptp{background:#1d4c5c;color:#fff}
@@ -1300,7 +1300,7 @@ function renderPalmares(){
   palTot(box);
   /* tableau par date ; une colonne facultative n'existe que si au moins un résultat la remplit */
   var has=function(k){return vis.some(function(r){return r[k]&&(k!=="players"||r.players.length)})},c={ty:has("ty"),pl:has("players")};
-  box.style.setProperty("--pc",["150px","72px",c.ty?"118px":"","minmax(0,1.25fr)",c.pl?"minmax(0,1fr)":"","96px"].filter(Boolean).join(" "));
+  box.style.setProperty("--pc",["var(--pd)","84px",c.ty?"130px":"","minmax(0,1.25fr)",c.pl?"minmax(0,1fr)":"","110px"].filter(Boolean).join(" "));
   var ys={};vis.forEach(function(r){(ys[r.y]=ys[r.y]||[]).push(r)});
   Object.keys(ys).sort(function(a,b){return b-a}).forEach(function(y){
     var sec=el("div","pyr"),l=ys[y].slice().sort(function(a,b){return palD(b)-palD(a)||palN(a)-palN(b)}),t=el("ul","palt"),h=el("li","pth");
