@@ -27,21 +27,26 @@ revoke all on function public.compta_access() from public, anon;
 grant execute on function public.compta_has(text[]) to authenticated;
 grant execute on function public.compta_access() to authenticated;
 
--- Contrats du compte connecté, pour son Espace personnel. Les contrats « à créer » ne sont pas montrés.
+-- Contrats du compte connecté, pour son Espace personnel. Pour un contrat « à créer », les fichiers (brouillons) ne sont pas transmis.
 create or replace function public.my_contracts() returns jsonb
 language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object(
       'id', c.id, 'type', c.data->'type', 'label', c.data->'label', 'st', c.data->'st',
       'start', c.data->'start', 'end', c.data->'end', 'amt', c.data->'amt', 'per', c.data->'per',
-      'files', coalesce(c.data->'files','[]'::jsonb))), '[]'::jsonb)
+      'files', case when c.data->>'st' = 'new' then '[]'::jsonb else coalesce(c.data->'files','[]'::jsonb) end)), '[]'::jsonb)
   from public.docs c
-  where c.collection = 'compta' and c.data->>'k' = 'ct' and c.data->>'st' in ('sign','ok','stop')
+  where c.collection = 'compta' and c.data->>'k' = 'ct' and c.data->>'st' in ('new','sign','ok','stop')
     and coalesce(c.data->>'mid','') <> ''
     and exists (select 1 from public.docs m where m.collection = 'members'
                  and m.id = c.data->>'mid' and m.data->>'uid' = auth.uid()::text);
 $$;
 revoke all on function public.my_contracts() from public, anon;
 grant execute on function public.my_contracts() to authenticated;
+
+-- Permet au site de savoir si cette version du code est installée.
+create or replace function public.contracts_version() returns int language sql immutable as $$ select 2 $$;
+revoke all on function public.contracts_version() from public, anon;
+grant execute on function public.contracts_version() to authenticated;
 
 drop policy if exists compta_sel on public.docs;
 drop policy if exists compta_ins on public.docs;
