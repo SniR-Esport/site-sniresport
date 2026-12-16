@@ -276,7 +276,7 @@ body .pg .h.hd{padding:10px 8px}body .pg .hd b{font-size:14px}body .pg small{fon
 .mc dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px 24px;margin:0}.mc dt{color:var(--mut);font-size:13px}.mc dd{margin:2px 0 0;font-size:17px;font-weight:600}
 .mcm.mcn{background:rgba(74,144,226,.12);border-color:#4a90e2}.mc header .cts.sign{color:#8fbaff;border-color:#8fbaff}.mct{margin-top:22px}.mct b{font-size:15px}.mcp{height:10px;border-radius:5px;background:var(--bd);overflow:hidden;margin-top:8px}.mcp i{display:block;height:100%;background:#ebb83a;border-radius:5px}
 .mc h3{font-size:15px;margin:26px 0 10px}.mcf{display:grid;gap:10px}.mcd{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}.mcd b{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.mcd button{flex:none;padding:9px 18px}.mce{flex:none;width:44px;height:52px;border-radius:6px;background:#0b1020;color:#f5cd58;border:1px solid #ebb83a;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
-.arb{align-items:center;max-width:980px}.arb>*{flex:0 0 auto}.arb h2{flex:1 1 200px}.arb div{display:flex;gap:6px;flex-wrap:wrap}.arc .mcb>h3:first-child{margin-top:0}.arp{display:block;width:100%;max-height:420px;object-fit:cover}.arm{flex:none;margin-left:auto;background:#0b1020;color:#fff;border-color:#f5cd58}
+.arx{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.ari ul{max-height:280px;overflow:auto}.ari p{margin:12px 0 0}.ari li span{color:var(--mut);font-size:13px;text-align:right}.arb{align-items:center;max-width:980px}.arb>*{flex:0 0 auto}.arb h2{flex:1 1 200px}.arb div{display:flex;gap:6px;flex-wrap:wrap}.arc .mcb>h3:first-child{margin-top:0}.arp{display:block;width:100%;max-height:420px;object-fit:cover}.arm{flex:none;margin-left:auto;background:#0b1020;color:#fff;border-color:#f5cd58}
 .arj{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0}.arj li{display:block;border:1px solid var(--bd);border-radius:10px;background:var(--bg);padding:12px 14px;min-width:0;overflow-wrap:anywhere}.arj b{display:block;font-size:16px}.arj span{color:var(--mut);font-size:13px}.ars li{background:none}
 .arr{margin:0}.arr li{justify-content:flex-start;gap:14px;padding:9px 0}.arr li:first-child{border-top:0}.arr b{flex:none;min-width:90px;color:var(--ac)}.arn{margin:22px 0 0;white-space:pre-line;overflow-wrap:anywhere}
 .mch{margin:26px 0 12px}.mco header{background:#0b1020;border-bottom-color:var(--bd)}.mco header img{filter:grayscale(1);opacity:.6}
@@ -1659,27 +1659,28 @@ async function cptAct(a,id,el){
 }
 
 /* ---- Archives des rosters (pôle « Archives ») : collection « rosterarch », visible des membres du pôle, modifiable par le bureau ---- */
-var ARC={st:"",l:[]},arcF="";
+var ARC={st:"",l:[]},arcF="",arcN="";
 function arP(g){return !!g&&[g,poles.find(x=>x.id===g.parent)].some(x=>x&&/^archives?(-|$)/.test(SLG(x.name)))}
 function arcSub(){if(ARC.st||!db)return;ARC.st="load";db.collection("rosterarch").onSnapshot(s=>{ARC.l=s.docs.map(d=>({...d.data(),id:d.id}));ARC.st="ok";render()},()=>{ARC.st="err";render()})}
 /* « Nom : détail », une ligne par personne ou résultat */
 const arcL=t=>String(t||"").split("\n").map(v=>v.trim()).filter(Boolean).map(v=>{const i=v.indexOf(":");return i>0?[v.slice(0,i).trim(),v.slice(i+1).trim()]:[v,""]});
 const arcMo=m=>new Date(m+"-15T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-const arcPer=x=>x.start&&x.end?(x.start===x.end?cap(arcMo(x.end)):cap(arcMo(x.start))+" à "+arcMo(x.end)):x.end?"Jusqu’à "+arcMo(x.end):x.start?"Depuis "+arcMo(x.start):"";
+const arcPer=x=>x.start&&x.end?(x.start.slice(0,4)===x.end.slice(0,4)&&x.start.endsWith("-01")&&x.end.endsWith("-12")?x.start.slice(0,4):x.start===x.end?cap(arcMo(x.end)):cap(arcMo(x.start))+" à "+arcMo(x.end)):x.end?"Jusqu’à "+arcMo(x.end):x.start?"Depuis "+arcMo(x.start):"";
 const arcImg=x=>/^\/_blob\/[\w-]+$/.test(x.photo||"")?x.photo:"";
 function renderArc(){
   if(!ARC.st)setTimeout(arcSub,0);
   if(ARC.st==="err")return `<div class="empty card">Les archives n’ont pas pu être chargées. <button data-a="arcTry">Réessayer</button></div>`;
   if(ARC.st!=="ok")return `<div class="empty card">Chargement…</div>`;
   const gm=[...new Set(ARC.l.map(x=>x.game).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));if(arcF&&!gm.includes(arcF))arcF="";
-  const L=ARC.l.filter(x=>!arcF||x.game===arcF).sort((a,b)=>String(b.end||b.start||"").localeCompare(String(a.end||a.start||""))||(b.at||0)-(a.at||0));
+  const nm=[...new Set(ARC.l.filter(x=>!arcF||x.game===arcF).map(x=>x.name))].sort((a,b)=>a.localeCompare(b,"fr"));if(arcN&&!nm.includes(arcN))arcN="";
+  const L=ARC.l.filter(x=>(!arcF||x.game===arcF)&&(!arcN||x.name===arcN)).sort((a,b)=>String(b.end||b.start||"").localeCompare(String(a.end||a.start||""))||(b.at||0)-(a.at||0));
   const card=x=>{const im=arcImg(x),pl=arcL(x.players),st=arcL(x.staff),rs=arcL(x.res),g=poles.find(p=>!p.parent&&p.name===x.game&&p.logo),per=arcPer(x);
     return `<article class="mc arc">${im?`<img class="arp" src="${esc(im)}" alt="Photo du roster ${esc(x.name)}" loading="lazy">`:""}<header><img src="${g?"/_blob/"+esc(g.logo):"/img/logo-snir-or.png"}" alt="" width="64" height="64"><div><span class="mcw">${esc([x.game,per].filter(Boolean).join(" · ")||"SniR Esport")}</span><h2>${esc(x.name)}</h2></div>${isP()?`<button class="arm" data-a="arcEdit" data-id="${esc(x.id)}">Modifier</button>`:""}</header><div class="mcb">
     ${pl.length?`<h3>Joueurs</h3><ul class="arj">${pl.map(v=>`<li><b>${esc(v[0])}</b>${v[1]?`<span>${esc(v[1])}</span>`:""}</li>`).join("")}</ul>`:""}
     ${st.length?`<h3>Staff</h3><ul class="arj ars">${st.map(v=>`<li><b>${esc(v[0])}</b>${v[1]?`<span>${esc(v[1])}</span>`:""}</li>`).join("")}</ul>`:""}
     ${rs.length?`<h3>Résultats</h3><ul class="arr">${rs.map(v=>`<li><b>${esc(v[0])}</b><span>${esc(v[1])}</span></li>`).join("")}</ul>`:""}
     ${x.note?`<p class="arn">${esc(x.note)}</p>`:""}${!pl.length&&!st.length&&!rs.length&&!x.note?`<p class="mut">Aucun détail pour ce roster.</p>`:""}</div></article>`};
-  return `<div class="bar arb"><h2>Archives des rosters</h2>${gm.length>1?`<div>${["",...gm].map(g=>`<button class="mini${arcF===g?" on":""}" data-a="arcFil" data-id="${esc(g)}">${esc(g||"Tous")}</button>`).join("")}</div>`:""}${isP()?`<button class="pri" data-a="arcNew">+ Archiver un roster</button>`:""}</div>${L.map(card).join("")||`<div class="empty card">Aucun roster archivé pour l’instant.${isP()?" Ajoute un ancien effectif, ou repars d’un roster actuel pour le garder en souvenir.":""}</div>`}`;
+  return `<div class="bar arb"><h2>Archives des rosters</h2>${gm.length>1?`<div>${["",...gm].map(g=>`<button class="mini${arcF===g?" on":""}" data-a="arcFil" data-id="${esc(g)}">${esc(g||"Tous")}</button>`).join("")}</div>`:""}${isP()?`<button data-a="arcImp">Importer</button><button class="pri" data-a="arcNew">+ Archiver un roster</button>`:""}</div>${nm.length>1&&nm.length<9?`<div class="arx">${["",...nm].map(g=>`<button class="mini${arcN===g?" on":""}" data-a="arcNam" data-id="${esc(g)}">${esc(g||"Tous les rosters")}</button>`).join("")}</div>`:""}${L.map(card).join("")||`<div class="empty card">Aucun roster archivé pour l’instant.${isP()?" Ajoute un ancien effectif, ou repars d’un roster actuel pour le garder en souvenir.":""}</div>`}`;
 }
 /* joueurs et staff actuels d'un pôle, pour préremplir une archive */
 function arcFrom(id){
@@ -1687,6 +1688,23 @@ function arcFrom(id){
   ms.forEach(m=>{const ro=rolesOf(m).filter(v=>v!=="Président"&&v!=="Vice-Président");if(!m.pseudo||!ro.length)return;const k=String(m.pseudo).toLowerCase();if(seen[k])return;seen[k]=1;const o=ro.filter(v=>v!=="Joueur");if(ro.includes("Joueur"))pl.push(m.pseudo);else st.push(m.pseudo+" : "+o.join(", "))});
   ((teams.find(t=>t.id==="trk_"+id)||{}).players||[]).forEach(t=>{const n=typeof t==="string"?t:t&&t.name,k=String(n||"").toLowerCase();if(n&&!seen[k]){seen[k]=1;pl.push(n)}});
   return{name:p.name,game:par?par.name:p.name,players:pl.join("\n"),staff:st.join("\n")}
+}
+/* import d'un fichier de rosters : chaque roster a un identifiant fixe, donc relancer l'import n'ajoute pas de doublon */
+const arcKey=x=>[SLG(x.name),x.start,x.end,SLG(x.game)].join("_").slice(0,120);
+function arcRead(t){
+  const o=JSON.parse(t);if(!o||o.type!=="snir-rosters"||!Array.isArray(o.rosters))throw 0;
+  const tx=(v,n)=>typeof v==="string"?v.slice(0,n):"",mo=v=>/^\d{4}-\d{2}$/.test(v)?v:"";
+  return o.rosters.slice(0,200).map(x=>({name:tx(x.name,80),game:tx(x.game,60),start:mo(x.start),end:mo(x.end),players:tx(x.players,2000),staff:tx(x.staff,2000),res:tx(x.res,4000),note:tx(x.note,2000),photo:""})).filter(x=>x.name)
+}
+function arcImport(){
+  let L=[];
+  openForm("Importer des rosters",[{k:"aj",l:"Fichier des rosters (.json)",type:"file"}],async()=>{});
+  const i=$("#aj"),h=i.nextElementSibling,bs=$("#bs"),o=document.createElement("div");i.accept=".json,application/json";o.className="ari";o.setAttribute("aria-live","polite");h.textContent="Choisis le fichier que Claude t’a préparé.";h.after(o);bs.textContent="Importer";bs.disabled=true;
+  const has=x=>ARC.l.some(v=>v.id===arcKey(x)||arcKey(v)===arcKey(x));
+  i.onchange=async()=>{L=[];bs.disabled=true;bs.textContent="Importer";o.textContent="";const f=i.files[0];if(!f)return;
+    try{const all=arcRead(await f.text());L=all.filter(x=>!has(x));o.innerHTML=`<p><b>${L.length} roster${L.length>1?"s":""} à ajouter</b>${all.length-L.length?`, ${all.length-L.length} déjà dans les archives`:""}</p><ul>${L.map(x=>`<li><b>${esc(x.name)}</b><span>${esc(arcPer(x))}</span></li>`).join("")}</ul>`;bs.disabled=!L.length;if(L.length)bs.textContent="Importer "+L.length+" roster"+(L.length>1?"s":"")}
+    catch(e){o.innerHTML=`<p class="cpe">Ce fichier ne contient pas de rosters lisibles.</p>`}};
+  bs.onclick=async()=>{bs.disabled=true;let n=0;try{for(const x of L){if(has(x)){n++;continue}bs.textContent="Import "+(n+1)+" / "+L.length+"…";await db.doc("rosterarch/"+arcKey(x)).set({...x,at:Date.now()+n});n++}$("#dlg").close()}catch(e){bs.disabled=false;bs.textContent="Réessayer";let p=o.querySelector(".cpe");if(!p){p=document.createElement("p");p.className="cpe";o.prepend(p)}p.textContent="L’import s’est arrêté après "+n+" roster"+(n>1?"s":"")+". Réessaie : ceux déjà ajoutés ne seront pas en double."}};
 }
 function arcForm(x){
   const src=poles.filter(p=>!arP(p)&&!cptP(p)&&!isPersoId(p.id)&&!poles.some(k=>k.parent===p.id)).sort((a,b)=>poleName(a.id).localeCompare(poleName(b.id),"fr"));
@@ -2374,7 +2392,7 @@ document.addEventListener("click",e=>{
   else if(a==="newTo")formEvent(null,"Tournoi");else if(a==="scrange"){scRange=id;render()}else if(a==="scord"){scOrd=scOrd==="asc"?"desc":"asc";render()}else if(a==="copyCt")copyText(id,t);else if(a==="editTeam"){const x=results.find(r=>r.id===id);if(x){$("#dlg").close();formTeam(x)}}else if(a==="gameRs")showGames(results.find(x=>x.id===id));else if(a==="noteRs")showNote(results.find(x=>x.id===id));else if(a==="pk"){scPk=scPk===id?"":id;render()}else if(a==="pkScore"){const sc=($("#scpS")?$("#scpS").value:"").trim(),m=/(\d+)\s*[-–:]\s*(\d+)/.exec(sc);scPk="";render();db.doc("scrimres/"+id).update({score:sc,result:m?(+m[1]>+m[2]?"Victoire":+m[1]<+m[2]?"Défaite":"Égalité"):""}).catch(syncErr)}else if(a==="pkDate"){const dv=$("#scpD")&&$("#scpD").value,tv=$("#scpT")&&$("#scpT").value;if(!dv)return;scPk="";render();db.doc("scrimres/"+id).update({when:dv+"T"+(tv||"21:00")}).catch(syncErr)}else if(a==="pkSet"){const q=id.split("|"),rid=q[0],kind=q[1],v=q.slice(2).join("|");scPk="";render();db.doc("scrimres/"+rid).update(kind==="elo"?{elo:v,eloM:!!v}:{format:v}).catch(syncErr)}else if(a==="infoRs"){scInfo=scInfo===id?"":id;render()}else if(a==="newRs")formResult();else if(a==="editRs"){scPk="";render();formResult(results.find(x=>x.id===id))}
   else if(a&&a.slice(0,2)==="px"){pxAct(a,id,t)}
   else if(a&&a.slice(0,3)==="cpt"){cptAct(a,id,t)}
-  else if(a&&a.slice(0,3)==="arc"){if(a==="arcFil"){arcF=id;render()}else if(a==="arcTry"){ARC.st="";render()}else if(a==="arcNew")arcForm(null);else if(a==="arcEdit"){const x=ARC.l.find(v=>v.id===id);if(x)arcForm(x)}}
+  else if(a&&a.slice(0,3)==="arc"){if(a==="arcFil"){arcF=id;render()}else if(a==="arcNam"){arcN=id;render()}else if(a==="arcImp"){if(isP())arcImport()}else if(a==="arcTry"){ARC.st="";render()}else if(a==="arcNew")arcForm(null);else if(a==="arcEdit"){const x=ARC.l.find(v=>v.id===id);if(x)arcForm(x)}}
   else if(a==="org"&&isP()){org=!org;render()}
   else if(a==="mvk"){const[g,d]=id.split("|"),k=poles.find(x=>x.id===g);if(k)moveKid(k.parent,g,+d)}
   else if(a==="mvs"){const[g,k,d]=id.split("|");moveSalon(g,k,+d)}
