@@ -1082,7 +1082,6 @@ function dkOpenView(){
     slots.forEach(function(sl,i){sl._t={x:-off+rnd(-3,3),y:i*-1.5,r:rnd(-3,3),s:1};sl.style.transform=Tf(sl._t)});
     if(!can){pbx.classList.add("gone");pw.style.display="none"}
     if(can){
-      info.textContent="Mélange des cartes…";
       /* 1. les cartes arrivent de partout et se rangent en tas */
       var base=slots.map(function(sl){return sl._t});
       /* 1. les cartes sortent du booster déchiré, puis le booster s'efface et elles se rangent en tas à sa place */
@@ -1095,15 +1094,6 @@ function dkOpenView(){
       var t0=row.getBoundingClientRect().top;pw.style.display="none";var sh=t0-row.getBoundingClientRect().top;
       slots.forEach(function(sl,i){sl.style.zIndex=20-i;sl._t={x:sl._t.x,y:sl._t.y+sh,r:sl._t.r,s:sl._t.s};sl.style.transform=Tf(sl._t)});
       await Promise.all(slots.map(function(sl,i){return go(sl,base[i],600,{delay:i*70})}));
-      /* 2. mélange : les cartes se croisent et se redistribuent plusieurs fois */
-      for(var k=0;k<4;k++){
-        SND.shuffle();
-        await Promise.all(slots.map(function(sl,i){
-          var t={x:-off+rnd(-120,120),y:rnd(-50,50),r:rnd(-28,28),s:rnd(.96,1.06)};
-          sl.style.zIndex=Math.floor(rnd(1,19));
-          return go(sl,t,330,{ease:"ease-in-out",delay:i*20})}));
-      }
-      await Promise.all(slots.map(function(sl,i){sl.style.zIndex=20-i;return go(sl,{x:-off+rnd(-3,3),y:i*-1.5,r:rnd(-3,3),s:1},420,{delay:i*30})}));
       info.textContent="";
       await wait(300);
     }
