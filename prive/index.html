@@ -269,7 +269,7 @@ body .pg .h.hd{padding:10px 8px}body .pg .hd b{font-size:14px}body .pg small{fon
 .cpr .n p{margin:3px 0 0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.cpt{border-top:1px solid var(--bd);padding:14px 0}.cpt .hd{align-items:flex-start;margin:0}.cpc .cpt .hd .t{display:block;flex:1 1 220px;min-width:0}.cpt .t b{font-size:16px;overflow-wrap:anywhere}.cpt .t>span{display:block}.cpt .t p{margin:4px 0 0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.cpt .t .cout{font-weight:600}
 .cpv{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin:10px 0 6px;font-variant-numeric:tabular-nums}.cpbar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.cpbar i{display:block;height:100%;background:#2ec36b;border-radius:4px}
 .cpp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:12px 0}.cpp button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--bg)}.cpp button:hover{border-color:var(--ac)}.cpp span{min-width:0;overflow-wrap:anywhere}.cpp b{white-space:nowrap;font-size:13px;color:var(--mut)}.cpp .ok{border-color:#2ec36b}.cpp .ok b{color:#17803f}:root[data-theme="dark"] .cpp .ok b{color:#3ecf7a}
-.cpf{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.cpd{border-top:1px solid var(--bd);padding-top:12px}.cpq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px;max-height:230px;overflow:auto}.cpq label{margin:6px 0!important;min-width:0;overflow-wrap:anywhere}.cpo{padding-left:22px;margin:12px 0}.cpo li{display:list-item;border:0;padding:4px 0}.cpr .n span.cout{color:var(--dg);font-weight:600}.cpw{border-color:var(--ac);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.cpw span{flex:1;min-width:200px}.cpe{color:var(--dg);font-size:13px;margin:12px 0 0}
+.cpf{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.cpd{border-top:1px solid var(--bd);padding-top:12px}.cpq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px;max-height:230px;overflow:auto}.cpq label{margin:6px 0!important;min-width:0;overflow-wrap:anywhere}.cps{margin-top:12px;padding:10px 12px;border:1px solid var(--ac);border-radius:8px}.cps b{display:block;font-size:18px}.cps span{font-size:13px;color:var(--mut)}.cpo{padding-left:22px;margin:12px 0}.cpo li{display:list-item;border:0;padding:4px 0}.cpr .n span.cout{color:var(--dg);font-weight:600}.cpw{border-color:var(--ac);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.cpw span{flex:1;min-width:200px}.cpe{color:var(--dg);font-size:13px;margin:12px 0 0}
 @media(max-width:640px){.cpr{flex-wrap:wrap;gap:4px 10px}.cpr .d{width:auto;order:3}.cpr .n{flex:1 1 60%}.cpr .k{order:4;margin-left:auto}.cpc .hd>div button{flex:1 1 auto}.cpb .sp{flex:1 0 100%;height:0}.cpb .pri{flex:1 1 0}.cpg .card.tw table{display:table;width:100%}.cpg .card.tw tbody{display:table-row-group}.cpg .card.tw tr{display:table-row}.cpg .card.tw td,.cpg .card.tw th{display:table-cell;width:auto;padding:8px 3px;font-size:13px;border-bottom:1px solid var(--bd)}}
 .grip{cursor:grab;touch-action:none;user-select:none;padding:4px 8px;color:#9a9a9a;font-size:16px;line-height:1}.grip:active{cursor:grabbing}
 .dragging{position:relative;z-index:5;background:#2f2f33;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
@@ -1431,7 +1431,7 @@ async function cptInit(force){
 }
 /* Collectes : chaque part reçue est un mouvement « c_<collecte>_<personne> », la dépense finale « cs_<collecte> ». */
 function cpPot(c){
-  const all=cpMov(),inn=all.filter(x=>x.cid===c.id&&x.t==="in"),out=all.find(x=>x.id==="cs_"+c.id),ppl=c.ppl||[],sh=c.share||Math.ceil(c.goal/Math.max(1,ppl.length));
+  const all=cpMov(),inn=all.filter(x=>x.cid===c.id&&x.t==="in"),out=all.find(x=>x.id==="cs_"+c.id),ppl=c.ppl||[],sh=Math.ceil(c.goal/Math.max(1,ppl.length));
   const nm=p=>(members.find(m=>m.id===p.id)||{}).pseudo||p.n;
   const P=ppl.map(p=>{const m=inn.find(x=>x.pid===p.id),a=m?m.amt:0;return{id:p.id,n:nm(p),a,miss:Math.max(0,sh-a),ok:a>=sh}});
   inn.filter(m=>!ppl.some(p=>p.id===m.pid)).forEach(m=>P.push({id:m.pid,n:m.pn||"?",a:m.amt,miss:0,ok:true,gone:true}));
@@ -1496,16 +1496,19 @@ function cptFormR(r,t){
     await cptWrite(r&&r.id,{k:"r",t,label:d.cl,amt,day:+d.cj,cat:d.cc,start:d.cs,end:d.ce,note:d.cn})},r?cptDel(r.id):null);
   $("#ca").inputMode="decimal";
 }
+const cpExt=t=>{const seen={},l=[];String(t||"").split("\n").map(n=>n.trim()).filter(Boolean).forEach(n=>{const id="x-"+(SLG(n)||"nom");if(!seen[id]){seen[id]=1;l.push({id,n})}});return l};
 function cptFormP(c){
   const ids=c?(c.ppl||[]).map(p=>p.id):[],ms=[...members].filter(m=>m.pseudo).sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr")),ext=c?(c.ppl||[]).filter(p=>!ms.some(m=>m.id===p.id)).map(p=>p.n).join("\n"):"";
-  openForm(c?"Modifier la collecte":"Nouvelle collecte",[{k:"cl",l:"Nom (ex. Airbnb Alsace Esport Arena)",v:c&&c.label},{k:"ca",l:"Somme totale à réunir, en euros",v:c?cpTxt(c.goal):"",req:true},{k:"ch",l:"Part par personne en euros (vide = partage égal)",v:c&&c.share?cpTxt(c.share):""},{k:"cd",l:"À payer avant le (facultatif)",t:"date",v:c&&c.due},{k:"cc",l:"Catégorie de la dépense",type:"select",v:c?c.cat:"Déplacements",o:cpCats("out",c&&c.cat)},{type:"head",k:"cq",l:"Qui participe ?"},...ms.map((m,i)=>({k:"cm"+i,l:esc(m.pseudo),type:"check",v:ids.includes(m.id)})),{k:"cx",l:"Autres personnes, un nom par ligne (facultatif)",type:"textarea",rows:2,v:ext},{k:"cn",l:"Description (facultatif)",type:"textarea",rows:3,v:c&&c.note}],async d=>{
+  openForm(c?"Modifier la collecte":"Nouvelle collecte",[{k:"cl",l:"Nom (ex. Airbnb Alsace Esport Arena)",v:c&&c.label},{k:"ca",l:"Somme totale à réunir, en euros",v:c?cpTxt(c.goal):"",req:true},{k:"cd",l:"À payer avant le (facultatif)",t:"date",v:c&&c.due},{k:"cc",l:"Catégorie de la dépense",type:"select",v:c?c.cat:"Déplacements",o:cpCats("out",c&&c.cat)},{type:"head",k:"cq",l:"Qui participe ?"},...ms.map((m,i)=>({k:"cm"+i,l:esc(m.pseudo),type:"check",v:ids.includes(m.id)})),{k:"cx",l:"Autres personnes, un nom par ligne (facultatif)",type:"textarea",rows:2,v:ext},{k:"cn",l:"Description (facultatif)",type:"textarea",rows:3,v:c&&c.note}],async d=>{
     const goal=cpAmt(d.ca);if(goal==null)cptFail("Somme totale invalide. Exemple : 400 ou 399,90","ca");
-    const share=d.ch?cpAmt(d.ch):0;if(share==null)cptFail("Part par personne invalide. Exemple : 50","ch");
-    const ppl=ms.filter((m,i)=>d["cm"+i]).map(m=>({id:m.id,n:m.pseudo})),seen={};d.cx.split("\n").map(n=>n.trim()).filter(Boolean).forEach(n=>{const id="x-"+(SLG(n)||"nom");if(!seen[id]){seen[id]=1;ppl.push({id,n})}});
+    const ppl=ms.filter((m,i)=>d["cm"+i]).map(m=>({id:m.id,n:m.pseudo}));cpExt(d.cx).forEach(p=>ppl.push(p));
     if(!ppl.length)cptFail("Choisis au moins une personne.");
-    await cptWrite(c&&c.id,{k:"p",label:d.cl,goal,share,due:d.cd,cat:d.cc,ppl,note:d.cn,at:c?c.at||0:Date.now()})},c?cptDel(c.id):null);
-  ["ca","ch"].forEach(k=>{$("#"+k).inputMode="decimal"});
+    await cptWrite(c&&c.id,{k:"p",label:d.cl,goal,due:d.cd,cat:d.cc,ppl,note:d.cn,at:c?c.at||0:Date.now()})},c?cptDel(c.id):null);
+  $("#ca").inputMode="decimal";
   const g=document.createElement("div"),ck=[...$("#fb").querySelectorAll("label")].filter(l=>l.querySelector('input[type="checkbox"]'));g.className="cpq";if(ck.length){ck[0].before(g);ck.forEach(l=>g.appendChild(l))}
+  const o=document.createElement("div");o.className="cps";o.setAttribute("aria-live","polite");$("#cx").after(o);
+  const upd=()=>{const n=$("#fb").querySelectorAll(".cpq input:checked").length+cpExt($("#cx").value).length,a=cpAmt($("#ca").value);o.innerHTML=a&&n?`<b>${cpE(Math.ceil(a/n))} par personne</b><span>${cpE(a)} partagés entre ${n} personne${n>1?"s":""}</span>`:`<span>Indique la somme totale et coche les participants : la part de chacun se calcule ici.</span>`};
+  $("#ca").oninput=$("#cx").oninput=g.onchange=upd;upd();
 }
 async function cptAct(a,id,el){
   if(!isP())return;
