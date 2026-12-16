@@ -1,9 +1,10 @@
--- Trésorerie (pôle Administratif) : entrées, sorties et paiements mensuels.
--- À coller dans Supabase > SQL Editor > Run (une seule fois ; peut être relancé sans risque).
+-- Trésorerie et contrats (pôle Administratif), + « Contrat » dans l'Espace personnel.
+-- À coller dans Supabase > SQL Editor > Run (peut être relancé sans risque, aucune donnée n'est effacée).
 --  * seuls le Président, le Vice-Président et l'admin du site peuvent lire et écrire la trésorerie ;
 --  * seul le Président (ou l'admin) peut supprimer ;
---  * un membre ne peut pas se donner lui-même un rôle, ni prendre la fiche d'un Président ou Vice-Président
---    (sans ça, la règle ci-dessus pourrait être contournée).
+--  * un membre lit uniquement SES contrats (reliés à sa fiche par le bureau), sans la note du bureau ;
+--  * un membre ne peut pas se donner lui-même un rôle, ni prendre, créer ou supprimer la fiche de quelqu'un
+--    (sans ça, les règles ci-dessus pourraient être contournées).
 
 create or replace function public.compta_has(r text[]) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -26,6 +27,22 @@ revoke all on function public.compta_access() from public, anon;
 grant execute on function public.compta_has(text[]) to authenticated;
 grant execute on function public.compta_access() to authenticated;
 
+-- Contrats du compte connecté, pour son Espace personnel. Les contrats « à créer » ne sont pas montrés.
+create or replace function public.my_contracts() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'id', c.id, 'type', c.data->'type', 'label', c.data->'label', 'st', c.data->'st',
+      'start', c.data->'start', 'end', c.data->'end', 'amt', c.data->'amt', 'per', c.data->'per',
+      'files', coalesce(c.data->'files','[]'::jsonb))), '[]'::jsonb)
+  from public.docs c
+  where c.collection = 'compta' and c.data->>'k' = 'ct' and c.data->>'st' in ('sign','ok','stop')
+    and coalesce(c.data->>'mid','') <> ''
+    and exists (select 1 from public.docs m where m.collection = 'members'
+                 and m.id = c.data->>'mid' and m.data->>'uid' = auth.uid()::text);
+$$;
+revoke all on function public.my_contracts() from public, anon;
+grant execute on function public.my_contracts() to authenticated;
+
 drop policy if exists compta_sel on public.docs;
 drop policy if exists compta_ins on public.docs;
 drop policy if exists compta_upd on public.docs;
@@ -42,7 +59,7 @@ create policy compta_del on public.docs as restrictive for delete to authenticat
 
 create or replace function public.docs_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare bureau text[] := array['Président','Vice-Président']; mail text; was_boss boolean;
+declare mail text;
 begin
   -- SQL Editor et tâches internes (aucun compte connecté) : rien à contrôler
   if auth.uid() is null then return coalesce(new, old); end if;
@@ -50,6 +67,9 @@ begin
   if tg_op = 'DELETE' then
     if old.collection = 'compta' and not public.compta_has(array['Président']) then
       raise exception 'Seul le Président peut supprimer dans la trésorerie';
+    end if;
+    if old.collection = 'members' and not public.compta_access() then
+      raise exception 'Seuls le Président et le Vice-Président peuvent supprimer un membre';
     end if;
     return old;
   end if;
@@ -64,10 +84,11 @@ begin
        or new.data->'roles' is distinct from old.data->'roles' then
       raise exception 'Seuls le Président et le Vice-Président peuvent changer un rôle';
     end if;
-    was_boss := coalesce(old.data->>'role' = any(bureau), false)
-      or (jsonb_typeof(old.data->'roles') = 'array' and old.data->'roles' ?| bureau);
-    if was_boss and (new.data->>'email' is distinct from old.data->>'email'
-                     or new.data->>'uid' is distinct from old.data->>'uid') then
+    -- le compte relié et l'adresse d'une fiche décident de qui voit quoi : ils ne changent pas librement
+    -- (la personne peut seulement modifier l'adresse de sa propre fiche, déjà reliée)
+    if new.data->>'uid' is distinct from old.data->>'uid'
+       or (new.data->>'email' is distinct from old.data->>'email'
+           and coalesce(old.data->>'uid','') <> auth.uid()::text) then
       -- seule exception : la personne relie son propre compte, avec l'adresse de sa fiche
       select lower(trim(email)) into mail from auth.users
        where id = auth.uid() and email_confirmed_at is not null;
@@ -77,11 +98,8 @@ begin
         raise exception 'Cette fiche ne peut être reliée que par son titulaire';
       end if;
     end if;
-  elsif new.collection = 'members' then
-    if coalesce(new.data->>'role' = any(bureau), false)
-       or (jsonb_typeof(new.data->'roles') = 'array' and new.data->'roles' ?| bureau) then
-      raise exception 'Seuls le Président et le Vice-Président peuvent donner ce rôle';
-    end if;
+  elsif new.collection = 'members' or (tg_op = 'UPDATE' and old.collection = 'members') then
+    raise exception 'Seuls le Président et le Vice-Président peuvent ajouter un membre';
   end if;
   return new;
 end $$;
