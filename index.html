@@ -586,9 +586,9 @@ $("modal").addEventListener("click",function(e){if(e.target===this)closeModal()}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
 
 function render(D){
-  /* l'Espace personnel (et ses sous-pôles) est privé : jamais affiché sur le site public */
+  /* l'Espace personnel, l'Administratif et l'Audio visuel (et leurs sous-pôles) sont privés : jamais affichés sur le site public */
   var poles=(function(){var all=D.poles||[],m={},k=function(n){return String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"")};all.forEach(function(p){m[p.id]=p});
-    var priv=function(p){var n=0;while(p&&n++<8){if(k(p.name)==="espacepersonnel")return true;p=p.parent?m[p.parent]:null}return false};
+    var priv=function(p){var n=0;while(p&&n++<8){if(["espacepersonnel","administratif","audiovisuel"].indexOf(k(p.name))>=0)return true;p=p.parent?m[p.parent]:null}return false};
     return all.filter(function(p){return !priv(p)})})(),byId={};poles.forEach(function(p){byId[p.id]=p});
   /* calendrier public : rien ne vient de l'espace privé (ni tournois, ni scrims, ni coachings) */
   window.ACAL=[];if(window.actuDraw)window.actuDraw();
