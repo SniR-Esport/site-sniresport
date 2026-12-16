@@ -1560,14 +1560,14 @@ function ctForm(x){
   const fs=(x&&x.files)||[],nrm=n=>String(n||"").trim().toLowerCase();
   /* le nom relie le contrat au membre ; un nom inchangé garde son lien, même si le membre a changé de pseudo depuis */
   const ctMid=n=>(x&&x.mid&&nrm(n)===nrm(x.who))?x.mid:ctWho(n);
-  openForm(x?"Modifier le contrat":"Nouveau contrat",[{k:"kw",l:"Avec qui ? (pseudo du membre, sponsor, prestataire…)",v:x&&x.who},{k:"kt",l:"Type",type:"select",v:x?x.type:"Joueur",o:CTT.map(t=>[t,t])},{k:"kl",l:"Objet (ex. Contrat joueur Rocket League)",v:x&&x.label},{k:"ks",l:"État",type:"select",v:x?x.st:"sign",o:CTS},{k:"kd",l:"Date de début",t:"date",v:x&&x.start},{k:"ke",l:"Date de fin (vide = sans fin)",t:"date",v:x&&x.end},{k:"ka",l:"Montant en euros (facultatif)",v:x&&x.amt?cpTxt(x.amt):""},{k:"kp",l:"Le montant est",type:"select",v:x?x.per:"m",o:[["m","par mois"],["y","par an"],["o","en une fois"]]},...fs.map((f,i)=>({k:"kx"+i,l:"Retirer « "+esc(f.n)+" »",type:"check"})),{k:"kf",l:fs.length?"Ajouter des fichiers":"Fichiers du contrat",type:"file"},{k:"kn",l:"Note du bureau (le membre ne la voit pas)",type:"textarea",rows:3,v:x&&x.note}],async d=>{
+  openForm(x?"Modifier le contrat":"Nouveau contrat",[{k:"kw",l:"Avec qui ? (pseudo du membre, sponsor, prestataire…)",v:x&&x.who},{k:"kt",l:"Type",type:"select",v:x?(CTT.includes(x.type)?x.type:"Autre"):"Joueur",o:CTT.map(t=>[t,t])},{k:"ko",l:"Précise le type (ex. Arbitre, Photographe)",v:x&&!CTT.includes(x.type)?x.type:""},{k:"kl",l:"Objet (ex. Contrat joueur Rocket League)",v:x&&x.label},{k:"ks",l:"État",type:"select",v:x?x.st:"sign",o:CTS},{k:"kd",l:"Date de début",t:"date",v:x&&x.start},{k:"ke",l:"Date de fin (vide = sans fin)",t:"date",v:x&&x.end},{k:"ka",l:"Montant en euros (facultatif)",v:x&&x.amt?cpTxt(x.amt):""},{k:"kp",l:"Le montant est",type:"select",v:x?x.per:"m",o:[["m","par mois"],["y","par an"],["o","en une fois"]]},...fs.map((f,i)=>({k:"kx"+i,l:"Retirer « "+esc(f.n)+" »",type:"check"})),{k:"kf",l:fs.length?"Ajouter des fichiers":"Fichiers du contrat",type:"file"},{k:"kn",l:"Note du bureau (le membre ne la voit pas)",type:"textarea",rows:3,v:x&&x.note}],async d=>{
     const amt=d.ka?cpAmt(d.ka):0;if(amt==null)cptFail("Montant invalide. Exemple : 40 ou 40,50","ka");
     if(d.kd&&d.ke&&d.ke<d.kd)cptFail("La date de fin est avant le début.","ke");
     const nf=[...$("#kf").files];for(const f of nf){if(!CTX[ctExt(f.name)])cptFail("« "+f.name+" » : format non accepté. Utilise un PDF, un document Word ou une image.");if(f.size>15e6)cptFail("« "+f.name+" » dépasse 15 Mo.")}
     const gone=fs.filter((f,i)=>d["kx"+i]),added=[],bs=$("#bs");bs.disabled=true;
     try{
       if(nf.length){bs.textContent="Envoi du fichier…";try{const A=await claude.use("assets");for(const f of nf)added.push(await ctPut(A,f))}catch(e){await ctDelF(added);cptFail("Le fichier n’a pas pu être envoyé. Vérifie ta connexion et réessaie.")}}
-      try{await cptWrite(x&&x.id,{k:"ct",who:d.kw,mid:ctMid(d.kw),type:d.kt,label:d.kl,st:d.ks,start:d.kd,end:d.ke,amt,per:d.kp,note:d.kn,files:[...fs.filter(f=>!gone.includes(f)),...added],at:x?x.at||0:Date.now()})}catch(e){await ctDelF(added);throw e}
+      try{await cptWrite(x&&x.id,{k:"ct",who:d.kw,mid:ctMid(d.kw),type:d.kt==="Autre"&&d.ko?d.ko.slice(0,40):d.kt,label:d.kl,st:d.ks,start:d.kd,end:d.ke,amt,per:d.kp,note:d.kn,files:[...fs.filter(f=>!gone.includes(f)),...added],at:x?x.at||0:Date.now()})}catch(e){await ctDelF(added);throw e}
       ctDelF(gone);
     }finally{bs.disabled=false;bs.textContent="Enregistrer"}
   },x&&isPres()?async()=>{await db.doc("compta/"+x.id).delete();ctDelF(fs)}:null);
@@ -1575,6 +1575,7 @@ function ctForm(x){
   const dl=document.createElement("datalist");dl.id="ctdl";dl.innerHTML=members.filter(m=>m.pseudo).map(m=>`<option value="${esc(m.pseudo)}">`).join("");$("#fb").appendChild(dl);$("#kw").setAttribute("list","ctdl");
   const kh=document.createElement("div");kh.className="mut";kh.style.marginTop="4px";$("#kw").after(kh);
   const kn=()=>{const v=$("#kw").value.trim();kh.textContent=v&&!ctMid(v)?"Ce nom ne correspond à aucun membre : seul le bureau verra ce contrat.":""};$("#kw").oninput=kn;kn();
+  const ko=$("#ko"),kt=()=>{const on=$("#kt").value==="Autre";ko.style.display=ko.previousElementSibling.style.display=on?"":"none"};ko.maxLength=40;$("#kt").onchange=()=>{kt();if($("#kt").value==="Autre")ko.focus()};kt();
 }
 function ctAct(a,id,el){
   const x=CPT.list.find(v=>v.id===id);
