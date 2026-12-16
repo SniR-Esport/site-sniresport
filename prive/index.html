@@ -266,7 +266,10 @@ body .pg .h.hd{padding:10px 8px}body .pg .hd b{font-size:14px}body .pg small{fon
 .cpc{margin-bottom:16px}.cpc .hd{flex-wrap:wrap}.cpc .hd>div{display:flex;gap:6px;flex-wrap:wrap}.cpr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}.cpr .d{width:92px;flex:none;color:var(--mut);font-size:13px}.cpr .n{flex:1;min-width:0}.cpr .n b{display:block;overflow-wrap:anywhere}.cpr .n span{color:var(--mut);font-size:13px;overflow-wrap:anywhere}.cpr .a{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.cpr .k{display:flex;gap:6px;flex:none}.cpr .k .pd{min-width:104px}
 .cpg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}.cpg table{min-width:0}.cpg td,.cpg th{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding:8px 6px}.cpg td:first-child,.cpg th:first-child{text-align:left}.cpg tr.on td{background:rgba(235,184,58,.1)}.cpg td button{border:0;background:none;padding:0;color:inherit;text-decoration:underline;text-decoration-color:var(--bd)}
 .cpk{padding:8px 0}.cpk div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.cpk i{display:block;height:6px;border-radius:3px;background:var(--dg);margin-top:5px;min-width:3px}.cpk.in i{background:#2ec36b}
-.cpr .n p{margin:3px 0 0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.cpo{padding-left:22px;margin:12px 0}.cpo li{display:list-item;border:0;padding:4px 0}.cpr .n span.cout{color:var(--dg);font-weight:600}.cpw{border-color:var(--ac);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.cpw span{flex:1;min-width:200px}.cpe{color:var(--dg);font-size:13px;margin:12px 0 0}
+.cpr .n p{margin:3px 0 0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.cpt{border-top:1px solid var(--bd);padding:14px 0}.cpt .hd{align-items:flex-start;margin:0}.cpc .cpt .hd .t{display:block;flex:1 1 220px;min-width:0}.cpt .t b{font-size:16px;overflow-wrap:anywhere}.cpt .t>span{display:block}.cpt .t p{margin:4px 0 0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}.cpt .t .cout{font-weight:600}
+.cpv{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin:10px 0 6px;font-variant-numeric:tabular-nums}.cpbar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.cpbar i{display:block;height:100%;background:#2ec36b;border-radius:4px}
+.cpp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:12px 0}.cpp button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--bg)}.cpp button:hover{border-color:var(--ac)}.cpp span{min-width:0;overflow-wrap:anywhere}.cpp b{white-space:nowrap;font-size:13px;color:var(--mut)}.cpp .ok{border-color:#2ec36b}.cpp .ok b{color:#17803f}:root[data-theme="dark"] .cpp .ok b{color:#3ecf7a}
+.cpf{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.cpd{border-top:1px solid var(--bd);padding-top:12px}.cpq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px;max-height:230px;overflow:auto}.cpq label{margin:6px 0!important;min-width:0;overflow-wrap:anywhere}.cpo{padding-left:22px;margin:12px 0}.cpo li{display:list-item;border:0;padding:4px 0}.cpr .n span.cout{color:var(--dg);font-weight:600}.cpw{border-color:var(--ac);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.cpw span{flex:1;min-width:200px}.cpe{color:var(--dg);font-size:13px;margin:12px 0 0}
 @media(max-width:1100px){.cpg{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.cpr{flex-wrap:wrap;gap:4px 10px}.cpr .d{width:auto;order:3}.cpr .n{flex:1 1 60%}.cpr .k{order:4;margin-left:auto}.cpc .hd>div button{flex:1 1 auto}.cpb .sp{flex:1 0 100%;height:0}.cpb .pri{flex:1 1 0}.cpg .card.tw table{display:table;width:100%}.cpg .card.tw tbody{display:table-row-group}.cpg .card.tw tr{display:table-row}.cpg .card.tw td,.cpg .card.tw th{display:table-cell;width:auto;padding:8px 3px;font-size:13px;border-bottom:1px solid var(--bd)}}
 .grip{cursor:grab;touch-action:none;user-select:none;padding:4px 8px;color:#9a9a9a;font-size:16px;line-height:1}.grip:active{cursor:grabbing}
 .dragging{position:relative;z-index:5;background:#2f2f33;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
@@ -1401,17 +1404,18 @@ function pxAct(a,id){
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="pxSel"){pxv=e.target.value;render()}});
 
 /* ---- Trésorerie (pôle Administratif, Président et Vice-Président) : voir compta.sql ----
-   Collection « compta » : k:"m" mouvement, k:"r" paiement mensuel, "_cfg" solde de départ. Montants en centimes. */
-var CPT={st:"",list:[],cfg:null},cptM="",cptF="";
+   Collection « compta » : k:"m" mouvement, k:"r" paiement mensuel, k:"p" collecte, "_cfg" solde de départ. Montants en centimes. */
+var CPT={st:"",list:[],cfg:null},cptM="",cptF="",cptO=false;
 /* Administratif : uniquement la Trésorerie, pas les onglets de jeu */
 function cptP(g){return !!g&&[g,poles.find(x=>x.id===g.parent)].some(x=>x&&SLG(x.name)==="administratif")}
-const CPCO=["Outils et abonnements","Matériel","Inscriptions tournois","Cashprize versé","Déplacements","Maillots et merch","Communication","Banque et assurance","Autre sortie"],CPCI=["Cotisations","Sponsors","Dons","Cashprize gagné","Ventes","Subventions","Autre entrée"];
+const CPCO=["Outils et abonnements","Matériel","Inscriptions tournois","Cashprize versé","Déplacements","Maillots et merch","Communication","Banque et assurance","Autre sortie"],CPCI=["Cotisations","Collectes","Sponsors","Dons","Cashprize gagné","Ventes","Subventions","Autre entrée"];
 const cpE=c=>(c/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"}),cpS=(t,c)=>(t==="in"?"+ ":"− ")+cpE(c),cpCls=n=>n<0?"cout":"";
 const cpMo=m=>cap(new Date(m+"-15T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"}));
 const cpAdd=(m,n)=>{const[y,k]=m.split("-").map(Number),d=new Date(y,k-1+n,15);return ymd(d).slice(0,7)};
 function cpAmt(v,neg){v=String(v||"").replace(/[\s  €]/g,"").replace(",",".");if(!(neg?/^-?\d{1,8}(\.\d{1,2})?$/:/^\d{1,8}(\.\d{1,2})?$/).test(v))return null;const c=Math.round(parseFloat(v)*100);return !neg&&c<=0?null:c}
 const cpTxt=c=>c==null?"":String((c/100).toFixed(2)).replace(".",",").replace(/,00$/,"");
 const cpDue=(r,m)=>{const[y,k]=m.split("-").map(Number);return m+"-"+String(Math.min(+r.day||1,new Date(y,k,0).getDate())).padStart(2,"0")};
+const cpDay=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}).replace(/^1 /,"1er ");
 const cpNote=n=>n?`<p>${esc(n)}</p>`:"";
 const cpMov=()=>CPT.list.filter(x=>x.k==="m"&&!x.void),cpRec=m=>CPT.list.filter(x=>x.k==="r"&&x.start<=m&&(!x.end||x.end>=m)).sort((a,b)=>(+a.day)-(+b.day)||String(a.label).localeCompare(String(b.label),"fr"));
 const cpPaid=(r,m)=>CPT.list.find(x=>x.id==="p_"+r.id+"_"+m&&!x.void);
@@ -1425,6 +1429,22 @@ async function cptInit(force){
     db.collection("compta").onSnapshot(s=>{CPT.list=s.docs.map(d=>({...d.data(),id:d.id}));CPT.cfg=CPT.list.find(x=>x.id==="_cfg")||null;CPT.st="ok";render()},()=>{CPT.st="err";render()});
   }catch(e){CPT.st="err";render()}
 }
+/* Collectes : chaque part reçue est un mouvement « c_<collecte>_<personne> », la dépense finale « cs_<collecte> ». */
+function cpPot(c){
+  const all=cpMov(),inn=all.filter(x=>x.cid===c.id&&x.t==="in"),out=all.find(x=>x.id==="cs_"+c.id),ppl=c.ppl||[],sh=c.share||Math.ceil(c.goal/Math.max(1,ppl.length));
+  const nm=p=>(members.find(m=>m.id===p.id)||{}).pseudo||p.n;
+  const P=ppl.map(p=>{const m=inn.find(x=>x.pid===p.id),a=m?m.amt:0;return{id:p.id,n:nm(p),a,miss:Math.max(0,sh-a),ok:a>=sh}});
+  inn.filter(m=>!ppl.some(p=>p.id===m.pid)).forEach(m=>P.push({id:m.pid,n:m.pn||"?",a:m.amt,miss:0,ok:true,gone:true}));
+  const got=cpSum(inn,"in");return{P,sh,got,out,full:got>=c.goal,done:!!out&&P.every(x=>x.ok)}
+}
+function renderPots(){
+  const td=todayS(),L=CPT.list.filter(x=>x.k==="p").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")||(a.at||0)-(b.at||0)).map(c=>[c,cpPot(c)]),op=L.filter(x=>!x[1].done),dn=L.filter(x=>x[1].done);
+  const card=([c,S])=>{const w=S.P.filter(x=>!x.ok),lt=c.due&&c.due<td&&w.length;return `<div class="cpt"><div class="hd"><div class="t"><b>${esc(c.label)}</b><span class="mut">${esc([cpE(S.sh)+" par personne",c.due?"à payer avant le "+cpDay(c.due):""].filter(Boolean).join(" · "))}${lt?` · <span class="cout">Date dépassée</span>`:""}</span>${cpNote(c.note)}</div><div>${w.length?`<button class="mini" data-a="cptRem" data-id="${esc(c.id)}">Copier le rappel</button>`:""}<button class="mini" data-a="cptEditP" data-id="${esc(c.id)}">Modifier</button></div></div>
+    <div class="cpv"><span><b>${cpE(S.got)}</b> reçus sur ${cpE(c.goal)}</span><span class="${S.full?"cin":"mut"}">${S.full?"Tout est là":"Il manque "+cpE(c.goal-S.got)}</span></div><div class="cpbar" role="progressbar" aria-label="Argent reçu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(S.got/c.goal*100))}"><i style="width:${Math.min(100,S.got/c.goal*100).toFixed(1)}%"></i></div>
+    <div class="cpp">${S.P.map(x=>`<button class="${x.ok?"ok":""}" data-a="cptPot" data-id="${esc(c.id)}|${esc(x.id)}" aria-pressed="${x.ok?"true":"false"}"><span>${esc(x.n)}${x.gone?` <small>(retiré de la liste)</small>`:""}</span><b>${x.ok?"✓ "+cpE(x.a):x.a?"Manque "+cpE(x.miss):"À payer"}</b></button>`).join("")}</div>
+    <div class="cpf">${S.out?`<span class="mut">Dépense payée le ${esc(cpDay(S.out.date))}</span><button class="mini on" data-a="cptSpend" data-id="${esc(c.id)}" aria-pressed="true">✓ Dépense payée</button>`:`<span class="mut">${S.full?"Vous pouvez payer.":"Clique sur une personne quand elle a payé."}</span><button class="${S.full?"pri":""}" data-a="cptSpend" data-id="${esc(c.id)}" aria-pressed="false">Marquer la dépense payée (${cpE(c.goal)})</button>`}</div></div>`};
+  return `<div class="card cpc"><div class="hd"><h2>Collectes</h2><div><button data-a="cptNewP">+ Collecte</button></div></div>${op.map(card).join("")||`<div class="empty">Aucune collecte en cours. Crée-en une pour réunir l’argent de tout le monde avant un évènement : Airbnb, train, inscription…</div>`}${dn.length?`<div class="cpd"><button class="mini" data-a="cptOld" aria-expanded="${cptO}">${cptO?"Masquer":"Voir"} les collectes terminées (${dn.length})</button></div>${cptO?dn.map(card).join(""):""}`:""}</div>`;
+}
 function renderCpt(){
   if(!CPT.st)setTimeout(cptInit,0);
   if(CPT.st==="setup")return `<div class="card cpc"><h2>Activer la trésorerie</h2><p>Il reste une étape, à faire une seule fois : installer la règle qui réserve ces données au Président et au Vice-Président. Tant qu’elle n’est pas en place, rien ne peut être saisi ici.</p><ol class="cpo"><li>Copie le code avec le bouton ci-dessous.</li><li>Ouvre l’éditeur SQL de Supabase, colle le code et clique sur <b>Run</b>.</li><li>Reviens ici et clique sur <b>Vérifier</b>.</li></ol><div class="act" style="justify-content:flex-start;flex-wrap:wrap"><button class="pri" data-a="cptCopy">Copier le code</button><button data-a="cptSql">Ouvrir Supabase</button><button data-a="cptTry">Vérifier</button></div></div>`;
@@ -1437,16 +1457,18 @@ function renderCpt(){
   /* paiements mensuels non réglés des mois passés (12 derniers) */
   const late=[];for(let i=-12;i<0;i++){const m=cpAdd(now,i);cpRec(m).forEach(r=>{if(!cpPaid(r,m))late.push({r,m})})}
   const due=cpRec(now).filter(r=>!cpPaid(r,now)),prev=base+net(all.filter(x=>x.date.slice(0,7)<=now))+net(due)+net(late.map(x=>x.r));
-  const row=x=>`<div class="cpr"><span class="d">${esc(fmtDate(x.date))}</span><div class="n"><b>${esc(x.label)}</b><span>${esc([x.cat,x.rid?"Mensuel":"",x.date>td?"À venir":""].filter(Boolean).join(" · "))}</span>${cpNote(x.note)}</div><span class="a ${x.t==="in"?"cin":"cout"}">${cpS(x.t,x.amt)}</span><span class="k"><button class="mini" data-a="cptEdit" data-id="${esc(x.id)}">Modifier</button></span></div>`;
+  const held=CPT.list.filter(x=>x.k==="p").map(cpPot).reduce((n,S)=>S.out?n:n+S.got,0);
+  const row=x=>`<div class="cpr"><span class="d">${esc(fmtDate(x.date))}</span><div class="n"><b>${esc(x.label)}</b><span>${esc([x.cat,x.rid?"Mensuel":"",x.cid&&x.t==="out"?"Collecte":"",x.date>td?"À venir":""].filter(Boolean).join(" · "))}</span>${cpNote(x.note)}</div><span class="a ${x.t==="in"?"cin":"cout"}">${cpS(x.t,x.amt)}</span><span class="k"><button class="mini" data-a="cptEdit" data-id="${esc(x.id)}">Modifier</button></span></div>`;
   const rrow=r=>{const p=cpPaid(r,M),d=cpDue(r,M),lt=!p&&d<td;return `<div class="cpr"><span class="d">${esc(p?fmtDate(p.date):fmtDate(d))}</span><div class="n"><b>${esc(r.label)}</b><span>${esc([r.cat,"le "+(+r.day===1?"1er":r.day)+" du mois",r.end?"jusqu’à "+cpMo(r.end).toLowerCase():""].filter(Boolean).join(" · "))}${lt?` · <span class="cout">En retard</span>`:""}</span>${cpNote(r.note)}</div><span class="a ${r.t==="in"?"cin":"cout"}">${cpS(r.t,p?p.amt:r.amt)}</span><span class="k"><button class="mini pd${p?" on":""}" data-a="cptPay" data-id="${esc(r.id)}" aria-pressed="${p?"true":"false"}">${p?(r.t==="in"?"✓ Reçu":"✓ Payé"):(r.t==="in"?"Marquer reçu":"Marquer payé")}</button><button class="mini" data-a="cptEditR" data-id="${esc(r.id)}">Modifier</button></span></div>`};
   const fl=mv.filter(x=>!cptF||x.t===cptF),cats=t=>{const o={};mv.filter(x=>x.t===t).forEach(x=>{o[x.cat||"Autre"]=(o[x.cat||"Autre"]||0)+x.amt});const l=Object.entries(o).sort((a,b)=>b[1]-a[1]),mx=l.length?l[0][1]:1;return l.map(([n,v])=>`<div class="cpk ${t}"><div><span>${esc(n)}</span><b>${cpE(v)}</b></div><i style="width:${(v/mx*100).toFixed(1)}%"></i></div>`).join("")};
   const Y=M.slice(0,4),yr=all.filter(x=>x.date.slice(0,4)===Y),co=cats("out"),ci=cats("in"),mon=[];for(let k=1;k<=12;k++){const m=Y+"-"+String(k).padStart(2,"0"),l=yr.filter(x=>x.date.slice(0,7)===m);if(l.length||m===M)mon.push([m,l])}
   const yl=(l,n)=>`<td>${n}</td><td class="cin">${cpE(cpSum(l,"in"))}</td><td class="cout">${cpE(cpSum(l,"out"))}</td><td class="${cpCls(net(l))}"><b>${cpE(net(l))}</b></td>`;
   return `<div class="bar cpb"><button data-a="cptMo" data-id="-1" aria-label="Mois précédent">‹</button><h2>${cpMo(M)}</h2><button data-a="cptMo" data-id="1" aria-label="Mois suivant">›</button>${M!==now?`<button data-a="cptMo" data-id="0">Ce mois-ci</button>`:""}<span class="sp"></span><button class="pri" data-a="cptNew" data-id="in">+ Entrée</button><button class="pri" data-a="cptNew" data-id="out">+ Sortie</button></div>
-  <div class="stats"><div class="stat"><span>Solde actuel</span><b class="${cpCls(bal)}">${cpE(bal)}</b><span>${cpE(prev)} prévus fin ${esc(new Date(now+"-15T12:00").toLocaleDateString("fr-FR",{month:"long"}))}</span></div><div class="stat"><span>Entrées du mois</span><b class="cin">${cpE(cpSum(mv,"in"))}</b></div><div class="stat"><span>Sorties du mois</span><b class="cout">${cpE(cpSum(mv,"out"))}</b></div><div class="stat"><span>Charges mensuelles</span><b>${cpE(rm)}</b>${ri?`<span>${cpE(ri)} de revenus mensuels</span>`:""}</div></div>
+  <div class="stats"><div class="stat"><span>Solde actuel</span><b class="${cpCls(bal)}">${cpE(bal)}</b><span>${cpE(prev)} prévus fin ${esc(new Date(now+"-15T12:00").toLocaleDateString("fr-FR",{month:"long"}))}</span>${held?`<span style="display:block">${cpE(held)} réservés aux collectes</span>`:""}</div><div class="stat"><span>Entrées du mois</span><b class="cin">${cpE(cpSum(mv,"in"))}</b></div><div class="stat"><span>Sorties du mois</span><b class="cout">${cpE(cpSum(mv,"out"))}</b></div><div class="stat"><span>Charges mensuelles</span><b>${cpE(rm)}</b>${ri?`<span>${cpE(ri)} de revenus mensuels</span>`:""}</div></div>
   ${CPT.cfg?"":`<div class="card cpw"><span>Indique ce qu’il y a déjà sur le compte pour que le solde soit juste.</span><button data-a="cptCfg">Régler le solde de départ</button></div>`}
   ${late.length?`<div class="card cpw"><span><b>${late.length} mensualité${late.length>1?"s":""} non réglée${late.length>1?"s":""}</b> sur les mois passés, dont ${esc(late[0].r.label)} (${esc(cpMo(late[0].m).toLowerCase())}).</span><button data-a="cptGo" data-id="${late[0].m}">Voir ${esc(cpMo(late[0].m).toLowerCase())}</button></div>`:""}
   ${[["in","Entrées mensuelles","+ Entrée mensuelle","Aucune entrée mensuelle","un sponsor régulier ou des cotisations"],["out","Paiements mensuels","+ Paiement mensuel","Aucun paiement mensuel","un abonnement ou un serveur"]].map(([t,h,b,n,x])=>`<div class="card cpc"><div class="hd"><h2>${h}</h2><div><button data-a="cptNewR" data-id="${t}">${b}</button></div></div>${rec.filter(r=>r.t===t).map(rrow).join("")||`<div class="empty">${n} en ${esc(cpMo(M).toLowerCase())}. Ajoute par exemple ${x}.</div>`}</div>`).join("")}
+  ${renderPots()}
   <div class="card cpc"><div class="hd"><h2>Mouvements</h2><div>${[["","Tout"],["in","Entrées"],["out","Sorties"]].map(x=>`<button class="mini${cptF===x[0]?" on":""}" data-a="cptFil" data-id="${x[0]}">${x[1]}</button>`).join("")}</div></div>${fl.map(row).join("")||`<div class="empty">Aucun mouvement à afficher ce mois-ci.</div>`}</div>
   <div class="cpg"><div class="card"><h2>Par catégorie</h2>${co||ci?(co?`<div class="mut" style="margin-top:10px">Sorties</div>`+co:"")+(ci?`<div class="mut" style="margin-top:10px">Entrées</div>`+ci:""):`<div class="empty">Rien ce mois-ci.</div>`}</div>
   <div class="card tw"><h2>Année ${Y}</h2><table><tr><th>Mois</th><th>Entrées</th><th>Sorties</th><th>Résultat</th></tr>${mon.map(([m,l])=>`<tr class="${m===M?"on":""}">${yl(l,`<button data-a="cptGo" data-id="${m}">${esc(cpMo(m).split(" ")[0])}</button>`)}</tr>`).join("")}<tr>${yl(yr,"<b>Total</b>")}</tr></table></div></div>
@@ -1461,7 +1483,7 @@ function cptForm(x,t){
   const M=cptM||todayS().slice(0,7),d0=M===todayS().slice(0,7)?todayS():M+"-01";
   openForm(x?(t==="in"?"Modifier l’entrée":"Modifier la sortie"):(t==="in"?"Nouvelle entrée d’argent":"Nouvelle sortie d’argent"),[{k:"cl",l:"Nom",v:x&&x.label},{k:"ca",l:"Montant en euros",v:x?cpTxt(x.amt):"",req:true},{k:"cd",l:"Date",t:"date",v:x?x.date:d0,req:true},{k:"cc",l:"Catégorie",type:"select",v:x&&x.cat,o:cpCats(t,x&&x.cat)},{k:"cn",l:"Description (facultatif)",type:"textarea",rows:3,v:x&&x.note}],async d=>{
     const amt=cpAmt(d.ca);if(amt==null)cptFail("Montant invalide. Exemple : 12,50","ca");
-    const o={k:"m",t,label:d.cl,amt,date:d.cd,cat:d.cc,note:d.cn,at:x?x.at||0:Date.now()};if(x&&x.rid){o.rid=x.rid;o.per=x.per}
+    const o={k:"m",t,label:d.cl,amt,date:d.cd,cat:d.cc,note:d.cn,at:x?x.at||0:Date.now()};if(x)["rid","per","cid","pid","pn"].forEach(k=>{if(x[k])o[k]=x[k]});
     await cptWrite(x&&x.id,o)},x?cptDel(x.id):null);
   $("#ca").inputMode="decimal";
 }
@@ -1474,6 +1496,17 @@ function cptFormR(r,t){
     if(d.ce&&d.ce<d.cs)cptFail("Le dernier mois est avant le premier.","ce");
     await cptWrite(r&&r.id,{k:"r",t,label:d.cl,amt,day:+d.cj,cat:d.cc,start:d.cs,end:d.ce,note:d.cn})},r?cptDel(r.id):null);
   $("#ca").inputMode="decimal";
+}
+function cptFormP(c){
+  const ids=c?(c.ppl||[]).map(p=>p.id):[],ms=[...members].filter(m=>m.pseudo).sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr")),ext=c?(c.ppl||[]).filter(p=>!ms.some(m=>m.id===p.id)).map(p=>p.n).join("\n"):"";
+  openForm(c?"Modifier la collecte":"Nouvelle collecte",[{k:"cl",l:"Nom (ex. Airbnb Alsace Esport Arena)",v:c&&c.label},{k:"ca",l:"Somme totale à réunir, en euros",v:c?cpTxt(c.goal):"",req:true},{k:"ch",l:"Part par personne en euros (vide = partage égal)",v:c&&c.share?cpTxt(c.share):""},{k:"cd",l:"À payer avant le (facultatif)",t:"date",v:c&&c.due},{k:"cc",l:"Catégorie de la dépense",type:"select",v:c?c.cat:"Déplacements",o:cpCats("out",c&&c.cat)},{type:"head",k:"cq",l:"Qui participe ?"},...ms.map((m,i)=>({k:"cm"+i,l:esc(m.pseudo),type:"check",v:ids.includes(m.id)})),{k:"cx",l:"Autres personnes, un nom par ligne (facultatif)",type:"textarea",rows:2,v:ext},{k:"cn",l:"Description (facultatif)",type:"textarea",rows:3,v:c&&c.note}],async d=>{
+    const goal=cpAmt(d.ca);if(goal==null)cptFail("Somme totale invalide. Exemple : 400 ou 399,90","ca");
+    const share=d.ch?cpAmt(d.ch):0;if(share==null)cptFail("Part par personne invalide. Exemple : 50","ch");
+    const ppl=ms.filter((m,i)=>d["cm"+i]).map(m=>({id:m.id,n:m.pseudo})),seen={};d.cx.split("\n").map(n=>n.trim()).filter(Boolean).forEach(n=>{const id="x-"+(SLG(n)||"nom");if(!seen[id]){seen[id]=1;ppl.push({id,n})}});
+    if(!ppl.length)cptFail("Choisis au moins une personne.");
+    await cptWrite(c&&c.id,{k:"p",label:d.cl,goal,share,due:d.cd,cat:d.cc,ppl,note:d.cn,at:c?c.at||0:Date.now()})},c?cptDel(c.id):null);
+  ["ca","ch"].forEach(k=>{$("#"+k).inputMode="decimal"});
+  const g=document.createElement("div"),ck=[...$("#fb").querySelectorAll("label")].filter(l=>l.querySelector('input[type="checkbox"]'));g.className="cpq";if(ck.length){ck[0].before(g);ck.forEach(l=>g.appendChild(l))}
 }
 async function cptAct(a,id,el){
   if(!isP())return;
@@ -1490,6 +1523,18 @@ async function cptAct(a,id,el){
   else if(a==="cptNewR")cptFormR(null,id);
   else if(a==="cptEditR"&&x)cptFormR(x);
   else if(a==="cptPay"&&x){el.disabled=true;const p=cpPaid(x,M),due=cpDue(x,M),td=todayS();await cptWrite("p_"+x.id+"_"+M,p?{...p,id:undefined,void:true}:{k:"m",t:x.t,label:x.label,amt:x.amt,date:due<td?due:td,cat:x.cat,note:x.note||"",rid:x.id,per:M,at:Date.now()});el.disabled=false}
+  else if(a==="cptNewP")cptFormP(null);
+  else if(a==="cptEditP"&&x)cptFormP(x);
+  else if(a==="cptOld"){cptO=!cptO;render()}
+  else if(a==="cptPot"){
+    const[c0,pid]=id.split("|"),c=CPT.list.find(v=>v.id===c0);if(!c)return;const S=cpPot(c),p=S.P.find(v=>v.id===pid);if(!p)return;
+    const k="c_"+c.id+"_"+pid,old=CPT.list.find(v=>v.id===k);el.disabled=true;
+    if(p.ok)await cptWrite(k,{...old,id:undefined,void:true});
+    else if(p.a)await cptWrite(k,{...old,id:undefined,amt:S.sh});
+    else await cptWrite(k,{k:"m",t:"in",label:c.label+" : "+p.n,amt:S.sh,date:todayS(),cat:"Collectes",note:"",cid:c.id,pid,pn:p.n,at:Date.now()});
+    el.disabled=false}
+  else if(a==="cptSpend"&&x){el.disabled=true;const o=cpPot(x).out;await cptWrite("cs_"+x.id,o?{...o,id:undefined,void:true}:{k:"m",t:"out",label:x.label,amt:x.goal,date:todayS(),cat:x.cat,note:"",cid:x.id,at:Date.now()});el.disabled=false}
+  else if(a==="cptRem"&&x){const S=cpPot(x),w=S.P.filter(v=>!v.ok),tx="Collecte « "+x.label+" » : "+cpE(S.sh)+" par personne"+(x.due?", à payer avant le "+cpDay(x.due):"")+".\nIl manque encore : "+w.map(v=>v.n+(v.a?" ("+cpE(v.miss)+")":"")).join(", ")+".";try{await navigator.clipboard.writeText(tx);el.textContent="✓ Copié"}catch(e){prompt("Copie ce message :",tx)}}
   else if(a==="cptCfg"){openForm("Solde de départ",[{k:"ca",l:"Argent sur le compte avant le premier mouvement saisi ici, en euros",v:CPT.cfg?cpTxt(CPT.cfg.start):""}],async d=>{const c=cpAmt(d.ca,true);if(c==null)cptFail("Montant invalide. Exemple : 250 ou 250,40","ca");await cptWrite("_cfg",{k:"c",start:c})});$("#ca").inputMode="decimal"}
 }
 
