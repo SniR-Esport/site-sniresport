@@ -1542,7 +1542,7 @@ async function moveSalon(gid,key,d){const g=poles.find(x=>x.id===gid);if(!isP()|
 var PX={},PXS={},pxv="",pxw="",pxDel="";
 function isPersoRoot(p){return !!p&&!p.parent&&SLG(p.name)==="espace-personnel"}
 function isPersoId(id){const p=poles.find(x=>x.id===id);return !!p&&(isPersoRoot(p)||isPersoRoot(poles.find(x=>x.id===p.parent)))}
-const PSAL=[["PP","Planning","🗓️"],["PN","Notes","📝"],["PD","Tâches","✅"],["PC","Contrat","📄"],["PA","À payer",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.7 0-3 1-3 2.4 0 3.2 6 1.4 6 4.4 0 1.4-1.4 2.4-3.1 2.4-1.3 0-2.4-.5-3-1.4M8 12h5"/></svg>']];
+const PSAL=[["PP","Planning","🗓️"],["PN","Notes","📝"],["PD","Tâches","✅"],["PC","Contrat","📄"],["PA","Transaction",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.7 0-3 1-3 2.4 0 3.2 6 1.4 6 4.4 0 1.4-1.4 2.4-3.1 2.4-1.3 0-2.4-.5-3-1.4M8 12h5"/></svg>']];
 function myPid(){return meM()?meM().id:(adm&&myId?"adm_"+myId:"")}
 function pxSub(id){if(!id||PXS[id]||!db)return;PXS[id]=1;try{db.doc("perso/"+id).onSnapshot(d=>{PX[id]=(d&&d.data&&d.data())||{};render()},()=>{})}catch(e){}}
 const pxDoc=id=>PX[id]||{};
@@ -1551,8 +1551,10 @@ function pxSave(patch){const id=myPid();if(!id||!db)return;const nd={...pxDoc(id
 function renderPerso(root){
   const me=myPid(),sel=isP()?(pxv||me):me,own=sel===me;
   if(sel)pxSub(sel);
+  if(isP()){if(!CPT.st)setTimeout(cptInit,0)}else if(!MYD.st)setTimeout(mydLoad,0);
+  const hasD=dueHas(sel);if(dt==="PA"&&!hasD)dt="PP";
   const D=pxDoc(sel);if(!["PP","PN","PD","PC","PA"].includes(dt))dt="PP";
-  const side=`<aside class="sbr"><div data-flip="g|${esc(root.id)}"><div class="sbg">${poleLogo(root)}<span>${esc(root.name)}</span></div>${PSAL.map(s=>`<div class="sbrow" data-flip="s|${esc(root.id)}|${s[0]}"><button class="sbi${dt===s[0]?" on":""}" data-a="salon" data-id="${esc(root.id)}|${s[0]}"><span class="ic">${s[2]}</span>${esc(s[1])}</button></div>`).join("")}</div></aside>`;
+  const side=`<aside class="sbr"><div data-flip="g|${esc(root.id)}"><div class="sbg">${poleLogo(root)}<span>${esc(root.name)}</span></div>${PSAL.filter(s=>s[0]!=="PA"||hasD).map(s=>`<div class="sbrow" data-flip="s|${esc(root.id)}|${s[0]}"><button class="sbi${dt===s[0]?" on":""}" data-a="salon" data-id="${esc(root.id)}|${s[0]}"><span class="ic">${s[2]}</span>${esc(s[1])}</button></div>`).join("")}</div></aside>`;
   if(!me)return `<div class="dl">${side}<div class="dc"><div class="empty card">Ton compte n’est pas encore lié à une fiche de membre : ton espace personnel sera créé dès que ce sera fait.</div></div></div>`;
   let top="";
   if(isP()){const others=members.filter(m=>m.id!==me).sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr"));top=`<div class="bar"><select id="pxSel"><option value="${esc(me)}"${own?" selected":""}>Mon espace</option>${others.map(m=>`<option value="${esc(m.id)}"${m.id===sel?" selected":""}>${esc(m.pseudo)}</option>`).join("")}</select>${own?"":`<span class="mut">Lecture seule : tu consultes l’espace de ${esc((members.find(m=>m.id===sel)||{}).pseudo||"?")}</span>`}</div>`}
@@ -1576,17 +1578,18 @@ function renderPerso(root){
 /* À payer : les collectes que le membre n'a pas encore (entièrement) réglées. Le bureau lit la trésorerie ; les autres reçoivent leurs propres lignes par my_dues() (voir dues.sql). */
 var MYD={st:"",l:[]};
 async function mydLoad(){if(MYD.st==="load")return;MYD.st="load";try{const c=await window.__sbP,r=await c.rpc("my_dues");if(r.error)MYD.st=r.error.code==="PGRST202"?"none":"err";else{MYD.l=Array.isArray(r.data)?r.data:[];MYD.st="ok"}}catch(e){MYD.st="err"}render()}
+function dueHas(sel){return isP()?(CPT.st==="ok"&&CPT.list.some(c=>c.k==="p"&&(c.ppl||[]).some(p=>p.id===sel))):(MYD.st==="ok"&&MYD.l.length>0)}
 function renderMyDues(sel,own){
   let L;
   if(isP()){const g=cptGate();if(g)return g;L=CPT.list.filter(x=>x.k==="p").map(c=>{const S=cpPot(c),p=S.P.find(v=>v.id===sel&&!v.gone);return p&&!p.ok?{label:c.label,due:c.due,sh:S.sh,paid:p.a}:null}).filter(Boolean)}
   else{if(!MYD.st)setTimeout(mydLoad,0);if(!MYD.st||MYD.st==="load")return `<div class="empty card">Chargement…</div>`;
     if(MYD.st==="none")return `<div class="empty card">Cette page n’est pas encore activée : le bureau doit exécuter une fois le fichier <b>dues.sql</b> dans Supabase.</div>`;
     if(MYD.st==="err")return `<div class="empty card">Impossible de charger tes paiements. <button data-a="pxDuR">Réessayer</button></div>`;
-    L=MYD.l.map(x=>({label:x.label||"Collecte",due:x.due||"",sh:+x.sh||0,paid:+x.paid||0})).filter(x=>x.paid<x.sh)}
+    L=MYD.l.map(x=>({label:x.label||"Collecte",due:x.due||"",sh:+x.sh||0,paid:+x.paid||0}))}
   const td=todayS();L.sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")||String(a.label).localeCompare(String(b.label),"fr"));
-  if(!L.length)return `<div class="empty card">${own?"Tu ne dois rien pour l’instant.":"Ce membre ne doit rien pour l’instant."}</div>`;
-  const tot=L.reduce((n,x)=>n+Math.max(0,x.sh-x.paid),0);
-  return `<div class="card cpc"><div class="hd"><h2>${own?"Ce que tu dois payer":"À payer"}</h2><b>${cpE(tot)}</b></div>${L.map(x=>{const late=x.due&&x.due<td;return `<div class="cpt"><div class="hd"><div class="t"><b>${esc(x.label)}</b><span class="mut">${esc([x.paid?cpE(x.paid)+" déjà payés sur "+cpE(x.sh):"Part : "+cpE(x.sh),x.due?"à payer avant le "+cpDay(x.due):""].filter(Boolean).join(" · "))}${late?` · <span class="cout">Date dépassée</span>`:""}</span></div><b class="${late?"cout":""}">${cpE(Math.max(0,x.sh-x.paid))}</b></div></div>`}).join("")}</div>`}
+  const owe=L.filter(x=>x.paid<x.sh),paidL=L.filter(x=>x.paid>=x.sh),tot=owe.reduce((n,x)=>n+x.sh-x.paid,0);
+  const row=x=>{const late=x.due&&x.due<td&&x.paid<x.sh,ok=x.paid>=x.sh;return `<div class="cpt"><div class="hd"><div class="t"><b>${esc(x.label)}</b><span class="mut">${esc([ok?"Part : "+cpE(x.sh):x.paid?cpE(x.paid)+" déjà payés sur "+cpE(x.sh):"Part : "+cpE(x.sh),x.due?(ok?"échéance le ":"à payer avant le ")+cpDay(x.due):""].filter(Boolean).join(" · "))}${late?` · <span class="cout">Date dépassée</span>`:""}</span></div>${ok?`<b class="cin">✓ Payé</b>`:`<b class="${late?"cout":""}">${cpE(x.sh-x.paid)}</b>`}</div></div>`};
+  return `<div class="card cpc"><div class="hd"><h2>${own?"Ce que tu dois payer":"À payer"}</h2>${owe.length?`<b>${cpE(tot)}</b>`:""}</div>${owe.length?owe.map(row).join(""):`<div class="empty">${own?"Tu ne dois rien pour l’instant.":"Ce membre ne doit rien pour l’instant."}</div>`}</div>${paidL.length?`<div class="card cpc"><div class="hd"><h2>Déjà payé</h2></div>${paidL.map(row).join("")}</div>`:""}`}
 /* Contrats du membre. Le bureau les a déjà sous la main ; les autres les reçoivent par my_contracts(), qui ne renvoie que les leurs. */
 var MYC={st:"",l:[]};
 async function mycLoad(){if(MYC.st==="load")return;MYC.st="load";try{const c=await window.__sbP,r=await c.rpc("my_contracts");if(r.error)MYC.st=r.error.code==="PGRST202"?"none":"err";else{MYC.l=Array.isArray(r.data)?r.data:[];MYC.st="ok"}}catch(e){MYC.st="err"}render()}
