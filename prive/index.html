@@ -1552,7 +1552,7 @@ const pxDoc=id=>PX[id]||{};
 const pxUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function pxSave(patch){const id=myPid();if(!id||!db)return;const nd={...pxDoc(id),...patch};PX[id]=nd;render();db.doc("perso/"+id).set(nd).catch(syncErr)}
 function renderPerso(root){
-  const me=myPid(),sel=isP()?(pxv||me):me,own=sel===me;
+  const me=myPid(),linked=!!meM(),sel=isP()?(pxv||(linked?me:"")):me,own=!!sel&&sel===me;
   if(sel)pxSub(sel);
   if(isP()){if(!CPT.st)setTimeout(cptInit,0)}else if(!MYD.st)setTimeout(mydLoad,0);
   const hasD=dueHas(sel);if(dt==="PA"&&!hasD)dt="PP";
@@ -1560,7 +1560,8 @@ function renderPerso(root){
   const side=`<aside class="sbr"><div data-flip="g|${esc(root.id)}"><div class="sbg">${poleLogo(root)}<span>${esc(root.name)}</span></div>${PSAL.filter(s=>s[0]!=="PA"||hasD).map(s=>`<div class="sbrow" data-flip="s|${esc(root.id)}|${s[0]}"><button class="sbi${dt===s[0]?" on":""}" data-a="salon" data-id="${esc(root.id)}|${s[0]}"><span class="ic">${s[2]}</span>${esc(s[1])}</button></div>`).join("")}</div></aside>`;
   if(!me)return `<div class="dl">${side}<div class="dc"><div class="empty card">Ton compte n’est pas encore lié à une fiche de membre : ton espace personnel sera créé dès que ce sera fait.</div></div></div>`;
   let top="";
-  if(isP()){const others=members.filter(m=>m.id!==me).sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr"));top=`<div class="bar"><select id="pxSel"><option value="${esc(me)}"${own?" selected":""}>${esc((members.find(m=>m.id===me)||{}).pseudo||"Mon espace")}</option>${others.map(m=>`<option value="${esc(m.id)}"${m.id===sel?" selected":""}>${esc(m.pseudo)}</option>`).join("")}</select>${own?"":`<span class="mut">Lecture seule : tu consultes l’espace de ${esc((members.find(m=>m.id===sel)||{}).pseudo||"?")}</span>`}</div>`}
+  if(isP()){const others=members.filter(m=>m.id!==me).sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr")),sm=members.find(m=>m.id===sel),lk=!linked&&sm&&!sm.uid;top=`<div class="bar"><select id="pxSel">${linked?`<option value="${esc(me)}"${own?" selected":""}>${esc((members.find(m=>m.id===me)||{}).pseudo||"Mon espace")}</option>`:`<option value=""${sel?"":" selected"}>Choisis ton nom…</option>`}${others.map(m=>`<option value="${esc(m.id)}"${m.id===sel?" selected":""}>${esc(m.pseudo)}</option>`).join("")}</select>${own||!sel?"":`<span class="mut">Lecture seule : tu consultes l’espace de ${esc((sm||{}).pseudo||"?")}</span>`}${lk?`<button class="pri" data-a="pxLink" data-id="${esc(sel)}">C’est mon profil : lier mon compte à « ${esc(sm.pseudo)} »</button>`:""}</div>`}
+  if(!sel)return `<div class="dl">${side}<div class="dc">${top}<div class="empty card">Ton compte n’est pas encore lié à une fiche de membre. Choisis ton nom dans la liste, puis clique sur « C’est mon profil » : ton espace sera alors le tien.</div></div></div>`;
   const del=(a,id)=>own?`<button class="dg pxx" data-a="${a}" data-id="${esc(id)}" aria-label="Supprimer">${pxDel===id?"Confirmer ?":"✕"}</button>`:"";
   let c="";
   if(dt==="PC")c=renderMyCt(sel,own);
@@ -1633,6 +1634,7 @@ function myCtCard([x,s],own,pseudo){
 function pxAct(a,id,el){
   if(a==="pxCtR"){mycLoad();render();return}
   if(a==="pxDuR"){MYD.st="";render();return}
+  if(a==="pxLink"){if(id&&myId&&db)db.doc("members/"+id).update({uid:myId}).then(()=>{pxv="";render()}).catch(syncErr);return}
   if(a==="pxPay0"){pxDecl(id,"");return}
   if(a==="pxPay"){const i=document.createElement("input");i.type="file";i.accept="image/*,application/pdf";i.onchange=()=>{if(i.files&&i.files[0])pxProof(id,i.files[0],el)};i.click();return}
   if(a==="pxPayX"){const pay={...(pxDoc(myPid()).pay||{})};delete pay[id];pxSave({pay});return}
