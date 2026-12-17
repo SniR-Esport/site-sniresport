@@ -1582,10 +1582,10 @@ function renderPerso(root){
 /* À payer : les collectes que le membre n'a pas encore (entièrement) réglées. Le bureau lit la trésorerie ; les autres reçoivent leurs propres lignes par my_dues() (voir dues.sql). */
 var MYD={st:"",l:[]};
 async function mydLoad(){if(MYD.st==="load")return;MYD.st="load";try{const c=await window.__sbP,r=await c.rpc("my_dues");if(r.error)MYD.st=r.error.code==="PGRST202"?"none":"err";else{MYD.l=Array.isArray(r.data)?r.data:[];MYD.m=[];try{const r2=await c.rpc("my_monthly");if(!r2.error&&Array.isArray(r2.data))MYD.m=r2.data}catch(e){}MYD.st="ok"}}catch(e){MYD.st="err"}render()}
-function dueHas(sel){return isP()?(CPT.st==="ok"&&CPT.list.some(c=>(c.k==="p"||c.k==="cm")&&(c.ppl||[]).some(p=>p.id===sel))):(MYD.st==="ok"&&(MYD.l.length>0||(MYD.m||[]).length>0))}
+function dueHas(sel){return isP()?(CPT.st==="ok"&&CPT.list.some(c=>(c.k==="p"||(c.k==="r"&&c.t==="in"))&&(c.ppl||[]).some(p=>p.id===sel))):(MYD.st==="ok"&&(MYD.l.length>0||(MYD.m||[]).length>0))}
 function renderMyDues(sel,own){
   let L;
-  if(isP()){const g=cptGate();if(g)return g;L=CPT.list.filter(x=>x.k==="p").map(c=>{const S=cpPot(c),p=S.P.find(v=>v.id===sel&&!v.gone);return p?{id:c.id,label:c.label,due:c.due,sh:S.sh,paid:p.a,va:"cptPot",vcid:c.id}:null}).filter(Boolean);CPT.list.filter(c=>c.k==="cm"&&(c.ppl||[]).some(q=>q.id===sel)).forEach(c=>{L=L.concat(cmRows(c,new Set(cpMov().filter(x=>x.cmid===c.id&&x.pid===sel).map(x=>x.per))))})}
+  if(isP()){const g=cptGate();if(g)return g;L=CPT.list.filter(x=>x.k==="p").map(c=>{const S=cpPot(c),p=S.P.find(v=>v.id===sel&&!v.gone);return p?{id:c.id,label:c.label,due:c.due,sh:S.sh,paid:p.a,va:"cptPot",vcid:c.id}:null}).filter(Boolean);CPT.list.filter(c=>c.k==="r"&&c.t==="in"&&(c.ppl||[]).some(q=>q.id===sel)).forEach(c=>{L=L.concat(cmRows(c,new Set(cpMov().filter(x=>x.cmid===c.id&&x.pid===sel).map(x=>x.per))))})}
   else{if(!MYD.st)setTimeout(mydLoad,0);if(!MYD.st||MYD.st==="load")return `<div class="empty card">Chargement…</div>`;
     if(MYD.st==="none")return `<div class="empty card">Cette page n’est pas encore activée : le bureau doit exécuter une fois le fichier <b>dues.sql</b> dans Supabase.</div>`;
     if(MYD.st==="err")return `<div class="empty card">Impossible de charger tes paiements. <button data-a="pxDuR">Réessayer</button></div>`;
@@ -1672,6 +1672,7 @@ const cpDue=(r,m)=>{const[y,k]=m.split("-").map(Number);return m+"-"+String(Math
 const cpDay=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"}).replace(/^1 /,"1er ");
 const cpNote=n=>n?`<p>${esc(n)}</p>`:"";
 const cpMov=()=>CPT.list.filter(x=>x.k==="m"&&!x.void),cpRec=m=>CPT.list.filter(x=>x.k==="r"&&x.start<=m&&(!x.end||x.end>=m)).sort((a,b)=>(+a.day)-(+b.day)||String(a.label).localeCompare(String(b.label),"fr"));
+const cpRem=(r,m)=>{const n=(r.ppl||[]).length;if(r.t==="in"&&n){const got=new Set(cpMov().filter(x=>x.cmid===r.id&&x.per===m&&x.t==="in").map(x=>x.pid));return (r.amt||0)*(r.ppl||[]).filter(q=>!got.has(q.id)).length}return cpPaid(r,m)?0:r.amt};
 const cpPaid=(r,m)=>CPT.list.find(x=>x.id==="p_"+r.id+"_"+m&&!x.void);
 const cpSum=(l,t)=>l.reduce((n,x)=>x.t===t?n+x.amt:n,0);
 async function cptInit(force){
@@ -1695,24 +1696,6 @@ var cmM="";
 const cmNow=()=>todayS().slice(0,7),cmNext=m=>{const[y,k]=m.split("-").map(Number);return k===12?(y+1)+"-01":y+"-"+String(k+1).padStart(2,"0")};
 function cmMonths(c){const n=cmNow(),e=c.end&&c.end<n?c.end:n,d=new Date();d.setMonth(d.getMonth()-11);const lo=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");let m=c.start||n;if(m<lo)m=lo;const a=[];for(let i=0;i<40&&m<=e;i++){a.push(m);m=cmNext(m)}return a}
 function cmRows(c,paid){const L=cmMonths(c).map(M=>({id:"m_"+c.id+"_"+M,label:c.label+" · "+cpMo(M),due:cpDue(c,M),sh:+c.amt||0,paid:paid.has(M)?+c.amt||0:0,va:"cptMP",vcid:c.id,vmo:M}));return L.filter(x=>x.paid<x.sh).concat(L.filter(x=>x.paid>=x.sh).slice(-3))}
-function renderCm(){
-  const M=cmM||cmNow(),L=CPT.list.filter(x=>x.k==="cm").sort((a,b)=>String(a.label).localeCompare(String(b.label),"fr"));
-  L.forEach(c=>(c.ppl||[]).forEach(q=>pxSub(q.id)));
-  const nm=(c,q)=>(members.find(m=>m.id===q.id)||{}).pseudo||q.n;
-  const card=c=>{const due=cpDue(c,M),inR=c.start<=M&&(!c.end||c.end>=M),ppl=c.ppl||[],mv=cpMov().filter(x=>x.cmid===c.id&&x.per===M&&x.t==="in"),pd=ppl.map(q=>({q,ok:mv.some(x=>x.pid===q.id),dc:(pxDoc(q.id).pay||{})["m_"+c.id+"_"+M]})),dl=pd.filter(v=>!v.ok&&v.dc);
-    return `<div class="cpt"><div class="hd"><div class="t"><b>${esc(c.label)}</b><span class="mut">${esc(cpE(c.amt)+" par personne · le "+(+c.day===1?"1er":c.day)+" du mois"+(c.end?" · jusqu’à "+cpMo(c.end).toLowerCase():""))}</span></div><div><button class="mini" data-a="cptEditM" data-id="${esc(c.id)}">Modifier</button></div></div>
-    ${inR?`<div class="cpv"><span><b>${cpE(pd.filter(v=>v.ok).length*c.amt)}</b> reçus sur ${cpE(c.amt*ppl.length)}</span><span class="mut">Échéance le ${esc(cpDay(due))}</span></div><div class="cpp">${pd.map(v=>`<button class="${v.ok?"ok":""}" data-a="cptMP" data-id="${esc(c.id)}|${M}|${esc(v.q.id)}" aria-pressed="${v.ok?"true":"false"}"><span>${esc(nm(c,v.q))}</span><b>${v.ok?"✓ "+cpE(c.amt):"À payer"}</b></button>`).join("")}</div>
-    ${dl.length?`<div class="cpdc">${dl.map(v=>{const pf=/^\/_blob\/[0-9a-f]{8,64}$/.test(v.dc.proof||"")?v.dc.proof:"";return `<div><span><b>${esc(nm(c,v.q))}</b> dit avoir payé · ${esc(new Date(v.dc.at||Date.now()).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}</span><span>${pf?`<a class="mini" href="${esc(pf)}" target="_blank" rel="noopener">Voir la preuve</a>`:`<span class="mut">sans preuve</span>`}<button class="mini on" data-a="cptMP" data-id="${esc(c.id)}|${M}|${esc(v.q.id)}">Valider</button></span></div>`}).join("")}</div>`:""}`:`<div class="mut" style="margin:10px 0">Pas de cotisation ce mois-ci.</div>`}</div>`};
-  return `<div class="card cpc"><div class="hd"><h2>Cotisations mensuelles</h2><div><button data-a="cptNewM">+ Cotisation</button></div></div>${L.length?`<div class="bar"><button data-a="cmMo" data-id="-1">‹</button><b>${esc(cpMo(M))}</b><button data-a="cmMo" data-id="1">›</button><button data-a="cmMo" data-id="0">Ce mois-ci</button></div>`+L.map(card).join(""):`<div class="empty">Aucune cotisation mensuelle. Crée-en une pour qu’une liste de membres paie le même montant chaque mois.</div>`}</div>`}
-function cptFormM(c){const M=cmNow(),mem=[...members].sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr")),cur=new Set(((c&&c.ppl)||[]).map(q=>q.id));
-  openForm(c?"Modifier la cotisation":"Nouvelle cotisation mensuelle",[{k:"cl",l:"Nom (ex. Cotisation SniR)",v:c&&c.label,req:true},{k:"ca",l:"Montant par personne et par mois, en euros",v:c?cpTxt(c.amt):"",req:true},{k:"cj",l:"Jour du mois",type:"select",v:String(c?c.day:5),o:Array.from({length:31},(_,i)=>[String(i+1),i?String(i+1):"1er"])},{k:"cs",l:"Premier mois",t:"month",v:c?c.start:M,req:true},{k:"ce",l:"Dernier mois (vide = sans fin)",t:"month",v:c&&c.end},{k:"h_m",type:"head",l:"Qui doit payer ?"},...mem.map(m=>({k:"mb_"+m.id,l:m.pseudo,type:"check",v:cur.has(m.id)}))],async d=>{
-    const amt=cpAmt(d.ca);if(amt==null)cptFail("Montant invalide. Exemple : 10","ca");
-    if(!/^\d{4}-\d{2}$/.test(d.cs))cptFail("Écris le mois sous la forme 2026-12.","cs");
-    if(d.ce&&!/^\d{4}-\d{2}$/.test(d.ce))cptFail("Écris le mois sous la forme 2026-12.","ce");
-    if(d.ce&&d.ce<d.cs)cptFail("Le dernier mois est avant le premier.","ce");
-    const ppl=mem.filter(m=>d["mb_"+m.id]==="1").map(m=>({id:m.id,n:m.pseudo}));if(!ppl.length)cptFail("Choisis au moins un membre.");
-    await cptWrite(c&&c.id,{k:"cm",label:d.cl,amt,day:+d.cj,start:d.cs,end:d.ce||"",ppl})},c?cptDel(c.id):null);
-  $("#ca").inputMode="decimal"}
 function renderPots(){
   CPT.list.forEach(c=>{if(c.k==="p")(c.ppl||[]).forEach(q=>pxSub(q.id))});
   const td=todayS(),L=CPT.list.filter(x=>x.k==="p").sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")||(a.at||0)-(b.at||0)).map(c=>[c,cpPot(c)]),op=L.filter(x=>!x[1].done),dn=L.filter(x=>x[1].done);
@@ -1721,7 +1704,7 @@ function renderPots(){
     <div class="cpp">${S.P.map(x=>`<button class="${x.ok?"ok":""}" data-a="cptPot" data-id="${esc(c.id)}|${esc(x.id)}" aria-pressed="${x.ok?"true":"false"}"><span>${esc(x.n)}${x.gone?` <small>(retiré de la liste)</small>`:""}</span><b>${x.ok?"✓ "+cpE(x.a):x.a?"Manque "+cpE(x.miss):"À payer"}</b></button>`).join("")}</div>
     ${(()=>{const dl=S.P.filter(x=>!x.ok&&((pxDoc(x.id).pay||{})[c.id]));return dl.length?`<div class="cpdc">${dl.map(x=>{const d=pxDoc(x.id).pay[c.id],pf=/^\/_blob\/[0-9a-f]{8,64}$/.test(d.proof||"")?d.proof:"";return `<div><span><b>${esc(x.n)}</b> dit avoir payé · ${esc(new Date(d.at||Date.now()).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}</span><span>${pf?`<a class="mini" href="${esc(pf)}" target="_blank" rel="noopener">Voir la preuve</a>`:`<span class="mut">sans preuve</span>`}<button class="mini on" data-a="cptPot" data-id="${esc(c.id)}|${esc(x.id)}">Valider</button></span></div>`}).join("")}</div>`:""})()}
     <div class="cpf">${S.out?`<span class="mut">Dépense payée le ${esc(cpDay(S.out.date))}</span><button class="mini on" data-a="cptSpend" data-id="${esc(c.id)}" aria-pressed="true">✓ Dépense payée</button>`:`<span class="mut">${S.full?"Vous pouvez payer.":"Clique sur une personne quand elle a payé."}</span><button class="${S.full?"pri":""}" data-a="cptSpend" data-id="${esc(c.id)}" aria-pressed="false">Marquer la dépense payée (${cpE(c.goal)})</button>`}</div></div>`};
-  return `<div class="card cpc"><div class="hd"><h2>Collectes</h2><div><button data-a="cptNewP">+ Collecte</button></div></div>${op.map(card).join("")||`<div class="empty">Aucune collecte en cours. Crée-en une pour réunir l’argent de tout le monde avant un évènement : Airbnb, train, inscription…</div>`}${dn.length?`<div class="cpd"><button class="mini" data-a="cptOld" aria-expanded="${cptO}">${cptO?"Masquer":"Voir"} les collectes terminées (${dn.length})</button></div>${cptO?dn.map(card).join(""):""}`:""}</div>`+renderCm();
+  return `<div class="card cpc"><div class="hd"><h2>Collectes</h2><div><button data-a="cptNewP">+ Collecte</button></div></div>${op.map(card).join("")||`<div class="empty">Aucune collecte en cours. Crée-en une pour réunir l’argent de tout le monde avant un évènement : Airbnb, train, inscription…</div>`}${dn.length?`<div class="cpd"><button class="mini" data-a="cptOld" aria-expanded="${cptO}">${cptO?"Masquer":"Voir"} les collectes terminées (${dn.length})</button></div>${cptO?dn.map(card).join(""):""}`:""}</div>`;
 }
 function cptGate(){
   if(!CPT.st)setTimeout(cptInit,0);
@@ -1736,11 +1719,17 @@ function renderCpt(){
   const bal=base+net(all.filter(x=>x.date<=td)),mv=all.filter(x=>x.date.slice(0,7)===M).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0)),rec=cpRec(M);
   const rm=cpSum(rec,"out"),ri=cpSum(rec,"in");
   /* paiements mensuels non réglés des mois passés (12 derniers) */
-  const late=[];for(let i=-12;i<0;i++){const m=cpAdd(now,i);cpRec(m).forEach(r=>{if(!cpPaid(r,m))late.push({r,m})})}
-  const due=cpRec(now).filter(r=>!cpPaid(r,now)),prev=base+net(all.filter(x=>x.date.slice(0,7)<=now))+net(due)+net(late.map(x=>x.r));
+  const late=[];for(let i=-12;i<0;i++){const m=cpAdd(now,i);cpRec(m).forEach(r=>{const a=cpRem(r,m);if(a>0)late.push({r:{...r,amt:a},m})})}
+  const due=cpRec(now).map(r=>({...r,amt:cpRem(r,now)})).filter(r=>r.amt>0),prev=base+net(all.filter(x=>x.date.slice(0,7)<=now))+net(due)+net(late.map(x=>x.r));
   const held=CPT.list.filter(x=>x.k==="p").map(cpPot).reduce((n,S)=>S.out?n:n+S.got,0);
   const row=x=>`<div class="cpr"><span class="d">${esc(fmtDate(x.date))}</span><div class="n"><b>${esc(x.label)}</b><span>${esc([x.cat,x.rid?"Mensuel":"",x.cid&&x.t==="out"?"Collecte":"",x.date>td?"À venir":""].filter(Boolean).join(" · "))}</span>${cpNote(x.note)}</div><span class="a ${x.t==="in"?"cin":"cout"}">${cpS(x.t,x.amt)}</span><span class="k"><button class="mini" data-a="cptEdit" data-id="${esc(x.id)}">Modifier</button></span></div>`;
-  const rrow=r=>{const p=cpPaid(r,M),d=cpDue(r,M),lt=!p&&d<td;return `<div class="cpr"><span class="d">${esc(p?fmtDate(p.date):fmtDate(d))}</span><div class="n"><b>${esc(r.label)}</b><span>${esc([r.cat,"le "+(+r.day===1?"1er":r.day)+" du mois",r.end?"jusqu’à "+cpMo(r.end).toLowerCase():""].filter(Boolean).join(" · "))}${lt?` · <span class="cout">En retard</span>`:""}</span>${cpNote(r.note)}</div><span class="a ${r.t==="in"?"cin":"cout"}">${cpS(r.t,p?p.amt:r.amt)}</span><span class="k"><button class="mini pd${p?" on":""}" data-a="cptPay" data-id="${esc(r.id)}" aria-pressed="${p?"true":"false"}">${p?(r.t==="in"?"✓ Reçu":"✓ Payé"):(r.t==="in"?"Marquer reçu":"Marquer payé")}</button><button class="mini" data-a="cptEditR" data-id="${esc(r.id)}">Modifier</button></span></div>`};
+  CPT.list.forEach(r=>{if(r.k==="r"&&r.t==="in")(r.ppl||[]).forEach(q=>pxSub(q.id))});
+  const nmq=q=>(members.find(m=>m.id===q.id)||{}).pseudo||q.n;
+  const rrowM=r=>{const ppl=r.ppl,d=cpDue(r,M),mv=cpMov().filter(x=>x.cmid===r.id&&x.per===M&&x.t==="in"),pd=ppl.map(q=>({q,ok:mv.some(x=>x.pid===q.id),dc:(pxDoc(q.id).pay||{})["m_"+r.id+"_"+M]})),n=pd.filter(v=>v.ok).length,lt=n<ppl.length&&d<td,dl=pd.filter(v=>!v.ok&&v.dc);
+    return `<div class="cpr"><span class="d">${esc(fmtDate(d))}</span><div class="n"><b>${esc(r.label)}</b><span>${esc([r.cat,"le "+(+r.day===1?"1er":r.day)+" du mois",cpE(r.amt)+" par personne",n+" / "+ppl.length+" payé"+(n>1?"s":""),r.end?"jusqu’à "+cpMo(r.end).toLowerCase():""].filter(Boolean).join(" · "))}${lt?` · <span class="cout">En retard</span>`:""}</span>${cpNote(r.note)}
+      <div class="cpp">${pd.map(v=>`<button class="${v.ok?"ok":""}" data-a="cptMP" data-id="${esc(r.id)}|${M}|${esc(v.q.id)}" aria-pressed="${v.ok?"true":"false"}"><span>${esc(nmq(v.q))}</span><b>${v.ok?"✓ "+cpE(r.amt):"À payer"}</b></button>`).join("")}</div>
+      ${dl.length?`<div class="cpdc">${dl.map(v=>{const pf=/^\/_blob\/[0-9a-f]{8,64}$/.test(v.dc.proof||"")?v.dc.proof:"";return `<div><span><b>${esc(nmq(v.q))}</b> dit avoir payé · ${esc(new Date(v.dc.at||Date.now()).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}</span><span>${pf?`<a class="mini" href="${esc(pf)}" target="_blank" rel="noopener">Voir la preuve</a>`:`<span class="mut">sans preuve</span>`}<button class="mini on" data-a="cptMP" data-id="${esc(r.id)}|${M}|${esc(v.q.id)}">Valider</button></span></div>`}).join("")}</div>`:""}</div><span class="a cin">${cpS("in",r.amt*ppl.length)}</span><span class="k"><button class="mini" data-a="cptEditR" data-id="${esc(r.id)}">Modifier</button></span></div>`};
+  const rrow=r=>{if(r.t==="in"&&(r.ppl||[]).length)return rrowM(r);const p=cpPaid(r,M),d=cpDue(r,M),lt=!p&&d<td;return `<div class="cpr"><span class="d">${esc(p?fmtDate(p.date):fmtDate(d))}</span><div class="n"><b>${esc(r.label)}</b><span>${esc([r.cat,"le "+(+r.day===1?"1er":r.day)+" du mois",r.end?"jusqu’à "+cpMo(r.end).toLowerCase():""].filter(Boolean).join(" · "))}${lt?` · <span class="cout">En retard</span>`:""}</span>${cpNote(r.note)}</div><span class="a ${r.t==="in"?"cin":"cout"}">${cpS(r.t,p?p.amt:r.amt)}</span><span class="k"><button class="mini pd${p?" on":""}" data-a="cptPay" data-id="${esc(r.id)}" aria-pressed="${p?"true":"false"}">${p?(r.t==="in"?"✓ Reçu":"✓ Payé"):(r.t==="in"?"Marquer reçu":"Marquer payé")}</button><button class="mini" data-a="cptEditR" data-id="${esc(r.id)}">Modifier</button></span></div>`};
   const fl=mv.filter(x=>!cptF||x.t===cptF);
   const Y=M.slice(0,4),yr=all.filter(x=>x.date.slice(0,4)===Y),mon=[];for(let k=1;k<=12;k++){const m=Y+"-"+String(k).padStart(2,"0"),l=yr.filter(x=>x.date.slice(0,7)===m);if(l.length||m===M)mon.push([m,l])}
   const yl=(l,n)=>`<td>${n}</td><td class="cin">${cpE(cpSum(l,"in"))}</td><td class="cout">${cpE(cpSum(l,"out"))}</td><td class="${cpCls(net(l))}"><b>${cpE(net(l))}</b></td>`;
@@ -1843,12 +1832,12 @@ function cptForm(x,t){
 }
 function cptFormR(r,t){
   t=r?r.t:t==="in"?"in":"out";const M=cptM||todayS().slice(0,7);
-  openForm(t==="in"?(r?"Modifier l’entrée mensuelle":"Nouvelle entrée mensuelle"):(r?"Modifier le paiement mensuel":"Nouveau paiement mensuel"),[{k:"cl",l:"Nom",v:r&&r.label},{k:"ca",l:"Montant par mois en euros",v:r?cpTxt(r.amt):"",req:true},{k:"cj",l:"Jour du mois",type:"select",v:String(r?r.day:+todayS().slice(8)),o:Array.from({length:31},(_,i)=>[String(i+1),i?String(i+1):"1er"])},{k:"cc",l:"Catégorie",type:"select",v:r&&r.cat,o:cpCats(t,r&&r.cat)},{k:"cs",l:"Premier mois",t:"month",v:r?r.start:M,req:true},{k:"ce",l:"Dernier mois (vide = sans fin)",t:"month",v:r&&r.end},{k:"cn",l:"Description (facultatif)",type:"textarea",rows:3,v:r&&r.note}],async d=>{
+  openForm(t==="in"?(r?"Modifier l’entrée mensuelle":"Nouvelle entrée mensuelle"):(r?"Modifier le paiement mensuel":"Nouveau paiement mensuel"),[{k:"cl",l:"Nom",v:r&&r.label},{k:"ca",l:"Montant par mois en euros",v:r?cpTxt(r.amt):"",req:true},{k:"cj",l:"Jour du mois",type:"select",v:String(r?r.day:+todayS().slice(8)),o:Array.from({length:31},(_,i)=>[String(i+1),i?String(i+1):"1er"])},{k:"cc",l:"Catégorie",type:"select",v:r&&r.cat,o:cpCats(t,r&&r.cat)},{k:"cs",l:"Premier mois",t:"month",v:r?r.start:M,req:true},{k:"ce",l:"Dernier mois (vide = sans fin)",t:"month",v:r&&r.end},{k:"cn",l:"Description (facultatif)",type:"textarea",rows:3,v:r&&r.note},...(t==="in"?[{k:"h_m",type:"head",l:"Membres qui doivent payer ce montant chaque mois (facultatif)"},...[...members].sort((a,b)=>String(a.pseudo).localeCompare(String(b.pseudo),"fr")).map(m=>({k:"mb_"+m.id,l:m.pseudo,type:"check",v:!!(r&&(r.ppl||[]).some(q=>q.id===m.id))}))]:[])],async d=>{
     const amt=cpAmt(d.ca);if(amt==null)cptFail("Montant invalide. Exemple : 12,50","ca");
     if(!/^\d{4}-\d{2}$/.test(d.cs))cptFail("Écris le mois sous la forme 2026-12.","cs");
     if(d.ce&&!/^\d{4}-\d{2}$/.test(d.ce))cptFail("Écris le mois sous la forme 2026-12.","ce");
     if(d.ce&&d.ce<d.cs)cptFail("Le dernier mois est avant le premier.","ce");
-    await cptWrite(r&&r.id,{k:"r",t,label:d.cl,amt,day:+d.cj,cat:d.cc,start:d.cs,end:d.ce,note:d.cn})},r?cptDel(r.id):null);
+    const ppl=t==="in"?members.filter(m=>d["mb_"+m.id]==="1").map(m=>({id:m.id,n:m.pseudo})):[];await cptWrite(r&&r.id,{k:"r",t,label:d.cl,amt,day:+d.cj,cat:d.cc,start:d.cs,end:d.ce,note:d.cn,ppl})},r?cptDel(r.id):null);
   $("#ca").inputMode="decimal";
 }
 const cpExt=t=>{const seen={},l=[];String(t||"").split("\n").map(n=>n.trim()).filter(Boolean).forEach(n=>{const id="x-"+(SLG(n)||"nom");if(!seen[id]){seen[id]=1;l.push({id,n})}});return l};
@@ -1882,12 +1871,9 @@ async function cptAct(a,id,el){
   else if(a==="cptEditR"&&x)cptFormR(x);
   else if(a==="cptPay"&&x){el.disabled=true;const p=cpPaid(x,M),due=cpDue(x,M),td=todayS();await cptWrite("p_"+x.id+"_"+M,p?{...p,id:undefined,void:true}:{k:"m",t:x.t,label:x.label,amt:x.amt,date:due<td?due:td,cat:x.cat,note:x.note||"",rid:x.id,per:M,at:Date.now()});el.disabled=false}
   else if(a==="cptNewP")cptFormP(null);
-  else if(a==="cptNewM")cptFormM(null);
-  else if(a==="cptEditM"&&x)cptFormM(x);
-  else if(a==="cmMo"){const m0=cmM||cmNow(),n=+id;if(!n)cmM="";else{const[y,k]=m0.split("-").map(Number),d=new Date(y,k-1+n,15);cmM=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}render()}
   else if(a==="cptMP"){const[c0,mo,pid]=id.split("|"),c=CPT.list.find(v=>v.id===c0);if(!c)return;const q=(c.ppl||[]).find(v=>v.id===pid);if(!q)return;
     const k="cmp_"+c.id+"_"+mo+"_"+pid,old=CPT.list.find(v=>v.id===k&&!v.void);el.disabled=true;
-    if(old)await cptWrite(k,{...old,id:undefined,void:true});else await cptWrite(k,{k:"m",t:"in",label:c.label+" : "+((members.find(m=>m.id===pid)||{}).pseudo||q.n)+" ("+mo+")",amt:c.amt,date:todayS(),cat:"Cotisations",note:"",cmid:c.id,per:mo,pid,pn:q.n,at:Date.now()});
+    if(old)await cptWrite(k,{...old,id:undefined,void:true});else await cptWrite(k,{k:"m",t:"in",label:c.label+" : "+((members.find(m=>m.id===pid)||{}).pseudo||q.n)+" ("+mo+")",amt:c.amt,date:todayS(),cat:c.cat||"Cotisations",note:"",rid:c.id,cmid:c.id,per:mo,pid,pn:q.n,at:Date.now()});
     el.disabled=false}
   else if(a==="cptEditP"&&x)cptFormP(x);
   else if(a==="cptOld"){cptO=!cptO;render()}

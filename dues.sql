@@ -29,7 +29,7 @@ language sql stable security definer set search_path = public as $$
                            and x.data->>'cmid' = c.id and x.data->>'pid' = m.id
                            and coalesce((x.data->>'void')::boolean, false) = false), '[]'::jsonb))), '[]'::jsonb)
   from public.docs m
-  join public.docs c on c.collection = 'compta' and c.data->>'k' = 'cm'
+  join public.docs c on c.collection = 'compta' and c.data->>'k' = 'r' and c.data->>'t' = 'in'
   where m.collection = 'members' and m.data->>'uid' = auth.uid()::text
     and jsonb_typeof(c.data->'ppl') = 'array'
     and exists (select 1 from jsonb_array_elements(c.data->'ppl') e where e->>'id' = m.id);
