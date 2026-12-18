@@ -1014,7 +1014,7 @@ function rsUsForm(){
     const us={name:d.nm,logo};await rsWrite(rsi,us,rsGl);rsUs=us;rsRender();
   });
 }
-const RS_TIMES=(()=>{const o=[["","Pas d’heure"]],p=n=>String(n).padStart(2,"0");for(let h=10;h<24;h++)for(let m=0;m<60;m+=5)o.push([p(h)+":"+p(m),p(h)+":"+p(m)]);o.push(["00:00","00:00"]);return o})();
+const RS_TIMES=(()=>{const o=[["","Pas d’heure"]],p=n=>String(n).padStart(2,"0");for(let h=0;h<24;h++)for(let m=0;m<60;m+=5)o.push([p(h)+":"+p(m),p(h)+":"+p(m)]);return o})();
 function rsGameForm(old){
   openForm(old?"Modifier le jeu":"Ajouter un jeu",[{k:"gn",l:"Nom du jeu (ex. Valorant)",v:old||""},{k:"gc",l:"Couleur du nom du jeu",t:"color",v:(old&&rsGc[old])||"#6d8bff"},{k:"gf",l:"Logo du jeu (image)",type:"file"}],async d=>{
     const name=d.gn;if(!name)throw new Error("nom");
