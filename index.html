@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <script>try{var _t=localStorage.getItem("snirTheme");if(_t!=="light")_t="dark";document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
-<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js?v=30"><\/script>')}catch(e){}</script>
+<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js?v=32"><\/script>')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SniR Esport – Association esport Rocket League &amp; Valorant</title>
@@ -345,7 +345,7 @@ body.pfo #dk-open,body.pfo #dk-coll{visibility:hidden}
 .marr{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:26px;line-height:1;cursor:pointer;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.5);padding:0 0 3px}.marr:hover{border-color:var(--ac);color:#fff}.marr.l{left:10px;z-index:3}.marr.r{right:10px;z-index:3}
 .mpg{text-align:center;color:var(--mu);font-size:12px;margin-top:10px}
 @media(max-width:1000px){.mtrack{--cols:2.2!important}}@media(max-width:560px){.mtrack{--cols:1.2!important}.marr.l{left:4px}.marr.r{right:4px}}
-.mf{padding:12px 20px;color:var(--mu);font-size:12px;letter-spacing:.05em;margin-top:auto}
+.mf{padding:8px 20px;color:var(--mu);font-size:12px;letter-spacing:.05em;margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;box-sizing:border-box}.mf.hr{padding-right:10px;letter-spacing:.02em}.mf>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.rpl{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;background:#ff0033;color:#fff;border-radius:8px;text-decoration:none;flex:none;transition:transform .15s,background .15s}.rpl:hover{background:#ff3355;transform:scale(1.08)}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tabs button{background:var(--card);border:1px solid var(--bd);color:var(--mu);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
 .tabs button.on{color:#fff;border-color:var(--ac);background:rgba(246,207,90,.18)}
@@ -736,7 +736,7 @@ function render(D){
   function buildR(){
     R=[];
     (PUBRES||[]).forEach(function(x){
-      R.push({k:(x.date||"")+(x.time==="00:00"?"24:00":(x.time||"")),usName:x.usName,usLogo:x.usLogo,date:x.date,time:x.time,game:x.game||"",title:x.title,opp:x.opp,logo:x.oppLogo,us:+x.us,th:+x.th,sub:x.sub||""});
+      R.push({k:(x.date||"")+(x.time==="00:00"?"24:00":(x.time||"")),usName:x.usName,usLogo:x.usLogo,date:x.date,time:x.time,game:x.game||"",title:x.title,opp:x.opp,logo:x.oppLogo,us:+x.us,th:+x.th,sub:x.sub||"",rp:/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?[^\s#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)[\w-]{11}[^\s]*$/i.test(x.rp||"")?x.rp:""});
     });
     R.forEach(function(x){x.o=x.us>x.th?"w":x.us<x.th?"l":"d"});
     R.sort(function(a,b){return dtSort(b.k,a.k)});
@@ -762,7 +762,7 @@ function render(D){
       var tt=el("div","mt");tt.appendChild(el("h4",null,x.title||("vs "+(x.opp||"Adversaire"))));if(x.sub)tt.appendChild(el("div","ms",x.sub));c.appendChild(tt);clearTimeout(window._fm);window._fm=setTimeout(fitMt,60);setTimeout(fitMt,700);
       var bd=el("div","mb2"),row=function(nm,sc,win,lg){var r=el("div","mr2"+(win?" win":""));var n=el("span","mn");var im=bimg(lg,nm,"mli");if(im)n.appendChild(im);n.appendChild(document.createTextNode(nm));r.appendChild(n);r.appendChild(el("span","txs",String(sc)));bd.appendChild(r)};
       row((x.usName||(PUBUS&&PUBUS.name)||"SNIR").toUpperCase(),x.us,x.o==="w",x.usLogo||(PUBUS&&PUBUS.logo));row((x.opp||"Adversaire").toUpperCase(),x.th,x.o==="l",x.logo);c.appendChild(bd);
-      c.appendChild(el("div","mf",(dLbl(x.date).replace(/\.$/,"")+(x.time?" · "+String(x.time).replace(":","H"):"")).toUpperCase()));
+      var ft=el("div","mf"+(x.rp?" hr":"")),fd=el("span",null,(dLbl(x.date).replace(/\.$/,"")+(x.time?" · "+String(x.time).replace(":","H"):"")).toUpperCase());ft.appendChild(fd);if(x.rp){var ra=document.createElement("a");ra.className="rpl";ra.href=x.rp;ra.target="_blank";ra.rel="noopener noreferrer";ra.title="Voir le replay sur YouTube";ra.setAttribute("aria-label","Voir le replay du match sur YouTube");ra.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';ft.appendChild(ra)}c.appendChild(ft);
       track.appendChild(c);
     });
     view.appendChild(track);var fd=el("div","mfade"),fl=el("div","mfade l");view.appendChild(fd);view.appendChild(fl);wrap.appendChild(view);wrap.appendChild(el("div","mframe"));
