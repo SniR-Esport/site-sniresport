@@ -31,7 +31,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(13,19,37,.88);backdrop-f
 header .wrap{max-width:none;padding:0 clamp(16px,12vw,240px);display:flex;align-items:center;gap:18px;height:60px}
 .mr{padding:56px 0 8px}.mrT{font-size:clamp(34px,7vw,76px);font-weight:900;letter-spacing:.01em;text-transform:uppercase;line-height:1.02;margin:0 0 8px;font-style:italic}.mrT span{color:var(--ac)}.mrS{color:var(--mu);margin:0 0 10px;font-size:16px}
 .mrrow{display:grid;grid-template-columns:540px minmax(0,1fr);gap:32px;align-items:stretch}.mrres{min-width:0}.mrres{display:flex;flex-direction:column}.mrres .mwrap{flex:1}.mrres .mview,.mrres .mtrack{height:100%}.mrres .mc .mb2{flex:1;display:flex;flex-direction:column;justify-content:center}
-.mrcube{display:flex;flex-direction:column;gap:12px;min-width:0;position:relative;min-height:248px}.marr.mrnx{top:auto;bottom:-21px;left:50%;right:auto;transform:translateX(-50%) rotate(90deg);z-index:3}.marr.mrnx.up{transform:translateX(-50%) rotate(-90deg)}
+.mrcube{display:flex;flex-direction:column;gap:12px;min-width:0;position:relative;min-height:248px}.marr.mrnx{display:flex;align-items:center;justify-content:center;padding:0;top:auto;bottom:-21px;left:50%;right:auto;transform:translateX(-50%);z-index:3}.marr.mrnx.up{bottom:auto;top:-21px}.marr.mrnx svg{width:16px;height:16px;display:block}
 .mrc{flex:0 0 calc(50% - 6px);min-height:0;box-sizing:border-box;display:flex;align-items:stretch;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
 .mrc.cx{opacity:.55}.mrc.cx h4{text-decoration:line-through}
 .mrc .dt{width:104px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 8px;border-right:1px solid var(--bd);background:rgba(0,0,0,.18);text-transform:uppercase}.mrc .dt b{font-size:26px;line-height:1;font-weight:900}.mrc .dt small{font-size:12px;color:var(--mu);letter-spacing:.08em;font-weight:700}.mrc.td .dt b{color:var(--ac)}.mrc.td .dt small{color:var(--w)}
@@ -2034,7 +2034,9 @@ function mrDraw(){try{
       if(e.adv||e.ol){var vs=el("div","vs");vs.appendChild(mk((PUBUS&&PUBUS.name)||"SniR Esport",PUBUS&&PUBUS.logo));vs.appendChild(el("i",null,"VS"));vs.appendChild(mk(e.adv,e.ol,1));bd.appendChild(vs)}
       if(e.sub)th.appendChild(el("div","ms",e.sub))}
     c.appendChild(bd);U.appendChild(c)});
-  if(np>1){var nb=el("button","marr mrnx"+(MRI<np-1?"":" up"),"›");nb.type="button";nb.setAttribute("aria-label",MRI<np-1?"Voir les matchs suivants":"Revenir aux prochains matchs");nb.title=(MRI+1)+" / "+np;nb.onclick=function(){MRI=MRI<np-1?MRI+1:0;mrDraw()};U.appendChild(nb)}
+  if(np>1){var mkb=function(cls,dir,lbl,fn){var b=el("button","marr mrnx"+cls),sv=document.createElementNS("http://www.w3.org/2000/svg","svg"),pa=document.createElementNS("http://www.w3.org/2000/svg","path");sv.setAttribute("viewBox","0 0 24 24");pa.setAttribute("d",dir?"M5 9l7 7 7-7":"M5 15l7-7 7 7");pa.setAttribute("fill","none");pa.setAttribute("stroke","currentColor");pa.setAttribute("stroke-width","3");pa.setAttribute("stroke-linecap","round");pa.setAttribute("stroke-linejoin","round");sv.appendChild(pa);b.appendChild(sv);b.type="button";b.setAttribute("aria-label",lbl);b.onclick=fn;U.appendChild(b)};
+    if(MRI>0)mkb(" up",0,"Matchs précédents",function(){MRI--;mrDraw()});
+    if(MRI<np-1)mkb("",1,"Matchs suivants",function(){MRI++;mrDraw()})}
   }catch(x){}}
 setTimeout(mrDraw,0);
 function actuDraw(){mrDraw();
