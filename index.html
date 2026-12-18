@@ -29,6 +29,22 @@ a{color:inherit;text-decoration:none}
 #p-accueil section .wrap{max-width:none;padding:0 clamp(16px,3vw,56px)}#p-accueil #histB{max-width:1100px;margin-left:auto;margin-right:auto}
 header{position:sticky;top:0;z-index:30;background:rgba(13,19,37,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
 header .wrap{max-width:none;padding:0 clamp(16px,12vw,240px);display:flex;align-items:center;gap:18px;height:60px}
+.mr{padding:56px 0 8px}.mrT{font-size:clamp(34px,7vw,76px);font-weight:900;letter-spacing:.01em;text-transform:uppercase;line-height:1.02;margin:0 0 8px;font-style:italic}.mrT span{color:var(--ac)}.mrS{color:var(--mu);margin:0 0 10px;font-size:16px}
+.mrH{font-size:20px;margin:30px 0 14px;text-transform:uppercase;letter-spacing:.06em}
+.mru{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.mrc{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.mrc .dt{width:76px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 0;background:linear-gradient(160deg,#ebb83a,#b8790a);color:#1b1d2a;font-weight:800;text-transform:uppercase}.mrc .dt b{font-size:30px;line-height:1}.mrc .dt small{font-size:11px;letter-spacing:.08em}
+.mrc .bd{flex:1;min-width:0;padding:12px 14px}.mrc .g{display:flex;align-items:center;gap:6px;color:var(--ac);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.mrc .g img,.mre .g img{width:18px;height:18px;object-fit:contain}
+.mrc .t{font-weight:800;font-size:16px;margin:4px 0 2px;overflow-wrap:anywhere}.mrc .o,.mrc .h{color:var(--mu);font-size:13px}.mrc.cx,.mre.cx{opacity:.55}.mrc.cx .t,.mre.cx .t{text-decoration:line-through}
+.mrp{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:6px 18px 10px}
+.mrph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:12px 0}.mrph b{font-size:18px}.mrph .nv{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mrp button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:999px;padding:6px 14px;font-size:13px}.mrp button:hover{border-color:var(--ac)}.mrp button.on{background:var(--ac);border-color:var(--ac);color:#1b1d2a;font-weight:700}
+.mrf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.mrd{display:grid;grid-template-columns:84px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--bd)}.mrd .l{text-align:center}.mrd .l b{display:block;font-size:36px;line-height:1;font-weight:900}.mrd .l span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin-top:2px}.mrd.td .l b{color:var(--ac)}.mrd.td .l span{color:var(--ac);font-weight:700}
+.mre{display:flex;gap:14px;align-items:center;padding:10px 14px;border-radius:10px;background:rgba(127,127,127,.09);border-left:3px solid var(--ac);margin-bottom:8px}.mre:last-child{margin-bottom:0}.mre .tm{flex:none;min-width:92px;font-weight:700;font-size:14px}.mre .g{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.mre .t{font-weight:700;overflow-wrap:anywhere}.mre .o{color:var(--mu);font-size:13px}
+.mre .x{margin-left:auto;font-size:12px;color:var(--l);font-weight:700;text-transform:uppercase}
+.mrz{color:var(--mu);padding:18px 0;text-align:center}
+@media(max-width:600px){.mrd{grid-template-columns:62px 1fr;gap:10px}.mrd .l b{font-size:28px}.mre{flex-wrap:wrap;gap:6px 12px}.mre .tm{min-width:0}}
 .actu{display:grid;grid-template-columns:1fr;gap:26px;margin-top:18px}
 .actug{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .anw{display:block;border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--bg2);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}a.anw:hover{transform:translateY(-3px);border-color:var(--ac)}
@@ -440,12 +456,12 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
     <a class="btn" href="#effectif">Découvrir l'effectif</a>
   </div></div>
 
-  <section id="actu-s" style="display:none"><div class="wrap">
-    <h2>Notre actualité</h2>
-    <div class="actu" id="actu"><div class="actug" id="actuG"></div><aside class="acal" id="actuC"></aside></div>
+  <section id="matchs-s" class="mr"><div class="wrap">
+    <h2 class="mrT">Matchs <span>et</span> résultats</h2>
+    <p class="mrS">Les prochains matchs, le planning de l'association et nos derniers résultats.</p>
+    <h3 class="mrH">Prochains matchs</h3><div id="mrU" class="mru"></div>
+    <h3 class="mrH">Planning</h3><div id="mrP" class="mrp"></div>
   </div></section>
-
-  <dialog id="actuD" class="acd"><div class="acal" id="actuM"></div></dialog>
 
   <section id="resultats"><div class="wrap">
     <h2>Résultats</h2><p class="sub">Les derniers matchs de l'association.</p>
@@ -2002,7 +2018,35 @@ function ntxt(x,n){return typeof x==="string"?x.slice(0,n):""}
 function actuSet(n){if(Array.isArray(n))NEWS=n.filter(function(x){return x&&typeof x.t==="string"&&x.t.trim()}).map(function(x){return{t:ntxt(x.t,140),d:/^\d{4}-\d\d-\d\d$/.test(x.d||"")?x.d:"",img:/^\/_blob\/[0-9a-f-]{8,64}$/.test(x.img||"")?x.img:"",url:/^https:\/\//.test(x.url||"")?ntxt(x.url,300):""}}).sort(function(a,b){return String(b.d).localeCompare(String(a.d))});actuDraw()}
 function calSet(c){var td=new Date(),ts=td.getFullYear()+"-"+("0"+(td.getMonth()+1)).slice(-2)+"-"+("0"+td.getDate()).slice(-2);CALM=Array.isArray(c)?c.filter(function(x){return x&&typeof x.t==="string"&&x.t.trim()&&/^\d{4}-\d\d-\d\d$/.test(x.d||"")}).map(function(x){return{date:x.d,time:/^\d\d:\d\d$/.test(x.h||"")?x.h:"",end:/^\d\d:\d\d$/.test(x.e||"")?x.e:"",game:ntxt(x.g,40),title:"Manuel",tname:ntxt(x.t,100),opp:ntxt(x.s,100).replace(/^vs\s+/i,""),sub:ntxt(x.s,100),cancel:false}}):[];actuDraw()}
 var ACW=0,ACD=0;
-function actuDraw(){
+/* MATCHS ET RÉSULTATS : prochains matchs + planning (événements ajoutés à la main dans Paramètres) */
+var MRM=0,MRF="";
+function mrY(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function mrDraw(){try{
+  var U=document.getElementById("mrU"),P=document.getElementById("mrP");if(!U||!P)return;
+  var ev=(window.ACAL||[]).concat(CALM),td=new Date(),tds=mrY(td),cmp=function(a,b){return String(a.date).localeCompare(String(b.date))||String(a.time).localeCompare(String(b.time))};
+  var badge=function(e,cls){var g=el("span",cls||"g"),im=bimg((PUBGL||{})[e.game],e.game);if(im)g.appendChild(im);g.appendChild(document.createTextNode(e.game||""));return g};
+  var ttl=function(e){return e.tname||e.title||"Match"},opp=function(e){var o=e.opp||e.sub;return o?(/^vs\s/i.test(o)?o:"vs "+o):""};
+  var hr=function(e){return e.time?hLbl(e.time)+(e.end?" - "+hLbl(e.end):""):"Journée"};
+  /* prochains matchs */
+  U.textContent="";var up=ev.filter(function(e){return e.date>=tds&&!e.cancel}).sort(cmp).slice(0,6);
+  if(!up.length)U.appendChild(el("div","mrz","Aucun match à venir pour le moment."));
+  up.forEach(function(e){var d=new Date(e.date+"T12:00"),c=el("div","mrc"),dt=el("div","dt");dt.appendChild(el("small",null,cap(DAYS[d.getDay()]).slice(0,3)));dt.appendChild(el("b",null,String(d.getDate())));dt.appendChild(el("small",null,MON[d.getMonth()]));c.appendChild(dt);
+    var b=el("div","bd");if(e.game)b.appendChild(badge(e));b.appendChild(el("div","t",ttl(e)));if(opp(e))b.appendChild(el("div","o",opp(e)));b.appendChild(el("div","h",(e.date===tds?"Aujourd’hui · ":"")+hr(e)));c.appendChild(b);U.appendChild(c)});
+  /* planning du mois */
+  P.textContent="";var m0=new Date(td.getFullYear(),td.getMonth()+MRM,1),ms=mrY(m0).slice(0,7);
+  var gs=[];ev.forEach(function(e){if(e.game&&gs.indexOf(e.game)<0)gs.push(e.game)});var GO=["Rocket League","Valorant"];gs.sort(function(a,b){var i=GO.indexOf(a),j=GO.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,"fr")});if(gs.indexOf(MRF)<0)MRF="";
+  var hd=el("div","mrph"),nv=el("div","nv"),pv=el("button",null,"‹"),nx=el("button",null,"›"),to=el("button",null,"Aujourd’hui");pv.type=nx.type=to.type="button";pv.setAttribute("aria-label","Mois précédent");nx.setAttribute("aria-label","Mois suivant");
+  pv.onclick=function(){MRM--;mrDraw()};nx.onclick=function(){MRM++;mrDraw()};to.onclick=function(){MRM=0;mrDraw()};
+  nv.appendChild(pv);nv.appendChild(el("b",null,cap(m0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))));nv.appendChild(nx);hd.appendChild(nv);if(MRM)hd.appendChild(to);P.appendChild(hd);
+  if(gs.length>1){var fl=el("div","mrf");[""].concat(gs).forEach(function(g){var b=el("button",g===MRF?"on":null,g||"Tous");b.type="button";b.onclick=function(){MRF=g;mrDraw()};fl.appendChild(b)});P.appendChild(fl)}
+  var L=ev.filter(function(e){return e.date.slice(0,7)===ms&&(!MRF||e.game===MRF)&&(MRM||e.date>=tds)}).sort(cmp),days=[];
+  L.forEach(function(e){var l=days[days.length-1];if(l&&l.d===e.date)l.e.push(e);else days.push({d:e.date,e:[e]})});
+  if(!days.length)P.appendChild(el("div","mrz",MRM?"Aucun match ce mois-ci.":"Aucun match prévu pour le reste du mois."));
+  days.forEach(function(x){var d=new Date(x.d+"T12:00"),r=el("div","mrd"+(x.d===tds?" td":"")),l=el("div","l");l.appendChild(el("b",null,String(d.getDate())));l.appendChild(el("span",null,x.d===tds?"Aujourd’hui":cap(DAYS[d.getDay()])+" "+MON[d.getMonth()]));r.appendChild(l);
+    var col=el("div");x.e.forEach(function(e){var c=el("div","mre"+(e.cancel?" cx":"")),tm=el("div","tm",hr(e));c.appendChild(tm);var mid=el("div");if(e.game)mid.appendChild(badge(e));mid.appendChild(el("div","t",ttl(e)));if(opp(e))mid.appendChild(el("div","o",opp(e)));c.appendChild(mid);if(e.cancel)c.appendChild(el("span","x","Annulé"));col.appendChild(c)});r.appendChild(col);P.appendChild(r)})
+  }catch(e){}}
+setTimeout(mrDraw,0);
+function actuDraw(){mrDraw();
   var sec=document.getElementById("actu-s");if(!sec)return;var G=document.getElementById("actuG"),C=document.getElementById("actuC"),W=document.getElementById("actu");G.textContent="";C.textContent="";
   var items=NEWS.slice(0,4),ev=(window.ACAL||[]).concat(CALM);
   sec.style.display="";W.className="actu";
