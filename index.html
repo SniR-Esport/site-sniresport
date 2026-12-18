@@ -248,6 +248,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dc .pf{position:absolute;top:10px;right:10px}.dc .pf .flag{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .dc .dnew{position:absolute;top:6px;right:6px;z-index:2;background:#22c55e;color:#04210f;font-size:8px;font-weight:800;padding:2px 6px;border-radius:999px;letter-spacing:.2px}
 .dc .dnew.ddb{background:#e5e7eb;color:#111827}
+.dslot .ddp{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:6;white-space:nowrap;background:#1c2236;color:#e5e7eb;border:1px solid var(--rc,#6b7280);border-radius:999px;padding:5px 14px;font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s ease .35s}.dslot .dcw.flip~.ddp{opacity:1}
 .dc .dx{position:absolute;top:5px;right:6px;z-index:5;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
 .dc.r-uncommon{--rc:#22c55e}.dc.r-rare{--rc:#3b82f6}.dc.r-vrare{--rc:#a855f7;box-shadow:0 0 16px rgba(168,85,247,.35),0 8px 22px rgba(0,0,0,.45)}.dc.r-ultra{--rc:#f472b6;box-shadow:0 0 22px rgba(244,114,182,.5),0 8px 22px rgba(0,0,0,.45)}.dc.r-legendary{--rc:#f2b822;box-shadow:0 0 28px rgba(242,184,34,.6),0 8px 22px rgba(0,0,0,.45)}.dc.r-mythic{--rc:#22d3ee;box-shadow:0 0 34px rgba(34,211,238,.7),0 0 70px rgba(34,211,238,.25),0 8px 22px rgba(0,0,0,.45)}.dc.r-common{--rc:#9ca3af}
 /* paillettes des cartes brillantes */
@@ -1045,7 +1046,7 @@ function dkCard(c,o){
   d.appendChild(el("div","dmo"));/* motif aux couleurs de la rareté, en bas à droite */
   var v=el("div","dov");var dn=el("div","dn",c.n);v.appendChild(dn);dkFit(d,dn);v.appendChild(el("div","dbar"));d.appendChild(v);var rb=el("div","drb",RAB[c.q]);rb.title=RAR[c.q].l;d.appendChild(rb);if((c.cat==="SniR Teams"||c.cat==="SniR Events"||c.cat==="SniR OldMembers"||/palmar[eè]s/i.test(c.cat||""))&&(c.r||c.r2||c.r3)){var tg=el("div","dtags");[c.r,c.r2,/palmar[eè]s/i.test(c.cat||"")?c.r3:""].forEach(function(t){if(t)tg.appendChild(el("div","dtag",t))});d.appendChild(tg)}/* texte modifiable (champ « Sous-titre » de l'éditeur) */
   if(o.shiny){d.appendChild(el("div","dfoil"));var gl=el("div","dgl");/* paillettes : étoiles à 4 branches + points brillants, positions fixes, départs décalés */var SP=[[14,16,11,0],[80,24,9,1.7],[48,62,12,3.3],[26,80,9,.9],[70,50,10,4.1],[34,34,8,2.5]],DT=[[66,12,2.8],[10,52,.6],[86,66,4.6],[58,36,1.6],[36,90,3.5],[22,20,1.1],[92,30,3.9],[50,84,2.2]];SP.forEach(function(q){var i=el("i","gs");i.style.cssText="left:"+q[0]+"%;top:"+q[1]+"%;--s:"+q[2]+"px;animation-delay:"+q[3]+"s";gl.appendChild(i)});DT.forEach(function(q){var i=el("i","gp");i.style.cssText="left:"+q[0]+"%;top:"+q[1]+"%;animation-delay:"+q[2]+"s";gl.appendChild(i)});d.appendChild(gl);d.appendChild(el("div","dsh","✦ BRILLANTE"))}
-  if(o.isNew)d.appendChild(el("div","dnew","NOUVEAU"));else if(o.dup>1)d.appendChild(el("div","dnew ddb","DOUBLON ×"+o.dup));
+  if(o.isNew)d.appendChild(el("div","dnew","NOUVEAU"));
   if(o.count>1)d.appendChild(el("div","dx","×"+o.count));
   return d}
 function dkDraw(){
@@ -1086,8 +1087,8 @@ function dkOpenView(){
     cards.forEach(function(c,i){
       var before=DS.c[c.id]||0;var isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;var nw=Date.now(),tt=DS.t[c.id];DS.t[c.id]=[tt?tt[0]:nw,nw];if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1;
       var sl=el("div","dslot");sl.style.setProperty("--rc",RCOL[c.q]);sl.style.zIndex=20-i;
-      var w=el("div","dcw");w.appendChild(dkBack());w.appendChild(dkCard(c,{isNew:isNew,shiny:c.shiny,dup:before+1}));
-      sl.appendChild(w);row.appendChild(sl);slots.push(sl);ws.push(w)});
+      var w=el("div","dcw");w.appendChild(dkBack());w.appendChild(dkCard(c,{isNew:isNew,shiny:c.shiny}));
+      sl.appendChild(w);if(!isNew&&before>=1)sl.appendChild(el("div","ddp","DOUBLON · ×"+(before+1)));/* pastille sous la carte, visible une fois retournée */row.appendChild(sl);slots.push(sl);ws.push(w)});
     dsSave();
     var can=!!slots[0].animate;   /* animation voulue : jouée même si l'appareil réduit les animations */
     var off=Math.max(0,Math.min(112,(row.clientWidth-176)/2-4));
