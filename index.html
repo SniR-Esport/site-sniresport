@@ -41,7 +41,7 @@ header .wrap{max-width:none;padding:0 clamp(16px,12vw,240px);display:flex;align-
 .mrc .vs{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}.mrc .mrtm{display:flex;align-items:center;gap:6px;min-width:0}.mrc .mrtm img{width:38px;height:38px;object-fit:contain;flex:none}.mrc .mrtm span{font-weight:800;text-transform:uppercase;font-size:12px;overflow-wrap:break-word;line-height:1.1}.mrc .vs i{font-style:normal;font-weight:900;font-size:18px;color:var(--mu)}
 .mrc .tnr{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}.mrc .tnr img{width:46px;height:46px;object-fit:contain;flex:none}.mrc .ti{display:flex;align-items:center;gap:10px}.mrc .ti img{width:44px;height:44px;object-fit:contain;flex:none}.mrc .ti span{color:var(--mu);text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:600;overflow-wrap:anywhere}
 .mrcube .mrz{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:26px 16px;flex:1;display:flex;align-items:center;justify-content:center}
-@media(max-width:1000px){.mrrow{grid-template-columns:1fr;gap:14px}}
+@media(max-width:1000px){.mrrow{grid-template-columns:1fr;gap:14px}.mrc{flex:none}.mrcube{gap:10px}.mrc.mrtn .bd{padding-top:28px;padding-bottom:12px;min-height:96px}}@media(max-width:600px){.mrc .dt{width:84px}.mrc .dt small{font-size:10px;letter-spacing:.03em;text-align:center}.mrc .dt b{font-size:22px}.mrc .bd{padding:10px 12px}}
 .mrz{color:var(--mu);padding:18px 0;text-align:center}
 @media(max-width:600px){.mrc .dt{width:84px}.mrc .dt b{font-size:26px}.mrc .bd{padding:12px 14px}.mrc .mrtm img{width:44px;height:44px}}
 .actu{display:grid;grid-template-columns:1fr;gap:26px;margin-top:18px}
@@ -2029,8 +2029,8 @@ function mrDraw(){try{
     if(e.game){var g=el("span","mg"),gi=bimg((PUBGL||{})[e.game],e.game,"mgi");if(gi)g.appendChild(gi);g.appendChild(document.createTextNode(e.game));g.style.color=/^#[0-9a-f]{6}$/i.test((PUBGC||{})[e.game]||"")?PUBGC[e.game]:"var(--ac)";th.appendChild(g)}
     var h4=el("h4",null,e.tname||"Match");if(tn){var tr=el("div","tnr"),tl=e.ol?bimg(e.ol,e.tname,""):null;if(tl)tr.appendChild(tl);tr.appendChild(h4);th.appendChild(tr)}else th.appendChild(h4);bd.appendChild(th);
     if(tn){if(e.sub){var ti=el("div","ti");ti.appendChild(el("span",null,e.sub));bd.appendChild(ti)}}
-    else{var mk=function(nm,lg){var t=el("div","mrtm"),im=bimg(lg,nm,"");if(im)t.appendChild(im);if(nm)t.appendChild(el("span",null,nm));return t};
-      if(e.adv||e.ol){var vs=el("div","vs");vs.appendChild(mk((PUBUS&&PUBUS.name)||"SniR Esport",PUBUS&&PUBUS.logo));vs.appendChild(el("i",null,"VS"));vs.appendChild(mk(e.adv,e.ol));bd.appendChild(vs)}
+    else{var mk=function(nm,lg,r){var t=el("div","mrtm"),im=bimg(lg,nm,"");if(im&&!r)t.appendChild(im);if(nm)t.appendChild(el("span",null,nm));if(im&&r)t.appendChild(im);return t};
+      if(e.adv||e.ol){var vs=el("div","vs");vs.appendChild(mk((PUBUS&&PUBUS.name)||"SniR Esport",PUBUS&&PUBUS.logo));vs.appendChild(el("i",null,"VS"));vs.appendChild(mk(e.adv,e.ol,1));bd.appendChild(vs)}
       if(e.sub)bd.appendChild(el("div","ms",e.sub))}
     c.appendChild(bd);U.appendChild(c)});
   }catch(x){}}
