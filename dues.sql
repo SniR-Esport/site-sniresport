@@ -46,12 +46,17 @@ language sql stable security definer set search_path = public as $$
         'paid', coalesce((select jsonb_agg(p.data->>'per') from public.docs p
                            where p.collection = 'compta' and p.data->>'k' = 'm' and p.data->>'t' = 'out'
                              and p.data->>'rid' = c.id and coalesce(p.data->>'per', '') <> ''
-                             and coalesce((p.data->>'void')::boolean, false) = false), '[]'::jsonb)) as x
+                             and coalesce((p.data->>'void')::boolean, false) = false), '[]'::jsonb),
+        'proofs', coalesce((select jsonb_object_agg(p.data->>'per', p.data->>'proof') from public.docs p
+                           where p.collection = 'compta' and p.data->>'k' = 'm' and p.data->>'t' = 'out'
+                             and p.data->>'rid' = c.id and coalesce(p.data->>'per', '') <> ''
+                             and coalesce(p.data->>'proof', '') <> ''
+                             and coalesce((p.data->>'void')::boolean, false) = false), '{}'::jsonb)) as x
     from public.docs c
     join public.docs m on m.collection = 'members' and m.data->>'uid' = auth.uid()::text
     where c.collection = 'compta' and c.data->>'k' = 'r' and c.data->>'t' = 'out' and c.data->>'to' = m.id
     union all
-    select jsonb_build_object('k', 'm', 'id', c.id, 'label', c.data->'label', 'amt', c.data->'amt', 'date', c.data->'date') as x
+    select jsonb_build_object('k', 'm', 'id', c.id, 'label', c.data->'label', 'amt', c.data->'amt', 'date', c.data->'date', 'proof', c.data->'proof') as x
     from public.docs c
     join public.docs m on m.collection = 'members' and m.data->>'uid' = auth.uid()::text
     where c.collection = 'compta' and c.data->>'k' = 'm' and c.data->>'t' = 'out' and c.data->>'to' = m.id
