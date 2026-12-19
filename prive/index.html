@@ -2318,9 +2318,17 @@ function formResult(x){
     d=>{const m=/(\d+)\s*[-–:]\s*(\d+)/.exec(d.score||"");d.result=m?(+m[1]>+m[2]?"Victoire":+m[1]<+m[2]?"Défaite":"Égalité"):"";d.when=(d.wd||ymd(new Date()))+"T"+(d.wt||"21:00");delete d.wd;delete d.wt;d.players=fmtPlayers(d.players);d.eloM=!!d.elo;return x?db.doc("scrimres/"+x.id).update(d):db.collection("scrimres").add({...d,pole:cur})},
     x&&(()=>db.doc("scrimres/"+x.id).delete()));
 }
+const TIMPC={"Mineur":"#7b7f8a","Moyen":"#3b82f6","Important":"#e8b923","Majeur":"#e5484d"};
+const cashTxt=c=>{c=String(c||"").trim();return /^\d+([.,]\d+)?$/.test(c)?c+" €":c};
+function tournRow(e,past){
+  const lan=e.kind==="lan",cs=cashTxt(e.cash);
+  const meta=[chip(lan?"LAN":"Tournoi",lan?"#8b5cf6":"#0a84ff"),e.imp&&TIMPC[e.imp]?chip("Importance : "+e.imp,TIMPC[e.imp]):"",cs?chip("Cashprize : "+cs,"#2ea44f"):"",`<span class="tag">${esc(fmtDate(e.date))} ${esc(tl(e.time))}${e.end?"–"+esc(tl(e.end)):""}</span>`].filter(Boolean).join("");
+  return `<li style="align-items:center;${past?"opacity:.7":""}"><span style="display:flex;flex-direction:column;gap:6px;min-width:0"><b>${TROPHYI} ${esc(e.tname||"Tournoi")}</b><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${meta}</span>${lan&&e.place?`<span class="mut">Lieu : ${esc(e.place)}</span>`:""}${e.note?`<span class="mut">${esc(e.note)}</span>`:""}</span><span style="display:flex;gap:8px;align-items:center;flex:none">${okU(e.bracket)?`<a class="tag" href="${esc(e.bracket)}" target="_blank" rel="noopener noreferrer" style="padding:6px 12px;font-size:13px;border-color:var(--ac);color:var(--ac);text-decoration:none">Bracket ↗</a>`:""}<button data-a="editEv" data-id="${esc(e.id)}">Modifier</button></span></li>`;
+}
 function renderTourn(){
-  const t=events.filter(e=>e.pole===cur&&e.title==="Tournoi"&&e.date>=todayS()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  return `<div class="bar"><button class="pri" data-a="newTo">+ Tournoi</button></div>`+(t.length?`<div class="card"><ul>${t.map(e=>`<li><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>${TROPHYI} ${esc(e.tname||"Tournoi")}</b><span class="tag">${esc(fmtDate(e.date))} ${esc(tl(e.time))}${e.end?"–"+esc(tl(e.end)):""}</span><span class="mut">${esc(e.note)}</span></span><button data-a="editEv" data-id="${esc(e.id)}">Modifier</button></li>`).join("")}</ul></div>`:`<div class="empty card">Aucun tournoi à venir.</div>`);
+  const all=events.filter(e=>e.pole===cur&&e.title==="Tournoi"),k=e=>(e.date||"")+(e.time||""),up=all.filter(e=>e.date>=todayS()).sort((a,b)=>k(a).localeCompare(k(b))),past=all.filter(e=>e.date<todayS()).sort((a,b)=>k(b).localeCompare(k(a)));
+  const sec=(t,l,p)=>`<h3 style="font-size:15px;margin:18px 0 8px">${t} <span class="mut" style="font-weight:400">(${l.length})</span></h3><div class="card"><ul>${l.map(e=>tournRow(e,p)).join("")}</ul></div>`;
+  return `<div class="bar"><button class="pri" data-a="newTo">+ Tournoi</button></div>`+(up.length?sec("À venir",up,false):`<h3 style="font-size:15px;margin:18px 0 8px">À venir</h3><div class="empty card">Aucun tournoi à venir.</div>`)+(past.length?sec("Passés",past,true):"");
 }
 function renderGoals(){
   const g=goals.filter(x=>x.pole===cur).sort((a,b)=>(a.done?1:0)-(b.done?1:0));
@@ -2669,13 +2677,15 @@ function formEvent(e,def,pre){
   const lk=e&&results.find(r=>r.id==="sc_"+e.id)||{};
   openForm(e?"Modifier l’événement":"Nouvel événement",[{k:"title",l:"Type de séance",type:"select",v:e&&e.title||def||"Scrim",o:typeOpts(e)},
     {k:"tname",l:"Nom du tournoi",v:e&&e.tname},
+    {k:"kind",l:"Type d’évènement",type:"select",v:e&&e.kind||"tournoi",o:[["tournoi","Tournoi (en ligne)"],["lan","LAN"]]},{k:"place",l:"Lieu de la LAN (ville, salle…)",v:e&&e.place},
+    {k:"bracket",l:"Lien du bracket (https://…)",v:e&&e.bracket},{k:"imp",l:"Importance de l’évènement",type:"select",v:e&&e.imp||"",o:[["","—"],["Mineur","Mineur"],["Moyen","Moyen"],["Important","Important"],["Majeur","Majeur"]]},{k:"cash",l:"Cashprize (ex. 500 € ou 1 000 $)",v:e&&e.cash},
     {k:"players",l:"Joueurs affrontés (écris les pseudos à la suite)",v:lk.players||P.sp},{k:"structure",l:"Nom d’équipe / structure affrontée",v:lk.structure||P.ss},
     {k:"elo",l:"Elo affronté",type:"select",v:lk.eloM?lk.elo:(P.se||""),o:[["","Auto (moyenne des peak MMR)"],...ELOS.map(v=>[v[0],v[1]+" "+v[0]])]},
     {k:"date",l:"Date",t:"date",v:P.date},{k:"time",l:"Heure de début",type:"select",v:P.time||"21:00",o:timeOpts(P.time)},{k:"end",l:"Heure de fin",type:"select",v:P.end||"",o:[["","—"],...timeOpts(P.end)]},{k:"note",l:"Note",v:e&&e.note},{k:"lock",l:"Scrim locké (confirmé)",type:"check",v:e&&e.lock},{k:"cancel",l:"Séance annulée",type:"check",v:e&&e.cancel}],
     async d=>{
       if(window.__evBusy)return;window.__evBusy=1;setTimeout(()=>{window.__evBusy=0},2500);
       const sc={players:fmtPlayers(d.players),structure:d.structure,elo:d.elo},isS=d.title==="Scrim";d.sp=sc.players;d.ss=sc.structure;d.se=sc.elo;delete d.players;delete d.structure;delete d.elo;if(d.title==="Day off")d.cancel="";if(d.title!=="Scrim")d.lock="";
-      if(d.title!=="Tournoi"&&d.title!=="Match tournoi")d.tname="";if(d.title==="Day off"){d.time="00:00";d.end=""}if(e&&e.tlogo){await delLogo(e.tlogo);d.tlogo=""}
+      if(d.title!=="Tournoi"&&d.title!=="Match tournoi")d.tname="";if(d.title!=="Tournoi"){d.kind="";d.place="";d.bracket="";d.imp="";d.cash=""}else{if(d.kind!=="lan")d.place="";d.bracket=d.bracket?normUrl(d.bracket):""}if(d.title==="Day off"){d.time="00:00";d.end=""}if(e&&e.tlogo){await delLogo(e.tlogo);d.tlogo=""}
       const id=e?e.id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
       if(e)await db.doc("events/"+id).update(d);else await db.doc("events/"+id).set({...d,pole:cur});
       const when=(d.date||ymd(new Date()))+"T"+(d.time||"21:00"),mn=d.end?(parseInt(d.end)*60+(+String(d.end).slice(3,5)))-(parseInt(d.time)*60+(+String(d.time).slice(3,5))):60,fm=mn===30?"30m":mn===45?"45m":"1h";
@@ -2685,8 +2695,8 @@ function formEvent(e,def,pre){
       else if(ex&&!ex.score&&!(ex.games&&ex.games.length))await db.doc("scrimres/"+rid).delete();
     },
     e&&(async()=>{if(e.tlogo)await delLogo(e.tlogo);const ex=results.find(r=>r.id==="sc_"+e.id);if(ex&&!ex.score&&!(ex.games&&ex.games.length))await db.doc("scrimres/"+ex.id).delete();await db.doc("events/"+e.id).delete()}));
-  const sy=()=>{const t=$("#title").value;[["tname",t==="Tournoi"||t==="Match tournoi"],["players",t==="Scrim"||t==="Match tournoi"],["structure",t==="Scrim"||t==="Match tournoi"],["elo",t==="Scrim"],["time",t!=="Day off"],["end",t!=="Day off"],["lock",t==="Scrim"],["cancel",t!=="Day off"]].forEach(([k,on])=>{const el=$("#"+k);if(el.type==="checkbox"){el.parentElement.style.display=on?"flex":"none";return}el.style.display=on?"":"none";if(el.previousElementSibling)el.previousElementSibling.style.display=on?"":"none"})};
-  $("#title").onchange=sy;sy();
+  const sy=()=>{const t=$("#title").value;[["tname",t==="Tournoi"||t==="Match tournoi"],["kind",t==="Tournoi"],["place",t==="Tournoi"&&$("#kind").value==="lan"],["bracket",t==="Tournoi"],["imp",t==="Tournoi"],["cash",t==="Tournoi"],["players",t==="Scrim"||t==="Match tournoi"],["structure",t==="Scrim"||t==="Match tournoi"],["elo",t==="Scrim"],["time",t!=="Day off"],["end",t!=="Day off"],["lock",t==="Scrim"],["cancel",t!=="Day off"]].forEach(([k,on])=>{const el=$("#"+k);if(el.type==="checkbox"){el.parentElement.style.display=on?"flex":"none";return}el.style.display=on?"":"none";if(el.previousElementSibling)el.previousElementSibling.style.display=on?"":"none"})};
+  $("#title").onchange=sy;$("#kind").onchange=sy;sy();
 }
 async function toggleSlot(k){
   if(!who)return;const id=cur+"_"+who,s=new Set(slotsOf(who));
