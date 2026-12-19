@@ -2321,13 +2321,19 @@ function formResult(x){
 const TIMPC={"Pas d’importance / Entraînement":"#a37f2c","Important":"#b4612e","Très important":"#b14a4a","Cruciale":"#7e5fa8"};
 const cashTxt=c=>{c=String(c||"").trim();return /^\d+([.,]\d+)?$/.test(c)?c+" €":c};
 function tournRow(e,past){
-  const lan=e.kind==="lan",cs=cashTxt(e.cash);
-  const meta=[chip(lan?"LAN":"Tournoi",lan?"#8b5cf6":"#0a84ff"),e.imp&&TIMPC[e.imp]?chip("Importance : "+e.imp,TIMPC[e.imp]):"",cs?chip("Cashprize : "+cs,"#2ea44f"):"",`<span class="tag">${esc(fmtDate(e.date))} ${esc(tl(e.time))}${e.end?"–"+esc(tl(e.end)):""}</span>`].filter(Boolean).join("");
-  return `<li style="align-items:center;${past?"opacity:.7":""}"><span style="display:flex;flex-direction:column;gap:6px;min-width:0"><b>${TROPHYI} ${esc(e.tname||"Tournoi")}</b><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${meta}</span>${lan&&e.place?`<span class="mut">Lieu : ${esc(e.place)}</span>`:""}${e.note?`<span class="mut">${esc(e.note)}</span>`:""}</span><span style="display:flex;gap:8px;align-items:center;flex:none">${okU(e.bracket)?`<a class="tag" href="${esc(e.bracket)}" target="_blank" rel="noopener noreferrer" style="padding:6px 12px;font-size:13px;border-color:var(--ac);color:var(--ac);text-decoration:none">Bracket ↗</a>`:""}<button data-a="editEv" data-id="${esc(e.id)}">Modifier</button></span></li>`;
+  const lan=e.kind==="lan",cs=cashTxt(e.cash),ic=TIMPC[e.imp]||"var(--bd)",d=new Date((e.date||"")+"T12:00"),ok=!isNaN(d);
+  const wd=ok?d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(/\./g,"").toUpperCase():"",mo=ok?d.toLocaleDateString("fr-FR",{month:"short"}).replace(/\./g,"").toUpperCase():"";
+  const info=(l,v,c)=>v?`<div style="display:flex;flex-direction:column;gap:3px;min-width:90px"><small class="mut" style="text-transform:uppercase;letter-spacing:.06em;font-size:11px">${l}</small><span style="font-weight:700;font-size:15px${c?";color:"+c:""}">${v}</span></div>`:"";
+  const hr=e.time?esc(tl(e.time))+(e.end?" – "+esc(tl(e.end)):""):"";
+  return `<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-left:5px solid ${ic};border-radius:12px;padding:14px 18px;margin-bottom:10px;${past?"opacity:.65":""}">
+<div style="width:62px;flex:none;text-align:center;line-height:1.1"><small class="mut" style="font-weight:700;letter-spacing:.08em">${esc(wd)}</small><div style="font-size:30px;font-weight:800">${ok?d.getDate():"–"}</div><small class="mut" style="font-weight:700;letter-spacing:.08em">${esc(mo)}</small></div>
+<div style="flex:1 1 240px;min-width:0"><div style="font-size:18px;font-weight:800;overflow-wrap:anywhere">${TROPHYI} ${esc(e.tname||"Tournoi")}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${chip(lan?"LAN":"Tournoi en ligne",lan?"#8b5cf6":"#0a84ff")}${e.imp&&TIMPC[e.imp]?chip(e.imp,TIMPC[e.imp]):""}</div>${e.note?`<div class="mut" style="margin-top:8px">${esc(e.note)}</div>`:""}</div>
+<div style="display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start">${info("Horaires",hr)}${info("Cashprize",esc(cs),"#2ea44f")}${lan?info("Lieu",esc(e.place||"À définir")):""}</div>
+<div style="display:flex;gap:8px;align-items:center;flex:none;margin-left:auto">${okU(e.bracket)?`<a href="${esc(e.bracket)}" target="_blank" rel="noopener noreferrer" style="padding:7px 14px;border:1px solid var(--ac);border-radius:8px;color:var(--ac);text-decoration:none;font-weight:600">Bracket ↗</a>`:""}<button data-a="editEv" data-id="${esc(e.id)}">Modifier</button></div></div>`;
 }
 function renderTourn(){
   const all=events.filter(e=>e.pole===cur&&e.title==="Tournoi"),k=e=>(e.date||"")+(e.time||""),up=all.filter(e=>e.date>=todayS()).sort((a,b)=>k(a).localeCompare(k(b))),past=all.filter(e=>e.date<todayS()).sort((a,b)=>k(b).localeCompare(k(a)));
-  const sec=(t,l,p)=>`<h3 style="font-size:15px;margin:18px 0 8px">${t} <span class="mut" style="font-weight:400">(${l.length})</span></h3><div class="card"><ul>${l.map(e=>tournRow(e,p)).join("")}</ul></div>`;
+  const sec=(t,l,p)=>`<h3 style="font-size:15px;margin:18px 0 8px">${t} <span class="mut" style="font-weight:400">(${l.length})</span></h3>${l.map(e=>tournRow(e,p)).join("")}`;
   return `<div class="bar"><button class="pri" data-a="newTo">+ Tournoi</button></div>`+(up.length?sec("À venir",up,false):`<h3 style="font-size:15px;margin:18px 0 8px">À venir</h3><div class="empty card">Aucun tournoi à venir.</div>`)+(past.length?sec("Passés",past,true):"");
 }
 function renderGoals(){
