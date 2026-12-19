@@ -811,8 +811,20 @@ function route(){
   var h=raw;if(!$("p-"+h))h="accueil";
   Array.prototype.forEach.call(document.querySelectorAll(".page"),function(p){p.className="page"+(p.id==="p-"+h?" on":"")});
   Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.dataset.p===h?"on":"";if(a.className==="on"&&a.scrollIntoView&&document.getElementById("nav").scrollWidth>document.getElementById("nav").clientWidth){try{var nv=document.getElementById("nav");nv.scrollTo({left:a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2,behavior:"smooth"})}catch(e){}}});
+  seoSet(h);
   window.scrollTo(0,0);
 }
+/* Titre, description et adresse propres à chaque page (Google exécute le JavaScript et les lit) */
+var SEO={accueil:["SniR Esport – Association esport Rocket League & Valorant","SniR Esport : association esport française (Rocket League & Valorant). Effectif, palmarès, tournois SNIR TOURNAMENT, prochains matchs et résultats."],
+  effectif:["Effectif – joueurs, staff et casters | SniR Esport","L’effectif de SniR Esport : les joueurs Rocket League et Valorant, le staff et les casters de l’association."],
+  palmares:["Palmarès – titres et performances | SniR Esport","Le palmarès de SniR Esport : tournois remportés, classements, gains et chiffres clés de l’association esport."],
+  sniredecks:["SniRDecks – ouvre des decks et collectionne les cartes | SniR Esport","SniRDecks : ouvre des decks, découvre les cartes des joueurs SniR Esport et complète ta collection."],
+  tournament:["SNIR TOURNAMENT – tournois esport organisés par SniR Esport","SNIR TOURNAMENT : les tournois esport organisés par SniR Esport, avec inscriptions, brackets, résultats et classements."],
+  boutique:["Boutique – merch officiel | SniR Esport","La boutique officielle de SniR Esport : maillots, hoodies et merch de l’association."],
+  histoire:["Notre histoire | SniR Esport","L’histoire de SniR Esport : comment l’association esport est née et les moments qui font son parcours."]};
+function seoSet(h){var d=SEO[h]||SEO.accueil,u="https://sniresport.com"+(location.pathname||"/");
+  function m(sel,attr,v){var e=document.querySelector(sel);if(e)e.setAttribute(attr,v)}
+  document.title=d[0];m('meta[name="description"]',"content",d[1]);m('meta[property="og:title"]',"content",d[0]);m('meta[property="og:description"]',"content",d[1]);m('meta[property="og:url"]',"content",u);m('link[rel="canonical"]',"href",u)}
 /* ---------- Sons (synthétisés, aucun fichier) : ambiance douce "carton" ---------- */
 var SND=(function(){
   var ctx=null,out=null,muted=false;
