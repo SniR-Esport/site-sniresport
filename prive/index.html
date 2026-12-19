@@ -2318,7 +2318,7 @@ function formResult(x){
     d=>{const m=/(\d+)\s*[-–:]\s*(\d+)/.exec(d.score||"");d.result=m?(+m[1]>+m[2]?"Victoire":+m[1]<+m[2]?"Défaite":"Égalité"):"";d.when=(d.wd||ymd(new Date()))+"T"+(d.wt||"21:00");delete d.wd;delete d.wt;d.players=fmtPlayers(d.players);d.eloM=!!d.elo;return x?db.doc("scrimres/"+x.id).update(d):db.collection("scrimres").add({...d,pole:cur})},
     x&&(()=>db.doc("scrimres/"+x.id).delete()));
 }
-const TIMPC={"Mineur":"#7b7f8a","Moyen":"#3b82f6","Important":"#e8b923","Majeur":"#e5484d"};
+const TIMPC={"Pas d’importance / Entraînement":"#a37f2c","Important":"#b4612e","Très important":"#b14a4a","Cruciale":"#7e5fa8"};
 const cashTxt=c=>{c=String(c||"").trim();return /^\d+([.,]\d+)?$/.test(c)?c+" €":c};
 function tournRow(e,past){
   const lan=e.kind==="lan",cs=cashTxt(e.cash);
@@ -2678,7 +2678,7 @@ function formEvent(e,def,pre){
   openForm(e?"Modifier l’événement":"Nouvel événement",[{k:"title",l:"Type de séance",type:"select",v:e&&e.title||def||"Scrim",o:typeOpts(e)},
     {k:"tname",l:"Nom du tournoi",v:e&&e.tname},
     {k:"kind",l:"Type d’évènement",type:"select",v:e&&e.kind||"tournoi",o:[["tournoi","Tournoi (en ligne)"],["lan","LAN"]]},{k:"place",l:"Lieu de la LAN (ville, salle…)",v:e&&e.place},
-    {k:"bracket",l:"Lien du bracket (https://…)",v:e&&e.bracket},{k:"imp",l:"Importance de l’évènement",type:"select",v:e&&e.imp||"",o:[["","—"],["Mineur","Mineur"],["Moyen","Moyen"],["Important","Important"],["Majeur","Majeur"]]},{k:"cash",l:"Cashprize (ex. 500 € ou 1 000 $)",v:e&&e.cash},
+    {k:"bracket",l:"Lien du bracket (https://…)",v:e&&e.bracket},{k:"imp",l:"Importance de l’évènement",type:"select",v:e&&e.imp||"",o:[["","—"],...Object.keys(TIMPC).map(x=>[x,x])]},{k:"cash",l:"Cashprize (ex. 500 € ou 1 000 $)",v:e&&e.cash},
     {k:"players",l:"Joueurs affrontés (écris les pseudos à la suite)",v:lk.players||P.sp},{k:"structure",l:"Nom d’équipe / structure affrontée",v:lk.structure||P.ss},
     {k:"elo",l:"Elo affronté",type:"select",v:lk.eloM?lk.elo:(P.se||""),o:[["","Auto (moyenne des peak MMR)"],...ELOS.map(v=>[v[0],v[1]+" "+v[0]])]},
     {k:"date",l:"Date",t:"date",v:P.date},{k:"time",l:"Heure de début",type:"select",v:P.time||"21:00",o:timeOpts(P.time)},{k:"end",l:"Heure de fin",type:"select",v:P.end||"",o:[["","—"],...timeOpts(P.end)]},{k:"note",l:"Note",v:e&&e.note},{k:"lock",l:"Scrim locké (confirmé)",type:"check",v:e&&e.lock},{k:"cancel",l:"Séance annulée",type:"check",v:e&&e.cancel}],
