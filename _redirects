@@ -1,2 +1,4 @@
+/embed / 301
+/embed/* / 301
 /app /prive/ 301
 /app/* /prive/:splat 301
