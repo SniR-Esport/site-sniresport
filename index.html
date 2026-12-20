@@ -822,7 +822,10 @@ var SEO={accueil:["SniR Esport – Association esport Rocket League & Valorant",
   tournament:["SNIR TOURNAMENT – tournois esport organisés par SniR Esport","SNIR TOURNAMENT : les tournois esport organisés par SniR Esport, avec inscriptions, brackets, résultats et classements."],
   boutique:["Boutique – merch officiel | SniR Esport","La boutique officielle de SniR Esport : maillots, hoodies et merch de l’association."],
   histoire:["Notre histoire | SniR Esport","L’histoire de SniR Esport : comment l’association esport est née et les moments qui font son parcours."]};
-function seoSet(h){var d=SEO[h]||SEO.accueil,u="https://sniresport.com"+(location.pathname||"/");
+function seoSet(h){var seg=(location.pathname||"/").replace(/^\/+/,"").split("/")[0].toLowerCase(),ok=seg===""||/^(accueil|effectif|palmares|sniredecks|tournois|tournament|boutique|histoire|profil|snirtournament\d+)$/.test(seg),
+    d=SEO[h]||SEO.accueil,u=ok?"https://sniresport.com"+(location.pathname||"/"):"https://sniresport.com/";
+  /* adresse inconnue (ex. /embed) : la page d'accueil s'affiche, mais on demande à Google de ne pas l'indexer */
+  var rb=document.querySelector('meta[name="robots"]');if(rb)rb.setAttribute("content",ok?"index,follow,max-image-preview:large":"noindex,follow");
   function m(sel,attr,v){var e=document.querySelector(sel);if(e)e.setAttribute(attr,v)}
   document.title=d[0];m('meta[name="description"]',"content",d[1]);m('meta[property="og:title"]',"content",d[0]);m('meta[property="og:description"]',"content",d[1]);m('meta[property="og:url"]',"content",u);m('link[rel="canonical"]',"href",u)}
 /* ---------- Sons (synthétisés, aucun fichier) : ambiance douce "carton" ---------- */
