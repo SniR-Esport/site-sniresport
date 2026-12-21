@@ -13,8 +13,9 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch (e) { return J({ state: "invalid" }, 400); }
   // Anti-spam : champ piège rempli ou envoi trop rapide pour un humain → on fait semblant que c'est parti.
   if (clean(b.hp, 50) || Number(b.t) < 2500) return J({ state: "sent" });
-  const name = clean(b.name, 80), email = clean(b.email, 120), msg = clean(b.message, 4000);
-  if (!name || msg.length < 5 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)) return J({ state: "invalid" }, 400);
+  const last = clean(b.name, 60), first = clean(b.first, 60), phone = clean(b.phone, 30), type = clean(b.type, 80), email = clean(b.email, 120), msg = clean(b.message, 4000);
+  const name = (first + " " + last).trim();
+  if (!last || !first || !type || (phone && !/^[0-9+().\s-]{6,30}$/.test(phone)) || msg.length < 5 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)) return J({ state: "invalid" }, 400);
   if (!env.RESEND_API_KEY) return J({ state: "not_configured" });
   const to = env.CONTACT_TO || "contact@sniresport.com";
   const from = env.CONTACT_FROM || "SniR Esport <site@sniresport.com>";
@@ -24,8 +25,8 @@ export async function onRequestPost({ request, env }) {
       headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
       body: JSON.stringify({
         from, to: [to], reply_to: email,
-        subject: "[Site] Message de " + name.replace(/[\r\n]+/g, " "),
-        text: "Nom : " + name + "\nE-mail : " + email + "\n\n" + msg + "\n\n— Envoyé depuis le formulaire de sniresport.com",
+        subject: "[Site] " + type.replace(/[\r\n]+/g, " ") + " – " + name.replace(/[\r\n]+/g, " "),
+        text: "Type : " + type + "\nNom : " + last + "\nPrénom : " + first + "\nE-mail : " + email + "\nTéléphone : " + (phone || "non renseigné") + "\n\n" + msg + "\n\n— Envoyé depuis le formulaire de sniresport.com",
       }),
     });
     if (!r.ok) return J({ state: "error" }, 502);
