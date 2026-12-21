@@ -1,6 +1,7 @@
 // Formulaire « Contactez-nous » du site : envoie le message par e-mail à contact@sniresport.com via Resend (https://resend.com).
 // Variable Cloudflare à créer (Settings > Variables and Secrets), jamais dans le dépôt :
 //   RESEND_API_KEY  (secret)  clé API Resend
+//   TURNSTILE_SECRET (secret) clé secrète Cloudflare Turnstile (anti-robot) ; si absente, la vérification est ignorée
 // Facultatif : CONTACT_TO (défaut contact@sniresport.com), CONTACT_FROM (défaut « SniR Esport <site@sniresport.com> », adresse d'un domaine validé dans Resend).
 const H = { "content-type": "application/json", "cache-control": "no-store" };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
@@ -16,6 +17,17 @@ export async function onRequestPost({ request, env }) {
   const last = clean(b.name, 60), first = clean(b.first, 60), phone = clean(b.phone, 30), type = clean(b.type, 80), email = clean(b.email, 120), msg = clean(b.message, 4000);
   const name = (first + " " + last).trim();
   if (!last || !first || !type || (phone && !/^[0-9+().\s-]{6,30}$/.test(phone)) || msg.length < 5 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)) return J({ state: "invalid" }, 400);
+  if (env.TURNSTILE_SECRET) {
+    const ts = clean(b.ts, 2100);
+    if (!ts) return J({ state: "captcha" }, 400);
+    try {
+      const fd = new FormData();
+      fd.append("secret", env.TURNSTILE_SECRET); fd.append("response", ts);
+      const ip = request.headers.get("cf-connecting-ip"); if (ip) fd.append("remoteip", ip);
+      const v = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: fd })).json();
+      if (!v.success) return J({ state: "captcha" }, 400);
+    } catch (e) { return J({ state: "error" }, 502); }
+  }
   if (!env.RESEND_API_KEY) return J({ state: "not_configured" });
   const to = env.CONTACT_TO || "contact@sniresport.com";
   const from = env.CONTACT_FROM || "SniR Esport <site@sniresport.com>";
