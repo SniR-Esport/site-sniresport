@@ -868,7 +868,10 @@ function route(){
 /* Menu : se cache quand on descend, revient quand on remonte */
 (function(){var hd=document.querySelector("header"),ly=window.pageYOffset||0,tk=false;if(!hd)return;
   function f(){tk=false;var y=window.pageYOffset||0,d=y-ly;
-    if(y<80||hd.matches(":focus-within")||document.querySelector("dialog[open]"))hd.classList.remove("hdn");
+    var ae=document.activeElement,typ=ae&&hd.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if(ae&&hd.contains(ae)&&!typ&&d>6)try{ae.blur()}catch(e){}
+    var dl=document.querySelector("dialog[open]");
+    if(y<80||typ||(dl&&dl.getClientRects().length))hd.classList.remove("hdn");
     else if(d>6)hd.classList.add("hdn");else if(d<-6)hd.classList.remove("hdn");
     ly=y}
   window.addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(f)}},{passive:true});
