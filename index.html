@@ -110,6 +110,7 @@ nav a{position:relative}nav a:after{content:"";position:absolute;left:14px;right
 .pghead{padding:44px 0 0}
 .btn{display:inline-block;padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#0b1020;font-weight:700;font-size:14px;border:0;cursor:pointer}
 .btn.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero{padding:72px 0 48px;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(246,207,90,.18),transparent 60%)}
 .hero h1{font-size:clamp(34px,7vw,60px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
 .hero h1 span{background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -471,11 +472,7 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
 <div class="page on" id="p-accueil">
   <div id="hv" class="hv" hidden></div>
   <div id="spb" class="spb" hidden><div class="spt"></div></div>
-  <div class="hero"><div class="wrap">
-    <h1>SniR <span>Esport</span></h1>
-    <p id="intro">Association esport. Retrouve nos équipes et nos résultats.</p>
-    <a class="btn" href="#effectif">Découvrir l'effectif</a>
-  </div></div>
+  <h1 class="vh">SniR Esport – association esport Rocket League &amp; Valorant</h1>
 
   <section id="matchs-s" class="mr"><div class="wrap">
     <h2 class="mrT">Matchs <span>et</span> résultats</h2>
