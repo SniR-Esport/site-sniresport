@@ -94,7 +94,7 @@ header .wrap{max-width:none;padding:0 clamp(16px,12vw,240px);display:flex;align-
 .brand b{color:var(--ac)}.brand{display:flex;align-items:center}.brand img{height:50px;width:auto;display:block}
 nav{display:flex;gap:4px;margin-left:8px;align-items:center}
 .langw{margin-left:auto}
-nav a{padding:8px 16px;border-radius:8px;color:#fff;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+nav a{padding:8px 16px;border-radius:8px;color:#fff;font-family:"Archivo Black","Arial Black",system-ui,sans-serif;font-size:14px;font-weight:400;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 nav a:hover{color:#aab3cc;background:transparent}
 nav a{position:relative}nav a:after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;border-radius:2px;background:#f6cf5a;transform:scaleX(0);transform-origin:left center;transition:transform .32s cubic-bezier(.3,.7,.2,1)}nav a:hover:after,nav a.on:after{transform:scaleX(1)}nav a.on:after{animation:navul .4s cubic-bezier(.3,.7,.2,1)}@keyframes navul{from{transform:scaleX(0)}to{transform:scaleX(1)}}nav a.on{color:#fff;background:transparent;box-shadow:none}nav a.on:hover{color:#aab3cc;background:transparent;box-shadow:none}
 .page{display:none}.page.on{display:block}
@@ -193,6 +193,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .cat{margin-bottom:38px}.ph .tag{display:inline-block;margin-top:4px}.ph .sub{margin:0}.card>h3{margin:0 0 10px;font-size:17px}.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ch h3{margin:0;font-size:21px}.ch .logo{width:38px;height:38px}
 #p-palmares .wrap{max-width:none;padding:0 clamp(16px,3vw,56px)}#p-palmares h2{font-size:clamp(34px,5vw,60px);line-height:1.02;font-weight:900;letter-spacing:-.02em}#p-palmares .sub{font-size:17px}
 .pal .m1{--m1:#ffe596;--m2:#efb52c;--m3:#8f5c06;--mt:#ffd667}.pal .m2{--m1:#fff;--m2:#b9c4d6;--m3:#647189;--mt:#dde5f2}.pal .m3{--m1:#ffd0a6;--m2:#d17f42;--m3:#6f3610;--mt:#f2a66c}.pal .m0{--m1:#a9c4ff;--m2:#5277c9;--m3:#243c78;--mt:#a3bdf7}
+@font-face{font-family:"Archivo Black";font-weight:400;font-style:normal;font-display:swap;src:url(/img/fonts/archivo-black-400.woff2) format("woff2")}
 @font-face{font-family:"Anton";font-weight:400;font-style:normal;font-display:swap;src:url(/img/fonts/anton-400.woff2) format("woff2")}
 @font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url(/img/fonts/chakra-petch-700.woff2) format("woff2")}
 .ptal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0 0 44px;padding:0;list-style:none}.ptal li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:176px;padding:24px 16px;border-radius:14px;background:#1b2f57;border:1px solid rgba(255,255,255,.14);text-align:center}
