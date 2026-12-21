@@ -581,7 +581,7 @@ function RH(){var p=location.pathname.replace(/^\/+|\/+$/g,"");try{p=decodeURI(p
   return p?"#"+p:""}
 function pathOf(h){h=String(h||"").replace(/^#/,"");if(h==="tournament")return"/tournois";var tm=/^tournament\/([^\/]+)(\/.*)?$/.exec(h);if(tm){tm[2]=(tm[2]||"").replace(/^\/phases(?=\/|$)/,"/bracket");var tt=tnFindT(function(x){return x.id===tm[1]}),sg=tnSlugOf(tt);if(sg)return"/"+sg+tm[2];return"/tournament/"+tm[1]+tm[2]}return h===""||h==="accueil"?"/":"/"+h}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#eqback");if(a){e.preventDefault();window.SCROLLTO="eqs";goH("#accueil")}});
-(function(){var f=document.getElementById("cf");if(!f)return;var TS_KEY="",tsTok="",tsId=null,t0=Date.now(),st=document.getElementById("cfs"),bt=f.querySelector("button");
+(function(){var f=document.getElementById("cf");if(!f)return;var TS_KEY="0x4AAAAAAG56Tdga_xVI3pr8",tsTok="",tsId=null,t0=Date.now(),st=document.getElementById("cfs"),bt=f.querySelector("button");
   function say(m,k){st.textContent=m;st.className="cfs"+(k?" "+k:"")}
   /* Anti-robot Cloudflare Turnstile : actif dès que TS_KEY (clé de site, publique) est renseignée */
   if(TS_KEY){window.__tsReady=function(){try{tsId=turnstile.render("#cft",{sitekey:TS_KEY,language:"fr",theme:"dark",callback:function(t){tsTok=t},"expired-callback":function(){tsTok=""},"error-callback":function(){tsTok=""}})}catch(e){}};
