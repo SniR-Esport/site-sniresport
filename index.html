@@ -503,7 +503,7 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
   <section><div class="wrap">
     <h2>Effectif</h2><p class="sub">Les pôles de l'association et leurs joueurs.</p>
     <div id="hub" class="hub"></div>
-    <div id="detail" style="display:none"><div id="teams"></div></div>
+    <div id="detail" style="display:none"><a class="back" id="eqback" href="#accueil">← Retour à l'accueil</a><div id="teams"></div></div>
   </div></section>
 </div>
 
@@ -558,6 +558,7 @@ function RH(){var p=location.pathname.replace(/^\/+|\/+$/g,"");try{p=decodeURI(p
   if(/^tournois(\/|$)/i.test(p))p=p.replace(/^tournois/i,"tournament");
   return p?"#"+p:""}
 function pathOf(h){h=String(h||"").replace(/^#/,"");if(h==="tournament")return"/tournois";var tm=/^tournament\/([^\/]+)(\/.*)?$/.exec(h);if(tm){tm[2]=(tm[2]||"").replace(/^\/phases(?=\/|$)/,"/bracket");var tt=tnFindT(function(x){return x.id===tm[1]}),sg=tnSlugOf(tt);if(sg)return"/"+sg+tm[2];return"/tournament/"+tm[1]+tm[2]}return h===""||h==="accueil"?"/":"/"+h}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#eqback");if(a){e.preventDefault();window.SCROLLEQ=true;goH("#accueil")}});
 function goH(h){try{history.pushState(null,"",pathOf(h)+location.search)}catch(e){location.hash=h;return}window.dispatchEvent(new Event("hashchange"))}
 (function(){
   try{if(ROUTE_RE.test(location.hash)&&location.pathname==="/")history.replaceState(null,"",pathOf(location.hash)+location.search)}catch(e){}
@@ -827,6 +828,7 @@ function route(){
   Array.prototype.forEach.call(document.querySelectorAll("#nav a"),function(a){a.className=a.dataset.p===h?"on":"";if(a.className==="on"&&a.scrollIntoView&&document.getElementById("nav").scrollWidth>document.getElementById("nav").clientWidth){try{var nv=document.getElementById("nav");nv.scrollTo({left:a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2,behavior:"smooth"})}catch(e){}}});
   seoSet(h);
   window.scrollTo(0,0);
+  if(h==="accueil"&&window.SCROLLEQ){window.SCROLLEQ=false;var q=$("eqs");if(q&&!q.hidden)setTimeout(function(){var y=q.getBoundingClientRect().top+(window.pageYOffset||0)-90;window.scrollTo(0,Math.max(0,y))},60)}
 }
 /* Menu : se cache quand on descend, revient quand on remonte */
 (function(){var hd=document.querySelector("header"),ly=window.pageYOffset||0,tk=false;if(!hd)return;
