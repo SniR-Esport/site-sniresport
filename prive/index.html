@@ -1122,7 +1122,7 @@ async function hvUp(file){const st=$("#hvS2");const vid=file.type.startsWith("vi
   if(vid&&file.size>45e6){st.textContent="Vidéo trop lourde ("+Math.round(file.size/1e6)+" Mo) : 45 Mo maximum. Compresse-la ou raccourcis-la.";return}
   st.textContent=vid?"Envoi de la vidéo, ça peut prendre un moment…":"Envoi de la photo…";
   try{const A=await claude.use("assets");if(!A)throw new Error("indisponible");let blob=file;
-    if(!vid){try{const bm=await createImageBitmap(file),r=Math.min(1,2000/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((o,k)=>cv.toBlob(b=>b?o(b):k(),"image/jpeg",.85))}catch(e){if(file.size>6e6)throw new Error("image trop lourde")}}
+    if(!vid&&!(file.size<=4e6&&/^image\/(jpeg|png|webp)$/.test(file.type))){try{const bm=await createImageBitmap(file),r=Math.min(1,2400/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*r));cv.height=Math.max(1,Math.round(bm.height*r));cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise((o,k)=>cv.toBlob(b=>b?o(b):k(),"image/jpeg",.93))}catch(e){if(file.size>6e6)throw new Error("image trop lourde")}}
     const up=await A.upload(blob);hvS.src="/_blob/"+up.id;hvS.k=vid?"vid":"img";hvRender();$("#hvS2").textContent="Fichier ajouté (pense à enregistrer)."}
   catch(e){const mm=String((e&&(e.message||e.error))||e||"").slice(0,140);st.textContent="Envoi impossible"+(mm?" ("+mm+")":"")+"."}}
 $("#hvd").addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.n==="f")hvS[t.dataset.f]=t.value});
