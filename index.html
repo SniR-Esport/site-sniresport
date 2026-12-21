@@ -106,6 +106,7 @@ nav a{position:relative}nav a:after{content:"";position:absolute;left:14px;right
 @media(max-width:760px){.shmb{grid-template-columns:1fr}.shmr{padding:24px 20px}}
 .shsold{text-decoration:line-through;text-decoration-thickness:2px;opacity:.6}.shmout{color:var(--l);font:800 14px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}.hv{position:relative;width:100%;height:min(41.667vw,calc(100vh - 168px));min-height:300px;overflow:hidden;background:#05070f;display:flex;align-items:flex-end}.hv[hidden],.spb[hidden]{display:none}.hv.nospb{height:min(41.667vw,calc(100vh - 76px))}.hv>img,.hv>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.hv:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(5,7,15,.75),rgba(5,7,15,0) 45%)}.hvc{position:relative;z-index:2;padding:0 clamp(18px,6vw,90px) clamp(28px,6vh,60px);display:flex;flex-direction:column;gap:12px;align-items:flex-start}.hvc h2{margin:0;font-size:clamp(26px,4.2vw,56px);line-height:1.05;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}.hvc a{color:#fff;font-weight:700;font-size:clamp(15px,1.6vw,19px);text-decoration:none;border-bottom:2px solid #fff;padding-bottom:3px}.hvc a:hover{color:var(--ac);border-color:var(--ac)}
 .spb{height:92px;background:#05070f;border-top:1px solid rgba(255,255,255,.1);overflow:hidden;display:flex;align-items:center;position:relative}.spb:before,.spb:after{content:"";position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}.spb:before{left:0;background:linear-gradient(to right,#05070f,transparent)}.spb:after{right:0;background:linear-gradient(to left,#05070f,transparent)}.spt{display:flex;align-items:center;width:max-content;animation:spm var(--spd,40s) linear infinite}.spt:has(.spi:hover),.spt:has(.spi a:focus-visible){animation-play-state:paused}.spi{flex:none;width:240px;height:92px;display:flex;align-items:center}.spi>a,.spi>span{display:flex;align-items:center;justify-content:center;width:100%;height:92px;padding:0 20px;box-sizing:border-box}.spi>a{cursor:pointer}.spi>a img{transition:opacity .2s,transform .2s}.spi>a:hover img{opacity:1;transform:scale(1.08)}.spi img{height:62px;width:auto;max-width:200px;object-fit:contain;display:block;opacity:.9;transition:opacity .2s}.spi a:hover img,.spi img:hover{opacity:1}.spi.w img{filter:brightness(0) invert(1)}@keyframes spm{to{transform:translateX(-50%)}}
+.ndm{position:fixed;z-index:40;min-width:260px;max-width:340px;background:#05070f;border:1px solid var(--bd);border-top:2px solid var(--ac);border-radius:0 0 14px 14px;padding:22px 26px 20px;box-shadow:0 22px 50px rgba(0,0,0,.55)}.ndm[hidden]{display:none}.ndm .ndl{font:700 12px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8d97b3;margin:0 0 14px}.ndm a{display:block;padding:9px 0;color:#fff;font:600 15px system-ui,sans-serif;text-decoration:none}.ndm a:hover,.ndm a.on{color:var(--ac)}nav a.ndo:after{transform:scaleX(1)}
 .shopsoon{grid-column:1/-1;text-align:center;padding:40px 16px}
 .pghead{padding:44px 0 0}
 .btn{display:inline-block;padding:9px 16px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#0b1020;font-weight:700;font-size:14px;border:0;cursor:pointer}
@@ -461,6 +462,7 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
     <a href="#tournament" data-p="tournament">SNIR TOURNAMENT</a>
     <a href="#boutique" data-p="boutique">Boutique</a>
   </nav>
+  <div id="ndm" class="ndm" hidden></div>
   <div class="langw notranslate" data-notr="1">
     <button type="button" class="langb" id="navLang" aria-label="Language / Langue" aria-haspopup="true" aria-expanded="false"><img id="navLangF" alt="" width="20" height="14"><span id="navLangT" hidden>FR</span><i>▾</i></button>
     <div class="langm" id="navLangM" hidden role="menu">
@@ -513,6 +515,7 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
 <div class="page" id="p-boutique">
   <section><div class="wrap">
     <h2>Boutique</h2><p class="sub">Le merch officiel de SniR Esport.</p>
+    <div id="shopcat" class="tabs"></div>
     <div id="shopg" class="shopg"></div>
   </div></section>
 </div>
@@ -2242,8 +2245,18 @@ function sponsSet(a){var bar=$("spb"),hv=$("hv");if(!bar)return;var tr=bar.first
     if(typeof x.u==="string"&&/^https:\/\//.test(x.u)){var k=document.createElement("a");k.href=x.u;k.target="_blank";k.rel="noopener noreferrer sponsored";k.setAttribute("aria-label",x.n||"Sponsor");if(half)k.tabIndex=-1;k.appendChild(im);d.appendChild(k)}else{var sx=document.createElement("span");sx.appendChild(im);d.appendChild(sx)}
     if(half)d.setAttribute("aria-hidden","true");tr.appendChild(d)});
   tr.style.setProperty("--spd",Math.max(9,L.length*rep*1.8)+"s");bar.hidden=false}
-function shopSet(a){var g=$("shopg");if(!g)return;g.textContent="";var L=(Array.isArray(a)?a:[]).filter(function(x){return x&&typeof x.n==="string"&&x.n.trim()});
-  if(!L.length){g.appendChild(el("div","empty shopsoon","La boutique ouvre bientôt."));return}
+var SHOPA=[],SHOPCAT="",NDI=false,NDT=0;
+function ndHide(){clearTimeout(NDT);var m=$("ndm");if(m)m.hidden=true;var l=document.querySelector('#nav a[data-p="boutique"]');if(l)l.classList.remove("ndo")}
+function ndShow(){var m=$("ndm"),l=document.querySelector('#nav a[data-p="boutique"]'),h=document.querySelector("header");if(!m||!l||!h||!m.firstChild)return;clearTimeout(NDT);
+  if(document.querySelector("header.hdn"))return;var r=l.getBoundingClientRect();m.style.left=Math.max(8,r.left-10)+"px";m.style.top=h.getBoundingClientRect().bottom+"px";m.hidden=false;l.classList.add("ndo")}
+function shopCatSet(c){SHOPCAT=c||"";shopSet(SHOPA);ndHide();if(location.hash!=="#boutique")location.hash="#boutique"}
+function shopSet(a){SHOPA=a;var g=$("shopg");if(!g)return;g.textContent="";var L0=(Array.isArray(a)?a:[]).filter(function(x){return x&&typeof x.n==="string"&&x.n.trim()});
+  var cats=[];L0.forEach(function(x){var c=typeof x.c==="string"?x.c.trim():"";if(c&&cats.indexOf(c)<0)cats.push(c)});if(SHOPCAT&&cats.indexOf(SHOPCAT)<0)SHOPCAT="";
+  var cb=$("shopcat");if(cb){cb.textContent="";cb.style.display=cats.length?"":"none";if(cats.length)[""].concat(cats).forEach(function(c){var bt=el("button",c===SHOPCAT?"on":"",c||"Tout");bt.onclick=function(){shopCatSet(c)};cb.appendChild(bt)})}
+  var m=$("ndm");if(m){m.textContent="";if(cats.length){m.appendChild(el("div","ndl","Catégories"));cats.forEach(function(c){var k=el("a",SHOPCAT===c?"on":"",c);k.href="#boutique";k.onclick=function(e){e.preventDefault();shopCatSet(c)};m.appendChild(k)});var all=el("a",null,"Tous les produits");all.href="#boutique";all.onclick=function(e){e.preventDefault();shopCatSet("")};m.appendChild(all)}
+    if(!NDI){NDI=true;var lk=document.querySelector('#nav a[data-p="boutique"]');if(lk&&window.matchMedia&&matchMedia("(hover:hover)").matches){lk.addEventListener("mouseenter",ndShow);lk.addEventListener("focus",ndShow);[lk,m].forEach(function(e){e.addEventListener("mouseleave",function(){clearTimeout(NDT);NDT=setTimeout(ndHide,180)})});m.addEventListener("mouseenter",function(){clearTimeout(NDT)});lk.addEventListener("click",ndHide);window.addEventListener("scroll",ndHide,{passive:true});window.addEventListener("hashchange",ndHide)}}}
+  var L=SHOPCAT?L0.filter(function(x){return(x.c||"").trim()===SHOPCAT}):L0;
+  if(!L.length){g.appendChild(el("div","empty shopsoon",L0.length?"Aucun article dans cette catégorie.":"La boutique ouvre bientôt."));return}
   L.forEach(function(x,j){var out=!!x.s,c=el("div","shopc"+(out?" out":"")),im=el("div","shopi"),L2=(Array.isArray(x.imgs)?x.imgs:(x.img?[x.img]:[])).filter(function(u){return typeof u==="string"&&(/^\/_blob\/[0-9a-f-]{8,64}$/.test(u)||/^https:\/\//.test(u))}).slice(0,8),main=null,th=null;
     function mk(u){var p;if(u.indexOf("/_blob/")===0)p=bimg(u,x.n);else{p=document.createElement("img");p.src=u;p.alt=x.n;p.loading="lazy";p.referrerPolicy="no-referrer"}return p}
     if(L2.length){main=mk(L2[0]);im.appendChild(main)}else im.innerHTML='<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>';
