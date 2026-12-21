@@ -40,7 +40,7 @@ a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:30;transition:transform .3s ease;background:rgba(13,19,37,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
 header .wrap{max-width:none;padding:0 clamp(16px,12vw,240px);display:flex;align-items:center;gap:18px;height:60px}
 .mr{padding:56px 0 8px}.mrT{font-family:"Anton","Impact","Arial Narrow",sans-serif;font-size:clamp(36px,7.5vw,84px);font-weight:400;letter-spacing:.01em;text-transform:uppercase;line-height:1.05;margin:0 0 8px;font-style:normal}.mrT span{color:var(--ac)}.mrS{color:var(--mu);margin:0 0 10px;font-size:16px}
-.mrrow{display:grid;grid-template-columns:540px minmax(0,1fr);gap:32px;align-items:stretch}.mrres{min-width:0}.mrres{display:flex;flex-direction:column}.mrres .mwrap{flex:1}.mrres .mview,.mrres .mtrack{height:100%}.mrres .mc .mb2{flex:1;display:flex;flex-direction:column;justify-content:center}
+.mrrow{display:grid;grid-template-columns:540px minmax(0,1fr);gap:32px;align-items:stretch}.mrleft{min-width:0;display:flex;flex-direction:column;gap:16px}.mrleft .mrcube{flex:1}.mrleft .tabs{margin:0}.mrres{min-width:0}.mrres{display:flex;flex-direction:column}.mrres .mwrap{flex:1}.mrres .mview,.mrres .mtrack{height:100%}.mrres .mc .mb2{flex:1;display:flex;flex-direction:column;justify-content:center}
 .mrcube{display:flex;flex-direction:column;gap:12px;min-width:0;position:relative;min-height:248px}.marr.mrnx{display:flex;align-items:center;justify-content:center;padding:0;top:auto;bottom:-21px;left:50%;right:auto;transform:translateX(-50%);z-index:3}.marr.mrnx.up{bottom:auto;top:-21px}.marr.mrnx svg{width:16px;height:16px;display:block}
 .mrvp{flex:1;position:relative;overflow:hidden;min-height:0;border-radius:12px}.mrtk{position:absolute;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column;gap:12px;transition:transform .5s cubic-bezier(.22,.8,.3,1);transform:translateY(calc(var(--i,0)*-50% - var(--i,0)*6px))}.mrc{flex:0 0 calc((100% - 12px)/2);min-height:0;box-sizing:border-box;display:flex;align-items:stretch;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
 .mrc.cx{opacity:.55}.mrc.cx h4{text-decoration:line-through}
@@ -483,8 +483,7 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
 
   <section id="resultats"><div class="wrap">
     <h2>Résultats</h2><p class="sub">Les derniers matchs de l'association.</p>
-    <div class="tabs" id="tabs"></div>
-    <div class="mrrow"><div id="mrU" class="mrcube"></div><div id="res" class="mrres"><div class="empty">Chargement…</div></div></div>
+    <div class="mrrow"><div class="mrleft"><div id="mrU" class="mrcube"></div><div class="tabs" id="tabs"></div></div><div id="res" class="mrres"><div class="empty">Chargement…</div></div></div>
   </div></section>
 
   <section id="histoire-s" style="display:none"><div class="wrap"></div></section>
