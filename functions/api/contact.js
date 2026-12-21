@@ -1,0 +1,34 @@
+// Formulaire « Contactez-nous » du site : envoie le message par e-mail à contact@sniresport.com via Resend (https://resend.com).
+// Variable Cloudflare à créer (Settings > Variables and Secrets), jamais dans le dépôt :
+//   RESEND_API_KEY  (secret)  clé API Resend
+// Facultatif : CONTACT_TO (défaut contact@sniresport.com), CONTACT_FROM (défaut « SniR Esport <site@sniresport.com> », adresse d'un domaine validé dans Resend).
+const H = { "content-type": "application/json", "cache-control": "no-store" };
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
+const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
+
+export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get("origin") || "";
+  if (origin && !/^https:\/\/([a-z0-9-]+\.)*(sniresport\.com|pages\.dev)$/i.test(origin)) return J({ state: "forbidden" }, 403);
+  let b;
+  try { b = await request.json(); } catch (e) { return J({ state: "invalid" }, 400); }
+  // Anti-spam : champ piège rempli ou envoi trop rapide pour un humain → on fait semblant que c'est parti.
+  if (clean(b.hp, 50) || Number(b.t) < 2500) return J({ state: "sent" });
+  const name = clean(b.name, 80), email = clean(b.email, 120), msg = clean(b.message, 4000);
+  if (!name || msg.length < 5 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)) return J({ state: "invalid" }, 400);
+  if (!env.RESEND_API_KEY) return J({ state: "not_configured" });
+  const to = env.CONTACT_TO || "contact@sniresport.com";
+  const from = env.CONTACT_FROM || "SniR Esport <site@sniresport.com>";
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({
+        from, to: [to], reply_to: email,
+        subject: "[Site] Message de " + name.replace(/[\r\n]+/g, " "),
+        text: "Nom : " + name + "\nE-mail : " + email + "\n\n" + msg + "\n\n— Envoyé depuis le formulaire de sniresport.com",
+      }),
+    });
+    if (!r.ok) return J({ state: "error" }, 502);
+    return J({ state: "sent" });
+  } catch (e) { return J({ state: "error" }, 502); }
+}
