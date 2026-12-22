@@ -179,7 +179,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .fb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 .pk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .pk .ini{position:absolute;inset:0 0 30% 0;display:grid;place-items:center;font-size:84px;font-weight:800;color:rgba(246,207,90,.55)}
-.pk .pf{position:absolute;top:10px;right:10px;z-index:2;display:flex}.pk .pf .flag{width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5)}
+.pk .pnr{display:flex;align-items:center;gap:10px}.pk .pf{position:static;margin:0;display:flex;flex:none}.pk .pf .flag{width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5)}
 .pk .ov{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(5,7,12,.92) 8%,rgba(5,7,12,.6) 55%,transparent)}
 .pk .ov .rl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aab3c8}
 .pk .ov .pn{font-size:24px;font-weight:800;line-height:1.15;word-break:break-word}
@@ -742,9 +742,9 @@ function render(D){
   /* Un bloc par jeu */
   var playerCard=function(x){
     var b=el("div","pk");b.tabIndex=0;b.setAttribute("role","button");photoEl(x.photo,b,(x.n||"?").charAt(0).toUpperCase());
-    var ov=el("div","ov");ov.appendChild(el("div","rl",x.r||"Joueur"));ov.appendChild(el("div","pn",x.n));
-    b.appendChild(ov);
-    var fl=flagFor(x.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);b.appendChild(pf)}
+    var ov=el("div","ov");ov.appendChild(el("div","rl",x.r||"Joueur"));var nr=el("div","pnr");nr.appendChild(el("div","pn",x.n));
+    var fl=flagFor(x.c);if(fl){var pf=el("div","pf");pf.appendChild(fl);nr.appendChild(pf)}
+    ov.appendChild(nr);b.appendChild(ov);
     b.onclick=function(){openPlayer(x)};b.onkeydown=function(e){if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlayer(x)}};return b;
   };
   tops.forEach(function(p){
