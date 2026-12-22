@@ -748,7 +748,7 @@ function render(D){
     b.onclick=function(){openPlayer(x)};b.onkeydown=function(e){if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlayer(x)}};return b;
   };
   tops.forEach(function(p){
-    var g=cat(p.name,logo(p.logo,p.name),PKEY[p.id]||p.id,p.id);
+    var g=cat(/^p[ôo]le\b/i.test(p.name)?p.name:"Pôle "+p.name,logo(p.logo,p.name),PKEY[p.id]||p.id,p.id);
     var ks=kids(p.id);
     var own=!ks.length&&effR(p.id)||[];
     if(own.length){g.className="pgrid2";own.forEach(function(x){g.appendChild(playerCard(x))})}
