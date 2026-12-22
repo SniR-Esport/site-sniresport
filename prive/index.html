@@ -2212,7 +2212,8 @@ function renderScrims(){
   const cut=scRange==="all"?"":ymd(addD(new Date(),-parseInt(scRange,10)));
   const l0=all.filter(x=>!cut||String(x.when||"").slice(0,10)>=cut).sort((a,b)=>(scUp(a)-scUp(b))||String(a.when||"9").localeCompare(String(b.when||"9")));
   const sn0=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),qt=sn0(scQ).split(/\s+/).filter(Boolean);
-  const hay=x=>{const t=teamOf(x);return sn0([fmtPlayers(x.players),(t.players||[]).map(p=>p.name).join(" "),cleanStruct(t.structure||x.structure),eloOf(x),x.elo,x.format].join(" "))};
+  const whenTxt=x=>{const d=new Date(x.when);if(isNaN(d))return "";const w=String(x.when),t=w.slice(11,16),dd=String(d.getDate()).padStart(2,"0"),mm=String(d.getMonth()+1).padStart(2,"0");return [d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),dd+"/"+mm+"/"+d.getFullYear(),dd+"/"+mm,dd+"-"+mm+"-"+d.getFullYear(),w.slice(0,10),t?hLbl(t):"",t].join(" ")};
+  const hay=x=>{const t=teamOf(x);return sn0([fmtPlayers(x.players),(t.players||[]).map(p=>p.name).join(" "),cleanStruct(t.structure||x.structure),eloOf(x),x.elo,x.format,x.result,x.score,whenTxt(x)].join(" "))};
   const l=l0.filter(x=>!qt.length||qt.every(w=>hay(x).includes(w)));
   const n=k=>l.filter(x=>x.result===k).length;
   const btn=`<button class="pri" data-a="newRs">+ Ajouter un résultat</button>`;let h="";
