@@ -160,7 +160,7 @@ body:not(.cc) [data-a="newLk"],body:not(.cc) [data-a="editLk"],body:not(.cc) [da
 .rkimg{display:inline-flex;align-items:center}.rkimg img{height:22px;width:auto;display:block}
 .mmr{display:inline-flex;align-items:center;gap:6px;font-weight:700}.rk{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:22px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;padding:0 5px}.ico.off{background:var(--bd);color:var(--mut)}
 dialog{max-height:90vh;overflow:auto}
-.rng{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.scwrap{display:flex;flex-direction:column;min-height:calc(100vh - 190px)}.scwrap>.rng{margin-top:auto;padding-top:14px;align-items:center}.rng .scq{flex:1 1 220px;min-width:180px;max-width:380px;width:auto;margin:0 auto 0 8px}
+.rng{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.scwrap{display:flex;flex-direction:column;min-height:calc(100vh - 190px)}.scwrap>.rng{margin-top:auto;padding-top:14px;align-items:center}.rng .scq{flex:1 1 220px;min-width:180px;max-width:380px;width:auto;margin:0 0 0 8px}
 .mini{padding:2px 9px;font-size:12px}
 .scx{position:relative;display:grid;grid-template-columns:208px 380px 1fr auto;align-items:center;column-gap:12px;padding:3px 12px 3px 8px;margin:4px 0;border:1px solid var(--bd);border-left:4px solid var(--rc);border-radius:8px;background:rgba(255,255,255,.025)}
 .sclk{cursor:pointer}.sclk:hover{text-decoration:underline;text-decoration-color:var(--ac)}.scq{flex:none;display:flex;flex-direction:row;gap:5px;align-items:center}.scq .chp{font-size:11px;padding:1px 8px}
@@ -2217,7 +2217,7 @@ function renderScrims(){
   const n=k=>l.filter(x=>x.result===k).length;
   const btn=`<button class="pri" data-a="newRs">+ Ajouter un résultat</button>`;let h="";
   if(!all.length)return `<div class="empty card">Aucun résultat de scrim enregistré.</div><div class="bar" style="justify-content:flex-end">${btn}</div>`;
-  const flt=`<nav class="rng"><span>${btn}</span><input id="scq" class="scq" type="search" placeholder="Rechercher un elo, une structure, un joueur…" value="${esc(scQ)}" autocomplete="off" aria-label="Rechercher un scrim">${[["all","Tout le temps"],["7","7 derniers jours"],["30","30 derniers jours"]].map(r=>`<button data-a="scrange" data-id="${r[0]}" class="${scRange===r[0]?"on":""}">${r[1]}</button>`).join("")}</nav>`;
+  const flt=`<nav class="rng"><span style="margin-right:auto">${btn}</span><input id="scq" class="scq" type="search" placeholder="Rechercher un elo, une structure, un joueur…" value="${esc(scQ)}" autocomplete="off" aria-label="Rechercher un scrim">${[["all","Tout le temps"],["7","7 derniers jours"],["30","30 derniers jours"]].map(r=>`<button data-a="scrange" data-id="${r[0]}" class="${scRange===r[0]?"on":""}">${r[1]}</button>`).join("")}</nav>`;
   if(!l.length)return `<div class="scwrap"><div>`+h+`<div class="empty card">${scQ.trim()?"Aucun scrim ne correspond à cette recherche.":"Aucun scrim sur cette période."}</div></div>`+flt+`</div>`;
   h=`<div class="card" style="margin-top:0"><ul>`;
   h+=l.map(x=>{const sn=cleanStruct(teamOf(x).structure||x.structure),lg=isTry(teamOf(x).structure||x.structure)?"":teamOf(x).logo,ev=eloOf(x),e=ELOS.find(v=>v[0]===ev),r=RES.find(v=>v[0]===x.result),up=!r&&scUp(x),col=r?r[2]:(up?"#3b82f6":"var(--bd)"),dd=new Date(x.when),ok=!isNaN(dd),hh=ok?hLbl(String(x.when).slice(11,16)):"";
