@@ -195,6 +195,7 @@ dialog{max-height:90vh;overflow:auto}
 .dgh{cursor:grab;color:var(--mut,#9aa5c0);padding:6px 6px;margin-left:-6px;touch-action:none;user-select:none;font-size:18px;line-height:1;letter-spacing:-3px;border-radius:6px}.dgh:hover{color:var(--ac);background:rgba(255,255,255,.06)}li.dgging{opacity:.8;background:rgba(235,184,58,.12);box-shadow:0 6px 18px rgba(0,0,0,.35);position:relative;z-index:2}li[data-k]{will-change:transform}body.dgdrag,body.dgdrag *{cursor:grabbing!important}
 li[data-k="r"]{background:rgba(255,255,255,.035)}li[data-k="r"] b{font-size:15.5px}li[data-k="k"]{border-top-color:transparent!important;margin-left:26px;padding-left:16px!important;border-left:2px solid rgba(235,184,58,.5);border-radius:0}li[data-k="k"] b{font-weight:600;font-size:14px}li[data-k="k"]+li[data-k="r"]{border-top:1px solid var(--bd)}
 .pxg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.pxd{background:var(--card,#162040);border:1px solid var(--bd);border-radius:12px;padding:10px;min-height:150px;display:flex;flex-direction:column;gap:6px}.pxd.now{border-color:var(--ac)}.pxh{font-weight:700;font-size:14px}.pxi{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.05);border-left:3px solid var(--ac);border-radius:6px;padding:6px 8px;font-size:13px}.pxl{background:transparent;border:0;color:inherit;padding:0;text-align:left;font:inherit;cursor:pointer}.pxl:hover{text-decoration:underline}.pxa{margin-top:auto;background:transparent;border:1px dashed var(--bd);color:var(--mut,#9aa5c0);border-radius:8px;padding:5px;font-size:12px;cursor:pointer}.pxa:hover{border-color:var(--ac);color:var(--tx)}.pxn{font-size:12px}.pxx{padding:2px 8px;font-size:12px;align-self:flex-start}
+.pxi .pxir{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--bd);font-size:14px;overflow-wrap:anywhere}.pxi .pxir:first-of-type{border-top:0}.pxi .pxir a{color:var(--ac)}@media(max-width:600px){.pxi .pxir{grid-template-columns:1fr;gap:2px}}
 .pxn2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.pxc{padding:14px}.pxt{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.pxb{white-space:pre-wrap;line-height:1.5;font-size:14px}.pxs{display:flex;gap:6px;margin-top:10px}
 .pxl2{padding:6px 14px}.pxr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}.pxr:first-child{border-top:0}.pxr.on .pxy{text-decoration:line-through;opacity:.55}.pxy{flex:1}.pxk{width:24px;height:24px;border-radius:7px;border:2px solid var(--bd);background:transparent;color:#0b1020;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;flex:none}.pxk.on{background:var(--ac);border-color:var(--ac)}
 #pxSel{max-width:260px}
@@ -470,7 +471,7 @@ function openForm(title,fields,onSave,onDel){
   if(dlg.classList.contains("big")||dlg.classList.contains("two")){const fb=$("#fb"),kids=[...fb.children].filter(c=>c.tagName!=="H2");let cur=null;kids.forEach(c=>{if(c.tagName==="LABEL"){cur=document.createElement("div");cur.className="fld";if(c.style.fontWeight==="700")cur.classList.add("hd2");if(c.nextElementSibling&&c.nextElementSibling.tagName==="TEXTAREA")cur.classList.add("full");fb.insertBefore(cur,c);cur.appendChild(c)}else if(cur)cur.appendChild(c)})}
   $("#fa").innerHTML=(onDel?`<button type="button" class="dg" id="bd">Supprimer</button><span style="flex:1"></span>`:"")+`<button type="button" id="bc">Annuler</button><button type="button" class="pri" id="bs">Enregistrer</button>`;
   $("#bc").onclick=()=>dlg.close();
-  $("#bs").onclick=async()=>{const d={};fields.filter(f=>f.type!=="head").forEach(f=>d[f.k]=f.type==="check"?($("#"+f.k).checked?"1":""):$("#"+f.k).value.trim());const miss=fields.find(f=>f.type!=="head"&&f.req&&!d[f.k]);if(miss){const el=$("#"+miss.k);el.style.borderColor="var(--dg)";el.focus();el.onchange=()=>{el.style.borderColor=""};return}if(!d[fields[0].k])return $(fields[0].k?"#"+fields[0].k:"").focus();try{await onSave(d);dlg.close()}catch(e){syncErr(e)}};
+  $("#bs").onclick=async()=>{const d={};fields.filter(f=>f.type!=="head").forEach(f=>d[f.k]=f.type==="check"?($("#"+f.k).checked?"1":""):$("#"+f.k).value.trim());const miss=fields.find(f=>f.type!=="head"&&f.req&&!d[f.k]);if(miss){const el=$("#"+miss.k);el.style.borderColor="var(--dg)";el.focus();el.onchange=()=>{el.style.borderColor=""};return}if(!fields[0].opt&&!d[fields[0].k])return $(fields[0].k?"#"+fields[0].k:"").focus();try{await onSave(d);dlg.close()}catch(e){syncErr(e)}};
   if(onDel)$("#bd").onclick=()=>{$("#bd").textContent="Confirmer ?";$("#bd").onclick=async()=>{try{await onDel();dlg.close()}catch(e){$("#sync").textContent="Suppression impossible."}}};
   if(window.__pasteH)document.removeEventListener("paste",window.__pasteH);
   window.__pasteH=ev=>{
@@ -1678,7 +1679,7 @@ async function moveSalon(gid,key,d){const g=poles.find(x=>x.id===gid);if(!isP()|
 var PX={},PXS={},pxv="",pxw="",pxDel="";
 function isPersoRoot(p){return !!p&&!p.parent&&SLG(p.name)==="espace-personnel"}
 function isPersoId(id){const p=poles.find(x=>x.id===id);return !!p&&(isPersoRoot(p)||isPersoRoot(poles.find(x=>x.id===p.parent)))}
-const PSAL=[["PP","Planning","🗓️"],["PN","Notes","📝"],["PD","Tâches","✅"],["PC","Contrat","📄"],["PA","Transaction",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.7 0-3 1-3 2.4 0 3.2 6 1.4 6 4.4 0 1.4-1.4 2.4-3.1 2.4-1.3 0-2.4-.5-3-1.4M8 12h5"/></svg>']];
+const PSAL=[["PP","Planning","🗓️"],["PN","Notes","📝"],["PD","Tâches","✅"],["PI","Infos personnelles",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.9-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h2.5"/></svg>'],["PC","Contrat","📄"],["PA","Transaction",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.7 0-3 1-3 2.4 0 3.2 6 1.4 6 4.4 0 1.4-1.4 2.4-3.1 2.4-1.3 0-2.4-.5-3-1.4M8 12h5"/></svg>']];
 function myPid(){return meM()?meM().id:(adm&&myId?"adm_"+myId:"")}
 function pxSub(id){if(!id||PXS[id]||!db)return;PXS[id]=1;try{db.doc("perso/"+id).onSnapshot(d=>{PX[id]=(d&&d.data&&d.data())||{};render()},()=>{})}catch(e){}}
 const pxDoc=id=>PX[id]||{};
@@ -1689,7 +1690,7 @@ function renderPerso(root){
   if(sel)pxSub(sel);
   if(isP()){if(!CPT.st)setTimeout(cptInit,0)}else if(!MYD.st)setTimeout(mydLoad,0);
   const hasD=dueHas(sel);if(dt==="PA"&&!hasD)dt="PP";
-  const D=pxDoc(sel);if(!["PP","PN","PD","PC","PA"].includes(dt))dt="PP";
+  const D=pxDoc(sel);if(!["PP","PN","PD","PI","PC","PA"].includes(dt))dt="PP";
   const side=`<aside class="sbr"><div data-flip="g|${esc(root.id)}"><div class="sbg">${poleLogo(root)}<span>${esc(root.name)}</span></div>${PSAL.filter(s=>s[0]!=="PA"||hasD).map(s=>`<div class="sbrow" data-flip="s|${esc(root.id)}|${s[0]}"><button class="sbi${dt===s[0]?" on":""}" data-a="salon" data-id="${esc(root.id)}|${s[0]}"><span class="ic">${s[2]}</span>${esc(s[1])}</button></div>`).join("")}</div></aside>`;
   if(!me)return `<div class="dl">${side}<div class="dc"><div class="empty card">Ton compte n’est pas encore lié à une fiche de membre : ton espace personnel sera créé dès que ce sera fait.</div></div></div>`;
   let top="";
@@ -1697,7 +1698,8 @@ function renderPerso(root){
   if(!sel)return `<div class="dl">${side}<div class="dc">${top}<div class="empty card">Ton compte n’est pas encore lié à une fiche de membre. Choisis ton nom dans la liste, puis clique sur « C’est mon profil » : ton espace sera alors le tien.</div></div></div>`;
   const del=(a,id)=>own?`<button class="dg pxx" data-a="${a}" data-id="${esc(id)}" aria-label="Supprimer">${pxDel===id?"Confirmer ?":"✕"}</button>`:"";
   let c="";
-  if(dt==="PC")c=renderMyCt(sel,own);
+  if(dt==="PI")c=renderMyInfo(D,own);
+  else if(dt==="PC")c=renderMyCt(sel,own);
   else if(dt==="PA")c=renderMyDues(sel,own);
   else if(dt==="PP"){
     const w0=pxw?new Date(pxw+"T12:00"):monday(new Date()),days=[0,1,2,3,4,5,6].map(i=>addD(w0,i)),iw=isoWeek(w0);
@@ -1712,6 +1714,14 @@ function renderPerso(root){
   }
   return `<div class="dl">${side}<div class="dc">${top}${c}</div></div>`;
 }
+/* Infos personnelles : le membre les remplit lui-même, elles restent dans son espace perso (lisibles par lui et par le Président / Vice-Président seulement, voir perso-prive.sql). */
+const PXI=[["Identité",[["nom","Nom"],["prenom","Prénom"],["naiss","Date de naissance","date"],["adresse","Adresse","area"],["mail","Adresse mail"],["tel","Numéro de téléphone"]]],
+  ["Jeux",[["tracker","Tracker (lien tracker.gg)"],["startgg","Start.gg (lien du profil)"],["steam","Steam"],["epic","Epic Games"],["riot","Riot ID (Valorant)"]]],
+  ["Réseaux",[["discord","Discord"],["twitter","X (Twitter)"],["instagram","Instagram"],["tiktok","TikTok"],["twitch","Twitch"],["youtube","YouTube"],["facebook","Facebook"],["snapchat","Snapchat"],["linkedin","LinkedIn"],["autres","Autres réseaux","area"]]]];
+function renderMyInfo(D,own){
+  const I=D.info||{},val=(k,t)=>{const v=String(I[k]||"").trim();if(!v)return `<span class="mut">—</span>`;if(t==="date"){const d=new Date(v+"T12:00");return esc(isNaN(d)?v:d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))}return /^https:\/\//i.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v.replace(/^https:\/\/(www\.)?/i,""))}</a>`:`<span style="white-space:pre-line">${esc(v)}</span>`};
+  const filled=PXI.reduce((n,g)=>n+g[1].filter(f=>String(I[f[0]]||"").trim()).length,0);
+  return `<div class="bar" style="justify-content:space-between"><span class="mut">${own?"Tu remplis ces informations toi-même. Elles ne sont visibles que par toi et par le Président / Vice-Président.":"Informations remplies par le membre."}</span>${own?`<button class="pri" data-a="pxInfo">${filled?"Modifier":"Remplir mes informations"}</button>`:""}</div>`+PXI.map(g=>`<div class="card cpc pxi"><div class="hd"><h2>${esc(g[0])}</h2></div>${g[1].map(f=>`<div class="pxir"><span class="mut">${esc(f[1])}</span><span>${val(f[0],f[2])}</span></div>`).join("")}</div>`).join("")}
 /* À payer : les collectes que le membre n'a pas encore (entièrement) réglées. Le bureau lit la trésorerie ; les autres reçoivent leurs propres lignes par my_dues() (voir dues.sql). */
 var MYD={st:"",l:[]};
 async function mydLoad(){if(MYD.st==="load")return;MYD.st="load";try{const c=await window.__sbP,r=await c.rpc("my_dues");if(r.error)MYD.st=r.error.code==="PGRST202"?"none":"err";else{MYD.l=Array.isArray(r.data)?r.data:[];MYD.m=[];MYD.i=[];try{const r3=await c.rpc("my_income");if(!r3.error&&Array.isArray(r3.data))MYD.i=r3.data}catch(e){}try{const r2=await c.rpc("my_monthly");if(!r2.error&&Array.isArray(r2.data))MYD.m=r2.data}catch(e){}MYD.st="ok"}}catch(e){MYD.st="err"}render()}
@@ -1784,6 +1794,8 @@ function pxAct(a,id,el){
     let dd=id,tt="21:00";if(a==="pxAddH"){const[di,hh]=id.split("-"),b0=pxw?new Date(pxw+"T12:00"):monday(new Date());dd=ymd(addD(b0,+di));tt=String(hh).padStart(2,"0")+":00"}
     openForm(e?"Modifier":"Nouvel élément",[{k:"title",l:"Titre",v:e&&e.title},{k:"date",l:"Date",t:"date",v:e?e.date:dd},{k:"time",l:"Heure de début",type:"select",v:e&&e.time||tt,o:timeOpts(e&&e.time||tt,1)},{k:"end",l:"Heure de fin",type:"select",v:e&&e.end||"",o:[["","—"],...timeOpts(e&&e.end,1)]},...(e?[{k:"del",l:"Supprimer cet élément",type:"check"}]:[])],
       async d=>{let l=L("plan");if(e&&d.del){pxSave({plan:l.filter(x=>x.id!==e.id)});return}const it={id:e?e.id:pxUid(),title:d.title,date:d.date,time:d.time,end:d.end};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({plan:l})});return}
+  if(a==="pxInfo"){const I=D.info||{},fl=[];PXI.forEach((g,gi)=>{fl.push({type:"head",l:g[0]});g[1].forEach(f=>fl.push({k:"pi_"+f[0],l:f[1],v:I[f[0]],t:f[2]==="date"?"date":undefined,type:f[2]==="area"?"textarea":undefined,rows:3}))});fl.find(f=>f.k).opt=true;
+    openForm("Mes informations personnelles",fl,async d=>{const o={};PXI.forEach(g=>g[1].forEach(f=>{const v=String(d["pi_"+f[0]]||"").slice(0,300);if(v)o[f[0]]=v}));pxSave({info:o})});return}
   if(a==="pxAddN"||a==="pxEditN"){const n=a==="pxEditN"?(D.notes||[]).find(x=>x.id===id):null;if(a==="pxEditN"&&!n)return;
     openForm(n?"Modifier la note":"Nouvelle note",[{k:"title",l:"Titre",v:n&&n.title},{k:"text",l:"Note",type:"textarea",rows:10,v:n&&n.text}],
       async d=>{const l=L("notes"),it={id:n?n.id:pxUid(),title:d.title,text:d.text,at:n?n.at:Date.now()};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({notes:l})});return}
