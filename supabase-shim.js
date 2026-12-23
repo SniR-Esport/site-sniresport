@@ -80,7 +80,7 @@ function gateMfa(client,session){
     var a=r&&r.data;
     if(!a||a.nextLevel!=="aal2"||a.currentLevel==="aal2")return client.rpc("mfa_required").then(function(x){return x&&x.data===true?blockMfa():session},function(){return session});
     return client.auth.mfa.listFactors().then(function(f){
-      var t=((f.data&&f.data.totp)||[]).filter(function(x){return x.status==="verified"})[0];if(!t)return session;
+      var ts=((f.data&&f.data.totp)||[]).filter(function(x){return x.status==="verified"});if(!ts.length)return session;
       return new Promise(function(done){
         var ov=document.createElement("div");
         ov.style.cssText="position:fixed;inset:0;z-index:99999;background:#0e1016;color:#e8eaf0;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,sans-serif";
@@ -95,7 +95,7 @@ function gateMfa(client,session){
         var q=function(i){return ov.querySelector("#"+i)},err=function(x){q("mf-e").textContent=x||""};
         var go=function(){var c=q("mf-c").value.replace(/\D/g,"");if(c.length!==6){err("Entre les 6 chiffres du code.");return}
           err("");q("mf-v").disabled=true;
-          client.auth.mfa.challengeAndVerify({factorId:t.id,code:c}).then(function(x){q("mf-v").disabled=false;
+          (function(){var i=0,last=null;return (function nx(){if(i>=ts.length)return Promise.resolve(last);return client.auth.mfa.challengeAndVerify({factorId:ts[i++].id,code:c}).then(function(r){if(!r.error)return r;last=r;return nx()})})()})().then(function(x){q("mf-v").disabled=false;
             if(x.error){err("Code incorrect ou expiré.");return}
             client.auth.getSession().then(function(g){ov.remove();done((g.data&&g.data.session)||session)})})};
         q("mf-v").onclick=go;q("mf-c").onkeydown=function(e){if(e.key==="Enter")go()};

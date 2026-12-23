@@ -2032,9 +2032,9 @@ function profMfa(B){
     var v=cd.value.replace(/\D/g,"");if(v.length!==6)return say("Entre les 6 chiffres du code.");
     b.disabled=true;say("Vérification…",true);
     sbLoad().then(function(c){return c.auth.mfa.listFactors().then(function(f){
-      var t=((f.data&&f.data.totp)||[]).filter(function(x){return x.status==="verified"})[0];
-      if(!t)throw new Error("Aucune application enregistrée sur ce compte.");
-      return c.auth.mfa.challengeAndVerify({factorId:t.id,code:v})})}).then(function(r){b.disabled=false;
+      var t=((f.data&&f.data.totp)||[]).filter(function(x){return x.status==="verified"});
+      if(!t.length)throw new Error("Aucune application enregistrée sur ce compte.");
+      return mfaTry(c,t,v)})}).then(function(r){b.disabled=false;
       if(r&&r.error)return say("Code incorrect ou expiré. Réessaie avec le code actuel.");
       return meLoad()}).catch(function(x){b.disabled=false;say(pErr(x))})},"");
   cd.onkeydown=function(e){if(e.key==="Enter")ok.click()};
@@ -2044,24 +2044,29 @@ function profMfaReq(B){
   var S=pSec(B,"Double authentification obligatoire","Pour ton rôle (Président / Vice-Président), la double authentification est obligatoire. Active-la pour accéder à l'espace membres et aux données de l'association.");
   profMfaSec(B);
   var lo=el("div","pact");var ob=el("button","btn pout","Se déconnecter");ob.type="button";ob.onclick=pLogout;lo.appendChild(ob);B.appendChild(lo)}
+function mfaTry(c,fs,code){var i=0,last=null;return(function nx(){
+  if(i>=fs.length)return Promise.resolve(last||{error:{message:"bad"}});
+  return c.auth.mfa.challengeAndVerify({factorId:fs[i++].id,code:code}).then(function(r){if(!r.error)return r;last=r;return nx()})})()}
 function profMfaSec(B){
-  var S=pSec(B,"Double authentification","Protège ton compte avec un code à 6 chiffres en plus du mot de passe (Google Authenticator, Authy, 2FAS…).");
+  var S=pSec(B,"Double authentification","Protège ton compte avec un code à 6 chiffres en plus du mot de passe (Google Authenticator, Authy, 2FAS…). Conseil : ajoute un 2ᵉ appareil pour ne jamais perdre l'accès à ton compte.");
   var say=pMsg(S),box=el("div");S.appendChild(box);
+  var boss=function(){return ME.member&&/^(Président|Vice-Président)$/.test(ME.member.role||"")};
   function draw(){box.textContent="";
     sbLoad().then(function(c){return c.auth.mfa.listFactors()}).then(function(f){
       if(f.error){say("Impossible de lire l'état : "+pErr(f.error)+" Déconnecte-toi puis reconnecte-toi, et réessaie.");return}
-      var all=(f.data&&f.data.totp)||[],ver=all.filter(function(x){return x.status==="verified"})[0];
-      if(ver){
-        box.appendChild(el("div","pm","État : activée ✓"));
-        if(ME.member&&/^(Président|Vice-Président)$/.test(ME.member.role||"")){box.appendChild(el("div","pm","Obligatoire pour ton rôle : elle ne peut pas être désactivée."));return}
-        var arm=false,bt=pBtn(box,"Désactiver",function(b){
-          if(!arm){arm=true;b.textContent="Confirmer la désactivation";return}
-          b.disabled=true;sbLoad().then(function(c){return c.auth.mfa.unenroll({factorId:ver.id})}).then(function(r){b.disabled=false;
-            if(r&&r.error){arm=false;b.textContent="Désactiver";return say(pErr(r.error))}
-            say("Double authentification désactivée.",true);draw()}).catch(function(x){b.disabled=false;say(pErr(x))})},"pbtn");
-        bt.style.marginTop="10px";return}
-      box.appendChild(el("div","pm","État : désactivée"));
-      var go=pBtn(box,"Activer",function(b){
+      var all=(f.data&&f.data.totp)||[],ver=all.filter(function(x){return x.status==="verified"});
+      box.appendChild(el("div","pm",ver.length?"État : activée ✓ ("+ver.length+" appareil"+(ver.length>1?"s":"")+")":"État : désactivée"));
+      ver.forEach(function(x,k){
+        var row=el("div","pm","Appareil "+(k+1)+" ");row.style.cssText="display:flex;gap:10px;align-items:center;margin-top:6px";
+        if(ver.length>1||!boss()){var arm=false,rb=el("button","btn pbtn","Retirer");rb.type="button";rb.style.cssText="padding:4px 10px;font-size:13px";
+          rb.onclick=function(){if(!arm){arm=true;rb.textContent="Confirmer le retrait";return}
+            rb.disabled=true;sbLoad().then(function(c){return c.auth.mfa.unenroll({factorId:x.id})}).then(function(r){rb.disabled=false;
+              if(r&&r.error){arm=false;rb.textContent="Retirer";return say(pErr(r.error))}
+              say("Appareil retiré.",true);draw()}).catch(function(e){rb.disabled=false;say(pErr(e))})};row.appendChild(rb)}
+        box.appendChild(row)});
+      if(ver.length&&boss()&&ver.length===1)box.appendChild(el("div","pm","Obligatoire pour ton rôle : ajoute un 2ᵉ appareil, tu pourras ensuite en retirer un."));
+      if(ver.length>=3)return;
+      var go=pBtn(box,ver.length?"Ajouter un autre appareil":"Activer",function(b){
         b.disabled=true;say("");
         sbLoad().then(function(c){return c.auth.refreshSession().then(function(){return c})}).then(function(c){
           var old=all.filter(function(x){return x.status!=="verified"});
@@ -2078,7 +2083,7 @@ function profMfaSec(B){
             var v=cd.value.replace(/\D/g,"");if(v.length!==6)return say("Entre les 6 chiffres du code.");
             b2.disabled=true;sbLoad().then(function(c){return c.auth.mfa.challengeAndVerify({factorId:d.id,code:v})}).then(function(r2){b2.disabled=false;
               if(r2&&r2.error)return say("Code incorrect. Vérifie l'heure de ton téléphone et réessaie.");
-              say("Double authentification activée ✓ Elle te sera demandée à chaque connexion.",true);if(ME.mfaReq)meLoad();else draw()}).catch(function(x){b2.disabled=false;say(pErr(x))})},"pbtn");
+              say("Appareil enregistré ✓ Le code te sera demandé à chaque connexion.",true);if(ME.mfaReq)meLoad();else draw()}).catch(function(x){b2.disabled=false;say(pErr(x))})},"pbtn");
           var cn=pBtn(box,"Annuler",function(){sbLoad().then(function(c){return c.auth.mfa.unenroll({factorId:d.id})}).catch(function(){}).then(function(){say("");draw()})},"pbtn");cn.style.marginLeft="8px"
         }).catch(function(x){b.disabled=false;say(pErr(x))})},"pbtn");
       go.style.marginTop="10px"
