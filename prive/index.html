@@ -2182,7 +2182,7 @@ function arcForm(x){
 }
 
 /* ---- Pôle Communication : Concept, Messages pré-remplis, Planning des posts (document « com/<id du pôle> ») ---- */
-var COM={},COMS={},comDel="",comF="up",comW="";
+var COM={},COMS={},comDel="",comF="up",comW="",comOpen="";
 const CNET=["Discord","X (Twitter)","Instagram","TikTok","Twitch","YouTube","Autre"],CST=[["todo","À faire"],["ready","Prêt"],["done","Publié"]];
 function comSub(id){if(!id||COMS[id]||!db)return;COMS[id]=1;try{db.doc("com/"+id).onSnapshot(d=>{COM[id]=(d&&d.data&&d.data())||{};render()},()=>{})}catch(e){}}
 const comDoc=id=>COM[id]||{};
@@ -2213,7 +2213,7 @@ function renderCom(p){
     xbtn=(a,id,t)=>`<button class="dg pxx" data-a="${a}" data-id="${esc(id)}" aria-label="Supprimer">${comDel===id?"Confirmer ?":"✕"}</button>`;
   if(dt==="O"){
     const l=D.concept||[];
-    return renderBday()+`<div class="bar" style="justify-content:space-between"><span class="mut">Le concept de la communication : ligne éditoriale, ton, couleurs, règles…</span><button class="pri" data-a="comAddC">+ Section</button></div>`+(l.length?l.map(c=>`<div class="card cpc"><div class="hd"><h2>${esc(c.title)}</h2><div><button data-a="comEditC" data-id="${esc(c.id)}">Modifier</button>${xbtn("comDelC",c.id)}</div></div><div style="white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere">${esc(c.text||"")}</div></div>`).join(""):`<div class="empty card">Aucune section pour l’instant. Ajoute par exemple : Ligne éditoriale, Ton et style, Couleurs et visuels, Hashtags, Règles de publication.</div>`);
+    return renderBday()+`<div class="bar" style="justify-content:space-between"><h2 style="margin:0">Concepts</h2><button class="pri" data-a="comAddC">+ Créer un concept</button></div>`+(l.length?`<div class="card" style="padding:0;overflow:hidden">${l.map(c=>{const o=comOpen===c.id;return `<div class="sdli${o?" o":""}"><div class="sdrh"><button class="sdrb" data-a="comOpen" data-id="${esc(c.id)}" aria-expanded="${o}"><span class="stxt"><b>${esc(c.title)}</b>${o?"":`<small>${esc(String(c.text||"").replace(/\s+/g," ").slice(0,90))}</small>`}</span><i aria-hidden="true">›</i></button></div>${o?`<div class="sdre"><div style="white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere">${esc(c.text||"")}</div><div class="pxs" style="margin-top:12px"><button data-a="comEditC" data-id="${esc(c.id)}">Modifier</button>${xbtn("comDelC",c.id)}</div></div>`:""}</div>`}).join("")}</div>`:`<div class="empty card">Aucun concept pour l’instant. Clique sur « + Créer un concept » (ex. Ligne éditoriale, Ton et style, Hashtags, Règles de publication).</div>`);
   }
   if(dt==="M"){
     const l=D.msgs||[];
@@ -2233,10 +2233,11 @@ function comAct(a,id,el){
   const r=comRoot();if(!r)return;const D=comDoc(r.id),L=k=>[...(D[k]||[])],uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const upsert=(k,it)=>{const l=L(k),i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);comSave({[k]:l})};
   if(a==="comF"){comF=id;render();return}
+  if(a==="comOpen"){comOpen=comOpen===id?"":id;render();return}
   if(a==="comWk"){const b=comW?new Date(comW+"T12:00"):monday(new Date());comW=id==="0"?"":ymd(addD(b,7*(+id)));render();return}
   if(a==="comBd"){BDY.st="";render();return}
   if(a==="comAddC"||a==="comEditC"){const c=a==="comEditC"?L("concept").find(x=>x.id===id):null;if(a==="comEditC"&&!c)return;
-    openForm(c?"Modifier la section":"Nouvelle section",[{k:"title",l:"Titre",v:c&&c.title},{k:"text",l:"Contenu",type:"textarea",rows:12,v:c&&c.text}],async d=>upsert("concept",{id:c?c.id:uid(),title:d.title,text:d.text}));return}
+    openForm(c?"Modifier le concept":"Nouveau concept",[{k:"title",l:"Nom du concept",v:c&&c.title},{k:"text",l:"Description",type:"textarea",rows:12,v:c&&c.text}],async d=>{const id2=c?c.id:uid();comOpen=id2;upsert("concept",{id:id2,title:d.title,text:d.text||""})});return}
   if(a==="comAddM"||a==="comEditM"){const m=a==="comEditM"?L("msgs").find(x=>x.id===id):null;if(a==="comEditM"&&!m)return;
     openForm(m?"Modifier le message":"Nouveau message",[{k:"title",l:"Titre",v:m&&m.title},{k:"tag",l:"Catégorie (facultatif, ex. Recrutement)",v:m&&m.tag},{k:"text",l:"Message",type:"textarea",rows:10,v:m&&m.text}],async d=>{d.tag=d.tag||"";upsert("msgs",{id:m?m.id:uid(),title:d.title,tag:d.tag,text:d.text})});return}
   if(a==="comAddP"||a==="comEditP"||a==="comAddD"){const x=a==="comEditP"?L("posts").find(v=>v.id===id):null;if(a==="comEditP"&&!x)return;
