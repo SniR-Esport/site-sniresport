@@ -1685,6 +1685,7 @@ function pxSub(id){if(!id||PXS[id]||!db)return;PXS[id]=1;try{db.doc("perso/"+id)
 const pxDoc=id=>PX[id]||{};
 const pxUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function pxSave(patch){const id=myPid();if(!id||!db)return;const nd={...pxDoc(id),...patch};PX[id]=nd;render();db.doc("perso/"+id).set(nd).catch(syncErr)}
+function pxSaveFor(id,patch){if(!id||!db)return;const nd={...pxDoc(id),...patch};PX[id]=nd;render();db.doc("perso/"+id).set(nd).catch(syncErr)}
 function renderPerso(root){
   const me=myPid(),linked=!!meM(),sel=isP()?(pxv||(linked?me:"")):me,own=!!sel&&sel===me;
   if(sel)pxSub(sel);
@@ -1698,7 +1699,7 @@ function renderPerso(root){
   if(!sel)return `<div class="dl">${side}<div class="dc">${top}<div class="empty card">Ton compte n’est pas encore lié à une fiche de membre. Choisis ton nom dans la liste, puis clique sur « C’est mon profil » : ton espace sera alors le tien.</div></div></div>`;
   const del=(a,id)=>own?`<button class="dg pxx" data-a="${a}" data-id="${esc(id)}" aria-label="Supprimer">${pxDel===id?"Confirmer ?":"✕"}</button>`:"";
   let c="";
-  if(dt==="PI")c=renderMyInfo(D,own);
+  if(dt==="PI")c=renderMyInfo(D,own,isP());
   else if(dt==="PC")c=renderMyCt(sel,own);
   else if(dt==="PA")c=renderMyDues(sel,own);
   else if(dt==="PP"){
@@ -1717,10 +1718,10 @@ function renderPerso(root){
 /* Infos personnelles : le membre les remplit lui-même, elles restent dans son espace perso (lisibles par lui et par le Président / Vice-Président seulement, voir perso-prive.sql). */
 const PXI=[["Identité",[["nom","Nom"],["prenom","Prénom"],["naiss","Date de naissance","date"],["adresse","Adresse","area"],["mail","Adresse mail"],["tel","Numéro de téléphone"]]],
   ["Réseaux",[["discord","Discord"],["twitter","X (Twitter)"],["instagram","Instagram"],["tiktok","TikTok"],["twitch","Twitch"],["youtube","YouTube"],["facebook","Facebook"],["snapchat","Snapchat"],["linkedin","LinkedIn"],["autres","Autres réseaux","area"]]]];
-function renderMyInfo(D,own){
+function renderMyInfo(D,own,staff){
   const I=D.info||{},val=(k,t)=>{const v=String(I[k]||"").trim();if(!v)return `<span class="mut">—</span>`;if(t==="date"){const d=new Date(v+"T12:00");return esc(isNaN(d)?v:d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))}return /^https:\/\//i.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v.replace(/^https:\/\/(www\.)?/i,""))}</a>`:`<span style="white-space:pre-line">${esc(v)}</span>`};
   const filled=PXI.reduce((n,g)=>n+g[1].filter(f=>String(I[f[0]]||"").trim()).length,0);
-  return `<div class="bar" style="justify-content:space-between"><span class="mut">${own?"Tu remplis ces informations toi-même. Elles ne sont visibles que par toi et par le Président / Vice-Président.":"Informations remplies par le membre."}</span>${own?`<button class="pri" data-a="pxInfo">${filled?"Modifier":"Remplir mes informations"}</button>`:""}</div>`+PXI.map(g=>`<div class="card cpc pxi"><div class="hd"><h2>${esc(g[0])}</h2></div>${g[1].map(f=>`<div class="pxir"><span class="mut">${esc(f[1])}</span><span>${val(f[0],f[2])}</span></div>`).join("")}</div>`).join("")}
+  return `<div class="bar" style="justify-content:space-between"><span class="mut">${own?"Tu remplis ces informations toi-même. Elles ne sont visibles que par toi et par le Président / Vice-Président.":staff?"Tu peux remplir ou corriger les informations de ce membre.":"Informations remplies par le membre."}</span>${own||staff?`<button class="pri" data-a="pxInfo">${filled?"Modifier":own?"Remplir mes informations":"Remplir"}</button>`:""}</div>`+PXI.map(g=>`<div class="card cpc pxi"><div class="hd"><h2>${esc(g[0])}</h2></div>${g[1].map(f=>`<div class="pxir"><span class="mut">${esc(f[1])}</span><span>${val(f[0],f[2])}</span></div>`).join("")}</div>`).join("")}
 /* À payer : les collectes que le membre n'a pas encore (entièrement) réglées. Le bureau lit la trésorerie ; les autres reçoivent leurs propres lignes par my_dues() (voir dues.sql). */
 var MYD={st:"",l:[]};
 async function mydLoad(){if(MYD.st==="load")return;MYD.st="load";try{const c=await window.__sbP,r=await c.rpc("my_dues");if(r.error)MYD.st=r.error.code==="PGRST202"?"none":"err";else{MYD.l=Array.isArray(r.data)?r.data:[];MYD.m=[];MYD.i=[];try{const r3=await c.rpc("my_income");if(!r3.error&&Array.isArray(r3.data))MYD.i=r3.data}catch(e){}try{const r2=await c.rpc("my_monthly");if(!r2.error&&Array.isArray(r2.data))MYD.m=r2.data}catch(e){}MYD.st="ok"}}catch(e){MYD.st="err"}render()}
@@ -1786,6 +1787,9 @@ function pxAct(a,id,el){
   if(a==="pxPay"){const i=document.createElement("input");i.type="file";i.accept="image/*,application/pdf";i.onchange=()=>{if(i.files&&i.files[0])pxProof(id,i.files[0],el)};i.click();return}
   if(a==="pxPayX"){const pay={...(pxDoc(myPid()).pay||{})};delete pay[id];pxSave({pay});return}
   if(a==="pxCt"){const[c,f0]=id.split("|"),x=(isP()?CPT.list:MYC.l).find(v=>v.id===c),f=x&&(x.files||[]).find(v=>v.id===f0);if(f)ctOpen(f,el);return}
+  if(a==="pxInfo"){const tid=isP()?(pxv||myPid()):myPid();if(!tid)return;const I=pxDoc(tid).info||{},fl=[];PXI.forEach(g=>{fl.push({type:"head",l:g[0]});g[1].forEach(f=>fl.push({k:"pi_"+f[0],l:f[1],v:I[f[0]],t:f[2]==="date"?"date":undefined,type:f[2]==="area"?"textarea":undefined,rows:3}))});fl.find(f=>f.k).opt=true;
+    const who=tid===myPid()?"Mes informations personnelles":"Informations de "+((members.find(m=>m.id===tid)||{}).pseudo||"ce membre");
+    openForm(who,fl,async d=>{const o={};PXI.forEach(g=>g[1].forEach(f=>{const v=String(d["pi_"+f[0]]||"").slice(0,300);if(v)o[f[0]]=v}));pxSaveFor(tid,{info:o})});return}
   if(!myPid())return;
   const D=pxDoc(myPid()),L=k=>[...(D[k]||[])];
   if(a==="pxWk"){const b=pxw?new Date(pxw+"T12:00"):monday(new Date());pxw=id==="0"?"":ymd(addD(b,7*(+id)));render();return}
@@ -1793,8 +1797,6 @@ function pxAct(a,id,el){
     let dd=id,tt="21:00";if(a==="pxAddH"){const[di,hh]=id.split("-"),b0=pxw?new Date(pxw+"T12:00"):monday(new Date());dd=ymd(addD(b0,+di));tt=String(hh).padStart(2,"0")+":00"}
     openForm(e?"Modifier":"Nouvel élément",[{k:"title",l:"Titre",v:e&&e.title},{k:"date",l:"Date",t:"date",v:e?e.date:dd},{k:"time",l:"Heure de début",type:"select",v:e&&e.time||tt,o:timeOpts(e&&e.time||tt,1)},{k:"end",l:"Heure de fin",type:"select",v:e&&e.end||"",o:[["","—"],...timeOpts(e&&e.end,1)]},...(e?[{k:"del",l:"Supprimer cet élément",type:"check"}]:[])],
       async d=>{let l=L("plan");if(e&&d.del){pxSave({plan:l.filter(x=>x.id!==e.id)});return}const it={id:e?e.id:pxUid(),title:d.title,date:d.date,time:d.time,end:d.end};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({plan:l})});return}
-  if(a==="pxInfo"){const I=D.info||{},fl=[];PXI.forEach((g,gi)=>{fl.push({type:"head",l:g[0]});g[1].forEach(f=>fl.push({k:"pi_"+f[0],l:f[1],v:I[f[0]],t:f[2]==="date"?"date":undefined,type:f[2]==="area"?"textarea":undefined,rows:3}))});fl.find(f=>f.k).opt=true;
-    openForm("Mes informations personnelles",fl,async d=>{const o={};PXI.forEach(g=>g[1].forEach(f=>{const v=String(d["pi_"+f[0]]||"").slice(0,300);if(v)o[f[0]]=v}));pxSave({info:o})});return}
   if(a==="pxAddN"||a==="pxEditN"){const n=a==="pxEditN"?(D.notes||[]).find(x=>x.id===id):null;if(a==="pxEditN"&&!n)return;
     openForm(n?"Modifier la note":"Nouvelle note",[{k:"title",l:"Titre",v:n&&n.title},{k:"text",l:"Note",type:"textarea",rows:10,v:n&&n.text}],
       async d=>{const l=L("notes"),it={id:n?n.id:pxUid(),title:d.title,text:d.text,at:n?n.at:Date.now()};const i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);pxSave({notes:l})});return}
