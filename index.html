@@ -1997,7 +1997,7 @@ function pField(P,label,type,val,ac){var w=el("label","pf");w.appendChild(el("sp
 function pMsg(P){var m=el("div","pmsg");P.appendChild(m);return function(t,ok){m.textContent=t||"";m.className="pmsg"+(t?(ok?" ok":" ko"):"")}}
 function pBtn(P,txt,fn,cls){var b=el("button","btn "+(cls||"pbtn"),txt);b.type="button";b.onclick=function(){fn(b)};P.appendChild(b);return b}
 function pSec(B,title,sub){var s=el("div","psec");s.appendChild(el("b",null,title));if(sub)s.appendChild(el("div","pm",sub));B.appendChild(s);return s}
-function pErr(e){var t=String(e&&e.message||e||"");if(/invalid login/i.test(t))return"E-mail ou mot de passe incorrect.";if(/already registered|already been registered/i.test(t))return"Un compte existe déjà avec cet e-mail.";if(/at least|weak|short/i.test(t))return"Mot de passe trop court (8 caractères minimum).";if(/not confirmed/i.test(t))return"Confirme d'abord ton e-mail (lien reçu par mail).";if(/rate|too many|seconds/i.test(t))return"Trop d'essais, réessaie dans un instant.";if(/at least 2 identities|manual linking/i.test(t))return"Action impossible : ajoute d'abord un e-mail + mot de passe, ou active la liaison manuelle côté Supabase.";return"Impossible : "+t.slice(0,120)}
+function pErr(e){var t=String(e&&e.message||e||"");if(/invalid login/i.test(t))return"E-mail ou mot de passe incorrect.";if(/already registered|already been registered/i.test(t))return"Un compte existe déjà avec cet e-mail.";if(/at least|weak|short/i.test(t))return"Mot de passe trop court (10 caractères minimum).";if(/not confirmed/i.test(t))return"Confirme d'abord ton e-mail (lien reçu par mail).";if(/rate|too many|seconds/i.test(t))return"Trop d'essais, réessaie dans un instant.";if(/at least 2 identities|manual linking/i.test(t))return"Action impossible : ajoute d'abord un e-mail + mot de passe, ou active la liaison manuelle côté Supabase.";return"Impossible : "+t.slice(0,120)}
 function profView(){
   var B=$("profB");if(!B||(RH()||"").indexOf("#profil")!==0)return;B.textContent="";
   if(ME.state==="load"){B.appendChild(el("div","empty","Chargement…"));return}
@@ -2030,7 +2030,7 @@ function profOut(B){
     S.appendChild(el("div","pm","Crée un compte avec ton e-mail, sans passer par Discord."));
     var ps=pField(S,"Pseudo","text","","nickname"),em=pField(S,"E-mail","email","","email"),pw=pField(S,"Mot de passe","password","","new-password"),pc=pField(S,"Confirmer le mot de passe","password","","new-password"),say=pMsg(S);
     pBtn(S,"Créer mon compte",function(b){
-      var e=em.value.trim();if(!ps.value.trim())return say("Choisis un pseudo.");if(!/^\S+@\S+\.\S+$/.test(e))return say("E-mail invalide.");if(pw.value.length<8)return say("Mot de passe trop court (8 caractères min.).");if(pw.value!==pc.value)return say("Les mots de passe ne correspondent pas.");
+      var e=em.value.trim();if(!ps.value.trim())return say("Choisis un pseudo.");if(!/^\S+@\S+\.\S+$/.test(e))return say("E-mail invalide.");if(pw.value.length<10)return say("Mot de passe trop court (10 caractères min.).");if(pw.value!==pc.value)return say("Les mots de passe ne correspondent pas.");
       b.disabled=true;say("Création…",true);
       pFlag();sbLoad().then(function(c){return c.auth.signUp({email:e,password:pw.value,options:{data:{pseudo:ps.value.trim()},emailRedirectTo:location.origin+"/"}})}).then(function(r){
         b.disabled=false;if(r.error)return say(pErr(r.error));
@@ -2066,7 +2066,7 @@ function profEdit(B){
   var s3=s2;
   var tg3=pBtn(s3,hasPw?"Changer le mot de passe":"Ajouter un mot de passe",function(){fm3.style.display=fm3.style.display==="none"?"":"none"}),fm3=el("div");fm3.style.display="none";s3.appendChild(fm3);
   var p1=pField(fm3,"Nouveau mot de passe","password","","new-password"),p2=pField(fm3,"Confirmer","password","","new-password"),m3=pMsg(fm3);
-  pBtn(fm3,"Valider",function(b){if(p1.value.length<8)return m3("Mot de passe trop court (8 caractères min.).");if(p1.value!==p2.value)return m3("Les mots de passe ne correspondent pas.");b.disabled=true;sbLoad().then(function(c){return c.auth.updateUser({password:p1.value,data:{has_pw:true}})}).then(function(r){b.disabled=false;if(r.error)return m3(pErr(r.error));p1.value=p2.value="";ME.recov=false;if(r.data&&r.data.user)ME.user=r.data.user;m3(hasPw?"Mot de passe modifié.":"Mot de passe ajouté.",true)}).catch(function(x){b.disabled=false;m3(pErr(x))})});
+  pBtn(fm3,"Valider",function(b){if(p1.value.length<10)return m3("Mot de passe trop court (10 caractères min.).");if(p1.value!==p2.value)return m3("Les mots de passe ne correspondent pas.");b.disabled=true;sbLoad().then(function(c){return c.auth.updateUser({password:p1.value,data:{has_pw:true}})}).then(function(r){b.disabled=false;if(r.error)return m3(pErr(r.error));p1.value=p2.value="";ME.recov=false;if(r.data&&r.data.user)ME.user=r.data.user;m3(hasPw?"Mot de passe modifié.":"Mot de passe ajouté.",true)}).catch(function(x){b.disabled=false;m3(pErr(x))})});
   if(ME.recov)fm3.style.display="";
   var ids=user.identities||[],dis=ids.filter(function(i){return i.provider==="discord"})[0],s4=pSec(B,"Connexions");
   var l1=el("div","pm","E-mail / mot de passe : "+(hasPw?"activé":"non activé (utilise « Ajouter un mot de passe » ci-dessus)"));s4.appendChild(l1);
