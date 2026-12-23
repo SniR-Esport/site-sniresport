@@ -1089,7 +1089,7 @@ const dkgRI=q=>{const k=DK_R.findIndex(r=>r[0]===q);return k<0?-1:k};
 
 /* ---- Actualités de l'Accueil ---- */
 let nwL=[];
-async function nwOpen(){await rsLoad();nwL=rsNews.map(x=>({t:x.t||"",s:x.s||"",d:x.d||"",img:x.img||"",url:x.url||""})).sort((a,b)=>b.d.localeCompare(a.d));nwRender();$("#nwd").showModal();(async()=>{for(let i=0;i<nwL.length;i++){if(nwXok(nwL[i].url)&&!nwL[i].d&&$("#nwd").open)await nwXfetch(i)}})()}
+async function nwOpen(){await rsLoad();nwL=rsNews.map(x=>({t:x.t||"",s:x.s||"",d:x.d||"",img:x.img||"",url:x.url||""})).sort((a,b)=>b.d.localeCompare(a.d));nwRender();$("#nwd").showModal();(async()=>{let ch=0;for(let i=0;i<nwL.length;i++){if(nwXok(nwL[i].url)&&!nwL[i].d&&$("#nwd").open){await nwXfetch(i);if(nwL[i].d)ch++}}if(ch&&$("#nwd").open)await nwSave(ch+" date"+(ch>1?"s":"")+" récupérée"+(ch>1?"s":"")+" sur les posts X et enregistrée"+(ch>1?"s":"")+" : visible sur le site dans quelques secondes.")})()}
 function nwRender(){
   const vis=new Set(nwL.filter(n=>n.t).map((n,i)=>[n,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)||a[1]-b[1]).slice(0,5).map(v=>v[0]));
   $("#nwb").innerHTML=sdH("Actualités","Les 5 plus récentes s’affichent sur l’Accueil : la plus récente en grand, les 4 autres à côté.",'data-n="close"',`<button class="pri" data-n="add">+ Ajouter une actualité</button>`)+`<div class="sdb">${nwL.length?`<div class="sdl">${nwL.map((n,i)=>sdR(i,`data-n="open" data-i="${i}"`,{l:sdI(n.img,"lg"),t:esc(n.t||"Nouvelle actualité"),s:esc(n.d?arFr(n.d):"Sans date"),m:vis.has(n)?`<em class="sdv">Visible</em>`:"",o:n.o,b:`<div class="sdg"><label class="w">Titre<input data-n="f" data-f="t" data-i="${i}" value="${esc(n.t)}" maxlength="140"></label><label class="w">Texte sous le titre (facultatif, affiché en entier au clic sur « Voir plus »)<textarea data-n="f" data-f="s" data-i="${i}" rows="7" style="resize:vertical;min-height:120px">${esc(n.s||"")}</textarea></label><label>Date<input type="date" data-n="f" data-f="d" data-i="${i}" value="${esc(n.d)}"></label><label>Lien ouvert au clic (ex. publication X, article…)<input data-n="f" data-f="url" data-i="${i}" value="${esc(n.url)}" placeholder="https://x.com/…"></label></div><div class="sda"><label class="stf">${n.img?"Changer l’image":"Ajouter une image"}<input type="file" accept="image/*" data-n="img" data-i="${i}"></label>${/^https:\/\/(www\.|mobile\.)?(x|twitter)\.com\/[^\/]+\/status\/\d+/i.test(n.url||"")?`<button class="mini" data-n="xfetch" data-i="${i}">Récupérer l’image du post X</button>`:""}<span class="mut">Image facultative, format paysage (16/9). Avec un lien de post X, l’image du post est récupérée automatiquement.</span><button class="dg" data-n="del" data-i="${i}">Supprimer</button></div>`})).join("")}</div>`:`<div class="empty">Aucune actualité pour le moment.</div>`}</div>`+sdF("nwS",'data-n="save"')}
@@ -1118,10 +1118,11 @@ $("#nwd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]"
   if(n==="open"){const x=nwL[+t.dataset.i];x.o=!x.o;sdKeep($("#nwd"),nwRender,`.sdrb[data-i="${t.dataset.i}"]`);return}
   if(n==="xfetch"){nwXfetch(+t.dataset.i,true);return}
   if(n==="del"){nwL.splice(+t.dataset.i,1);sdKeep($("#nwd"),nwRender);$("#nwS").textContent="Supprimée (pense à enregistrer).";return}
-  if(n==="save"){const st=$("#nwS");st.textContent="Enregistrement…";
-    try{const out=nwL.map(x=>({t:(x.t||"").trim().slice(0,140),d:/^\d{4}-\d\d-\d\d$/.test(x.d||"")?x.d:ymd(new Date()),img:x.img||"",url:/^https:\/\//.test((x.url||"").trim())?x.url.trim().slice(0,300):"",s:(x.s||"").trim().slice(0,20000)})).filter(x=>x.t);
-      rsNews=out;await rsWrite(rsi,rsUs,rsGl,rsGc);nwL=out.slice();nwRender();$("#nwS").textContent="Enregistré : visible sur le site dans quelques secondes."}
-    catch(err){syncErr(err);$("#nwS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
+  if(n==="save"){nwSave();return}});
+async function nwSave(msg){const st=$("#nwS");st.textContent="Enregistrement…";
+  try{const out=nwL.map(x=>({t:(x.t||"").trim().slice(0,140),d:/^\d{4}-\d\d-\d\d$/.test(x.d||"")?x.d:ymd(new Date()),img:x.img||"",url:/^https:\/\//.test((x.url||"").trim())?x.url.trim().slice(0,300):"",s:(x.s||"").trim().slice(0,20000)})).filter(x=>x.t);
+    rsNews=out;await rsWrite(rsi,rsUs,rsGl,rsGc);nwL=out.slice();nwRender();$("#nwS").textContent=msg||"Enregistré : visible sur le site dans quelques secondes."}
+  catch(err){syncErr(err);$("#nwS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}
 
 
 
