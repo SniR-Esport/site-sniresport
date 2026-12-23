@@ -32,7 +32,7 @@ function showLogin(client){
       '<div style="color:#9aa3b5;font-size:14px;margin-bottom:20px">Connecte-toi pour accéder au site de l’association.</div>'+
       '<button id="sl-d" style="width:100%;padding:12px;border:0;border-radius:9px;background:#5865f2;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Continuer avec Discord</button>'+
       '<div style="margin:18px 0 12px;color:#6b7386;font-size:12px">ou avec un code reçu par email</div>'+
-      '<div id="sl-1"><input id="sl-m" type="email" placeholder="ton@email.fr" autocomplete="email" style="width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #2a2f3d;background:#0e1016;color:#e8eaf0;font-size:15px;margin-bottom:10px">'+
+      '<div id="sl-1"><div id="sl-t" style="margin:0 0 10px;display:flex;justify-content:center"></div><input id="sl-m" type="email" placeholder="ton@email.fr" autocomplete="email" style="width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #2a2f3d;background:#0e1016;color:#e8eaf0;font-size:15px;margin-bottom:10px">'+
       '<button id="sl-s" style="width:100%;padding:11px;border:1px solid #2a2f3d;border-radius:9px;background:transparent;color:#e8eaf0;font-size:15px;cursor:pointer">Recevoir le code</button></div>'+
       '<div id="sl-2" style="display:none"><input id="sl-c" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu" style="width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #2a2f3d;background:#0e1016;color:#e8eaf0;font-size:18px;letter-spacing:4px;text-align:center;margin-bottom:10px">'+
       '<button id="sl-v" style="width:100%;padding:11px;border:0;border-radius:9px;background:#3b82f6;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Valider</button></div>'+
@@ -40,11 +40,15 @@ function showLogin(client){
     document.body.appendChild(ov);
     var $=function(i){return ov.querySelector("#"+i)},err=function(t){$("sl-e").textContent=t||""},email="";
     $("sl-d").onclick=function(){err("");try{localStorage.setItem("snirNext",location.pathname)}catch(e){}client.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/prive/"}}).then(function(r){if(r.error)err("Connexion Discord impossible.")})};
+    var tsId=null,tsTok="",tsN=0;
+    (function tsGo(){if(window.turnstile){try{tsId=turnstile.render($("sl-t"),{sitekey:"0x4AAAAAAG56Tdga_xVI3pr8",language:"fr",theme:"dark",callback:function(t){tsTok=t},"expired-callback":function(){tsTok=""},"error-callback":function(){tsTok=""}})}catch(e){}return}
+      if(++tsN>50)return;if(tsN===1&&!document.querySelector('script[src*="turnstile/v0/api.js"]')){var sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;document.head.appendChild(sc)}setTimeout(tsGo,200)})();
     $("sl-s").onclick=function(){
       email=$("sl-m").value.trim();if(!email){err("Entre ton email.");return}
+      if(!tsTok){err("Attends la vérification anti-robot (quelques secondes), puis réessaie.");return}
       err("");$("sl-s").disabled=true;
-      client.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}}).then(function(r){
-        $("sl-s").disabled=false;
+      client.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,captchaToken:tsTok}}).then(function(r){
+        $("sl-s").disabled=false;tsTok="";try{if(tsId!==null)turnstile.reset(tsId)}catch(e){}
         if(r.error){err(/rate|limit/i.test(r.error.message)?"Trop de demandes, réessaie dans quelques minutes.":"Envoi impossible : "+r.error.message);return}
         $("sl-1").style.display="none";$("sl-2").style.display="";$("sl-c").focus();
       });

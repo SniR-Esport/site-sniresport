@@ -2020,6 +2020,13 @@ function profView(){
   var ac2=el("div","pact");ac2.appendChild(out);B.appendChild(ac2);
 }
 function pLogout(){sbLoad().then(function(c){return c.auth.signOut()}).then(function(){ME.state="out";ME.user=null;ME.member=null;ME.pole=null;ME.access=false;ME.view="main";dsReset();setAccessUi();profView();dsRefreshUi()})}
+/* Anti-robot Turnstile pour inscription / connexion / mot de passe oublié (clé de site publique) */
+var TS_AUTH="0x4AAAAAAG56Tdga_xVI3pr8";
+function tsMake(parent){var h={tok:"",id:null,n:0},d=el("div");d.style.cssText="margin:10px 0";parent.appendChild(d);
+  function go(){if(window.turnstile){try{h.id=turnstile.render(d,{sitekey:TS_AUTH,language:"fr",theme:"dark",callback:function(t){h.tok=t},"expired-callback":function(){h.tok=""},"error-callback":function(){h.tok=""}})}catch(e){}return}
+    if(++h.n>50)return;setTimeout(go,200)}
+  if(!window.turnstile&&!document.querySelector('script[src*="turnstile/v0/api.js"]')){var sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;document.head.appendChild(sc)}
+  go();h.reset=function(){h.tok="";try{if(h.id!==null)turnstile.reset(h.id)}catch(e){}};return h}
 function pFlag(){try{sessionStorage.setItem("snir_login","1")}catch(e){}}
 function discordIn(c){try{sessionStorage.setItem("snir_login","1")}catch(e){}return c.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/"}})}
 function profOut(B){
@@ -2028,23 +2035,23 @@ function profOut(B){
   var S=el("div","psec");B.appendChild(S);
   if(ME.tab==="up"){
     S.appendChild(el("div","pm","Crée un compte avec ton e-mail, sans passer par Discord."));
-    var ps=pField(S,"Pseudo","text","","nickname"),em=pField(S,"E-mail","email","","email"),pw=pField(S,"Mot de passe","password","","new-password"),pc=pField(S,"Confirmer le mot de passe","password","","new-password"),say=pMsg(S);
+    var ps=pField(S,"Pseudo","text","","nickname"),em=pField(S,"E-mail","email","","email"),pw=pField(S,"Mot de passe","password","","new-password"),pc=pField(S,"Confirmer le mot de passe","password","","new-password"),say=pMsg(S),ts=tsMake(S);
     pBtn(S,"Créer mon compte",function(b){
-      var e=em.value.trim();if(!ps.value.trim())return say("Choisis un pseudo.");if(!/^\S+@\S+\.\S+$/.test(e))return say("E-mail invalide.");if(pw.value.length<10)return say("Mot de passe trop court (10 caractères min.).");if(pw.value!==pc.value)return say("Les mots de passe ne correspondent pas.");
+      var e=em.value.trim();if(!ps.value.trim())return say("Choisis un pseudo.");if(!/^\S+@\S+\.\S+$/.test(e))return say("E-mail invalide.");if(pw.value.length<10)return say("Mot de passe trop court (10 caractères min.).");if(pw.value!==pc.value)return say("Les mots de passe ne correspondent pas.");if(!ts.tok)return say("Attends la vérification anti-robot (quelques secondes), puis réessaie.");
       b.disabled=true;say("Création…",true);
-      pFlag();sbLoad().then(function(c){return c.auth.signUp({email:e,password:pw.value,options:{data:{pseudo:ps.value.trim()},emailRedirectTo:location.origin+"/"}})}).then(function(r){
-        b.disabled=false;if(r.error)return say(pErr(r.error));
+      pFlag();sbLoad().then(function(c){return c.auth.signUp({email:e,password:pw.value,options:{data:{pseudo:ps.value.trim()},emailRedirectTo:location.origin+"/",captchaToken:ts.tok}})}).then(function(r){
+        b.disabled=false;ts.reset();if(r.error)return say(pErr(r.error));
         if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length)return say("Un compte existe déjà avec cet e-mail.");
         if(r.data&&r.data.session)return meLoad();
         say("Compte créé ! Vérifie ta boîte mail et clique sur le lien pour confirmer.",true)}).catch(function(x){b.disabled=false;say(pErr(x))})},"");
   }else{
-    var em2=pField(S,"E-mail","email","","email"),pw2=pField(S,"Mot de passe","password","","current-password");
-    var fg=el("button","plink","Mot de passe oublié ?");fg.type="button";fg.onclick=function(){var e=em2.value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return say2("Entre ton e-mail ci-dessus d'abord.");
-      pFlag();sbLoad().then(function(c){return c.auth.resetPasswordForEmail(e,{redirectTo:location.origin+"/"})}).then(function(r){say2(r.error?pErr(r.error):"Si un compte existe, un e-mail de réinitialisation vient d'être envoyé.",!r.error)}).catch(function(x){say2(pErr(x))})};S.appendChild(fg);var say2=pMsg(S);
+    var em2=pField(S,"E-mail","email","","email"),pw2=pField(S,"Mot de passe","password","","current-password"),ts=tsMake(S);
+    var fg=el("button","plink","Mot de passe oublié ?");fg.type="button";fg.onclick=function(){var e=em2.value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return say2("Entre ton e-mail ci-dessus d'abord.");if(!ts.tok)return say2("Attends la vérification anti-robot (quelques secondes), puis réessaie.");
+      pFlag();sbLoad().then(function(c){return c.auth.resetPasswordForEmail(e,{redirectTo:location.origin+"/",captchaToken:ts.tok})}).then(function(r){ts.reset();say2(r.error?pErr(r.error):"Si un compte existe, un e-mail de réinitialisation vient d'être envoyé.",!r.error)}).catch(function(x){say2(pErr(x))})};S.appendChild(fg);var say2=pMsg(S);
     pBtn(S,"Se connecter",function(b){
-      if(!em2.value.trim()||!pw2.value)return say2("Renseigne ton e-mail et ton mot de passe.");
+      if(!em2.value.trim()||!pw2.value)return say2("Renseigne ton e-mail et ton mot de passe.");if(!ts.tok)return say2("Attends la vérification anti-robot (quelques secondes), puis réessaie.");
       b.disabled=true;say2("Connexion…",true);
-      sbLoad().then(function(c){return c.auth.signInWithPassword({email:em2.value.trim(),password:pw2.value})}).then(function(r){b.disabled=false;if(r.error)return say2(pErr(r.error));return meLoad()}).catch(function(x){b.disabled=false;say2(pErr(x))})},"");
+      sbLoad().then(function(c){return c.auth.signInWithPassword({email:em2.value.trim(),password:pw2.value,options:{captchaToken:ts.tok}})}).then(function(r){b.disabled=false;ts.reset();if(r.error)return say2(pErr(r.error));return meLoad()}).catch(function(x){b.disabled=false;say2(pErr(x))})},"");
 
   }
   B.appendChild(el("div","por","ou"));
