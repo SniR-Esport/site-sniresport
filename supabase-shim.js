@@ -65,9 +65,20 @@ function showLogin(client){
 }
 
 /* ---------- Double authentification : code à 6 chiffres demandé si le compte l'a activée ---------- */
+function blockMfa(){
+  return new Promise(function(){
+    var ov=document.createElement("div");
+    ov.style.cssText="position:fixed;inset:0;z-index:99999;background:#0e1016;color:#e8eaf0;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,sans-serif";
+    ov.innerHTML='<div style="width:100%;max-width:400px;background:#171a23;border:1px solid #2a2f3d;border-radius:14px;padding:26px;text-align:center">'+
+      '<div style="font-size:21px;font-weight:700;margin-bottom:8px">Double authentification obligatoire</div>'+
+      '<div style="color:#9aa3b5;font-size:14px;line-height:1.5;margin-bottom:18px">Pour ton rôle (Président / Vice-Président), active d’abord la double authentification sur le site : Compte, puis Paramètres du compte. Reviens ensuite ici.</div>'+
+      '<a href="/#profil" style="display:block;padding:11px;border-radius:9px;background:#3b82f6;color:#fff;font-size:15px;font-weight:600;text-decoration:none">Ouvrir mon compte</a></div>';
+    document.body.appendChild(ov)})
+}
 function gateMfa(client,session){
   return client.auth.mfa.getAuthenticatorAssuranceLevel().then(function(r){
-    var a=r&&r.data;if(!a||a.nextLevel!=="aal2"||a.currentLevel==="aal2")return session;
+    var a=r&&r.data;
+    if(!a||a.nextLevel!=="aal2"||a.currentLevel==="aal2")return client.rpc("mfa_required").then(function(x){return x&&x.data===true?blockMfa():session},function(){return session});
     return client.auth.mfa.listFactors().then(function(f){
       var t=((f.data&&f.data.totp)||[]).filter(function(x){return x.status==="verified"})[0];if(!t)return session;
       return new Promise(function(done){

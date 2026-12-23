@@ -1779,11 +1779,11 @@ function setAccessUi(){var a=ME.access;Array.prototype.forEach.call(document.que
 function meLoad(){
   return sbLoad().then(function(c){return c.auth.getSession().then(function(r){
     var ss=r.data&&r.data.session;if(!ss){ME.state="out";ME.user=null;ME.member=null;ME.pole=null;ME.access=false;return}
-    var go=function(){ME.user=ss.user;ME.state="in";
+    var go=function(){ME.user=ss.user;ME.state="in";ME.mfaReq=false;
     return Promise.all([c.rpc("is_admin").then(function(x){return x.data===true},function(){return false}),
       c.from("docs").select("id,data").eq("collection","members").eq("data->>uid",ss.user.id).limit(1).then(function(x){return x.data&&x.data[0]||null},function(){return null})]).then(function(v){
       ME.member=v[1]?v[1].data:null;ME.access=!!(v[0]||ME.member);
-      if(ME.member&&ME.member.pole)return c.from("docs").select("data").eq("collection","poles").eq("id",ME.member.pole).limit(1).then(function(x){ME.pole=x.data&&x.data[0]?x.data[0].data.name:null},function(){})})};
+      if(ME.member&&ME.member.pole)return c.from("docs").select("data").eq("collection","poles").eq("id",ME.member.pole).limit(1).then(function(x){ME.pole=x.data&&x.data[0]?x.data[0].data.name:null},function(){})}).then(function(){return c.rpc("mfa_required").then(function(x){ME.mfaReq=!!(x&&x.data===true)},function(){ME.mfaReq=false})})};
     return c.auth.mfa.getAuthenticatorAssuranceLevel().then(function(a){var d=a&&a.data;
       if(d&&d.nextLevel==="aal2"&&d.currentLevel!=="aal2"){ME.user=ss.user;ME.state="mfa";ME.member=null;ME.pole=null;ME.access=false;return}
       return go()},function(){return go()})
@@ -2006,6 +2006,7 @@ function profView(){
   if(ME.state==="load"){B.appendChild(el("div","empty","Chargement…"));return}
   if(ME.state==="mfa")return profMfa(B);
   if(ME.state!=="in")return profOut(B);
+  if(ME.mfaReq)return profMfaReq(B);
   if(ME.view==="edit")return profEdit(B);
   var u=ME.user.user_metadata||{},m=ME.member||{},nm=u.pseudo||m.pseudo||u.custom_claims&&u.custom_claims.global_name||u.full_name||u.name||(ME.user.email||"").split("@")[0]||"Membre";
   var card=el("div","pcard"),img=u.avatar_url||u.picture||"",av=safeUrl(img,"cdn.discordapp.com")?bimgx(img):null;
@@ -2039,14 +2040,20 @@ function profMfa(B){
   cd.onkeydown=function(e){if(e.key==="Enter")ok.click()};
   var lo=el("div","pact");var ob=el("button","btn pout","Se déconnecter");ob.type="button";ob.onclick=pLogout;lo.appendChild(ob);B.appendChild(lo);
   setTimeout(function(){try{cd.focus()}catch(e){}},50)}
+function profMfaReq(B){
+  var S=pSec(B,"Double authentification obligatoire","Pour ton rôle (Président / Vice-Président), la double authentification est obligatoire. Active-la pour accéder à l'espace membres et aux données de l'association.");
+  profMfaSec(B);
+  var lo=el("div","pact");var ob=el("button","btn pout","Se déconnecter");ob.type="button";ob.onclick=pLogout;lo.appendChild(ob);B.appendChild(lo)}
 function profMfaSec(B){
   var S=pSec(B,"Double authentification","Protège ton compte avec un code à 6 chiffres en plus du mot de passe (Google Authenticator, Authy, 2FAS…).");
   var say=pMsg(S),box=el("div");S.appendChild(box);
   function draw(){box.textContent="";
     sbLoad().then(function(c){return c.auth.mfa.listFactors()}).then(function(f){
+      if(f.error){say("Impossible de lire l'état : "+pErr(f.error)+" Déconnecte-toi puis reconnecte-toi, et réessaie.");return}
       var all=(f.data&&f.data.totp)||[],ver=all.filter(function(x){return x.status==="verified"})[0];
       if(ver){
         box.appendChild(el("div","pm","État : activée ✓"));
+        if(ME.member&&/^(Président|Vice-Président)$/.test(ME.member.role||"")){box.appendChild(el("div","pm","Obligatoire pour ton rôle : elle ne peut pas être désactivée."));return}
         var arm=false,bt=pBtn(box,"Désactiver",function(b){
           if(!arm){arm=true;b.textContent="Confirmer la désactivation";return}
           b.disabled=true;sbLoad().then(function(c){return c.auth.mfa.unenroll({factorId:ver.id})}).then(function(r){b.disabled=false;
@@ -2056,7 +2063,7 @@ function profMfaSec(B){
       box.appendChild(el("div","pm","État : désactivée"));
       var go=pBtn(box,"Activer",function(b){
         b.disabled=true;say("");
-        sbLoad().then(function(c){
+        sbLoad().then(function(c){return c.auth.refreshSession().then(function(){return c})}).then(function(c){
           var old=all.filter(function(x){return x.status!=="verified"});
           return Promise.all(old.map(function(x){return c.auth.mfa.unenroll({factorId:x.id})})).then(function(){return c.auth.mfa.enroll({factorType:"totp",friendlyName:"SniR "+Date.now()})})
         }).then(function(r){
@@ -2071,7 +2078,7 @@ function profMfaSec(B){
             var v=cd.value.replace(/\D/g,"");if(v.length!==6)return say("Entre les 6 chiffres du code.");
             b2.disabled=true;sbLoad().then(function(c){return c.auth.mfa.challengeAndVerify({factorId:d.id,code:v})}).then(function(r2){b2.disabled=false;
               if(r2&&r2.error)return say("Code incorrect. Vérifie l'heure de ton téléphone et réessaie.");
-              say("Double authentification activée ✓ Elle te sera demandée à chaque connexion.",true);draw()}).catch(function(x){b2.disabled=false;say(pErr(x))})},"pbtn");
+              say("Double authentification activée ✓ Elle te sera demandée à chaque connexion.",true);if(ME.mfaReq)meLoad();else draw()}).catch(function(x){b2.disabled=false;say(pErr(x))})},"pbtn");
           var cn=pBtn(box,"Annuler",function(){sbLoad().then(function(c){return c.auth.mfa.unenroll({factorId:d.id})}).catch(function(){}).then(function(){say("");draw()})},"pbtn");cn.style.marginLeft="8px"
         }).catch(function(x){b.disabled=false;say(pErr(x))})},"pbtn");
       go.style.marginTop="10px"
