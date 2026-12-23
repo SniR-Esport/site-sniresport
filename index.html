@@ -61,6 +61,8 @@ header .wrap{max-width:none;padding:0 clamp(16px,12vw,240px);display:flex;align-
 .acg.mv .actr{position:relative;flex:0 0 100%;min-width:0;width:100%;display:flex;gap:18px;align-items:stretch;transition:transform .45s ease}
 .acg.mv .actr>.anw.big,.acg.mv .actr>.acc{flex:0 0 100%;min-width:0}
 .acc{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media(min-width:1001px){.acs .acg.mv{max-width:none;width:100%}.acc .anw:only-child{flex:0 0 calc(50% - 9px)}}
+@media(max-width:1000px){.acc .anw:only-child{flex:none}}
 @media(max-width:1000px){.acg.mv .actr{align-items:flex-start}.acg.mv .actr>.anw.big{height:auto}}
 .acwr .marr{top:50%}
 @media(max-width:1000px){.acwr{padding-bottom:58px}.acwr .marr{top:auto;bottom:0;transform:none}.acwr .marr.l{left:calc(50% - 54px)}.acwr .marr.r{left:auto;right:calc(50% - 54px)}}
@@ -2160,7 +2162,7 @@ function actuDraw(){mrDraw();
   var ar=document.createElement("button");ar.type="button";ar.className="marr r";ar.textContent="›";ar.setAttribute("aria-label","Actualités plus anciennes");
   var kids=tr.children;
   function mxs(){var mx=tr.scrollWidth-G.clientWidth;for(var q=0;q<kids.length;q++)if(kids[q].offsetLeft>=mx-1)return q;return kids.length-1}
-  var upd=function(anim){var m=mxs();if(NPG>m)NPG=m;if(NPG<0)NPG=0;var mxp=Math.max(0,tr.scrollWidth-G.clientWidth);var off=Math.min(kids[NPG].offsetLeft,mxp);tr.style.transition=anim===false?"none":"";tr.style.transform="translateX("+(-off)+"px)";al.hidden=NPG<=0;ar.hidden=NPG>=m};
+  var upd=function(anim){var m=mxs();if(NPG>m)NPG=m;if(NPG<0)NPG=0;var mxp=Math.max(0,tr.scrollWidth-G.clientWidth);var off=NPG<1?0:Math.max(kids[1].offsetLeft,Math.min(kids[NPG].offsetLeft,mxp));tr.style.transition=anim===false?"none":"";tr.style.transform="translateX("+(-off)+"px)";al.hidden=NPG<=0;ar.hidden=NPG>=m};
   al.onclick=function(){NPG--;upd()};ar.onclick=function(){NPG++;upd()};
   wr.appendChild(al);wr.appendChild(ar);upd(false);ACU=upd}
 var ACU=null;window.addEventListener("resize",function(){clearTimeout(window.__acr);window.__acr=setTimeout(function(){if(ACU)ACU(false)},120)});
