@@ -2046,8 +2046,8 @@ function profOut(B){
         say("Compte créé ! Vérifie ta boîte mail et clique sur le lien pour confirmer.",true)}).catch(function(x){b.disabled=false;say(pErr(x))})},"");
   }else{
     var em2=pField(S,"E-mail","email","","email"),pw2=pField(S,"Mot de passe","password","","current-password"),ts=tsMake(S);
-    var fg=el("button","plink","Mot de passe oublié ?");fg.type="button";fg.onclick=function(){var e=em2.value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return say2("Entre ton e-mail ci-dessus d'abord.");if(!ts.tok)return say2("Attends la vérification anti-robot (quelques secondes), puis réessaie.");
-      pFlag();sbLoad().then(function(c){return c.auth.resetPasswordForEmail(e,{redirectTo:location.origin+"/",captchaToken:ts.tok})}).then(function(r){ts.reset();say2(r.error?pErr(r.error):"Si un compte existe, un e-mail de réinitialisation vient d'être envoyé.",!r.error)}).catch(function(x){say2(pErr(x))})};S.appendChild(fg);var say2=pMsg(S);
+    var fg=el("button","plink","Mot de passe oublié ?");fg.type="button";fg.onclick=function(){var e=em2.value.trim();if(!/^\S+@\S+\.\S+$/.test(e))return say2("Entre ton e-mail ci-dessus d'abord.");if(!ts.tok)return say2("Attends la vérification anti-robot (quelques secondes), puis réessaie.");say2("Envoi du mail en cours…",true);
+      pFlag();sbLoad().then(function(c){return c.auth.resetPasswordForEmail(e,{redirectTo:location.origin+"/",captchaToken:ts.tok})}).then(function(r){ts.reset();say2(r.error?pErr(r.error):"✓ Mail envoyé ! Si un compte existe avec cette adresse, tu vas recevoir un lien pour choisir un nouveau mot de passe (pense à regarder les spams).",!r.error);try{var pm=S.querySelectorAll(".pmsg");pm[pm.length-1].scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}).catch(function(x){say2(pErr(x))})};S.appendChild(fg);var say2=pMsg(S);
     pBtn(S,"Se connecter",function(b){
       if(!em2.value.trim()||!pw2.value)return say2("Renseigne ton e-mail et ton mot de passe.");if(!ts.tok)return say2("Attends la vérification anti-robot (quelques secondes), puis réessaie.");
       b.disabled=true;say2("Connexion…",true);
