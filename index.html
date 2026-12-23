@@ -66,6 +66,7 @@ header .wrap{max-width:none;padding:0 clamp(16px,12vw,240px);display:flex;align-
 @media(max-width:1000px){.acg.mv{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:18px;align-items:flex-start}.acg.mv::-webkit-scrollbar{display:none}.acg.mv .actr,.acc{display:contents}.acg.mv .anw,.acg.mv .anw.big{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;height:auto}.acwr .marr{display:none}.acwr{padding-bottom:0}.acg.mv{align-items:stretch}.acg.mv .anw,.acg.mv .anw.big{display:flex;flex-direction:column}.acg.mv{height:calc(100svh - 300px);min-height:480px}.acg.mv .anw .ai,.acg.mv .anw.big .ai{aspect-ratio:4/3;flex:none;min-height:0}.acg.mv .anw .ab,.acg.mv .anw.big .ab{padding:12px 14px 14px;flex:1;display:flex;flex-direction:column}.acg.mv .anw .at,.acg.mv .anw.big .at{font-size:15px}.acg.mv .anw .as,.acg.mv .anw.big .as{font-size:13px;display:block;-webkit-line-clamp:unset;flex:1 1 0;min-height:0;overflow:hidden;white-space:pre-wrap;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}.acg.mv .anw .anf{margin-top:auto;padding-top:8px}}
 @media(max-width:1000px){.acg.mv .actr{align-items:flex-start}.acg.mv .actr>.anw.big{height:auto}}
 .acwr .marr{top:50%}
+@media(max-width:1000px) and (pointer:coarse){.marr{display:none!important}}
 @media(max-width:1000px){.acwr{padding-bottom:58px}.acwr .marr{top:auto;bottom:0;transform:none}.acwr .marr.l{left:calc(50% - 54px)}.acwr .marr.r{left:auto;right:calc(50% - 54px)}}
 @media(min-width:1001px){.acg.mv .actr>.anw.big{flex:0 0 calc((100% - 18px)/2.2*1.2)}.acg.mv .actr>.acc{flex:0 0 calc(((100% - 18px)/2.2 - 18px)/2)}.acc .anw{flex:1;display:flex;flex-direction:column;min-height:0}.acc .anw .ai{aspect-ratio:auto;flex:1;min-height:80px}.acc .anw .ab{flex:none}}
 .anw{cursor:pointer}.anw:focus{outline:none}.anw:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.anw:hover{transform:translateY(-3px);border-color:var(--ac)}.anw .as{color:var(--mu);font-size:13px;line-height:1.4;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
@@ -847,7 +848,7 @@ function render(D){
     var bl=el("button","marr l","‹"),br=el("button","marr r","›");bl.type=br.type="button";bl.setAttribute("aria-label","Résultats plus récents");br.setAttribute("aria-label","Résultats plus anciens");
     var upd=function(){track.style.setProperty("--pg",pg);bl.style.display=pg>0?"":"none";br.style.display=pg<mx?"":"none";fd.style.display=pg<mx?"":"none";fl.style.display=pg>0?"":"none";var pr=mx<=0?0:pg===0?.2:.1,pl=mx<=0?0:pg===mx?.2:.1;fd.style.width="calc(100%*"+pr+"/var(--vc))";fl.style.width="calc(100%*"+pl+"/var(--vc))";track.style.setProperty("--off",mx<=0?0:pg===0?0:pg===mx?0.2:0.1);if(cnt)cnt.textContent="Résultats "+(pg+1)+" à "+Math.min(L.length,pg+cols)+" sur "+L.length};
     bl.onclick=function(){if(pg>0){pg--;upd()}};br.onclick=function(){if(pg<mx){pg++;upd()}};
-    wrap.appendChild(bl);wrap.appendChild(br);box.appendChild(wrap);if(cnt)box.appendChild(cnt);upd();
+    wrap.appendChild(bl);wrap.appendChild(br);swp(view,function(){bl.onclick()},function(){br.onclick()});box.appendChild(wrap);if(cnt)box.appendChild(cnt);upd();
   }
   var _rz=0,_lc=window.innerWidth<=560?1:window.innerWidth<=1400?2:3;
   window.addEventListener("resize",function(){setTimeout(fitMt,80);clearTimeout(_rz);_rz=setTimeout(function(){var c=window.innerWidth<=560?1:window.innerWidth<=1400?2:3;if(c!==_lc){_lc=c;draw()}},150)});
@@ -2129,6 +2130,7 @@ function mrLive(e,now){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.date||""),t=/^(\d\
 function mrEnded(e,now){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.date||"");if(!m)return true;var d=Date.UTC(+m[1],+m[2]-1,+m[3])/60000,t=/^(\d\d):(\d\d)$/.exec(e.time||"");if(!t)return now>=d+1440;var a=d+ +t[1]*60+ +t[2],z=/^(\d\d):(\d\d)$/.exec(e.end||""),b=a+120;if(z){b=d+ +z[1]*60+ +z[2];if(b<=a)b+=1440}return now>=b}
 function mrLvSig(){var now=mrPar(),L=(window.ACAL||[]).concat(CALM);return L.filter(function(e){return mrLive(e,now)}).map(function(e){return e.date+e.time+e.tname}).join("|")+"#"+L.filter(function(e){return !mrEnded(e,now)}).length}
 setInterval(function(){try{var g=mrLvSig();if(g!==MRLV)mrDraw()}catch(x){}},20000);
+function swp(e,prev,next){var x0=0,y0=0,on=false;e.style.touchAction="pan-y";e.addEventListener("touchstart",function(v){if(v.touches.length!==1){on=false;return}x0=v.touches[0].clientX;y0=v.touches[0].clientY;on=true},{passive:true});e.addEventListener("touchend",function(v){if(!on)return;on=false;var t=v.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){if(dx<0)next();else prev()}},{passive:true})}
 function MRM(){return !!(window.matchMedia&&window.matchMedia("(max-width:1000px)").matches)}
 var MRMV=MRM();window.addEventListener("resize",function(){clearTimeout(window.__mrr);window.__mrr=setTimeout(function(){if(MRM()!==MRMV){MRMV=MRM();MRI=0;mrDraw()}},150)});
 function mrDraw(){try{
@@ -2150,7 +2152,7 @@ function mrDraw(){try{
   if(!all.length){vp.style.display="none"}
   if(mxI>0){var bu,bdn,upd=function(){tk.style.setProperty("--i",MRI);bu.style.display=MRI>0?"":"none";bdn.style.display=MRI<mxI?"":"none"},
     mkb=function(cls,dir,lbl,fn){var b=el("button","marr mrnx"+cls),sv=document.createElementNS("http://www.w3.org/2000/svg","svg"),pa=document.createElementNS("http://www.w3.org/2000/svg","path");sv.setAttribute("viewBox","0 0 24 24");pa.setAttribute("d",dir?"M5 9l7 7 7-7":"M5 15l7-7 7 7");pa.setAttribute("fill","none");pa.setAttribute("stroke","currentColor");pa.setAttribute("stroke-width","3");pa.setAttribute("stroke-linecap","round");pa.setAttribute("stroke-linejoin","round");sv.appendChild(pa);b.appendChild(sv);b.type="button";b.setAttribute("aria-label",lbl);b.onclick=fn;U.appendChild(b);return b};
-    bu=mkb(" up",0,"Match précédent",function(){if(MRI>0){MRI--;upd()}});bdn=mkb("",1,"Match suivant",function(){if(MRI<mxI){MRI++;upd()}});upd()}
+    bu=mkb(" up",0,"Match précédent",function(){if(MRI>0){MRI--;upd()}});bdn=mkb("",1,"Match suivant",function(){if(MRI<mxI){MRI++;upd()}});swp(vp,function(){if(MRI>0){MRI--;upd()}},function(){if(MRI<mxI){MRI++;upd()}});upd()}
   }catch(x){}}
 setTimeout(mrDraw,0);
 function actuDraw(){mrDraw();
