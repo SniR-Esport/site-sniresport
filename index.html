@@ -56,7 +56,7 @@ header .wrap{max-width:none;padding:0 clamp(16px,12vw,240px);display:flex;align-
 @media(max-width:600px){.mrc .dt{width:84px}.mrc .dt b{font-size:26px}.mrc .bd{padding:12px 14px}.mrc .mrtm img{width:44px;height:44px}}
 .actu{display:grid;grid-template-columns:1fr;gap:26px;margin-top:18px}
 .actug{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.anw{display:block;border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--bg2);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}a.anw:hover{transform:translateY(-3px);border-color:var(--ac)}
+.acs{padding:56px 0 8px}.acs[hidden]{display:none}.acg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1500px;margin:0 auto}@media(max-width:1000px){.acg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.acg{grid-template-columns:1fr}}.anw .ai.nx{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b1226,#16224a)}.anw .ai.nx svg{width:46px;height:46px;fill:#fff;opacity:.9}.anw .ago{display:inline-block;margin-top:8px;color:var(--ac);font-weight:700;font-size:13px}.anw{display:block;border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--bg2);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}a.anw:hover{transform:translateY(-3px);border-color:var(--ac)}
 .anw .ai{aspect-ratio:16/9;background:#0f1730 center/cover no-repeat;display:block;width:100%}.anw .ab{padding:12px 14px 14px}.anw .at{font-weight:800;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.anw .ad{color:var(--mu);font-size:12px;margin-top:4px}
 .acal{border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#17356a,#0c1b3f 70%);border:1px solid rgba(120,160,255,.2);padding:0 0 14px}
 .acal .ah{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}.acal .am{flex:1;text-align:center;line-height:1.2}.acal .am b{display:block;font-size:18px}.acal .am small{color:#a9bde6;font-size:12px;font-weight:700}.acal .aw{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer}.acal .aw:hover{background:rgba(255,255,255,.18)}
@@ -489,6 +489,8 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
   <div id="hv" class="hv" hidden></div>
   <div id="spb" class="spb" hidden><div class="spt"></div></div>
   <h1 class="vh">SniR Esport – association esport Rocket League &amp; Valorant</h1>
+
+  <section id="actu-s" class="acs" hidden><div class="wrap"><h2 class="eqT">Nos <span>actualités</span></h2><div id="actuG" class="acg"></div></div></section>
 
   <section id="matchs-s" class="mr"><div class="wrap">
     <h2 class="mrT">Matchs et <span>résultats</span></h2>
@@ -2139,15 +2141,14 @@ function mrDraw(){try{
   }catch(x){}}
 setTimeout(mrDraw,0);
 function actuDraw(){mrDraw();
-  var sec=document.getElementById("actu-s");if(!sec)return;var G=document.getElementById("actuG"),C=document.getElementById("actuC"),W=document.getElementById("actu");G.textContent="";C.textContent="";
-  var items=NEWS.slice(0,4),ev=(window.ACAL||[]).concat(CALM);
-  sec.style.display="";W.className="actu";
-  if(!items.length){var em=document.createElement("div");em.className="empty";em.style.gridColumn="1/-1";em.textContent="Aucune actualité pour le moment.";G.appendChild(em)}
-  items.forEach(function(n){var c=document.createElement(n.url?"a":"div");c.className="anw";if(n.url){c.href=n.url;c.target="_blank";c.rel="noopener noreferrer"}
-    var im=document.createElement("div");im.className="ai";if(n.img)im.style.backgroundImage="url("+n.img+")";c.appendChild(im);
+  var sec=document.getElementById("actu-s");if(!sec)return;var G=document.getElementById("actuG");if(!G)return;G.textContent="";
+  var items=NEWS.slice(0,4);if(!items.length){sec.hidden=true;return}sec.hidden=false;
+  items.forEach(function(n){var isX=/^https:\/\/(www\.)?(x|twitter)\.com\//i.test(n.url),c=document.createElement(n.url?"a":"div");c.className="anw";if(n.url){c.href=n.url;c.target="_blank";c.rel="noopener noreferrer"}
+    var im=document.createElement("div");im.className="ai";if(n.img)im.style.backgroundImage="url("+n.img+")";else{im.className="ai nx";im.innerHTML=isX?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM6 7v10h12V7zm2 2h8v2H8zm0 4h5v2H8z" fill-rule="evenodd"/></svg>'}c.appendChild(im);
     var b=document.createElement("div");b.className="ab";var t=document.createElement("div");t.className="at";t.textContent=n.t;b.appendChild(t);
-    if(n.d){var d=document.createElement("div");d.className="ad";d.textContent=n.d.slice(8,10)+"/"+n.d.slice(5,7)+"/"+n.d.slice(0,4);b.appendChild(d)}c.appendChild(b);G.appendChild(c)});
-  calRender(C,true,true)}
+    if(n.d){var d=document.createElement("div");d.className="ad";d.textContent=n.d.slice(8,10)+"/"+n.d.slice(5,7)+"/"+n.d.slice(0,4);b.appendChild(d)}
+    if(n.url){var g=document.createElement("span");g.className="ago";g.textContent=(isX?"Voir sur X":"Lire la suite")+" ↗";b.appendChild(g)}
+    c.appendChild(b);G.appendChild(c)})}
 function calRender(C,big,inl){
   C.textContent="";C.className="acal"+(big?"":" side");
   var G0=null,items=null,ev=(window.ACAL||[]).concat(CALM);
