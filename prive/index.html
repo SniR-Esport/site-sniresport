@@ -2197,23 +2197,22 @@ function bdIn(md){const m=/^(\d\d)-(\d\d)$/.exec(md||"");if(!m)return null;const
 const bdAge=(x,s)=>{const a=x.i.date.getFullYear()-x.y;return s?a+" ans":a>0&&a<120?"aura "+a+" ans":"âge ?"};
 function renderBday(){
   if(!BDY.st||(BDY.st!=="load"&&Date.now()-BDY.t>30000))setTimeout(bdLoad,0);
-  let b=`<div class="card cpc"><div class="hd"><h2>Anniversaires</h2></div>`;
-  if(!BDY.st||BDY.st==="load"&&!BDY.l.length)return b+`<div class="empty">Chargement…</div></div>`;
-  if(BDY.st==="none")return b+`<div class="empty">Cette partie n’est pas encore activée : le bureau doit exécuter une fois le fichier <b>anniversaires.sql</b> dans Supabase.</div></div>`;
-  if(BDY.st==="err")return b+`<div class="empty">Impossible de charger les anniversaires. <button data-a="comBd">Réessayer</button></div></div>`;
+  if(!BDY.st||BDY.st==="load"&&!BDY.l.length)return["Chargement…",""];
+  if(BDY.st==="none")return["Pas encore activé",`<div class="empty">Cette partie n’est pas encore activée : le bureau doit exécuter une fois le fichier <b>anniversaires.sql</b> dans Supabase.</div>`];
+  if(BDY.st==="err")return["Impossible de charger",`<div class="empty">Impossible de charger les anniversaires. <button data-a="comBd">Réessayer</button></div>`];
   const by=Object.fromEntries(BDY.l.map(x=>[x.id,x.d])),L=members.filter(m=>by[m.id]).map(m=>({m,i:bdIn(String(by[m.id]).slice(5)),y:+String(by[m.id]).slice(0,4)})).filter(x=>x.i).sort((a,c)=>a.i.n-c.i.n||String(a.m.pseudo).localeCompare(String(c.m.pseudo),"fr")),miss=members.filter(m=>!by[m.id]);
-  if(!L.length)return b+`<div class="empty">Aucune date de naissance remplie pour l’instant. Chaque membre peut l’ajouter dans son espace personnel, onglet « Infos personnelles ».</div></div>`;
+  if(!L.length)return["Aucune date renseignée",`<div class="empty">Aucune date de naissance remplie pour l’instant. Chaque membre peut l’ajouter dans son espace personnel, onglet « Infos personnelles ».</div>`];
   const nx=L[0],same=L.filter(x=>x.i.n===nx.i.n);
-  b+=`<div class="pxr" style="border-top:0;padding-top:0"><span class="pxy"><b>Prochain : ${esc(same.map(x=>x.m.pseudo+" ("+bdAge(x,1)+")").join(", "))}</b> · ${esc(nx.i.date.toLocaleDateString("fr-FR",{day:"numeric",month:"long"}))}</span><b style="color:var(--ac)">${esc(nx.i.txt)}</b></div>`;
-  b+=L.map(x=>`<div class="pxr"><span class="pxy">${esc(x.m.pseudo)}</span><span class="mut">${esc(x.i.date.toLocaleDateString("fr-FR",{day:"numeric",month:"long"}))} · ${esc(bdAge(x))}</span><b style="min-width:150px;text-align:right${x.i.n<=7?";color:var(--ac)":""}">${esc(x.i.txt)}</b></div>`).join("");
+  let b=L.map(x=>`<div class="pxr"><span class="pxy">${esc(x.m.pseudo)}</span><span class="mut">${esc(x.i.date.toLocaleDateString("fr-FR",{day:"numeric",month:"long"}))} · ${esc(bdAge(x))}</span><b style="min-width:150px;text-align:right${x.i.n<=7?";color:var(--ac)":""}">${esc(x.i.txt)}</b></div>`).join("");
   if(miss.length)b+=`<div class="mut" style="margin-top:10px;font-size:12px">Pas encore renseigné (${miss.length}) : ${esc(miss.map(m=>m.pseudo).join(", "))}</div>`;
-  return b+`</div>`}
+  return["Prochain : "+same.map(x=>x.m.pseudo+" ("+bdAge(x,1)+")").join(", ")+" · "+nx.i.txt.toLowerCase().replace(/^aujourd’hui !$/,"aujourd’hui"),b]}
 function renderCom(p){
   const root=poles.find(x=>x.id===p.parent)||p,D=(comSub(root.id),comDoc(root.id)),
     xbtn=(a,id,t)=>`<button class="dg pxx" data-a="${a}" data-id="${esc(id)}" aria-label="Supprimer">${comDel===id?"Confirmer ?":"✕"}</button>`;
   if(dt==="O"){
     const l=D.concept||[];
-    return renderBday()+`<div class="bar" style="justify-content:space-between"><h2 style="margin:0">Concepts</h2><button class="pri" data-a="comAddC">+ Créer un concept</button></div>`+(l.length?`<div class="card" style="padding:0;overflow:hidden">${l.map(c=>{const o=comOpen===c.id;return `<div class="sdli${o?" o":""}"><div class="sdrh"><button class="sdrb" data-a="comOpen" data-id="${esc(c.id)}" aria-expanded="${o}"><span class="stxt"><b>${esc(c.title)}</b>${o?"":`<small>${esc(String(c.text||"").replace(/\s+/g," ").slice(0,90))}</small>`}</span><i aria-hidden="true">›</i></button></div>${o?`<div class="sdre"><div style="white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere">${esc(c.text||"")}</div><div class="pxs" style="margin-top:12px"><button data-a="comEditC" data-id="${esc(c.id)}">Modifier</button>${xbtn("comDelC",c.id)}</div></div>`:""}</div>`}).join("")}</div>`:`<div class="empty card">Aucun concept pour l’instant. Clique sur « + Créer un concept » (ex. Ligne éditoriale, Ton et style, Hashtags, Règles de publication).</div>`);
+    const bd=renderBday(),od=comOpen==="_bd",item=(id,o,t,sub,body)=>`<div class="sdli${o?" o":""}"><div class="sdrh"><button class="sdrb" data-a="comOpen" data-id="${id}" aria-expanded="${o}"><span class="stxt"><b>${t}</b>${o?"":`<small>${esc(sub)}</small>`}</span><i aria-hidden="true">›</i></button></div>${o?`<div class="sdre">${body}</div>`:""}</div>`;
+    return `<div class="bar" style="justify-content:space-between"><h2 style="margin:0">Concepts</h2><button class="pri" data-a="comAddC">+ Créer un concept</button></div><div class="card" style="padding:0;overflow:hidden">${item("_bd",od,"Anniversaires",bd[0],bd[1])}${l.map(c=>{const o=comOpen===c.id;return item(esc(c.id),o,esc(c.title),String(c.text||"").replace(/\s+/g," ").slice(0,90),`<div style="white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere">${esc(c.text||"")}</div><div class="pxs" style="margin-top:12px"><button data-a="comEditC" data-id="${esc(c.id)}">Modifier</button>${xbtn("comDelC",c.id)}</div>`)}).join("")}${l.length?"":`<div class="empty" style="padding:16px">Clique sur « + Créer un concept » pour en ajouter (ex. Ligne éditoriale, Ton et style, Hashtags).</div>`}</div>`;
   }
   if(dt==="M"){
     const l=D.msgs||[];
