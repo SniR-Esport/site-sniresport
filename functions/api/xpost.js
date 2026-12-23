@@ -9,7 +9,7 @@ const OKH = /^https:\/\/(?:pbs|video)\.twimg\.com\//i;
 
 export async function onRequestGet({ request }) {
   const origin = request.headers.get("origin") || "";
-  if (origin && !/^https:\/\/([a-z0-9-]+\.)*(sniresport\.com|pages\.dev)$/i.test(origin)) return J({ state: "forbidden" }, 403);
+  if (origin && !/^https:\/\/([a-z0-9-]+\.)*sniresport\.com$/i.test(origin)) return J({ state: "forbidden" }, 403);
   const q = new URL(request.url).searchParams;
   const im = q.get("img");
   if (im) {

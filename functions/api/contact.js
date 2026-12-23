@@ -9,7 +9,7 @@ const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b
 
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("origin") || "";
-  if (origin && !/^https:\/\/([a-z0-9-]+\.)*(sniresport\.com|pages\.dev)$/i.test(origin)) return J({ state: "forbidden" }, 403);
+  if (origin && !/^https:\/\/([a-z0-9-]+\.)*sniresport\.com$/i.test(origin)) return J({ state: "forbidden" }, 403);
   let b;
   try { b = await request.json(); } catch (e) { return J({ state: "invalid" }, 400); }
   // Anti-spam : champ piège rempli ou envoi trop rapide pour un humain → on fait semblant que c'est parti.
