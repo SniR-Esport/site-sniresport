@@ -1717,7 +1717,7 @@ function renderPerso(root){
 }
 /* Infos personnelles : le membre les remplit lui-même, elles restent dans son espace perso (lisibles par lui et par le Président / Vice-Président seulement, voir perso-prive.sql). */
 const PXI=[["Identité",[["nom","Nom"],["prenom","Prénom"],["naiss","Date de naissance","date"],["adresse","Adresse","area"],["mail","Adresse mail"],["tel","Numéro de téléphone"]]],
-  ["Réseaux",[["discord","Discord"],["twitter","X (Twitter)"],["instagram","Instagram"],["tiktok","TikTok"],["twitch","Twitch"],["youtube","YouTube"],["facebook","Facebook"],["snapchat","Snapchat"],["linkedin","LinkedIn"],["autres","Autres réseaux","area"]]]];
+  ["Réseaux",[["discord","Discord"],["twitter","X (Twitter)"],["instagram","Instagram"],["tiktok","TikTok"],["twitch","Twitch"],["youtube","YouTube"],["autres","Autres réseaux","area"]]]];
 function renderMyInfo(D,own,staff){
   const I=D.info||{},val=(k,t)=>{const v=String(I[k]||"").trim();if(!v)return `<span class="mut">—</span>`;if(t==="date"){const d=new Date(v+"T12:00");return esc(isNaN(d)?v:d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))}return /^https:\/\//i.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v.replace(/^https:\/\/(www\.)?/i,""))}</a>`:`<span style="white-space:pre-line">${esc(v)}</span>`};
   const filled=PXI.reduce((n,g)=>n+g[1].filter(f=>String(I[f[0]]||"").trim()).length,0);
