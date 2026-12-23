@@ -1,5 +1,5 @@
 // Aide de l'espace privé : à partir du lien d'une publication X (Twitter), renvoie son image et son texte.
-//   GET /api/xpost?u=https://x.com/<compte>/status/<id>  ->  { state:"ok", img:"https://pbs.twimg.com/…", text:"…" }
+//   GET /api/xpost?u=https://x.com/<compte>/status/<id>  ->  { state:"ok", img:"https://pbs.twimg.com/…", text:"…", date:"AAAA-MM-JJ" }
 //   GET /api/xpost?img=<url pbs.twimg.com | video.twimg.com>  ->  les octets de l'image (pour l'envoyer ensuite dans le site)
 // Source : api.fxtwitter.com (service public, sans clé). Aucune variable ni clé secrète nécessaire.
 const H = { "content-type": "application/json", "cache-control": "no-store" };
@@ -35,5 +35,9 @@ export async function onRequestGet({ request }) {
   if (img && !OKH.test(img)) img = "";
   if (img && /pbs\.twimg\.com\/media\//.test(img) && img.indexOf("?") < 0) img += "?name=large";
   const text = String(t.text || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, 500);
-  return J({ state: "ok", img, text });
+  let date = "";
+  const ts = +t.created_timestamp || (t.created_at ? Date.parse(t.created_at) / 1000 : 0);
+  if (ts > 0) { try { date = new Date(ts * 1000).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }); } catch (e) {} }
+  if (!/^\d{4}-\d\d-\d\d$/.test(date)) date = "";
+  return J({ state: "ok", img, text, date });
 }
