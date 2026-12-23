@@ -64,12 +64,44 @@ function showLogin(client){
   });
 }
 
+/* ---------- Double authentification : code à 6 chiffres demandé si le compte l'a activée ---------- */
+function gateMfa(client,session){
+  return client.auth.mfa.getAuthenticatorAssuranceLevel().then(function(r){
+    var a=r&&r.data;if(!a||a.nextLevel!=="aal2"||a.currentLevel==="aal2")return session;
+    return client.auth.mfa.listFactors().then(function(f){
+      var t=((f.data&&f.data.totp)||[]).filter(function(x){return x.status==="verified"})[0];if(!t)return session;
+      return new Promise(function(done){
+        var ov=document.createElement("div");
+        ov.style.cssText="position:fixed;inset:0;z-index:99999;background:#0e1016;color:#e8eaf0;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,sans-serif";
+        ov.innerHTML='<div style="width:100%;max-width:380px;background:#171a23;border:1px solid #2a2f3d;border-radius:14px;padding:26px;text-align:center">'+
+          '<div style="font-size:22px;font-weight:700;margin-bottom:6px">Vérification en 2 étapes</div>'+
+          '<div style="color:#9aa3b5;font-size:14px;margin-bottom:18px">Entre le code à 6 chiffres de ton application d’authentification.</div>'+
+          '<input id="mf-c" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #2a2f3d;background:#0e1016;color:#e8eaf0;font-size:20px;letter-spacing:5px;text-align:center;margin-bottom:10px">'+
+          '<button id="mf-v" style="width:100%;padding:11px;border:0;border-radius:9px;background:#3b82f6;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Valider</button>'+
+          '<div id="mf-e" style="color:#f87171;font-size:13px;margin-top:12px;min-height:16px"></div>'+
+          '<button id="mf-o" style="background:none;border:0;color:#9aa3b5;font-size:13px;cursor:pointer;text-decoration:underline">Se déconnecter</button></div>';
+        document.body.appendChild(ov);
+        var q=function(i){return ov.querySelector("#"+i)},err=function(x){q("mf-e").textContent=x||""};
+        var go=function(){var c=q("mf-c").value.replace(/\D/g,"");if(c.length!==6){err("Entre les 6 chiffres du code.");return}
+          err("");q("mf-v").disabled=true;
+          client.auth.mfa.challengeAndVerify({factorId:t.id,code:c}).then(function(x){q("mf-v").disabled=false;
+            if(x.error){err("Code incorrect ou expiré.");return}
+            client.auth.getSession().then(function(g){ov.remove();done((g.data&&g.data.session)||session)})})};
+        q("mf-v").onclick=go;q("mf-c").onkeydown=function(e){if(e.key==="Enter")go()};
+        q("mf-o").onclick=function(){client.auth.signOut().then(function(){location.reload()})};
+        setTimeout(function(){try{q("mf-c").focus()}catch(e){}},50);
+      });
+    });
+  }).catch(function(){return session});
+}
+
 function auth(){
   if(authP)return authP;
   authP=loadClient().then(function(client){
     return client.auth.getSession().then(function(r){
-      if(r.data&&r.data.session)return {client:client,session:r.data.session};
-      return showLogin(client).then(function(s){return {client:client,session:s}});
+      var fin=function(s){return gateMfa(client,s).then(function(s2){return {client:client,session:s2}})};
+      if(r.data&&r.data.session)return fin(r.data.session);
+      return showLogin(client).then(fin);
     });
   });
   return authP;
