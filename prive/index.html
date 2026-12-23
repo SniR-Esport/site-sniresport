@@ -1119,7 +1119,7 @@ $("#nwd").addEventListener("click",async e=>{const t=e.target.closest("[data-n]"
   if(n==="xfetch"){nwXfetch(+t.dataset.i,true);return}
   if(n==="del"){nwL.splice(+t.dataset.i,1);sdKeep($("#nwd"),nwRender);$("#nwS").textContent="Supprimée (pense à enregistrer).";return}
   if(n==="save"){const st=$("#nwS");st.textContent="Enregistrement…";
-    try{const out=nwL.map(x=>({t:(x.t||"").trim().slice(0,140),d:/^\d{4}-\d\d-\d\d$/.test(x.d||"")?x.d:"",img:x.img||"",url:/^https:\/\//.test((x.url||"").trim())?x.url.trim().slice(0,300):"",s:(x.s||"").trim().slice(0,20000)})).filter(x=>x.t);
+    try{const out=nwL.map(x=>({t:(x.t||"").trim().slice(0,140),d:/^\d{4}-\d\d-\d\d$/.test(x.d||"")?x.d:ymd(new Date()),img:x.img||"",url:/^https:\/\//.test((x.url||"").trim())?x.url.trim().slice(0,300):"",s:(x.s||"").trim().slice(0,20000)})).filter(x=>x.t);
       rsNews=out;await rsWrite(rsi,rsUs,rsGl,rsGc);nwL=out.slice();nwRender();$("#nwS").textContent="Enregistré : visible sur le site dans quelques secondes."}
     catch(err){syncErr(err);$("#nwS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
 
