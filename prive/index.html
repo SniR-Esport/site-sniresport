@@ -2781,7 +2781,7 @@ async function toggleHour(x){
   s.has(x)?s.delete(x):s.add(x);days[day]=[...s].sort((p,q)=>p-q);
   try{await db.doc("avail/"+id).set({pole:cur,member:who,week:wk,days})}catch(e){syncErr(e)}
 }
-const ROLES=["Président","Vice-Président","Directeur","Manager","Coach","Joueur"];
+const ROLES=["Président","Vice-Président","Directeur","Manager","Coach","Joueur","Graphiste","Monteur Vidéo"];
 const meM=()=>members.find(x=>x.uid&&x.uid===myId);
 const rolesOf=m=>m?(Array.isArray(m.roles)&&m.roles.length?m.roles:(m.role?[m.role]:[])):[],hasR=(m,r)=>rolesOf(m).includes(r),rolesTxt=m=>rolesOf(m).join(", ");
 const rl=()=>adm?"Président":(ROLES.find(r=>hasR(meM(),r))||(meM()||{}).role||"");
