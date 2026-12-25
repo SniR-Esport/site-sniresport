@@ -372,7 +372,7 @@ body{padding-bottom:88px}
 .swd{height:1px;background:#333}
 .dtabs{overflow-x:auto}.dt{flex:1;min-width:58px;text-align:center;line-height:1.25;padding:8px 4px}.dt.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .hrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}.hc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}.hc i{display:block;height:3px;border-radius:2px;background:currentColor;opacity:.55}.hc.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-</style>
+.efsub{margin:-4px 0 12px}.efsub .sdt button{font-size:13px}.efbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.efbar button{font-size:13px;padding:6px 12px}.efbar button[aria-pressed=true]{border-color:var(--ac,#6aa6ff)}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 </head>
 <body>
@@ -1391,24 +1391,34 @@ const EF_K=["n","r","c","img","x","tw","yt","ig","tt","dc"],efIn=x=>Object.fromE
 let efL=[],efT="",efUp=null;
 const efAll=()=>efL.flatMap(g=>g.l);
 /* pôles visibles dans l'Effectif public (même filtre que le site) */
-function efPoles(){const priv=p=>{for(let n=0;p&&n<8;n++){if(/^(espace-?personnel|administratif|audio-?visuel|archives?.*)$/.test(SLG(p.name)))return true;p=poles.find(x=>x.id===p.parent)}return false};
-  return rootsOf().filter(p=>!priv(p)).flatMap(p=>{const k=kidsOf(p.id).filter(x=>!priv(x)),rl=/rocket/i.test(p.name);return k.length?k.map(x=>({id:x.id,t:rl?x.name:p.name+" : "+x.name,rl})):[{id:p.id,t:p.name,rl:false}]})}
+function efPoles(){const priv=p=>{for(let n=0;p&&n<8;n++){if(/^(espace-?personnel|administratif|audio-?visuel|communication|archives?.*)$/.test(SLG(p.name)))return true;p=poles.find(x=>x.id===p.parent)}return false};
+  return rootsOf().filter(p=>!priv(p)).flatMap(p=>{const k=kidsOf(p.id).filter(x=>!priv(x)),rl=/rocket/i.test(p.name);return k.length?k.map(x=>({id:x.id,t:rl?x.name:p.name+" : "+x.name,st:x.name,top:p.id,tn:p.name,rl})):[{id:p.id,t:p.name,st:p.name,top:p.id,tn:p.name,rl:false}]})}
 /* joueurs du pôle dans l'espace privé ; h = masqué jusqu'ici sur le site (compte arrivé par le site) */
 function efPriv(id){const o=new Map(),add=(n,c,h)=>{const k=flK(n||"");if(!k)return;const z=o.get(k);if(z){z.c=c||z.c;z.h=z.h||h;return}const d=EF_D[k]||{};o.set(k,{...efIn({r:"Joueur",...d,n:String(n).replace(/[_\s]+$/,"")||n}),c:c||d.c||"",h})},st=m=>m.role&&m.role!=="Joueur",hid=m=>m.pub===false||(m.site===true&&m.pub!==true);
   const H=new Set(members.filter(m=>!st(m)&&hid(m)).map(m=>flK(m.pseudo||"")));
   members.filter(m=>m.pole===id&&!st(m)).forEach(m=>add(m.pseudo,"",false));const t=teams.find(x=>x.id==="trk_"+id);((t&&t.players)||[]).forEach(p=>p&&add(p.name,p.country,false));
   return [...o].map(([k,x],i)=>({...x,h:H.has(k)&&k!=="taro",k,i})).sort((a,b)=>{const f=v=>{const j=EF_O.indexOf(v.k);return j<0?99:j};return f(a)-f(b)||a.i-b.i})}
-function efLoad(){const E=rsEff,L=(l,d)=>(Array.isArray(l)?l:d).map(efIn);
-  efL=[{id:"staff",t:"Staff",l:L(E&&E.staff,EF_S)}];let c=false;const cast={id:"cast",t:"Casters",l:L(E&&E.cast,EF_C)},P=efPoles();
-  P.forEach((p,i)=>{efL.push({...p,l:L(E&&E.r&&E.r[p.id],p.rl?efPriv(p.id).filter(x=>!x.h):[]),pole:1});if(p.rl&&!(P[i+1]&&P[i+1].rl)){efL.push(cast);c=true}});if(!c)efL.push(cast);
+function efLoad(keep){const E=rsEff,K=keep||{},L=(l,d)=>(Array.isArray(l)?l:d).map(efIn);
+  efL=[{id:"staff",t:"Staff",st:"Staff",top:"staff",tn:"Staff",l:K.staff?K.staff.l:L(E&&E.staff,EF_S)}];let c=false;const cast={id:"cast",t:"Casters",st:"Casters",l:K.cast?K.cast.l:L(E&&E.cast,EF_C)},P=efPoles();
+  P.forEach((p,i)=>{efL.push({...p,l:K[p.id]?K[p.id].l:L(E&&E.r&&E.r[p.id],p.rl?efPriv(p.id).filter(x=>!x.h):[]),pole:1});if(p.rl&&!(P[i+1]&&P[i+1].rl)){cast.top=p.top;cast.tn=p.tn;efL.push(cast);c=true}});if(!c){cast.top="cast";cast.tn="Casters";efL.push(cast)}
   if(!efL.some(g=>g.id===efT))efT=(efL.find(g=>g.pole)||efL[0]).id}
-async function efOpen(){await rsLoad();if(!rsPalm){$("#sync").textContent="L’effectif n’a pas pu être chargé. Recharge la page.";return}efLoad();efRender();$("#efd").showModal()}
+let efMg=false,efW=null,efSig="";
+const efSigOf=()=>JSON.stringify(poles.map(p=>[p.id,p.name,p.parent||"",p.order==null?"":p.order]));
+function efWatch(){clearInterval(efW);efSig=efSigOf();efW=setInterval(()=>{const D=$("#efd");if(!D.open){clearInterval(efW);return}const n=efSigOf();if(n===efSig)return;const a=document.activeElement;if(a&&D.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;efSig=n;efLoad(Object.fromEntries(efL.map(v=>[v.id,v])));efRender()},700)}
+async function efOpen(){await rsLoad();if(!rsPalm){$("#sync").textContent="L’effectif n’a pas pu être chargé. Recharge la page.";return}efLoad();efMg=false;efRender();$("#efd").showModal();efWatch()}
 const efG=()=>efL.find(g=>g.id===efT),efPh=(x,c)=>`<img class="${c}" src="${esc(x.img||"/photos/maillot.jpg")}" alt="">`;
 const efSub=x=>{const l=EF_N.filter(N=>x[N[0]]).map(N=>N[1]);if(x.dc)l.push("Discord");return [x.r,l.join(", ")||"aucun réseau"].filter(Boolean).join(" · ")};
 const efFl=(i,v)=>{const nm=k=>esc(FLAGS[k][0]),o=k=>`<option value="${k}"${k===v?" selected":""}>${nm(k)}</option>`,use=[...new Set(["FR",...efAll().map(x=>x.c)])].filter(k=>FLAGS[k]),all=Object.keys(FLAGS).filter(k=>!use.includes(k)).sort((a,b)=>FLAGS[a][0].localeCompare(FLAGS[b][0],"fr"));return `<span class="effl">${flagImg(v)}<select data-e="f" data-f="c" data-i="${i}" aria-label="Drapeau"><option value="">Pas de drapeau</option>${use.map(o).join("")}<option disabled>──────</option>${all.map(o).join("")}</select></span>`};
+function efNav(g){const tops=[],seen={};efL.forEach(v=>{if(!seen[v.top]){seen[v.top]={f:v.id,t:v.tn,n:0};tops.push(seen[v.top])}seen[v.top].n+=v.l.length});
+  const subs=efL.filter(v=>v.top===g.top),isP=poles.some(p=>p.id===g.top),mp=subs.filter(v=>v.pole&&v.id!==v.top);
+  let h=sdT("data-e",tops.map(v=>[v.f,esc(v.t),v.n]),seen[g.top].f);
+  if(subs.length>1||mp.length)h+=`<div class="efsub">${sdT("data-e",subs.map(v=>[v.id,esc(v.st||v.t),v.l.length]),efT)}</div>`;
+  if(isP)h+=`<div class="efbar"><button data-e="subadd">+ Sous-catégorie</button>${mp.length>1?`<button data-e="subord" aria-pressed="${efMg}">${efMg?"Terminer":"Changer l’ordre"}</button>`:""}</div>`;
+  if(isP&&efMg&&mp.length>1)h+=`<div class="sdl" id="efsl">${mp.map((v,i)=>sdR(i,`data-e="subedit" data-id="${esc(v.id)}"`,{h:1,t:esc(v.st||v.t),s:v.l.length+" personne"+(v.l.length>1?"s":"")})).join("")}</div>`;
+  return h}
 function efRender(msg){const g=efG(),D=$("#efd"),y=D.scrollTop,F=(i,k,l,ph,m)=>`<label>${l}<input data-e="f" data-f="${k}" data-i="${i}" value="${esc(g.l[i][k])}" placeholder="${ph}" maxlength="${m||200}"${k==="r"?' list="efrl"':""} autocomplete="off"></label>`;
   const have=new Set(efAll().map(x=>flK(x.n))),sug=g.pole?efPriv(g.id).filter(x=>!have.has(x.k)):[];
-  $("#efb").innerHTML=sdH("Effectif","Les cartes de la page Effectif : clique sur une personne pour changer sa photo, son drapeau et ses réseaux.",'data-e="close"',`<button class="pri" data-e="add">+ Ajouter</button>`)+`<div class="sdb">${sdT("data-e",efL.map(v=>[v.id,esc(v.t),v.l.length]),efT)}
+  $("#efb").innerHTML=sdH("Effectif","Les cartes de la page Effectif : clique sur une personne pour changer sa photo, son drapeau et ses réseaux.",'data-e="close"',`<button class="pri" data-e="add">+ Ajouter</button>`)+`<div class="sdb">${efNav(g)}
   ${sug.length?`<div class="efsg"><span>Dans ce pôle, mais pas sur le site :</span>${sug.map(x=>`<button data-e="sug" data-k="${esc(x.k)}">+ ${esc(x.n)}</button>`).join("")}</div>`:""}
   ${g.l.length?`<div class="sdl" id="efl">${g.l.map((x,i)=>sdR(i,`data-e="open" data-i="${i}"`,{h:1,l:efPh(x,"sdi pt"),t:(flagImg(x.c)?`<span class="efn">${flagImg(x.c)}<span>${esc(x.n||"Nouvelle personne")}</span></span>`:esc(x.n||"Nouvelle personne")),s:esc(efSub(x)),o:x.o,b:`<div class="eff"><div class="efp">${efPh(x,"")}<button data-e="pic" data-i="${i}">${x.img?"Changer la photo":"Ajouter une photo"}</button>${x.img?`<button data-e="nopic" data-i="${i}">Retirer</button>`:""}</div><div class="sdg">${F(i,"n","Pseudo","Taro",40)}${F(i,"r","Rôle",g.id==="staff"?"Manager":g.id==="cast"?"Caster":"Joueur",40)}<label>Drapeau${efFl(i,x.c)}</label><label>Section<select data-e="mv" data-i="${i}">${efL.map(v=>`<option value="${esc(v.id)}"${v.id===efT?" selected":""}>${esc(v.t)}</option>`).join("")}</select></label>${EF_N.map(N=>F(i,N[0],N[1],"Pseudo ou lien")).join("")}${F(i,"dc","Discord","Pseudo Discord",60)}</div></div><div class="sda"><span></span><button class="dg" data-e="del" data-i="${i}">Enlever du site</button></div>`})).join("")}</div>`:`<div class="empty">Personne ici pour l’instant. Le site affiche « Effectif bientôt présenté ».</div>`}
   <datalist id="efrl">${[...new Set(["Joueur","Capitaine","Remplaçant","Coach","Manager","Caster",...efAll().map(x=>x.r)])].filter(Boolean).map(v=>`<option value="${esc(v)}">`).join("")}</datalist><input type="file" id="effi" accept="image/*" hidden></div>`+sdF("efS",'data-e="save"',msg);D.scrollTop=y}
@@ -1417,12 +1427,21 @@ async function efPut(file){const A=await claude.use("assets"),bm=await createIma
   const d=/png|webp/.test(file.type)?g.getImageData(0,0,c.width,c.height).data:[];let al=false;for(let i=3;i<d.length;i+=4)if(d[i]<250){al=true;break}
   const b=await new Promise((ok,ko)=>c.toBlob(v=>v?ok(v):ko(new Error("image")),al?"image/png":"image/jpeg",.88));return "/_blob/"+(await A.upload(b)).id}
 sdDrag($("#efd"),"#efl",o=>{const g=efG();g.l=o.map(i=>g.l[i]);sdKeep($("#efd"),efRender)});
+/* ordre des sous-catégories : enregistré tout de suite (c'est l'ordre des pôles, aussi sur le site) */
+sdDrag($("#efd"),"#efsl",o=>{const g=efG(),ids=efL.filter(v=>v.top===g.top&&v.pole&&v.id!==v.top).map(v=>v.id),n=o.map(i=>ids[i]),by=Object.fromEntries(efL.map(v=>[v.id,v]));
+  efL.map((v,i)=>[v,i]).filter(z=>ids.includes(z[0].id)).map(z=>z[1]).forEach((pos,k)=>{efL[pos]=by[n[k]]});
+  n.forEach((id,i)=>{const pl=poles.find(x=>x.id===id);if(pl)pl.order=i;db.doc("poles/"+id).update({order:i}).catch(e=>{$("#efS").textContent="Ordre non enregistré : "+String((e&&e.message)||e).slice(0,100)})});efSig=efSigOf();
+  sdKeep($("#efd"),()=>efRender("Ordre des sous-catégories enregistré."))});
+$("#efd").addEventListener("close",()=>clearInterval(efW));
 $("#efd").addEventListener("input",e=>{const t=e.target,x=efG().l[+t.dataset.i];if(t.dataset.e!=="f"||!x)return;x[t.dataset.f]=t.value;if(t.dataset.f==="c"){sdKeep($("#efd"),efRender,`[data-f=c][data-i="${t.dataset.i}"]`);return}const b=t.closest(".sdli").querySelector(".stxt");if(t.dataset.f==="n")(b.querySelector(".efn>span")||b.querySelector("b")).textContent=t.value||"Nouvelle personne";b.querySelector("small").textContent=efSub(x)});
 $("#efd").addEventListener("change",async e=>{const t=e.target;
   if(t.dataset.e==="mv"){const g=efG(),x=g.l.splice(+t.dataset.i,1)[0],n=efL.find(v=>v.id===t.value);x.o=0;n.l.push(x);sdKeep($("#efd"),()=>efRender((x.n||"Carte")+" déplacé dans "+n.t+" (pense à enregistrer)."));return}
   if(t.id!=="effi"||!t.files[0]||!efUp)return;const x=efUp,f=t.files[0];t.value="";$("#efS").textContent="Envoi de la photo…";let m;try{x.img=await efPut(f);m="Photo ajoutée (pense à enregistrer)."}catch(err){m="La photo n’a pas pu être envoyée. Essaie avec une image JPG ou PNG."}sdKeep($("#efd"),()=>efRender(m))});
 $("#efd").addEventListener("click",async e=>{const t=e.target.closest("[data-e]");if(!t||/^(INPUT|SELECT)$/.test(t.tagName))return;const n=t.dataset.e,D=$("#efd"),g=efG(),i=+t.dataset.i;
   if(n==="close"){D.close();return}
+  if(n==="subadd"){formPole(null,g.top);return}
+  if(n==="subedit"){const pl=poles.find(x=>x.id===t.dataset.id);if(pl)formPole(pl);return}
+  if(n==="subord"){efMg=!efMg;sdKeep(D,()=>efRender());return}
   if(n==="tab"){efT=t.dataset.id;efRender();D.scrollTop=0;const b=D.querySelector(`[data-e=tab][aria-pressed=true]`);b.focus({preventScroll:true});b.scrollIntoView({block:"nearest",inline:"nearest"});return}
   if(n==="add"){g.l.push({...efIn({r:g.id==="staff"?"Staff":g.id==="cast"?"Caster":"Joueur"}),o:1});efRender();const b=D.querySelector(`[data-f=n][data-i="${g.l.length-1}"]`);b.focus();b.scrollIntoView({block:"center"});return}
   if(n==="sug"){const x=efPriv(g.id).find(v=>v.k===t.dataset.k);if(x)g.l.push(efIn(x));sdKeep(D,()=>efRender(x.n+" ajouté (pense à enregistrer)."));return}
