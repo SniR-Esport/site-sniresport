@@ -2292,7 +2292,7 @@ function gfxAct(a,id,el){
       if(!prev&&!d.url)throw new Error("Ajoute une image ou un lien pour envoyer le rendu");
       upsert("gcmd",{...x,st:"review",out:d.url||"",prev,rnote:d.rnote||"",fb:"",dn:""})});return}
   if(a==="comGBack"){if(!isP()){$("#sync").textContent="Seuls le Président et le Vice-Président peuvent renvoyer un rendu.";return}const x=L("gcmd").find(v=>v.id===id);if(!x)return;
-    openForm("Renvoyer au graphiste pour modifications",[{k:"fb",l:"Ce qu’il faut changer",type:"textarea",rows:7,v:""}],async d=>{upsert("gcmd",{...x,st:"doing",fb:d.fb,dn:""})},null);return}
+    openForm("Renvoyer au graphiste pour modifications",[{k:"fbk",l:"Ce qu’il faut changer",type:"textarea",rows:7,v:""}],async d=>{upsert("gcmd",{...x,st:"doing",fb:d.fbk,dn:""})},null);return}
   if(a==="comGMove"){const[i,s]=id.split("|");if(!isP()&&(s==="done"||(L("gcmd").find(v=>v.id===i)||{}).st==="done")){$("#sync").textContent="Seuls le Président et le Vice-Président peuvent valider ou rouvrir une commande.";return}comSave({gcmd:L("gcmd").map(x=>x.id===i?{...x,st:s,dn:s==="done"?todayS():""}:x)});return}
   if(a==="comGCopy"){try{navigator.clipboard.writeText(id).then(()=>{const o=el.title;el.title="Copié ✓";el.classList.add("ok");setTimeout(()=>{el.title=o;el.classList.remove("ok")},1200)},()=>{})}catch(e){}return}
   if(a==="comGDel"){const[k,i]=id.split("|");if(comDel!==k+"|"+i){comDel=k+"|"+i;render();setTimeout(()=>{if(comDel===k+"|"+i){comDel="";render()}},3500);return}comDel="";
