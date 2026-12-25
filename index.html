@@ -765,7 +765,7 @@ function render(D){
   /* Staff : mêmes cartes photo que les joueurs (rôle, pseudo, drapeau) */
   gs.className="pgrid2";
   (EFF&&EFF.staff?EFF.staff:STAFF).forEach(function(m){var x={};for(var k in m)x[k]=m[k];x.photo=m.photo||m.p;gs.appendChild(playerCard(x))});
-  ((EFF&&EFF.sg)||[]).forEach(function(sg){var g2=cat(sg.n,null,"staff-"+(sg.id||"x"));g2.className="pgrid2";sg.l.forEach(function(m){var x={};for(var k in m)x[k]=m[k];gs2(g2,x)})});
+  ((EFF&&EFF.sg)||[]).forEach(function(sg){var g2=cat(sg.n,null,"staff-"+(sg.id||"x"));g2.parentNode.dataset.grp="staff";g2.className="pgrid2";sg.l.forEach(function(m){var x={};for(var k in m)x[k]=m[k];gs2(g2,x)})});
   (function(){var so=(EFF&&EFF.so)||[];if(!so.length)return;var k=function(c){var q=c.dataset.key;return q==="staff"?"main":q.replace(/^staff-/,"")},cs=[].slice.call(T.querySelectorAll(".cat")).filter(function(c){return c.dataset.key==="staff"||/^staff-/.test(c.dataset.key||"")}),ix=function(c){var j=so.indexOf(k(c));return j<0?99:j};cs.map(function(c,i){return[c,i]}).sort(function(a,b){return ix(a[0])-ix(b[0])||a[1]-b[1]}).forEach(function(z){T.appendChild(z[0])})})();
   tops.forEach(function(p){
     var g=cat(/^p[ôo]le\b/i.test(p.name)?p.name:"Pôle "+p.name,logo(p.logo,p.name),PKEY[p.id]||p.id,p.id);
@@ -867,7 +867,7 @@ function effView(){
   var parts=(RH()||"").slice(1).split("/"),key=parts[0]==="effectif"&&parts[1]?decodeURIComponent(parts[1]):"";
   var hub=$("hub"),det=$("detail");if(!hub||!det)return;
   var found=false;
-  Array.prototype.forEach.call(document.querySelectorAll("#teams .cat"),function(c){var on=c.dataset.key===key||(!!key&&c.dataset.pid===key);if(on){found=true;if(c.dataset.key!==key){try{history.replaceState(null,"","/effectif/"+encodeURIComponent(c.dataset.key)+location.search)}catch(e){}}}c.style.display=on?"":"none"});
+  Array.prototype.forEach.call(document.querySelectorAll("#teams .cat"),function(c){var on=c.dataset.key===key||(!!key&&c.dataset.pid===key)||(key==="staff"&&c.dataset.grp==="staff");if(on){found=true;if(c.dataset.key!==key){try{history.replaceState(null,"","/effectif/"+encodeURIComponent(c.dataset.key)+location.search)}catch(e){}}}c.style.display=on?"":"none"});
   var showDet=!!key&&found;hub.style.display=showDet?"none":"";det.style.display=showDet?"":"none";
 }
 var LASTH="#accueil";
