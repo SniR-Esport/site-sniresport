@@ -2216,7 +2216,7 @@ const cmIc=k=>`<svg class="cmi" viewBox="0 0 24 24" fill="none" stroke="currentC
 const CNET=["Discord","X (Twitter)","Instagram","TikTok","Twitch","YouTube","Autre"],CST=[["todo","À faire"],["ready","Prêt"],["done","Publié"]];
 function comSub(id){if(!id||COMS[id]||!db)return;COMS[id]=1;try{db.doc("com/"+id).onSnapshot(d=>{COM[id]=(d&&d.data&&d.data())||{};render()},()=>{})}catch(e){}}
 const comDoc=id=>COM[id]||{};
-function comRoot(){const p=poles.find(x=>x.id===cur);return p?(poles.find(x=>x.id===p.parent)||p):null}
+function comRoot(){const p=poles.find(x=>x.id===cur);if(!p)return null;if(vdP(p))return p;const par=poles.find(x=>x.id===p.parent);return par&&vdP(par)?par:(par||p)}
 function comSave(patch){const r=comRoot();if(!r||!db)return;const nd={...comDoc(r.id),...patch};COM[r.id]=nd;render();db.doc("com/"+r.id).set(nd).catch(syncErr)}
 /* Anniversaires : lus via member_birthdays() (anniversaires.sql), qui ne renvoie que jour et mois des dates remplies dans « Infos personnelles ». */
 var BDY={st:"",l:[],t:0};
@@ -2261,7 +2261,7 @@ function psdLoad(){return psdLib||(psdLib=new Promise((ok,ko)=>{if(window.agPsd)
 async function gfxPsd(file){const L=await psdLoad(),buf=await file.arrayBuffer(),psd=L.readPsd(buf,{skipLayerImageData:true,skipThumbnail:true});if(!psd||!psd.canvas)throw new Error("psd");const blob=await new Promise((ok,ko)=>psd.canvas.toBlob(b=>b?ok(b):ko(new Error("psd")),"image/png"));return gfxUp(new File([blob],"apercu-psd.png",{type:"image/png"}))}
 async function gfxRaw(file){const A=await claude.use("assets");if(!A)throw new Error("assets");const up=await A.upload(file);return "/_blob/"+up.id}
 function renderGfx(p){
-  const root=poles.find(x=>x.id===p.parent)||p,D=(comSub(root.id),comDoc(root.id)),td=todayS();
+  const root=comRoot()||p,D=(comSub(root.id),comDoc(root.id)),td=todayS();
   setTimeout(gavLoad,0);
   {const cm=D.gcmd||[];if((cm.some(x=>x.st==="done"&&!x.rr)||cm.some(x=>x.st!=="done"&&x.rr))&&!window.__gSy){window.__gSy=1;setTimeout(()=>{window.__gSy=0;const d=comDoc(root.id);let g2=[...(d.grnd||[])];const ch=(d.gcmd||[]).map(x=>{if(x.st==="done"&&!x.rr){g2=g2.filter(r=>r.cid!==x.id);g2.push({id:"c_"+x.id,cid:x.id,title:x.title,ty:x.ty,who:x.as||"",date:x.dn||todayS(),img:x.prev||"",vid:x.vid||"",fl:x.fl||null,url:x.out||"",note:x.rnote||""});return{...x,rr:1}}if(x.st!=="done"&&x.rr){g2=g2.filter(r=>r.cid!==x.id);return{...x,rr:0}}return x});comSave({gcmd:ch,grnd:g2})},60)}}
   if(!rsEff&&!window.__gRs&&db){window.__gRs=1;rsLoad().then(()=>{if(rsEff)render()}).catch(()=>{})}
