@@ -2240,9 +2240,9 @@ function renderBday(){
 const GST=[["todo","À faire","Commencer"],["doing","En cours","Envoyer en validation"],["review","En validation","Marquer livré"],["done","Livré","Rouvrir"]],GTY=["Logo","Bannière","Miniature","Overlay stream","Post réseaux","Affiche","Maillot","Autre"];
 const gOk=u=>/^https?:\/\/\S+$/i.test(u||""),gA=(u,t)=>gOk(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`:"",gIm=u=>/^\/_blob\/[\w-]+$/.test(u||"");
 let gfF="";
-const gPhoto=n=>{const k=flK(n||"");if(!k)return"";let u="";const L=[];if(rsEff){L.push(...(rsEff.staff||[]),...(rsEff.cast||[]));(rsEff.sg||[]).forEach(g=>L.push(...(g.l||[])));Object.values(rsEff.r||{}).forEach(a=>L.push(...(a||[])))}const f=L.find(x=>x&&flK(x.n||"")===k&&x.img);u=f?f.img:(EF_D[k]||{}).img||"";return /^(\/photos\/|\/_blob\/)[\w.\-\/]+$/.test(u)||/^https:\/\/\S+$/.test(u)?u:""};
+const gPhoto=n=>{const k=flK(n||"");if(!k)return"";let u="";const L=[];if(rsEff){L.push(...(rsEff.staff||[]),...(rsEff.cast||[]));(rsEff.sg||[]).forEach(g=>L.push(...(g.l||[])));Object.values(rsEff.r||{}).forEach(a=>L.push(...(a||[])))}const nk=x=>flK(x&&x.n||""),ok=(a,b)=>a===b||(a.length>2&&b.length>2&&(a.split(/\s+/).includes(b)||b.split(/\s+/).includes(a))),f=L.find(x=>x&&x.img&&nk(x)===k)||L.find(x=>x&&x.img&&ok(nk(x),k));u=f?f.img:(EF_D[k]||{}).img||(Object.keys(EF_D).filter(d=>ok(d,k)).map(d=>EF_D[d].img).find(Boolean))||"";return /^(\/photos\/|\/_blob\/)[\w.\-\/]+$/.test(u)||/^https:\/\/\S+$/.test(u)?u:""};
 const gAv=n=>{const u=gPhoto(n);return u?`<img class="gav" src="${esc(u)}" alt="" loading="lazy">`:`<span class="gav gai">${esc(String(n||"?").charAt(0).toUpperCase())}</span>`};
-const gDay=d=>{const n=Math.round((new Date(d+"T12:00")-new Date(todayS()+"T12:00"))/864e5);return n<0?"en retard de "+(-n)+" j":n===0?"aujourd’hui":n===1?"demain":"dans "+n+" j"};
+const gDay=d=>{const n=Math.round((new Date(d+"T12:00")-new Date(todayS()+"T12:00"))/864e5);return n<0?"en retard de "+(-n)+" j":n===0?"dernier jour":n+" j restant"+(n>1?"s":"")};
 const gMem=()=>[...new Set(polesOf(cur).map(m=>m.pseudo).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
 const gXb=(k,id)=>`<button class="dg pxx" data-a="comGDel" data-id="${k}|${esc(id)}" aria-label="Supprimer">${comDel===k+"|"+id?"Confirmer ?":"✕"}</button>`;
 async function gfxUp(file){
@@ -2253,6 +2253,7 @@ async function gfxUp(file){
 }
 function renderGfx(p){
   const root=poles.find(x=>x.id===p.parent)||p,D=(comSub(root.id),comDoc(root.id)),td=todayS();
+  if(!rsEff&&!window.__gRs&&db){window.__gRs=1;rsLoad().then(()=>{if(rsEff)render()}).catch(()=>{})}
   if(dt==="Gc"){
     const l=D.gcmd||[],late=x=>x.st!=="done"&&x.date&&x.date<td,open=l.filter(x=>x.st!=="done"),urg=open.filter(x=>x.pr==="u").length,lt=open.filter(late).length,
       sort=(a,b)=>(a.pr==="u"?0:1)-(b.pr==="u"?0:1)||String(a.date||"9").localeCompare(String(b.date||"9"));
