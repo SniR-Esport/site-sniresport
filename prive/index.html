@@ -2256,6 +2256,9 @@ async function gfxUp(file){
   try{const bm=await createImageBitmap(file),r=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*r));c.height=Math.max(1,Math.round(bm.height*r));c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const png=file.type==="image/png";blob=await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(),png?"image/png":"image/jpeg",.88))}catch(e){if(file.size>8e6||!/^image\//.test(file.type))throw new Error("image")}
   const up=await A.upload(blob);return "/_blob/"+up.id;
 }
+const PSD_SRC="https://cdn.jsdelivr.net/npm/ag-psd@34.2.10/dist/bundle.js";let psdLib=null;
+function psdLoad(){return psdLib||(psdLib=new Promise((ok,ko)=>{if(window.agPsd)return ok(window.agPsd);const t=document.createElement("script");t.src=PSD_SRC;t.integrity="sha384-HKq/e3ydlLjIZyuOr91/IVBdx4C9LI8Ihcd9XRWvHRaB60L69jABWgBoxlG9mKWm";t.crossOrigin="anonymous";t.onload=()=>window.agPsd?ok(window.agPsd):ko(new Error("psd"));t.onerror=()=>{psdLib=null;ko(new Error("psd"))};document.head.appendChild(t)}))}
+async function gfxPsd(file){const L=await psdLoad(),buf=await file.arrayBuffer(),psd=L.readPsd(buf,{skipLayerImageData:true,skipThumbnail:true});if(!psd||!psd.canvas)throw new Error("psd");const blob=await new Promise((ok,ko)=>psd.canvas.toBlob(b=>b?ok(b):ko(new Error("psd")),"image/png"));return gfxUp(new File([blob],"apercu-psd.png",{type:"image/png"}))}
 async function gfxRaw(file){const A=await claude.use("assets");if(!A)throw new Error("assets");const up=await A.upload(file);return "/_blob/"+up.id}
 function renderGfx(p){
   const root=poles.find(x=>x.id===p.parent)||p,D=(comSub(root.id),comDoc(root.id)),td=todayS();
@@ -2295,7 +2298,7 @@ function gfxAct(a,id,el){
       if(d.url&&!gOk(d.url))throw new Error("Le lien doit commencer par https://");
       const f=$("#img")&&$("#img").files[0];let prev=x.prev||"",vid=x.vid||"",fl=x.fl||null;
       if(f){const ext=(f.name.split(".").pop()||"").toLowerCase();if(f.size>32*1048576)throw new Error("Fichier trop lourd (32 Mo max) : mets plutôt un lien");
-        try{if(ext==="psd"){fl={u:await gfxRaw(f),n:f.name.slice(0,80)}}else if(ext==="mp4"||f.type==="video/mp4"){vid=await gfxRaw(f)}else if(/^image\//.test(f.type)){prev=await gfxUp(f)}else throw new Error("fmt")}
+        try{if(ext==="psd"){fl={u:await gfxRaw(f),n:f.name.slice(0,80)};try{prev=await gfxPsd(f)}catch(e){$("#sync").textContent="Le PSD est envoyé, mais son aperçu n’a pas pu être créé (enregistre-le avec « Maximiser la compatibilité » ou ajoute une image)."}}else if(ext==="mp4"||f.type==="video/mp4"){vid=await gfxRaw(f)}else if(/^image\//.test(f.type)){prev=await gfxUp(f)}else throw new Error("fmt")}
         catch(e){throw new Error(e&&e.message==="fmt"?"Format non accepté : image, MP4 ou PSD":"Ce fichier n’a pas pu être envoyé (trop lourd ou refusé) : mets plutôt un lien")}}
       if(!prev&&!vid&&!fl&&!d.url)throw new Error("Ajoute un fichier ou un lien pour envoyer le rendu");
       upsert("gcmd",{...x,st:"review",out:d.url||"",prev,vid,fl,rnote:d.rnote||"",fb:"",rd:todayS(),dn:""})});return}
