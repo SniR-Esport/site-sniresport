@@ -752,7 +752,6 @@ function render(D){
     if(m.x||m.twitch||m.youtube||m.instagram||m.tiktok||m.discord){c.className="pc pcl";c.tabIndex=0;c.setAttribute("role","button");c.onclick=function(){openPlayer(m)};c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPlayer(m)}}}
     return c;
   };
-  (EFF&&EFF.staff?EFF.staff.map(function(m){m.p=m.photo;return m}):STAFF).forEach(function(m){gs.appendChild(person(m))});
   /* Un bloc par jeu */
   var playerCard=function(x){
     var b=el("div","pk");b.tabIndex=0;b.setAttribute("role","button");photoEl(x.photo,b,(x.n||"?").charAt(0).toUpperCase());
@@ -761,6 +760,9 @@ function render(D){
     ov.appendChild(nr);b.appendChild(ov);
     b.onclick=function(){openPlayer(x)};b.onkeydown=function(e){if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlayer(x)}};return b;
   };
+  /* Staff : mêmes cartes photo que les joueurs (rôle, pseudo, drapeau) */
+  gs.className="pgrid2";
+  (EFF&&EFF.staff?EFF.staff:STAFF).forEach(function(m){var x={};for(var k in m)x[k]=m[k];x.photo=m.photo||m.p;gs.appendChild(playerCard(x))});
   tops.forEach(function(p){
     var g=cat(/^p[ôo]le\b/i.test(p.name)?p.name:"Pôle "+p.name,logo(p.logo,p.name),PKEY[p.id]||p.id,p.id);
     var ks=kids(p.id);
