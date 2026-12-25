@@ -372,7 +372,8 @@ body{padding-bottom:88px}
 .swd{height:1px;background:#333}
 .dtabs{overflow-x:auto}.dt{flex:1;min-width:58px;text-align:center;line-height:1.25;padding:8px 4px}.dt.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .hrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}.hc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}.hc i{display:block;height:3px;border-radius:2px;background:currentColor;opacity:.55}.hc.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-.efsub{margin:-4px 0 12px}.efsub .sdt button{font-size:13px}.efbar input{flex:1;min-width:120px;max-width:260px}.efbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.efbar button{font-size:13px;padding:6px 12px}.efbar button[aria-pressed=true]{border-color:var(--ac,#6aa6ff)}</style>
+.efsub{margin:-4px 0 12px}.efsub .sdt button{font-size:13px}.efbar input{flex:1;min-width:120px;max-width:260px}.efbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.efbar button{font-size:13px;padding:6px 12px}.efbar button[aria-pressed=true]{border-color:var(--ac,#6aa6ff)}.gkb{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-items:start}.gcol{display:flex;flex-direction:column;gap:10px;background:rgba(0,0,0,.16);border:1px solid var(--bd);border-radius:14px;padding:10px}.gch{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px}.gch span{opacity:.6;font-size:13px}.gcd{padding:12px 14px;display:flex;flex-direction:column;gap:8px}.gcd.urg{border-color:#e0556a}.gcd.late{border-color:#e0556a;box-shadow:inset 3px 0 0 #e0556a}.gct{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px}.gct b{font-size:15px;line-height:1.3}.gct:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}.gtg{display:flex;gap:6px;flex-wrap:wrap}.gtg em,.gu{font-style:normal;font-size:12px;border:1px solid var(--bd);border-radius:20px;padding:2px 9px;color:var(--mut)}.gtg .gu{color:#ff7d8e;border-color:#e0556a}.gtg .gl{color:#ff7d8e}.gac{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gac span{flex:1}.gac a{font-size:13px}.gem{text-align:center;color:var(--mut);font-size:13px;padding:14px 6px}.grg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}.grc{padding:0;overflow:hidden;display:flex;flex-direction:column}.grim{display:block;aspect-ratio:16/10;background:rgba(0,0,0,.3);overflow:hidden}.grim img{width:100%;height:100%;object-fit:contain;display:block}.grno{display:grid;place-items:center;color:var(--mut);font-size:13px}.grb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}.grb p{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.gsec{margin:0 0 16px;padding:16px 18px}.gsh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.gsh h4{margin:0;font-size:16px}.gsws{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.gsw{display:flex;flex-direction:column;gap:8px}.gsb{all:unset;cursor:pointer;height:74px;border-radius:12px;border:1px solid rgba(255,255,255,.18)}.gsb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.gsb.ok{box-shadow:0 0 0 3px var(--ok,#3ecf7a)}.gsn{display:flex;flex-direction:column}.gmo{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 </head>
 <body>
@@ -1659,7 +1660,9 @@ const fmtDate=d=>d?cap(new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:
 const DAYS=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],SLOTS=["Matin","Après-midi","Soir"];
 const slotsOf=mid=>(avail.find(a=>a.id===cur+"_"+mid)||{slots:[]}).slots||[];
 const SALONS=[["R","Scrims","⚔️"],["S","Planning","🗓️"],["A","Disponibilités","🕒"],["T","Trackers / start.gg","📊"],["W","Tournois à venir","🏆"],["C","Trésorerie","💰"],["K","Contrats","📄"],["H","Rosters","🗂️"],["O","Concept",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>'],["M","Messages pré-remplis",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>'],["Y","Planning des posts",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></svg>']];
-const COMK=["O","M","Y"];
+const COMK=["O","M","Y"],GRK=["Gc","Gr","Gd"];
+const grP=g=>!!g&&/graphi/.test(SLG(g.name));
+SALONS.push(["Gc","Commandes",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'],["Gr","Rendus",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>'],["Gd","Direction artistique",'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg>']);
 function comP(g){return !!g&&[g,poles.find(x=>x.id===g.parent)].some(x=>x&&SLG(x.name)==="communication")}
 const todayS=()=>ymd(new Date());
 function flipCapture(){const m={};document.querySelectorAll("#v [data-flip]").forEach(e=>{m[e.dataset.flip]=e.getBoundingClientRect().top});return m}
@@ -1674,7 +1677,7 @@ function flipPlay(m){
 }
 const rootsOf=()=>poles.filter(x=>!poles.some(y=>y.id===x.parent)).sort((a,b)=>(a.order??1e6)-(b.order??1e6)||String(a.name).localeCompare(String(b.name),"fr"));
 const kidsOf=id=>poles.filter(k=>k.parent===id).sort((a,b)=>(a.order??1e6)-(b.order??1e6)||String(a.name).localeCompare(String(b.name),"fr"));
-const salonsOf=g=>{const o=g.salons||[];return SALONS.filter(s=>cptP(g)?isP()&&s[0]===(ctP(g)?"K":"C"):arP(g)?s[0]==="H":comP(g)?COMK.includes(s[0]):!["C","K","H",...COMK].includes(s[0])).sort((a,b)=>{const x=o.indexOf(a[0]),y=o.indexOf(b[0]);return (x<0?99:x)-(y<0?99:y)})};
+const salonsOf=g=>{const o=g.salons||[];return SALONS.filter(s=>cptP(g)?isP()&&s[0]===(ctP(g)?"K":"C"):arP(g)?s[0]==="H":comP(g)?COMK.includes(s[0]):grP(g)?GRK.includes(s[0]):!["C","K","H",...COMK,...GRK].includes(s[0])).sort((a,b)=>{const x=o.indexOf(a[0]),y=o.indexOf(b[0]);return (x<0?99:x)-(y<0?99:y)})};
 async function saveKidOrder(ids){try{for(let k=0;k<ids.length;k++){const x=poles.find(v=>v.id===ids[k]);if(x&&x.order!==k)await db.doc("poles/"+ids[k]).update({order:k})}}catch(e){$("#sync").textContent="Déplacement impossible.";render()}}
 async function saveSalonOrder(gid,keys){try{await db.doc("poles/"+gid).update({salons:keys})}catch(e){$("#sync").textContent="Déplacement impossible.";render()}}
 document.addEventListener("pointerdown",e=>{
@@ -2233,6 +2236,73 @@ function renderBday(){
   let b=L.map(x=>`<div class="pxr"><span class="pxy">${esc(x.m.pseudo)}</span><span class="mut">${esc(x.i.date.toLocaleDateString("fr-FR",{day:"numeric",month:"long"}))} · ${esc(bdAge(x))}</span><b style="min-width:150px;text-align:right${x.i.n<=7?";color:var(--ac)":""}">${esc(x.i.txt)}</b></div>`).join("");
   if(miss.length)b+=`<div class="mut" style="margin-top:10px;font-size:12px">Pas encore renseigné (${miss.length}) : ${esc(miss.map(m=>m.pseudo).join(", "))}</div>`;
   return["Prochain : "+same.map(x=>x.m.pseudo+" ("+bdAge(x,1)+")").join(", ")+" · "+nx.i.txt.toLowerCase().replace(/^aujourd’hui !$/,"aujourd’hui"),b]}
+/* ===== Pôle Graphisme : commandes, rendus, direction artistique (données dans com/<pôle racine>) ===== */
+const GST=[["todo","À faire","Commencer"],["doing","En cours","Envoyer en validation"],["review","En validation","Marquer livré"],["done","Livré","Rouvrir"]],GTY=["Logo","Bannière","Miniature","Overlay stream","Post réseaux","Affiche","Maillot","Autre"];
+const gOk=u=>/^https?:\/\/\S+$/i.test(u||""),gA=(u,t)=>gOk(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`:"",gIm=u=>/^\/_blob\/[\w-]+$/.test(u||"");
+let gfF="";
+const gMem=()=>[...new Set(polesOf(cur).map(m=>m.pseudo).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+const gXb=(k,id)=>`<button class="dg pxx" data-a="comGDel" data-id="${k}|${esc(id)}" aria-label="Supprimer">${comDel===k+"|"+id?"Confirmer ?":"✕"}</button>`;
+async function gfxUp(file){
+  const A=await claude.use("assets");if(!A)throw new Error("assets");
+  let blob=file;
+  try{const bm=await createImageBitmap(file),r=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(bm.width*r));c.height=Math.max(1,Math.round(bm.height*r));c.getContext("2d").drawImage(bm,0,0,c.width,c.height);const png=file.type==="image/png";blob=await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(),png?"image/png":"image/jpeg",.88))}catch(e){if(file.size>8e6||!/^image\//.test(file.type))throw new Error("image")}
+  const up=await A.upload(blob);return "/_blob/"+up.id;
+}
+function renderGfx(p){
+  const root=poles.find(x=>x.id===p.parent)||p,D=(comSub(root.id),comDoc(root.id)),td=todayS();
+  if(dt==="Gc"){
+    const l=D.gcmd||[],late=x=>x.st!=="done"&&x.date&&x.date<td,open=l.filter(x=>x.st!=="done"),urg=open.filter(x=>x.pr==="u").length,lt=open.filter(late).length,
+      sort=(a,b)=>(a.pr==="u"?0:1)-(b.pr==="u"?0:1)||String(a.date||"9").localeCompare(String(b.date||"9"));
+    const card=x=>{const st=GST.find(v=>v[0]===(x.st||"todo"))||GST[0],nx=GST[(GST.indexOf(st)+1)%4];
+      return `<div class="card gcd${late(x)?" late":""}${x.pr==="u"?" urg":""}"><button class="gct" data-a="comGEdit" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><span class="mut">${esc([x.ty,x.who].filter(Boolean).join(" · "))}</span></button><div class="gtg">${x.pr==="u"?`<em class="gu">Urgent</em>`:""}${x.date?`<em${late(x)?` class="gl"`:""}>${late(x)?"En retard · ":""}${esc(fmtDate(x.date))}</em>`:""}${x.as?`<em>${esc(x.as)}</em>`:""}${x.fmt?`<em>${esc(x.fmt)}</em>`:""}</div><div class="gac"><button data-a="comGMove" data-id="${esc(x.id)}|${nx[0]}">${st[2]}</button><span></span>${gA(x.out,"Voir le rendu")}${gXb("gcmd",x.id)}</div></div>`};
+    return `<div class="cmh"><div><h3>Commandes</h3><p class="mut">${open.length} en cours${urg?" · "+urg+" urgente"+(urg>1?"s":""):""}${lt?" · "+lt+" en retard":""}</p></div><div class="cmx"><button class="pri" data-a="comGEdit" data-id="">+ Nouvelle commande</button></div></div><div class="gkb">${GST.map(s=>{let c=l.filter(x=>(x.st||"todo")===s[0]);c=s[0]==="done"?c.sort((a,b)=>String(b.dn||"").localeCompare(String(a.dn||""))):c.sort(sort);const more=s[0]==="done"&&c.length>8?c.length-8:0;if(more)c=c.slice(0,8);return `<div class="gcol"><div class="gch"><b>${s[1]}</b><span>${l.filter(x=>(x.st||"todo")===s[0]).length}</span></div>${c.map(card).join("")||`<div class="gem">Rien ici</div>`}${more?`<div class="gem">+ ${more} plus ancienne${more>1?"s":""}</div>`:""}</div>`}).join("")}</div>`;
+  }
+  if(dt==="Gr"){
+    const l=[...(D.grnd||[])].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))),cats=[...new Set(l.map(x=>x.ty||"Autre"))];if(gfF&&!cats.includes(gfF))gfF="";
+    const v=gfF?l.filter(x=>(x.ty||"Autre")===gfF):l;
+    return `<div class="cmh"><div><h3>Rendus</h3><p class="mut">${l.length} réalisation${l.length>1?"s":""} · le travail terminé de l’équipe graphisme</p></div><div class="cmx"><button class="pri" data-a="comGEditR" data-id="">+ Ajouter un rendu</button></div></div>${cats.length>1?`<div class="cmr"><button class="cmb${!gfF?" on":""}" data-a="comGFil" data-id="">Tous<em>${l.length}</em></button>${cats.map(c=>`<button class="cmb${gfF===c?" on":""}" data-a="comGFil" data-id="${esc(c)}">${esc(c)}<em>${l.filter(x=>(x.ty||"Autre")===c).length}</em></button>`).join("")}</div>`:""}${v.length?`<div class="grg">${v.map(x=>`<div class="card grc">${gIm(x.img)?`<a class="grim" href="${esc(x.img)}" target="_blank" rel="noopener noreferrer"><img src="${esc(x.img)}" loading="lazy" alt="${esc(x.title)}"></a>`:`<div class="grim grno">Pas d’image</div>`}<div class="grb"><b>${esc(x.title)}</b><span class="mut">${esc([x.ty,x.who,x.date?fmtDate(x.date):""].filter(Boolean).join(" · "))}</span>${x.note?`<p>${esc(x.note)}</p>`:""}<div class="gac">${gA(x.url,"Fichier source")}<span></span><button data-a="comGEditR" data-id="${esc(x.id)}">Modifier</button>${gXb("grnd",x.id)}</div></div></div>`).join("")}</div>`:`<div class="empty card">Aucun rendu pour l’instant. Ajoute le premier avec « + Ajouter un rendu » (image, lien Drive ou Figma).</div>`}`;
+  }
+  const A=D.gda||{},C=A.colors||[],F=A.fonts||[],Ln=A.links||[],M=A.mood||[],sec=(t,btn,body)=>`<section class="card gsec"><div class="gsh"><h4>${t}</h4>${btn}</div>${body}</section>`;
+  const sw=C.map(c=>`<div class="gsw"><button class="gsb" style="background:${esc(c.h)}" data-a="comGCopy" data-id="${esc(c.h)}" title="Copier ${esc(c.h)}"></button><div class="gsn"><b>${esc(c.n)}</b><span class="mut">${esc(c.h)}</span></div><div class="gac"><button data-a="comGDa" data-id="colors|${esc(c.id)}">Modifier</button>${gXb("gda.colors",c.id)}</div></div>`).join("");
+  return `<div class="cmh"><div><h3>Direction artistique</h3><p class="mut">Les couleurs, polices, règles et ressources à respecter pour que tout reste cohérent</p></div></div>`
+   +sec("Palette de couleurs",`<button data-a="comGDa" data-id="colors|">+ Couleur</button>`,C.length?`<div class="gsws">${sw}</div>`:`<div class="gem">Aucune couleur. Ajoute celles du logo et des visuels.</div>`)
+   +sec("Typographies",`<button data-a="comGDa" data-id="fonts|">+ Police</button>`,F.length?F.map(f=>`<div class="pxr"><span class="pxy">${esc(f.n)}</span><span class="mut" style="flex:1">${esc(f.u||"")}</span>${gA(f.l,"Télécharger")}<button data-a="comGDa" data-id="fonts|${esc(f.id)}">Modifier</button>${gXb("gda.fonts",f.id)}</div>`).join(""):`<div class="gem">Aucune police.</div>`)
+   +sec("Règles et ton",`<button data-a="comGRules">Modifier</button>`,A.rules?`<div style="white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere">${esc(A.rules)}</div>`:`<div class="gem">Écris ici le style de la marque : ambiance, ce qu’on fait, ce qu’on évite, marges du logo…</div>`)
+   +sec("Logos et ressources",`<button data-a="comGDa" data-id="links|">+ Lien</button>`,Ln.length?Ln.map(k=>`<div class="pxr"><span class="pxy">${esc(k.n)}</span><span class="mut" style="flex:1">${esc(k.t||"")}</span>${gA(k.u,"Ouvrir")}<button data-a="comGDa" data-id="links|${esc(k.id)}">Modifier</button>${gXb("gda.links",k.id)}</div>`).join(""):`<div class="gem">Ajoute les liens utiles : dossier de logos, templates, Figma, banque d’images.</div>`)
+   +sec("Moodboard",`<button data-a="comGDa" data-id="mood|">+ Image</button>`,M.length?`<div class="grg gmo">${M.map(m=>`<div class="card grc">${gIm(m.img)?`<a class="grim" href="${esc(m.img)}" target="_blank" rel="noopener noreferrer"><img src="${esc(m.img)}" loading="lazy" alt="${esc(m.n||"")}"></a>`:""}<div class="grb">${m.n?`<b>${esc(m.n)}</b>`:""}<div class="gac"><span></span>${gXb("gda.mood",m.id)}</div></div></div>`).join("")}</div>`:`<div class="gem">Ajoute des images d’inspiration pour garder le même univers visuel.</div>`);
+}
+function gfxAct(a,id,el){
+  const r=comRoot();if(!r)return;const D=comDoc(r.id),L=k=>[...(D[k]||[])],uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    upsert=(k,it)=>{const l=L(k),i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);comSave({[k]:l})},
+    GD=()=>({...(D.gda||{})}),setDa=(sub,it)=>{const g=GD(),l=[...(g[sub]||[])],i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);g[sub]=l;comSave({gda:g})},
+    mem=[["","—"],...gMem().map(n=>[n,n])];
+  if(a==="comGFil"){gfF=id;render();return}
+  if(a==="comGMove"){const[i,s]=id.split("|");comSave({gcmd:L("gcmd").map(x=>x.id===i?{...x,st:s,dn:s==="done"?todayS():""}:x)});return}
+  if(a==="comGCopy"){try{navigator.clipboard.writeText(id).then(()=>{const o=el.title;el.title="Copié ✓";el.classList.add("ok");setTimeout(()=>{el.title=o;el.classList.remove("ok")},1200)},()=>{})}catch(e){}return}
+  if(a==="comGDel"){const[k,i]=id.split("|");if(comDel!==k+"|"+i){comDel=k+"|"+i;render();setTimeout(()=>{if(comDel===k+"|"+i){comDel="";render()}},3500);return}comDel="";
+    if(k.startsWith("gda.")){const s=k.slice(4),g=GD();g[s]=(g[s]||[]).filter(x=>x.id!==i);comSave({gda:g})}else comSave({[k]:L(k).filter(x=>x.id!==i)});return}
+  if(a==="comGEdit"){const x=id?L("gcmd").find(v=>v.id===id):null;if(id&&!x)return;
+    openForm(x?"Modifier la commande":"Nouvelle commande",[{k:"title",l:"Titre de la commande",v:x&&x.title},{k:"ty",l:"Type de visuel",type:"select",v:x&&x.ty||GTY[0],o:GTY.map(t=>[t,t])},{k:"who",l:"Demandée par (pôle ou personne)",v:x&&x.who},{k:"as",l:"Graphiste",type:"select",v:x&&x.as||"",o:x&&x.as&&!gMem().includes(x.as)?[...mem,[x.as,x.as]]:mem},{k:"date",l:"Date limite",t:"date",v:x&&x.date},{k:"pr",l:"Priorité",type:"select",v:x&&x.pr||"n",o:[["n","Normale"],["u","Urgente"]]},{k:"st",l:"Statut",type:"select",v:x&&x.st||"todo",o:GST.map(s=>[s[0],s[1]])},{k:"fmt",l:"Format / dimensions (ex. 1920×1080)",v:x&&x.fmt},{k:"brief",l:"Brief : ce qui est demandé",type:"textarea",rows:7,v:x&&x.brief},{k:"refs",l:"Références, textes à mettre, couleurs…",type:"textarea",rows:4,v:x&&x.refs},{k:"out",l:"Lien du rendu livré (Drive, Figma…)",v:x&&x.out}],async d=>{
+      if(d.out&&!gOk(d.out))throw new Error("Le lien du rendu doit commencer par https://");
+      upsert("gcmd",{...(x||{}),id:x?x.id:uid(),title:d.title,ty:d.ty,who:d.who,as:d.as,date:d.date,pr:d.pr,st:d.st,fmt:d.fmt,brief:d.brief,refs:d.refs,out:d.out,dn:d.st==="done"?(x&&x.dn)||todayS():""})});return}
+  if(a==="comGEditR"){const x=id?L("grnd").find(v=>v.id===id):null;if(id&&!x)return;
+    openForm(x?"Modifier le rendu":"Nouveau rendu",[{k:"title",l:"Titre",v:x&&x.title},{k:"ty",l:"Type de visuel",type:"select",v:x&&x.ty||GTY[0],o:GTY.map(t=>[t,t])},{k:"who",l:"Réalisé par",type:"select",v:x&&x.who||"",o:x&&x.who&&!gMem().includes(x.who)?[...mem,[x.who,x.who]]:mem},{k:"date",l:"Date",t:"date",v:x?x.date:todayS()},{k:"img",l:x&&x.img?"Remplacer l’image (sinon on garde l’actuelle)":"Image du rendu",type:"file"},{k:"url",l:"Lien du fichier source (Drive, Figma…)",v:x&&x.url},{k:"note",l:"Notes (facultatif)",type:"textarea",rows:4,v:x&&x.note}],async d=>{
+      if(d.url&&!gOk(d.url))throw new Error("Le lien doit commencer par https://");
+      let img=x&&x.img||"";const f=$("#img")&&$("#img").files[0];if(f){try{img=await gfxUp(f)}catch(e){$("#sync").textContent="L’image n’a pas pu être enregistrée.";if(!x)return}}
+      upsert("grnd",{id:x?x.id:uid(),title:d.title,ty:d.ty,who:d.who,date:d.date,img,url:d.url,note:d.note})});return}
+  if(a==="comGRules"){openForm("Règles et ton de la marque",[{k:"rules",l:"Style, ambiance, à faire, à éviter, marges du logo…",type:"textarea",rows:14,v:(D.gda||{}).rules}],async d=>{comSave({gda:{...GD(),rules:d.rules}})},null);return}
+  if(a==="comGDa"){const[s,i]=id.split("|"),x=i?((D.gda||{})[s]||[]).find(v=>v.id===i):null;if(i&&!x)return;
+    const F={colors:[x?"Modifier la couleur":"Nouvelle couleur",[{k:"n",l:"Nom (ex. Or SniR)",v:x&&x.n},{k:"h",l:"Couleur",t:"color",v:x&&x.h||"#f0b83a"}]],
+      fonts:[x?"Modifier la police":"Nouvelle police",[{k:"n",l:"Nom de la police",v:x&&x.n},{k:"u",l:"Utilisation (titres, texte…)",v:x&&x.u},{k:"l",l:"Lien de téléchargement (https://…)",v:x&&x.l}]],
+      links:[x?"Modifier le lien":"Nouveau lien",[{k:"n",l:"Nom (ex. Pack logos)",v:x&&x.n},{k:"u",l:"Lien (https://…)",v:x&&x.u},{k:"t",l:"Description (facultatif)",v:x&&x.t}]],
+      mood:["Nouvelle image d’inspiration",[{k:"img",l:"Image",type:"file"},{k:"n",l:"Légende (facultatif)",v:""}]]}[s];if(!F)return;
+    openForm(F[0],F[1],async d=>{
+      if(s==="mood"){const f=$("#img").files[0];if(!f)throw new Error("Choisis une image");let img;try{img=await gfxUp(f)}catch(e){throw new Error("L’image n’a pas pu être enregistrée")}setDa("mood",{id:uid(),img,n:d.n});return}
+      if(s==="colors"&&!/^#[0-9a-f]{6}$/i.test(d.h))throw new Error("Couleur invalide");
+      if(s==="fonts"&&d.l&&!gOk(d.l))throw new Error("Le lien doit commencer par https://");
+      if(s==="links"&&!gOk(d.u))throw new Error("Le lien doit commencer par https://");
+      setDa(s,{...(x||{}),id:x?x.id:uid(),...d})});return}
+}
 function renderCom(p){
   const root=poles.find(x=>x.id===p.parent)||p,D=(comSub(root.id),comDoc(root.id)),
     xbtn=(a,id,t)=>`<button class="dg pxx" data-a="${a}" data-id="${esc(id)}" aria-label="Supprimer">${comDel===id?"Confirmer ?":"✕"}</button>`;
@@ -2263,6 +2333,7 @@ function renderCom(p){
   return tabs+(show.length?`<div class="pxn2">${show.map(row).join("")}</div>`:`<div class="empty card">${comF==="done"?"Aucun post publié.":"Aucun post prévu. Ajoute le prochain avec « + Post »."}</div>`);
 }
 function comAct(a,id,el){
+  if(a.slice(0,4)==="comG")return gfxAct(a,id,el);
   const r=comRoot();if(!r)return;const D=comDoc(r.id),L=k=>[...(D[k]||[])],uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const upsert=(k,it)=>{const l=L(k),i=l.findIndex(x=>x.id===it.id);if(i>=0)l[i]=it;else l.push(it);comSave({[k]:l})};
   if(a==="comF"){comF=id;render();return}
@@ -2293,10 +2364,10 @@ function renderDetail(){
   {const pr=isPersoRoot(p)?p:poles.find(x=>x.id===p.parent&&isPersoRoot(x));if(pr){cur=pr.id;return renderPerso(pr)}}
   if(!p.parent){const k=poles.find(x=>x.parent===p.id&&seeP(x.id));if(k){cur=k.id;p=k}}
   const root=poles.find(x=>x.id===p.parent)||p,kids=kidsOf(root.id).filter(k=>seeP(k.id)),groups=kids.length?kids:[root];
-  const ctKid=kids.some(ctP)||ctP(root);if(cptP(p))dt=ctP(p)||(dt==="K"&&!ctKid)?"K":"C";else if(arP(p))dt="H";else if(comP(p)&&!COMK.includes(dt))dt="O";
+  const ctKid=kids.some(ctP)||ctP(root);if(cptP(p))dt=ctP(p)||(dt==="K"&&!ctKid)?"K":"C";else if(arP(p))dt="H";else if(comP(p)&&!COMK.includes(dt))dt="O";else if(grP(p)&&!GRK.includes(dt))dt="Gc";
   const side=`<aside class="sbr">${groups.map(g=>`<div data-flip="g|${esc(g.id)}"><div class="sbg">${g.id===root.id?poleLogo(root):""}<span>${esc(root.name)}${g.id!==root.id?" | "+esc(g.name):""}</span>${org&&g.id!==root.id?`<span class="grip" data-drag="1" style="margin-left:auto" title="Glisser pour déplacer">⠿</span>`:""}</div>${salonsOf(g).map(s=>`<div class="sbrow" data-flip="s|${esc(g.id)}|${s[0]}"><button class="sbi${g.id===cur&&dt===s[0]?" on":""}" data-a="salon" data-id="${esc(g.id)}|${s[0]}"><span class="ic">${s[2]}</span>${esc(s[1])}</button>${org?`<span class="grip" data-drag="1" title="Glisser pour déplacer">⠿</span>`:""}</div>`).join("")}</div>`).join("")}${cptP(root)&&isP()&&!ctKid?`<div data-flip="g|ct"><div class="sbg"><span>${esc(root.name)} | Centre de contrats</span></div><div class="sbrow" data-flip="s|ct|K"><button class="sbi${dt==="K"?" on":""}" data-a="salon" data-id="${esc(groups[0].id)}|K"><span class="ic">📄</span>Contrats</button></div></div>`:""}${isP()&&!((cptP(root)||arP(root))&&groups.length<2)?`<div class="swd" style="margin:8px 0"></div><button class="sbi" data-a="org"><span class="ic">⇅</span>${org?"Terminer":"Organiser"}</button>`:""}</aside>`;
   let c;
-  if(cptP(p)){c=isP()?(dt==="K"?renderCt():renderCpt()):`<div class="empty card">Cette partie est réservée au Président et au Vice-Président.</div>`}else if(arP(p))c=renderArc();else if(comP(p))c=renderCom(p);else if(dt==="A")c=renderAvail();else if(dt==="T")c=renderLinks();else if(dt==="W")c=renderTourn();else if(dt==="R")c=isVal(cur)?renderValo():renderScrims();else{dt="S";c=renderPlan()}
+  if(cptP(p)){c=isP()?(dt==="K"?renderCt():renderCpt()):`<div class="empty card">Cette partie est réservée au Président et au Vice-Président.</div>`}else if(arP(p))c=renderArc();else if(comP(p))c=renderCom(p);else if(grP(p))c=renderGfx(p);else if(dt==="A")c=renderAvail();else if(dt==="T")c=renderLinks();else if(dt==="W")c=renderTourn();else if(dt==="R")c=isVal(cur)?renderValo():renderScrims();else{dt="S";c=renderPlan()}
   return `<div class="dl">${side}<div class="dc">${c}</div></div>`;
 }
 const FLAGS=(()=>{
