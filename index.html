@@ -652,7 +652,7 @@ var EFF=null;
 function effSet(v){EFF=null;if(!v||typeof v!=="object")return;
   var s=function(x,n){return typeof x==="string"?x.slice(0,n):""},L=function(l,d){return (Array.isArray(l)?l:[]).slice(0,60).filter(function(x){return x&&s(x.n,40)}).map(function(x){return{n:s(x.n,40),r:s(x.r,40)||d,c:s(x.c,2),photo:/^\/(_blob|photos)\/[\w.\-]+$/.test(x.img||"")?x.img:"",x:s(x.x,300),twitch:s(x.tw,300),youtube:s(x.yt,300),instagram:s(x.ig,300),tiktok:s(x.tt,300),discord:s(x.dc,60)}})};
   var R={};Object.keys(v.r&&typeof v.r==="object"?v.r:{}).forEach(function(k){if(Array.isArray(v.r[k]))R[k]=L(v.r[k],"Joueur")});
-  EFF={staff:Array.isArray(v.staff)?L(v.staff,"Staff"):null,cast:Array.isArray(v.cast)?L(v.cast,"Caster"):null,r:R}}
+  EFF={sg:(Array.isArray(v.sg)?v.sg:[]).slice(0,12).map(function(g){return g&&{id:s(g.id,24).replace(/[^\w\-]/g,""),n:s(g.n,40),l:L(g.l,"Staff")}}).filter(function(g){return g&&g.n&&g.l.length}),staff:Array.isArray(v.staff)?L(v.staff,"Staff"):null,cast:Array.isArray(v.cast)?L(v.cast,"Caster"):null,r:R}}
 var effR=function(id){return EFF&&Object.prototype.hasOwnProperty.call(EFF.r,id)?EFF.r[id]:null};
 function safeUrl(u,host){try{var x=new URL(u);if(x.protocol!=="https:")return "";if(host&&!(x.hostname===host||x.hostname.slice(-host.length-1)==="."+host))return "";return x.href}catch(e){return ""}}
 var FLAGS={EN:'<rect width="3" height="2" fill="#fff"/><path d="M1.5 0V2M0 1H3" stroke="#ce1124" stroke-width=".4"/>',FR:'<rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/>',
@@ -760,9 +760,11 @@ function render(D){
     ov.appendChild(nr);b.appendChild(ov);
     b.onclick=function(){openPlayer(x)};b.onkeydown=function(e){if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPlayer(x)}};return b;
   };
+  var gs2=function(g,x){g.appendChild(playerCard(x))};
   /* Staff : mêmes cartes photo que les joueurs (rôle, pseudo, drapeau) */
   gs.className="pgrid2";
   (EFF&&EFF.staff?EFF.staff:STAFF).forEach(function(m){var x={};for(var k in m)x[k]=m[k];x.photo=m.photo||m.p;gs.appendChild(playerCard(x))});
+  ((EFF&&EFF.sg)||[]).forEach(function(sg){var g2=cat(sg.n,null,"staff-"+(sg.id||"x"));g2.className="pgrid2";sg.l.forEach(function(m){var x={};for(var k in m)x[k]=m[k];gs2(g2,x)})});
   tops.forEach(function(p){
     var g=cat(/^p[ôo]le\b/i.test(p.name)?p.name:"Pôle "+p.name,logo(p.logo,p.name),PKEY[p.id]||p.id,p.id);
     var ks=kids(p.id);

@@ -372,7 +372,7 @@ body{padding-bottom:88px}
 .swd{height:1px;background:#333}
 .dtabs{overflow-x:auto}.dt{flex:1;min-width:58px;text-align:center;line-height:1.25;padding:8px 4px}.dt.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .hrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}.hc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}.hc i{display:block;height:3px;border-radius:2px;background:currentColor;opacity:.55}.hc.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-.efsub{margin:-4px 0 12px}.efsub .sdt button{font-size:13px}.efbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.efbar button{font-size:13px;padding:6px 12px}.efbar button[aria-pressed=true]{border-color:var(--ac,#6aa6ff)}</style>
+.efsub{margin:-4px 0 12px}.efsub .sdt button{font-size:13px}.efbar input{flex:1;min-width:120px;max-width:260px}.efbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.efbar button{font-size:13px;padding:6px 12px}.efbar button[aria-pressed=true]{border-color:var(--ac,#6aa6ff)}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 </head>
 <body>
@@ -1399,7 +1399,7 @@ function efPriv(id){const o=new Map(),add=(n,c,h)=>{const k=flK(n||"");if(!k)ret
   members.filter(m=>m.pole===id&&!st(m)).forEach(m=>add(m.pseudo,"",false));const t=teams.find(x=>x.id==="trk_"+id);((t&&t.players)||[]).forEach(p=>p&&add(p.name,p.country,false));
   return [...o].map(([k,x],i)=>({...x,h:H.has(k)&&k!=="taro",k,i})).sort((a,b)=>{const f=v=>{const j=EF_O.indexOf(v.k);return j<0?99:j};return f(a)-f(b)||a.i-b.i})}
 function efLoad(keep){const E=rsEff,K=keep||{},L=(l,d)=>(Array.isArray(l)?l:d).map(efIn);
-  efL=[{id:"staff",t:"Staff",st:"Staff",top:"staff",tn:"Staff",l:K.staff?K.staff.l:L(E&&E.staff,EF_S)}];let c=false;const cast={id:"cast",t:"Casters",st:"Casters",l:K.cast?K.cast.l:L(E&&E.cast,EF_C)},P=efPoles();
+  efL=[{id:"staff",t:"Staff",st:"Staff",top:"staff",tn:"Staff",l:K.staff?K.staff.l:L(E&&E.staff,EF_S)}];const sgs=keep?Object.values(K).filter(v=>v.sg):((E&&Array.isArray(E.sg)?E.sg:[]).map((v,i)=>({id:"sg:"+(v.id||"s"+i),sid:v.id||"s"+i,sg:1,top:"staff",tn:"Staff",st:v.n||"Sous-catégorie",t:"Staff · "+(v.n||"Sous-catégorie"),l:L(v.l)})));sgs.forEach(v=>efL.push(v));let c=false;const cast={id:"cast",t:"Casters",st:"Casters",l:K.cast?K.cast.l:L(E&&E.cast,EF_C)},P=efPoles();
   P.forEach((p,i)=>{efL.push({...p,l:K[p.id]?K[p.id].l:L(E&&E.r&&E.r[p.id],p.rl?efPriv(p.id).filter(x=>!x.h):[]),pole:1});if(p.rl&&!(P[i+1]&&P[i+1].rl)){cast.top=p.top;cast.tn=p.tn;efL.push(cast);c=true}});if(!c){cast.top="cast";cast.tn="Casters";efL.push(cast)}
   if(!efL.some(g=>g.id===efT))efT=(efL.find(g=>g.pole)||efL[0]).id}
 let efMg=false,efW=null,efSig="";
@@ -1410,11 +1410,11 @@ const efG=()=>efL.find(g=>g.id===efT),efPh=(x,c)=>`<img class="${c}" src="${esc(
 const efSub=x=>{const l=EF_N.filter(N=>x[N[0]]).map(N=>N[1]);if(x.dc)l.push("Discord");return [x.r,l.join(", ")||"aucun réseau"].filter(Boolean).join(" · ")};
 const efFl=(i,v)=>{const nm=k=>esc(FLAGS[k][0]),o=k=>`<option value="${k}"${k===v?" selected":""}>${nm(k)}</option>`,use=[...new Set(["FR",...efAll().map(x=>x.c)])].filter(k=>FLAGS[k]),all=Object.keys(FLAGS).filter(k=>!use.includes(k)).sort((a,b)=>FLAGS[a][0].localeCompare(FLAGS[b][0],"fr"));return `<span class="effl">${flagImg(v)}<select data-e="f" data-f="c" data-i="${i}" aria-label="Drapeau"><option value="">Pas de drapeau</option>${use.map(o).join("")}<option disabled>──────</option>${all.map(o).join("")}</select></span>`};
 function efNav(g){const tops=[],seen={};efL.forEach(v=>{if(!seen[v.top]){seen[v.top]={f:v.id,t:v.tn,n:0};tops.push(seen[v.top])}seen[v.top].n+=v.l.length});
-  const subs=efL.filter(v=>v.top===g.top),isP=poles.some(p=>p.id===g.top),mp=subs.filter(v=>v.pole&&v.id!==v.top);
+  const subs=efL.filter(v=>v.top===g.top),isP=poles.some(p=>p.id===g.top),mp=subs.filter(v=>v.sg||(v.pole&&v.id!==v.top)),isS=g.top==="staff";
   let h=sdT("data-e",tops.map(v=>[v.f,esc(v.t),v.n]),seen[g.top].f);
   if(subs.length>1||mp.length)h+=`<div class="efsub">${sdT("data-e",subs.map(v=>[v.id,esc(v.st||v.t),v.l.length]),efT)}</div>`;
-  if(isP)h+=`<div class="efbar"><button data-e="subadd">+ Sous-catégorie</button>${mp.length>1?`<button data-e="subord" aria-pressed="${efMg}">${efMg?"Terminer":"Changer l’ordre"}</button>`:""}</div>`;
-  if(isP&&efMg&&mp.length>1)h+=`<div class="sdl" id="efsl">${mp.map((v,i)=>sdR(i,`data-e="subedit" data-id="${esc(v.id)}"`,{h:1,t:esc(v.st||v.t),s:v.l.length+" personne"+(v.l.length>1?"s":"")})).join("")}</div>`;
+  if(isP||isS)h+=`<div class="efbar"><button data-e="${isS?"sgadd":"subadd"}">+ Sous-catégorie</button>${g.sg?`<input data-e="sgn" value="${esc(g.st)}" maxlength="40" aria-label="Nom de la sous-catégorie" autocomplete="off"><button class="dg" data-e="sgdel">Supprimer</button>`:""}${mp.length>1?`<button data-e="subord" aria-pressed="${efMg}">${efMg?"Terminer":"Changer l’ordre"}</button>`:""}</div>`;
+  if((isP||isS)&&efMg&&mp.length>1)h+=`<div class="sdl" id="efsl">${mp.map((v,i)=>sdR(i,`data-e="subedit" data-id="${esc(v.id)}"`,{h:1,t:esc(v.st||v.t),s:v.l.length+" personne"+(v.l.length>1?"s":"")})).join("")}</div>`;
   return h}
 function efRender(msg){const g=efG(),D=$("#efd"),y=D.scrollTop,F=(i,k,l,ph,m)=>`<label>${l}<input data-e="f" data-f="${k}" data-i="${i}" value="${esc(g.l[i][k])}" placeholder="${ph}" maxlength="${m||200}"${k==="r"?' list="efrl"':""} autocomplete="off"></label>`;
   const have=new Set(efAll().map(x=>flK(x.n))),sug=g.pole?efPriv(g.id).filter(x=>!have.has(x.k)):[];
@@ -1428,18 +1428,22 @@ async function efPut(file){const A=await claude.use("assets"),bm=await createIma
   const b=await new Promise((ok,ko)=>c.toBlob(v=>v?ok(v):ko(new Error("image")),al?"image/png":"image/jpeg",.88));return "/_blob/"+(await A.upload(b)).id}
 sdDrag($("#efd"),"#efl",o=>{const g=efG();g.l=o.map(i=>g.l[i]);sdKeep($("#efd"),efRender)});
 /* ordre des sous-catégories : enregistré tout de suite (c'est l'ordre des pôles, aussi sur le site) */
-sdDrag($("#efd"),"#efsl",o=>{const g=efG(),ids=efL.filter(v=>v.top===g.top&&v.pole&&v.id!==v.top).map(v=>v.id),n=o.map(i=>ids[i]),by=Object.fromEntries(efL.map(v=>[v.id,v]));
+sdDrag($("#efd"),"#efsl",o=>{const g=efG(),stf=g.top==="staff",ids=efL.filter(v=>v.top===g.top&&(stf?v.sg:v.pole&&v.id!==v.top)).map(v=>v.id),n=o.map(i=>ids[i]),by=Object.fromEntries(efL.map(v=>[v.id,v]));
   efL.map((v,i)=>[v,i]).filter(z=>ids.includes(z[0].id)).map(z=>z[1]).forEach((pos,k)=>{efL[pos]=by[n[k]]});
+  if(stf){sdKeep($("#efd"),()=>efRender("Ordre changé (pense à enregistrer)."));return}
   n.forEach((id,i)=>{const pl=poles.find(x=>x.id===id);if(pl)pl.order=i;db.doc("poles/"+id).update({order:i}).catch(e=>{$("#efS").textContent="Ordre non enregistré : "+String((e&&e.message)||e).slice(0,100)})});efSig=efSigOf();
   sdKeep($("#efd"),()=>efRender("Ordre des sous-catégories enregistré."))});
 $("#efd").addEventListener("close",()=>clearInterval(efW));
 $("#efd").addEventListener("input",e=>{const t=e.target,x=efG().l[+t.dataset.i];if(t.dataset.e!=="f"||!x)return;x[t.dataset.f]=t.value;if(t.dataset.f==="c"){sdKeep($("#efd"),efRender,`[data-f=c][data-i="${t.dataset.i}"]`);return}const b=t.closest(".sdli").querySelector(".stxt");if(t.dataset.f==="n")(b.querySelector(".efn>span")||b.querySelector("b")).textContent=t.value||"Nouvelle personne";b.querySelector("small").textContent=efSub(x)});
 $("#efd").addEventListener("change",async e=>{const t=e.target;
+  if(t.dataset.e==="sgn"){const g=efG(),v=t.value.trim()||"Sous-catégorie";g.st=v;g.t="Staff · "+v;sdKeep($("#efd"),()=>efRender("Renommée (pense à enregistrer)."));return}
   if(t.dataset.e==="mv"){const g=efG(),x=g.l.splice(+t.dataset.i,1)[0],n=efL.find(v=>v.id===t.value);x.o=0;n.l.push(x);sdKeep($("#efd"),()=>efRender((x.n||"Carte")+" déplacé dans "+n.t+" (pense à enregistrer)."));return}
   if(t.id!=="effi"||!t.files[0]||!efUp)return;const x=efUp,f=t.files[0];t.value="";$("#efS").textContent="Envoi de la photo…";let m;try{x.img=await efPut(f);m="Photo ajoutée (pense à enregistrer)."}catch(err){m="La photo n’a pas pu être envoyée. Essaie avec une image JPG ou PNG."}sdKeep($("#efd"),()=>efRender(m))});
 $("#efd").addEventListener("click",async e=>{const t=e.target.closest("[data-e]");if(!t||/^(INPUT|SELECT)$/.test(t.tagName))return;const n=t.dataset.e,D=$("#efd"),g=efG(),i=+t.dataset.i;
   if(n==="close"){D.close();return}
   if(n==="subadd"){formPole(null,g.top);return}
+  if(n==="sgadd"){const k="s"+Date.now().toString(36),v={id:"sg:"+k,sid:k,sg:1,top:"staff",tn:"Staff",st:"Nouvelle sous-catégorie",t:"Staff · Nouvelle sous-catégorie",l:[]};let at=efL.findIndex(x=>x.top==="staff"&&x.sg);at=at<0?1:efL.reduce((a,x,j)=>x.top==="staff"?j+1:a,1);efL.splice(at,0,v);efT=v.id;efRender("Sous-catégorie ajoutée : donne-lui un nom puis enregistre.");const b=D.querySelector("[data-e=sgn]");if(b){b.focus();b.select()}return}
+  if(n==="sgdel"&&g.sg){const st=efL.find(v=>v.id==="staff");st.l.push(...g.l);efL.splice(efL.indexOf(g),1);efT="staff";efRender("Sous-catégorie supprimée"+(g.l.length?" : ses personnes sont revenues dans Staff":"")+" (pense à enregistrer).");return}
   if(n==="subedit"){const pl=poles.find(x=>x.id===t.dataset.id);if(pl)formPole(pl);return}
   if(n==="subord"){efMg=!efMg;sdKeep(D,()=>efRender());return}
   if(n==="tab"){efT=t.dataset.id;efRender();D.scrollTop=0;const b=D.querySelector(`[data-e=tab][aria-pressed=true]`);b.focus({preventScroll:true});b.scrollIntoView({block:"nearest",inline:"nearest"});return}
@@ -1452,7 +1456,7 @@ $("#efd").addEventListener("click",async e=>{const t=e.target.closest("[data-e]"
   if(n==="save"){const bad=(v,j,f,m)=>{efT=v.id;v.l[j].o=1;efRender(m);const b=D.querySelector(`[data-f="${f}"][data-i="${j}"]`);b.focus();b.scrollIntoView({block:"center"})};
     for(const v of efL)for(let j=0;j<v.l.length;j++){const x=v.l[j];if(!x.n.trim())return bad(v,j,"n","Écris le pseudo.");for(const N of EF_N){const u=efUrl(N,x[N[0]]);if(u==null)return bad(v,j,N[0],N[1]+" : écris le pseudo ou colle le lien du profil.");x[N[0]]=u}}
     const C=x=>Object.fromEntries(EF_K.map(k=>[k,String(x[k]).trim()]).filter(v=>v[1])),old=rsEff;$("#efS").textContent="Enregistrement…";t.disabled=true;
-    try{rsEff={staff:efL.find(v=>v.id==="staff").l.map(C),cast:efL.find(v=>v.id==="cast").l.map(C),r:Object.fromEntries(efL.filter(v=>v.pole).map(v=>[v.id,v.l.map(C)]))};await rsWrite(rsi,rsUs,rsGl,rsGc);sdKeep(D,()=>efRender("Enregistré : visible sur le site dans quelques secondes."))}
+    try{rsEff={staff:efL.find(v=>v.id==="staff").l.map(C),sg:efL.filter(v=>v.sg).map(v=>({id:v.sid,n:v.st,l:v.l.map(C)})),cast:efL.find(v=>v.id==="cast").l.map(C),r:Object.fromEntries(efL.filter(v=>v.pole).map(v=>[v.id,v.l.map(C)]))};await rsWrite(rsi,rsUs,rsGl,rsGc);sdKeep(D,()=>efRender("Enregistré : visible sur le site dans quelques secondes."))}
     catch(err){rsEff=old;t.disabled=false;syncErr(err);$("#efS").textContent="Enregistrement impossible"+(err&&err.message?" : "+String(err.message).slice(0,120):"")+"."}}});
 
 /* ---- Calendrier de l'Accueil (évènements saisis à la main) ---- */
