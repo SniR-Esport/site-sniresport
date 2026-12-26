@@ -240,7 +240,9 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 /* ouverture en cours : pas de pied de page, et la page ne défile plus (sauf écran trop bas pour tout montrer) */
 html.dkf footer,html.dkf #contact{display:none!important}@media(min-height:600px){html.dkf{overflow:hidden}html.dkf body{padding-right:var(--sbw,0px)}}
 /* hors ouverture, les cartes et les boutons passent sous la barre du haut quand on descend */
-#dk-wrap:not(.dop) #dk-open{position:relative;z-index:1}
+#dk-wrap:not(.dop) #dk-open{position:relative;z-index:1}#dk-wrap.dfly #dk-open{z-index:8}
+.dvw{background:linear-gradient(160deg,rgba(246,190,70,.13),rgba(246,190,70,0) 55%),var(--card);border:1px solid rgba(246,190,70,.4);border-radius:20px;padding:20px 22px;margin-bottom:24px}.dvw[hidden]{display:none}.dvh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.dvh h3{margin:0 0 4px;font-size:22px}.dvh p{margin:0;color:var(--mu);font-size:14px;line-height:1.45}.dvw .btn,.dvb .btn{font-family:inherit;flex:none}.dvw .btn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd)}.dvs{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:22px;justify-content:center;margin:20px 0 14px}.dvc{position:relative;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:16px;transition:transform .2s}.dvc:hover{transform:translateY(-4px)}.dvc:focus-visible{outline:2px solid var(--ac);outline-offset:4px}.dvc.no{aspect-ratio:3/4;border:2px dashed var(--bd);color:var(--mu);font-size:44px;text-align:center}.dvc.no:hover{border-color:var(--ac);color:var(--ac)}.dvx{position:absolute;top:-9px;right:-9px;z-index:7;width:32px;height:32px;border-radius:50%;background:#ef5b6a;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.4)}.dvf{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mu)}.dvf a{color:var(--ac);font-weight:600}.ved .dclk{cursor:copy}.dclk.von{outline:4px solid var(--ac);outline-offset:3px}.dvb{position:sticky;bottom:14px;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;background:var(--card);border:1px solid var(--ac);border-radius:14px;padding:11px 16px;box-shadow:0 12px 34px rgba(0,0,0,.5)}@media(max-width:560px){.dvw{padding:14px}.dvs{gap:9px;margin:14px 0 10px}.dvh h3{font-size:19px}.dvx{width:26px;height:26px;font-size:12px}}
+.dxt{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 4px;font-size:14px;color:var(--mu)}.dxt span{white-space:nowrap}.dxt i{font-style:normal;margin-right:6px}.dxt u{text-decoration:none}.dxt b{color:var(--tx);font-weight:800}.dxt .rb u{font-weight:800;background:linear-gradient(90deg,#ff5d6c,#f7b733,#4ade80,#38bdf8,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}.dxt .gp u{font-weight:800;color:var(--ac)}
 /* pendant l'ouverture : plus rien autour, seulement le pack et les cartes */
 .dkw{transition:opacity .35s}#dk-wrap.dop .dkw{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 @media(min-width:1100px) and (min-height:760px){#dk-open .dbw{transform:scale(1.55);margin:84px 0 30px}#dk-open .dstage:not(:empty){height:334px;margin-top:78px}}
@@ -1260,13 +1262,13 @@ function dkOpenView(){
     o=o||{};var from=sl._t;sl._t=to;
     var a=sl.animate([{transform:Tf(from)},{transform:Tf(to)}],{duration:fin?150:dur,easing:o.ease||"cubic-bezier(.3,.7,.2,1)",delay:fin?0:(o.delay||0),fill:"both"});
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
-  var flyPrev=null,opening=false,lbl="Ouvrir un deck",pkc=el("div","dpk");
+  var flyPrev=null,flying=false,opening=false,lbl="Ouvrir un deck",pkc=el("div","dpk");
   var pkDraw=function(cnt,tm){pkc.textContent="";if(tm){var x=el("span","pkx","+1 deck dans ");x.appendChild(el("b",null,tm));pkc.appendChild(x)}var n=el("span","pkn",cnt);pkc.appendChild(n);pkc.appendChild(el("span","pkl","DECKS"))};
-  var tick=function(){if(pk.isConnected){$("dk-wrap").classList.toggle("dop",opening);dkFocus(opening&&!!pk.offsetParent);$("dk-wrap").classList.toggle("dct",!!row.firstChild)}if(!DSDONE){pkDraw("…","");if(!opening){btn.disabled=true;btn.textContent="Chargement…"}return}pkc.style.visibility=opening?"hidden":"";var a=pkAvail(),n=pkNext(),bs=pkBonus();pkDraw(PK_LIMIT?(a-bs)+"/"+PK_MAX+(bs?" +"+bs:""):"∞",PK_LIMIT&&a-bs<PK_MAX&&n?pkFmt(n):"");if(!opening){var pd=!!pdGet();btn.disabled=a<1&&!pd;btn.textContent=pd?"Reprendre mon deck":a<1?"Prochain deck dans "+pkFmt(n):lbl;if(pd){rsm.hidden=false;rsm.style.visibility="";rsm.textContent="Un deck a été interrompu pendant son ouverture. Le prochain que tu ouvres sera celui-là : il est déjà compté."}else rsm.hidden=true}};
+  var tick=function(){if(pk.isConnected){$("dk-wrap").classList.toggle("dop",opening&&!flying);dkFocus(opening&&!!pk.offsetParent);$("dk-wrap").classList.toggle("dct",!!row.firstChild)}if(!DSDONE){pkDraw("…","");if(!opening){btn.disabled=true;btn.textContent="Chargement…"}return}pkc.style.visibility=opening?"hidden":"";var a=pkAvail(),n=pkNext(),bs=pkBonus();pkDraw(PK_LIMIT?(a-bs)+"/"+PK_MAX+(bs?" +"+bs:""):"∞",PK_LIMIT&&a-bs<PK_MAX&&n?pkFmt(n):"");if(!opening){var pd=!!pdGet();btn.disabled=a<1&&!pd;btn.textContent=pd?"Reprendre mon deck":a<1?"Prochain deck dans "+pkFmt(n):lbl;if(pd){rsm.hidden=false;rsm.style.visibility="";rsm.textContent="Un deck a été interrompu pendant son ouverture. Le prochain que tu ouvres sera celui-là : il est déjà compté."}else rsm.hidden=true}};
   btn.onclick=async function(){
     if(opening)return;info.style.color="";
     if(ME.state==="load"){info.textContent="Chargement…";return}
-    if(ME.state!=="in"||!ME.user){info.textContent="Connecte-toi pour ouvrir des decks. Redirection vers ton compte…";info.style.color="#f5c04a";info.style.fontWeight="700";clearTimeout(btn._rd);btn._rd=setTimeout(function(){info.style.fontWeight="";goH("#profil")},1800);return}opening=true;$("dk-wrap").classList.add("dop");dkFocus(true);DKZ=DKB()?1.45:1.22;/* cartes plus grandes quand l'écran le permet */fin=false;btn.disabled=true;if(flyPrev){var fp=flyPrev;flyPrev=null;rg.disabled=true;rcp.disabled=true;await fp()}await Promise.race([dsSync(),new Promise(function(ok){setTimeout(ok,8000)})]);/* connexion bloquée : on n'attend pas plus de 8 s */
+    if(ME.state!=="in"||!ME.user){info.textContent="Connecte-toi pour ouvrir des decks. Redirection vers ton compte…";info.style.color="#f5c04a";info.style.fontWeight="700";clearTimeout(btn._rd);btn._rd=setTimeout(function(){info.style.fontWeight="";goH("#profil")},1800);return}opening=true;flying=!!flyPrev;/* le widget reste visible tant que les cartes y rentrent */if(!flying)$("dk-wrap").classList.add("dop");dkFocus(true);DKZ=DKB()?1.45:1.22;/* cartes plus grandes quand l'écran le permet */fin=false;btn.disabled=true;if(flyPrev){var fp=flyPrev;flyPrev=null;rg.disabled=true;rcp.disabled=true;await fp();flying=false;$("dk-wrap").classList.add("dop")}await Promise.race([dsSync(),new Promise(function(ok){setTimeout(ok,8000)})]);/* connexion bloquée : on n'attend pas plus de 8 s */
     var cards=pdGet(),again=!!cards;
     if(!again){
     if(pkAvail()<1){opening=false;tick();return}pkTake();
@@ -1365,18 +1367,20 @@ function dkOpenView(){
     info.textContent="";
     var spread=false,piled=null;
     rcp.hidden=true;rg.hidden=false;rg.disabled=false;rcp.disabled=false;
+    /* les cartes passent par-dessus tout, rétrécissent et entrent dans le widget « Ma collection », qui réagit à chaque arrivée */
     var fly=async function(){
-      SND.swoosh();info.textContent="Rangement dans ta collection…";
-      var tab=document.querySelector('[data-w="collection"]'),tr=tab?tab.getBoundingClientRect():null;
+      info.textContent="Rangement dans ta collection…";
+      var wd=document.querySelector('[data-w="collection"]'),tg=wd&&(wd.querySelector(".dkm")||wd),tr=tg&&tg.getClientRects().length?tg.getBoundingClientRect():null,wp=$("dk-wrap");
       if(can&&tr){
+        wp.classList.add("dfly");SND.swoosh();
         await Promise.all(slots.map(function(sl,i){
-          var r=sl.getBoundingClientRect(),dx=tr.left+tr.width/2-(r.left+r.width/2),dy=tr.top+tr.height/2-(r.top+r.height/2),t=sl._t;
+          var r=sl.getBoundingClientRect(),px=tr.left+tr.width*(.2+.6*(i%3)/2),t=sl._t,dx=px-(r.left+r.width/2),dy=tr.top+tr.height/2-(r.top+r.height/2),dl=i*130,k=Math.min(.3,tr.width/3/(r.width/t.s));
           sl.style.zIndex=60+i;
-          var to={x:t.x+dx,y:t.y+dy,r:rnd(-12,12),s:.08};
-          return go(sl,to,640,{delay:i*90,ease:"cubic-bezier(.55,0,.8,.4)"}).then(function(){sl.style.opacity="0"})}));
-        if(tab){tab.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:320})}
-      }
-      SND.thud()};
+          sl.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:700,delay:dl,fill:"both"});
+          return go(sl,{x:t.x+dx,y:t.y+dy,r:rnd(-6,6),s:k},700,{delay:dl,ease:"cubic-bezier(.5,0,.6,1)"}).then(function(){sl.style.opacity="0";SND.ui("put");
+            wd.animate([{transform:"scale(1)",boxShadow:"0 0 0 0 rgba(246,190,70,0)"},{transform:"scale(1.05)",boxShadow:"0 0 0 3px rgba(246,190,70,.9),0 0 34px rgba(246,190,70,.55)"},{transform:"scale(1)",boxShadow:"0 0 0 0 rgba(246,190,70,0)"}],{duration:300,easing:"ease-out"})})}));
+        wp.classList.remove("dfly")
+      }else SND.thud()};
     flyPrev=fly;
     rg.onclick=async function(){
       if(busy)return;busy=true;rg.disabled=true;rcp.disabled=true;
@@ -1404,7 +1408,7 @@ function dkOpenView(){
       busy=false};
     row.onclick=null;
     await rcp.onclick();info.textContent="";
-    lbl="Ouvrir un autre deck";opening=false;tick();dkRefresh();
+    lbl="Ouvrir un autre deck";opening=false;tick();dkRefresh();var kd=again?"":dkKind(cards);if(kd){fxBanner(kd==="god"?"GOD PACK !":"RAINBOW !",kd==="god"?"#f2b822":"#a78bfa",70,2600,"13%");SND.ui("win")}
   };
   var sb=el("button","dbtn sec");sb.type="button";sb.className="dbtn sec dsnd";sb.hidden=true;/* bouton du son : seulement une fois le pack ouvert */sb.style.cssText="";
   var SVGON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',SVGOFF='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
@@ -1463,10 +1467,24 @@ function dkDetail(id,box){
   var I=el("div","ddg");[["CATÉGORIE",c.cat||"—"],["RARETÉ",RAR[c.q].l]].forEach(function(kv){var d=el("div");d.appendChild(el("small",null,kv[0]));d.appendChild(el("b",null,kv[1]));I.appendChild(d)});
   R.appendChild(I);w.appendChild(R);box.appendChild(w)}
 var DKRF=null;
+/* ma vitrine, en haut de la collection : en mode modification, un clic sur une carte de la collection l'ajoute ou la retire */
+var DKVE=false,_dkvS=null,_dkvU="",_dkvM="";
+function dkvLoad(){if(ME.state!=="in"||!ME.user)return;if(_dkvU!==ME.user.id){DKVT=null;_dkvU=ME.user.id}else if(DKVT)return;window.SNIRD.rpc("deck_showcases").then(function(r){if(r.error||!r.data||!r.data.mine||DKVT)return;DKVT=r.data.mine;var b=$("dk-vit");if(b)dkvDraw(b)},function(){})}
+function dkvSave(){clearTimeout(_dkvS);_dkvM="Enregistrement…";_dkvS=setTimeout(function(){var k=JSON.stringify(DKVT);window.SNIRD.rpc("deck_showcase",{p_cards:DKVT}).then(function(r){if(r.error||!r.data||r.data.err)throw 1;if(JSON.stringify(DKVT)===k)_dkvM="Vitrine enregistrée."}).catch(function(){_dkvM="L'enregistrement a échoué. Réessaie."}).then(function(){var b=$("dk-vit");if(b)dkvDraw(b)})},450)}
+function dkvTog(id){var i=DKVT.map(function(x){return x.id}).indexOf(id);if(i>=0){DKVT.splice(i,1);SND.ui("take")}else if(DKVT.length<3){DKVT.push({id:id,s:DS.s[id]>0});SND.ui("put")}else{SND.ui("bad");_dkvM="Ta vitrine est pleine : retire une carte d'abord.";dkvDraw($("dk-vit"));return}dkvSave();dkvDraw($("dk-vit"))}
+function dkvEdit(on){DKVE=on;_dkvM="";SND.ui(on?"tap":"ok");dkvDraw($("dk-vit"))}
+function dkvDraw(b){if(!b)return;b.textContent="";b.hidden=!DKVT;if(!DKVT)return;var ids=DKVT.map(function(x){return x.id}),e=DKVE;
+  var h=el("div","dvh"),t=el("div");t.appendChild(el("h3",null,"⭐ Ma vitrine"));t.appendChild(el("p",null,e?"Clique sur tes cartes en dessous pour les ajouter ou les retirer.":"Tes 3 cartes préférées, visibles par tous les joueurs."));h.appendChild(t);
+  var o=el("button","btn"+(e?"":" sec"),e?"Terminé":ids.length?"Modifier":"Choisir mes cartes");o.type="button";o.onclick=function(){dkvEdit(!DKVE)};h.appendChild(o);b.appendChild(h);
+  var g=el("div","dvs");for(var i=0;i<3;i++)(function(x){var c=x&&DECK.filter(function(z){return z.id===x.id})[0],w=el("button","dvc"+(c?"":" no"));w.type="button";if(c){w.appendChild(dkCard(c,{shiny:x.s}));if(e)w.appendChild(el("span","dvx","✕"));w.setAttribute("aria-label",(e?"Retirer ":"Voir ")+c.n);w.onclick=function(){if(DKVE)dkvTog(c.id);else goH("#sniredecks/collection/"+encodeURIComponent(c.id))}}else{w.textContent="+";w.setAttribute("aria-label","Choisir une carte");w.onclick=function(){if(!DKVE)dkvEdit(true)}}g.appendChild(w)})(DKVT[i]);b.appendChild(g);
+  var f=el("div","dvf"),st=el("span",null,_dkvM);st.setAttribute("role","status");f.appendChild(st);var a=el("a",null,"Voir les vitrines des joueurs →");a.href="/sniredecks/vitrine";a.onclick=function(ev){ev.preventDefault();goH("#sniredecks/vitrine")};f.appendChild(a);b.appendChild(f);
+  var box=$("dk-coll");box.classList.toggle("ved",e);Array.prototype.forEach.call(box.querySelectorAll(".dclk[data-id]"),function(n){n.classList.toggle("von",e&&ids.indexOf(n.dataset.id)>=0)});
+  var bar=$("dk-vbar");if(bar)bar.remove();if(e){bar=el("div","dvb");bar.id="dk-vbar";bar.appendChild(el("span",null,ids.length+" / 3"+(_dkvM?" · "+_dkvM:" carte"+(ids.length>1?"s":"")+" dans ta vitrine")));var k=el("button","btn","Terminé");k.type="button";k.onclick=function(){dkvEdit(false);$("dk-panel").scrollTo({top:0,behavior:"smooth"})};bar.appendChild(k);box.appendChild(bar)}}
 function dkCollView(){
   var box=$("dk-coll");box.textContent="";
   var hh=(RH()||"").slice(1).split("/");if(hh[0]==="sniredecks"&&hh[1]==="collection"&&hh[2]&&DECK.length){var q;try{q=decodeURIComponent(hh[2])}catch(e){q=hh[2]}return dkDetail(q,box)}
   if(!DECK.length){box.appendChild(el("div","empty","Les cartes arrivent bientôt."));return}
+  var vb=el("div","dvw");vb.id="dk-vit";vb.hidden=true;box.appendChild(vb);dkvLoad();
   var got=DECK.filter(function(c){return DS.c[c.id]>0}).length;
   var st=el("div","dstat");var t=el("span");t.appendChild(el("b",null,got+" / "+DECK.length));t.appendChild(document.createTextNode(" cartes"));st.appendChild(t);
   var bar=el("div","dbar"),fill=el("i");fill.style.width=Math.round(got/DECK.length*100)+"%";bar.appendChild(fill);st.appendChild(bar);box.appendChild(st);
@@ -1476,7 +1494,7 @@ function dkCollView(){
     var own=DECK.filter(function(c){return c.q===q&&DS.c[c.id]>0}).length;
     var ch=el("div","drc r-"+q);ch.title=RAR[q].l;ch.appendChild(el("i","drd"));
     ch.appendChild(el("span",null,RAB[q]+" "+own+"/"+tot));ch.setAttribute("role","button");ch.tabIndex=0;if(DKRF===q)ch.classList.add("on");ch.onclick=function(){DKRF=DKRF===q?null:q;dkCollView()};ch.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ch.onclick()}};rb.appendChild(ch)});
-  box.appendChild(rb);
+  box.appendChild(rb);box.appendChild(dkExtra(dkMineX()));
   var cats=DECK_CATS.slice();DECK.forEach(function(c){var k=c.cat||"Autres";if(cats.indexOf(k)<0)cats.push(k)});
   cats.forEach(function(k){
     var list=DECK.filter(function(c){return (c.cat||"Autres")===k&&(!DKRF||c.q===DKRF)});if(DKRF&&!list.length)return;
@@ -1486,9 +1504,9 @@ function dkCollView(){
     if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
     list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
-      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0,count:n});if(n){cd.classList.add("dclk");cd.tabIndex=0;cd.onclick=function(){goH("#sniredecks/collection/"+encodeURIComponent(c.id))};cd.onkeydown=function(e){if(e.key==="Enter")cd.onclick()};g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
+      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0,count:n});if(n){cd.classList.add("dclk");cd.tabIndex=0;cd.dataset.id=c.id;cd.onclick=function(){if(DKVE)dkvTog(c.id);else goH("#sniredecks/collection/"+encodeURIComponent(c.id))};cd.onkeydown=function(e){if(e.key==="Enter")cd.onclick()};g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
-  box.appendChild(el("div","dnote dsn",dsNote()));
+  box.appendChild(el("div","dnote dsn",dsNote()));dkvDraw(vb);
 }
 function dkFocus(on){var d=document.documentElement;if(d.classList.contains("dkf")===!!on)return;if(on){d.style.setProperty("--sbw",Math.max(0,innerWidth-d.clientWidth)+"px");scrollTo(0,0)}d.classList.toggle("dkf",!!on)}
 function dkSize(){var s=document.querySelector("#p-sniredecks>section");if(s&&s.offsetParent)s.style.setProperty("--dkh",Math.max(656,innerHeight-Math.round(s.getBoundingClientRect().top+scrollY))+"px")}
@@ -1504,9 +1522,9 @@ function decksView(){
 var DKDET="",DKSCR=0;/* carte ouverte dans la collection, et position dans la liste pour y revenir */
 /* panneau d'un widget, par-dessus la page */
 var DKP="",DKPF=null;
-function dkPanel(k){var p=$("dk-panel");if(!p||k===DKP)return;var was=DKP;DKP=k;p.hidden=!k;$("dk-coll").hidden=k!=="collection";$("dk-test").hidden=!k||k==="collection";if(k!=="collection"){DKDET="";DKSCR=0}document.documentElement.style.overflow=k?"hidden":"";
+function dkPanel(k){var p=$("dk-panel");if(!p||k===DKP)return;var was=DKP;DKP=k;p.hidden=!k;$("dk-coll").hidden=k!=="collection";$("dk-test").hidden=!k||k==="collection";if(k!=="collection"){DKDET="";DKSCR=0;DKVE=false;_dkvM=""}document.documentElement.style.overflow=k?"hidden":"";
   if(!k){p.classList.remove("lock");if(DKPF&&DKPF.isConnected)DKPF.focus({preventScroll:true});DKPF=null;dkWidgets();return}
-  $("dk-pt").textContent={duel:"⚔️ Duel",echange:"🔁 Doublons contre packs",fusion:"🔥 Fusion",classement:"🏆 Classements",vitrine:"⭐ Vitrine",collection:"🃏 Ma collection",joueur:"👤 Profil"}[k];dkSndB();p.scrollTop=0;
+  $("dk-pt").textContent={duel:"⚔️ Duel",echange:"🔁 Doublons contre packs",fusion:"🔥 Fusion",classement:"🏆 Classements",vitrine:"⭐ Vitrines des joueurs",collection:"🃏 Ma collection",joueur:"👤 Profil"}[k];dkSndB();p.scrollTop=0;
   if(!was){DKPF=document.activeElement;var c=p.firstElementChild;if(c.animate)c.animate([{transform:"translateY(24px) scale(.98)",opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"});$("dk-px").focus({preventScroll:true})}}
 function dkSndB(){var b=$("dk-ps"),o=SND.on();b.textContent=o?"🔊":"🔇";b.setAttribute("aria-label",o?"Couper le son":"Remettre le son")}
 (function(){var p=$("dk-panel"),x=function(){if(!p.classList.contains("lock"))goH("#sniredecks")};$("dk-px").onclick=x;$("dk-ps").onclick=function(){SND.toggle();dkSndB()};
@@ -1517,11 +1535,21 @@ var DKH=null,DKBD=null,DKVT=null,_dkhT=0,_dkbT=0,_dkhOff=false,_dkbOff=false;
 var DKPTS={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100};
 /* packs ouverts et points gagnés, pour les classements (une brillante compte double) */
 function dkTotals(){var n=0,p=0;DECK.forEach(function(c){var q=+DS.c[c.id]||0;n+=q;p+=(q+(+DS.s[c.id]||0))*DKPTS[c.q]});return[Math.floor(n/5),p]}
-function dkCount(cards){if(!DS.c._pk&&!DS.c._pp){var t=dkTotals();DS.c._pk=t[0];DS.c._pp=t[1]}DS.c._pk=(+DS.c._pk||0)+1;cards.forEach(function(c){DS.c._pp=(+DS.c._pp||0)+DKPTS[c.q]*(c.shiny?2:1)})}
+function dkCount(cards){if(!DS.c._pk&&!DS.c._pp){var t=dkTotals();DS.c._pk=t[0];DS.c._pp=t[1]}DS.c._pk=(+DS.c._pk||0)+1;cards.forEach(function(c){DS.c._pp=(+DS.c._pp||0)+DKPTS[c.q]*(c.shiny?2:1)});
+  /* série : jours d'affilée avec au moins un pack (_ss = premier jour, _sd = dernier jour, _sr = record) */
+  var t=dkDay(),sd=+DS.c._sd||0;if(sd<t){if(sd!==t-1||!DS.c._ss)DS.c._ss=t;DS.c._sd=t}DS.c._sr=Math.max(+DS.c._sr||0,DS.c._sd-DS.c._ss+1);
+  var k=dkKind(cards);if(k)DS.c[k==="god"?"_gp":"_rb"]=(+DS.c[k==="god"?"_gp":"_rb"]||0)+1}
+function dkDay(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+/* god pack : 5 cartes Rares ou mieux ; rainbow : 5 raretés différentes */
+function dkKind(cards){var q={},n=0;if(cards.length!==5)return"";cards.forEach(function(c){q[c.q]=1;if(c.q!=="common"&&c.q!=="uncommon")n++});return n===5?"god":Object.keys(q).length===5?"rainbow":""}
+/* ligne « record de série, brillantes, rainbow, god packs » */
+function dkExtra(x){var d=el("div","dxt"),a=function(ic,t,v,cl,ti){var p=el("span",cl||"");p.title=ti;if(ic)p.appendChild(el("i",null,ic));p.appendChild(el("u",null,t));p.appendChild(document.createTextNode(" : "));p.appendChild(el("b",null,v));d.appendChild(p)},n=function(v){return(+v||0).toLocaleString("fr-FR")};
+  a("🔥","Record de série",n(x.sr)+" jour"+(x.sr>1?"s":""),"","Jours d'affilée avec au moins un pack ouvert");a("✨","Brillantes",n(x.sh),"","Cartes brillantes possédées");a("","Rainbow",n(x.rb),"rb","Packs avec 5 raretés différentes");a("","God packs",n(x.gp),"gp","Packs avec 5 cartes Rares ou mieux");return d}
+function dkMineX(){return{sr:DS.c._sr,rb:DS.c._rb,gp:DS.c._gp,sh:DECK.reduce(function(n,c){return n+(+DS.s[c.id]||0)},0)}}
 window.dkRefresh=function(){_dkbT=0;dkWidgets()};
 function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
   var mk=function(w,l){if(w.firstChild)return;l.forEach(function(x){var b=el("button","dkb"+(x[0]==="duel"?" go":"")),t=el("b");b.type="button";b.dataset.w=x[0];t.appendChild(el("i",null,x[1]));t.appendChild(document.createTextNode(x[2]));b.appendChild(t);b.appendChild(el("div"));b.onclick=function(){SND.ui("tap");goH("#sniredecks/"+(x[0]==="joueur"?"joueur/"+(ME.user?ME.user.id:"moi"):x[0]))};w.appendChild(b)})};
-  mk(L,[["duel","⚔️","DUEL"],["echange","🔁","Doublons contre packs"],["fusion","🔥","Fusion"],["classement","🏆","Classements"]]);mk(R,[["collection","🃏","Ma collection"],["vitrine","⭐","Vitrine"],["joueur","📊","Mes stats"]]);
+  mk(L,[["duel","⚔️","DUEL"],["echange","🔁","Doublons contre packs"],["fusion","🔥","Fusion"],["classement","🏆","Classements"]]);mk(R,[["collection","🃏","Ma collection"],["joueur","📊","Mes stats"]]);
   var inn=ME.state==="in",h=inn?DKH:null,bd=inn?DKBD:null,B=function(k,key){var d=(L.querySelector('[data-w="'+k+'"]')||R.querySelector('[data-w="'+k+'"]')).lastChild;if(d._k===key)return null;d._k=key;d.textContent="";return d},tot=+DS.c._pt||0,by={},fu=0,d,fr=function(n){return (+n||0).toLocaleString("fr-FR")};
   DECK.forEach(function(c){var n=(+DS.c[c.id]||0)-Math.max(1,+DS.s[c.id]||0);if(n>0){tot+=n*DKPTS[c.q];by[c.q]=(by[c.q]||0)+n}});Object.keys(by).forEach(function(q){if(q!=="mythic")fu+=Math.floor(by[q]/5)});
   var tx=h&&h.live?"Duel en cours : reprendre":h&&h.on&&h.on.length?h.on.length+" joueur"+(h.on.length>1?"s":"")+" en ligne":"Défie un pote et mise tes cartes";
@@ -1532,18 +1560,16 @@ function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
   var tp=bd&&bd.pts?bd.pts.slice(0,3):[];
   if(d=B("classement",JSON.stringify(tp))){if(tp.length){var o=el("ol");tp.forEach(function(x,i){var li=el("li");li.appendChild(document.createTextNode(["🥇","🥈","🥉"][i]));li.appendChild(el("span",null,x.n));li.appendChild(el("em",null,fr(x.v)+" pts"));o.appendChild(li)});d.appendChild(o)}else d.appendChild(el("small",null,"Points, packs, cartes et duels"))}
   /* à droite */
-  var own=DECK.filter(function(c){return DS.c[c.id]>0}),top=own.slice().sort(function(x,y){return ROR.indexOf(x.q)-ROR.indexOf(y.q)||x.n.localeCompare(y.n)}).slice(0,3),mini=function(l){var g=el("div","dkm");for(var i=0;i<3;i++){var c=l[i]&&(l[i].q?l[i]:DECK.filter(function(z){return z.id===l[i].id})[0]);g.appendChild(c?dkCard(c,{shiny:l[i].q?DS.s[c.id]>0:l[i].s}):el("div","no","+"))}return g};
+  var own=DECK.filter(function(c){return DS.c[c.id]>0}),top=own.slice().sort(function(x,y){return ROR.indexOf(x.q)-ROR.indexOf(y.q)||x.n.localeCompare(y.n)}).slice(0,3),mini=function(l){var g=el("div","dkm");for(var i=0;i<3;i++){var c=l[i];g.appendChild(c?dkCard(c,{shiny:DS.s[c.id]>0}):el("div","no","+"))}return g};
   if(d=B("collection",DECK.length+":"+own.length+":"+top.map(function(c){return c.id+(DS.s[c.id]>0)}).join())){d.appendChild(el("small",null,own.length+" / "+DECK.length+" cartes"));d.appendChild(bar(DECK.length?own.length/DECK.length*100:0));if(top.length)d.appendChild(mini(top))}
-  var vt=inn&&DKVT||[];
-  if(d=B("vitrine",DECK.length+JSON.stringify(vt))){d.appendChild(el("small",null,vt.length?"Tes cartes préférées, visibles par tous":"Expose tes 3 cartes préférées"));d.appendChild(mini(vt))}
   var pks=+DS.c._pk||0,pps=+DS.c._pp||0;if(!pks&&!pps){var t0=dkTotals();pks=t0[0];pps=t0[1]}
   if(d=B("joueur",pks+":"+pps+":"+(bd&&bd.me?bd.me.rp+"/"+bd.n:""))){var st=el("div","st");[["Points",pps,bd&&bd.me&&bd.me.rp],["Packs ouverts",pks,bd&&bd.me&&bd.me.rk]].forEach(function(x){var a=el("span",null,x[0]);a.appendChild(el("strong",null,fr(x[1])));if(x[2]){a.appendChild(el("b",null,x[2]+(x[2]===1?"er":"e")));a.appendChild(document.createTextNode(" sur "+fr(bd.n)))}st.appendChild(a)});d.appendChild(st)}
   if(!inn||DKP||document.hidden)return;var no=function(r){return r.error&&(r.error.code==="PGRST202"||r.error.code==="42883")};
   if(!_dkhOff&&Date.now()-_dkhT>14000){_dkhT=Date.now();window.SNIRD.rpc("duel_home").then(function(r){if(r.error){if(no(r))_dkhOff=true;return}DKH=r.data;dkWidgets()},function(){})}
-  if(!_dkbOff&&Date.now()-_dkbT>60000){_dkbT=Date.now();window.SNIRD.rpc("deck_board").then(function(r){if(r.error){if(no(r))_dkbOff=true;return}if(r.data&&r.data.pts)DKBD=r.data;dkWidgets()},function(){});window.SNIRD.rpc("deck_showcases").then(function(r){if(!r.error&&r.data&&r.data.mine){DKVT=r.data.mine;dkWidgets()}},function(){})}}
+  if(!_dkbOff&&Date.now()-_dkbT>60000){_dkbT=Date.now();window.SNIRD.rpc("deck_board").then(function(r){if(r.error){if(no(r))_dkbOff=true;return}if(r.data&&r.data.pts)DKBD=r.data;dkWidgets()},function(){});}}
 setInterval(function(){var w=$("dk-widgets");if(w&&w.offsetParent&&!DKP)dkWidgets()},15000);
 /* duels, échanges, fusion, classement : fichier à part, chargé seulement quand on l'ouvre */
-window.SNIRD={lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:function(){return ME},ds:function(){return DS},deck:function(){return DECK},card:dkCard,el:el,rar:RAR,ror:ROR,goH:goH,route:function(){return (RH()||"").slice(1).split("/")},ready:dsReady,setVit:function(v){DKVT=v;dkWidgets()},detail:function(id){goH("#sniredecks/collection/"+encodeURIComponent(id))},sync:function(){return dsSync().then(function(){dsRefreshUi()})},snd:SND,limit:function(){return PK_LIMIT},
+window.SNIRD={extra:dkExtra,lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:function(){return ME},ds:function(){return DS},deck:function(){return DECK},card:dkCard,el:el,rar:RAR,ror:ROR,goH:goH,route:function(){return (RH()||"").slice(1).split("/")},ready:dsReady,detail:function(id){goH("#sniredecks/collection/"+encodeURIComponent(id))},sync:function(){return dsSync().then(function(){dsRefreshUi()})},snd:SND,limit:function(){return PK_LIMIT},
   rpc:function(n,a){return sbLoad().then(function(c){return c.rpc(n,a||{})})}};
 /* duels : signale aux autres que ce compte est en ligne et affiche les invitations reçues, sur toutes les pages du site */
 (function(){var box=null,cur="",no={},off=false,old="",busy=false;
@@ -1562,7 +1588,7 @@ window.SNIRD={lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:fu
   setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=12";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=13";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */

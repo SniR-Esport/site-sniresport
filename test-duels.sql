@@ -1,5 +1,5 @@
 -- SniRDecks > onglet « Test » : duels entre joueurs (cartes en jeu), échange de doublons contre des packs, fusion.
--- VERSION 6 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
+-- VERSION 7 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
 -- À coller dans Supabase > SQL Editor > Run (marche que la première version ait été lancée ou non ; peut être relancé sans risque).
 -- Tout se décide ici, sur le serveur : questions, réponses, temps, gagnant et transfert des cartes.
 
@@ -550,6 +550,8 @@ begin
   select data into d from public.docs where collection='deckcol' and id=p_uid::text;
   return public._dl_who(p_uid)||jsonb_build_object('id',p_uid,'st',to_jsonb(a)-'uid','n_all',(select count(*) from public._dl_all()),'vit',public._dl_vit(p_uid),
     'lost',(select count(*) from public.duels where not bot and mode='c' and status='done' and ((a.uid=duels.a and win='b') or (a.uid=duels.b and win='a'))),
+    'x',jsonb_build_object('sr',public._dl_int(d->'c'->>'_sr'),'rb',public._dl_int(d->'c'->>'_rb'),'gp',public._dl_int(d->'c'->>'_gp'),   -- record de série (jours), rainbow, god packs
+      'sn',case when public._dl_int(d->'c'->>'_sd')>=floor(extract(epoch from now() at time zone 'Europe/Paris')/86400)-1 and d->'c' ? '_ss' then public._dl_int(d->'c'->>'_sd')-public._dl_int(d->'c'->>'_ss')+1 else 0 end),
     'shiny',(select coalesce(sum(public._dl_int(e.value)),0) from jsonb_each_text(coalesce(d->'s','{}')) e),
     'by',(select jsonb_object_agg(z.q,jsonb_build_array(z.o,z.t)) from (select c->>'q' q, count(*) filter (where public._dl_int(d->'c'->>(c->>'id'))>0) o, count(*) t from jsonb_array_elements(public._dl_cards()) c group by 1) z));
 end $$;
@@ -563,7 +565,8 @@ begin
   select data->'c' into old from public.docs where collection='deckcol' and id=auth.uid()::text for update;
   if public._dl_int(old->>'_adm')>public._dl_int(p_data->'c'->>'_adm') then return false; end if;
   if old ? '_pk' then   -- les compteurs du classement ne peuvent pas baisser
-    p_data:=jsonb_set(p_data,'{c}',coalesce(p_data->'c','{}')||jsonb_build_object('_pk',greatest(public._dl_int(old->>'_pk'),public._dl_int(p_data->'c'->>'_pk')),'_pp',greatest(public._dl_int(old->>'_pp'),public._dl_int(p_data->'c'->>'_pp'))));
+    p_data:=jsonb_set(p_data,'{c}',coalesce(p_data->'c','{}')||jsonb_build_object('_pk',greatest(public._dl_int(old->>'_pk'),public._dl_int(p_data->'c'->>'_pk')),'_pp',greatest(public._dl_int(old->>'_pp'),public._dl_int(p_data->'c'->>'_pp')))
+      ||(select coalesce(jsonb_object_agg(k,greatest(public._dl_int(old->>k),public._dl_int(p_data->'c'->>k))),'{}') from unnest(array['_sr','_sd','_ss','_rb','_gp']) k where old ? k or p_data->'c' ? k));
   end if;
   insert into public.docs(collection, id, data, updated_at)
     values ('deckcol', auth.uid()::text, jsonb_build_object('c', coalesce(p_data->'c','{}'::jsonb), 's', coalesce(p_data->'s','{}'::jsonb), 't', coalesce(p_data->'t','{}'::jsonb), 'uid', auth.uid()::text), now())
