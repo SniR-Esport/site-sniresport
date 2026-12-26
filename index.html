@@ -328,7 +328,7 @@ html.dkf footer,html.dkf #contact{display:none!important}@media(min-height:600px
 .dc .dtags{position:absolute;top:calc(4.6cqw + 1px);left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:1.6cqw;width:92%;pointer-events:none}
 .dc .dtag{max-width:100%;box-sizing:border-box;width:fit-content;padding:.36em .8em;border-radius:2.6cqw;background:rgba(6,9,20,.92);box-shadow:0 0 0 .5cqw rgba(255,255,255,.22),0 1cqw 3cqw rgba(0,0,0,.45);color:#fff;font:800 4.9cqw/1.15 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.035em;text-transform:uppercase;white-space:normal;text-align:center;overflow-wrap:anywhere;pointer-events:none}
 /* la rareté est dans le coin gauche : l'étiquette ne passe pas dessus ; « Brillante » descend quand il y a une étiquette */
-.dc .dtags{width:65%}.dc.tg .dsh{top:auto;bottom:3.4cqw}
+.dc .dtags{gap:1.2cqw}.dc .dtag:first-child{max-width:70%;font-size:4.7cqw;margin-left:4%}.dc .dtag+.dtag{font-size:4.1cqw;background:rgba(6,9,20,.86)}.dc.tg .dsh{top:auto;bottom:3.4cqw}
 /* motif en bas à droite, de la couleur de la rareté */
 .dc .dmo{position:absolute;right:0;bottom:0;width:47%;aspect-ratio:1;z-index:0;pointer-events:none;background:var(--rc,#9ca3af);opacity:.9;-webkit-mask:url(/img/motif.png) right bottom/100% 100% no-repeat;mask:url(/img/motif.png) right bottom/100% 100% no-repeat}
 .dc.r-ultra .dmo,.dc.r-legendary .dmo,.dc.r-mythic .dmo{background:var(--rg)}
@@ -1564,7 +1564,7 @@ window.SNIRD={lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:fu
   setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=9";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=10";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */
