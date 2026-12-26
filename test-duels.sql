@@ -1,22 +1,42 @@
 -- SniRDecks > onglet « Test » : duels entre joueurs (cartes en jeu), échange de doublons contre des packs, fusion.
--- À coller dans Supabase > SQL Editor > Run (une seule fois ; peut être relancé sans risque, les duels sont conservés).
+-- VERSION 2 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
+-- À coller dans Supabase > SQL Editor > Run (marche que la première version ait été lancée ou non ; peut être relancé sans risque).
 -- Tout se décide ici, sur le serveur : questions, réponses, temps, gagnant et transfert des cartes.
 
 create table if not exists public.duels(
   id uuid primary key default gen_random_uuid(),
   code text unique,
   a uuid not null, b uuid, inv uuid, bot boolean not null default false,
-  game text not null, stake int not null default 0 check (stake in (0,1,3)),
-  status text not null default 'wait',          -- wait | play | pick | done | cancel
+  game text not null default '', stake int not null default 0,
+  status text not null default 'wait',          -- wait | lobby | play | done | cancel
   sec jsonb not null default '{}'::jsonb,       -- manche en cours (réponse et coups : jamais envoyés tels quels)
   hist jsonb not null default '[]'::jsonb,      -- manches terminées
   sa int not null default 0, sb int not null default 0,
   win text, why text, taken jsonb, pick_dl timestamptz,
   created_at timestamptz not null default now(), upd timestamptz not null default now());
+alter table public.duels drop constraint if exists duels_stake_check;
+alter table public.duels alter column game set default '';
+alter table public.duels add column if not exists mode text;                       -- c = compétitif (cartes en jeu), f = pour le fun
+alter table public.duels add column if not exists ma jsonb not null default '[]';  -- mise du joueur a : [{"id":"…","s":true|false}, …]
+alter table public.duels add column if not exists mb jsonb not null default '[]';
+alter table public.duels add column if not exists votes jsonb;                     -- votes et tirage du jeu
+alter table public.duels add column if not exists pa timestamptz not null default now();  -- dernière présence de chaque joueur
+alter table public.duels add column if not exists pb timestamptz not null default now();
+update public.duels set status='done' where status='pick';
 create index if not exists duels_a on public.duels(a, status);
 create index if not exists duels_b on public.duels(b, status);
 alter table public.duels enable row level security;   -- aucune règle : personne ne lit la table directement
 revoke all on public.duels from anon, authenticated;
+
+-- joueurs connectés en ce moment sur le site (hide = ne veut pas apparaître)
+create table if not exists public.duel_online(uid uuid primary key, at timestamptz not null default now(), hide boolean not null default false);
+alter table public.duel_online enable row level security;
+revoke all on public.duel_online from anon, authenticated;
+
+-- anciennes fonctions de la première version
+drop function if exists public.duel_create(text,int,uuid,boolean);
+drop function if exists public.duel_join(text,int);
+drop function if exists public.duel_pick(uuid,jsonb);
 
 -- ===== outils internes =====
 create or replace function public._dl_ms(t timestamptz) returns bigint language sql immutable set search_path=public as $$ select (extract(epoch from t)*1000)::bigint $$;
@@ -101,36 +121,55 @@ begin
   return jsonb_strip_nulls(jsonb_build_object('r',r,'q',q,'ans',ans,'t0',now_+wait_ms,'dl',now_+wait_ms+lim,'lim',lim,'ua',ua,'ub',ub,'seen',seen,'mb',mb,'tb',tb,'xa',coalesce((d.sec->>'xa')::int,0),'xb',coalesce((d.sec->>'xb')::int,0)));
 end $$;
 
--- fin de partie
+-- une mise est valable si : 1 à 10 cartes, toutes dans la collection du joueur (brillantes comprises)
+create or replace function public._dl_okstake(u uuid, m jsonb) returns boolean language sql stable security definer set search_path=public as $$
+  select jsonb_typeof(m)='array' and jsonb_array_length(m) between 1 and 10 and not exists(
+    select 1 from (select e->>'id' id, count(*) filter (where (e->>'s')='true') ns, count(*) filter (where (e->>'s') is distinct from 'true') nn from jsonb_array_elements(m) e group by 1) x
+     left join public.docs d on d.collection='deckcol' and d.id=u::text
+    where coalesce(x.id,'') !~ '^[^_]' or not exists(select 1 from jsonb_array_elements(public._dl_cards()) z where z->>'id'=x.id)
+       or public._dl_int(d.data->'s'->>x.id)<x.ns or public._dl_int(d.data->'c'->>x.id)-public._dl_int(d.data->'s'->>x.id)<x.nn) $$;
+
+-- fin de partie : en compétitif, le gagnant reçoit la mise du perdant
 create or replace function public._dl_end(d public.duels, w text, y text) returns public.duels language plpgsql security definer set search_path=public as $$
-declare av bigint;
+declare it jsonb; tk jsonb:='[]'; l uuid; g uuid;
 begin
   d.win:=w; d.why:=y; d.upd:=now(); d.status:='done';
-  if w is not null and d.stake>0 and not d.bot then
-    av:=public._dl_total(case when w='a' then d.b else d.a end);
-    if av>0 then d.status:='pick'; d.pick_dl:=now()+interval '10 minutes'; end if;
+  if w is not null and d.mode='c' and not d.bot then
+    l:=case when w='a' then d.b else d.a end; g:=case when w='a' then d.a else d.b end;
+    for it in select * from jsonb_array_elements(case when w='a' then d.mb else d.ma end) loop
+      begin
+        perform public._dl_move(l,it->>'id',-1,coalesce((it->>'s')::boolean,false)); perform public._dl_move(g,it->>'id',1,coalesce((it->>'s')::boolean,false)); tk:=tk||it;
+      exception when raise_exception then null;   -- carte disparue entre-temps : on passe à la suivante
+      end;
+    end loop;
+    d.taken:=tk;
   end if;
   return d;
 end $$;
 
+-- lance la partie une fois le jeu choisi : même vote = ce jeu ; votes différents = tirage au sort entre TOUS les jeux
+create or replace function public._dl_start(d public.duels) returns public.duels language plpgsql security definer set search_path=public as $$
+declare va text:=d.sec->>'va'; vb text:=d.sec->>'vb'; al text[]:=array['chifoumi','pays','capitale','calcul','nombre','penalty','bataille']; rnd boolean;
+begin
+  rnd:=(va is null and vb is null) or (va is not null and vb is not null and va<>vb);
+  d.game:=case when rnd then al[1+floor(random()*7)::int] else coalesce(va,vb) end;
+  d.votes:=jsonb_build_object('a',va,'b',vb,'rnd',rnd); d.sec:='{}'::jsonb; d.status:='play';
+  d.sec:=public._dl_next(d,case when rnd then 7000 else 5500 end); return d;
+end $$;
+
 -- fait avancer un duel : coups joués, temps écoulé, choix automatique. À appeler avec la ligne verrouillée.
 create or replace function public._dl_tick(p uuid) returns public.duels language plpgsql security definer set search_path=public as $$
-declare d public.duels; s jsonb; ma text; mb text; pa int:=0; pb int:=0; now_ bigint; r int; lim numeric; fin boolean:=false; xa int; xb int; l uuid; g uuid; k int; it jsonb; tk jsonb:='[]'; ta text; tb text;
+declare d public.duels; s jsonb; ma text; mb text; pa int:=0; pb int:=0; now_ bigint; r int; lim numeric; fin boolean:=false; xa int; xb int; ta text; tb text;
 begin
   select * into d from public.duels where id=p for update;
   if not found then return null; end if;
   now_:=public._dl_ms(clock_timestamp());
   if d.status='wait' and d.created_at<now()-interval '30 minutes' then d.status:='cancel'; d.why:='expire'; d.upd:=now();
-  elsif d.status='pick' and d.pick_dl<now() then
-    l:=case when d.win='a' then d.b else d.a end; g:=case when d.win='a' then d.a else d.b end;
-    perform pg_advisory_xact_lock(hashtext(least(l,g)::text)); perform pg_advisory_xact_lock(hashtext(greatest(l,g)::text));
-    for k in 1..least(d.stake,public._dl_total(l)::int) loop
-      select jsonb_build_object('id',e.key,'s',public._dl_int(dd.data->'s'->>e.key)>=public._dl_int(e.value)) into it
-        from public.docs dd, jsonb_each_text(dd.data->'c') e where dd.collection='deckcol' and dd.id=l::text and public._dl_int(e.value)>0
-         and exists(select 1 from jsonb_array_elements(public._dl_cards()) z where z->>'id'=e.key) order by random() limit 1;
-      perform public._dl_move(l,it->>'id',-1,(it->>'s')::boolean); perform public._dl_move(g,it->>'id',1,(it->>'s')::boolean); tk:=tk||it;
-    end loop;
-    d.taken:=tk; d.status:='done'; d.why:=coalesce(d.why,'')||' auto'; d.upd:=now();
+  elsif d.status='wait' and d.inv is not null and d.created_at<now()-interval '90 seconds' then d.status:='cancel'; d.why:='expire'; d.upd:=now();
+  elsif d.status='lobby' then
+    if d.pa<now()-interval '45 seconds' or d.pb<now()-interval '45 seconds' then d.status:='cancel'; d.why:='parti'; d.upd:=now();
+    elsif d.sec->>'ph'='vote' and (d.sec ? 'va' and d.sec ? 'vb' or (d.sec->>'vdl')::bigint<now_) then d:=public._dl_start(d); d.upd:=now();
+    else return d; end if;
   elsif d.status='play' then
     s:=d.sec; ma:=s->>'ma'; mb:=s->>'mb'; r:=(s->>'r')::int; lim:=(s->>'lim')::numeric;
     if (ma is null or mb is null) and now_<=(s->>'dl')::bigint+700 then return d; end if;
@@ -162,16 +201,18 @@ begin
       else d.sec:=public._dl_next(d,case when d.game in ('pays','capitale','calcul') then 2600 else 3000 end); end if;
     end if;
   else return d; end if;
-  update public.duels set status=d.status,why=d.why,win=d.win,sec=d.sec,hist=d.hist,sa=d.sa,sb=d.sb,taken=d.taken,pick_dl=d.pick_dl,upd=d.upd where id=d.id;
+  update public.duels set status=d.status,why=d.why,win=d.win,sec=d.sec,hist=d.hist,sa=d.sa,sb=d.sb,taken=d.taken,game=d.game,votes=d.votes,upd=d.upd where id=d.id;
   return d;
 end $$;
 
 -- ce que le joueur a le droit de voir (jamais la réponse ni le coup adverse avant la fin de la manche)
 create or replace function public._dl_view(d public.duels, u uuid) returns jsonb language plpgsql stable security definer set search_path=public as $$
-declare me text:=case when d.a=u then 'a' else 'b' end; o jsonb; s jsonb:=d.sec; lo uuid;
+declare me text:=case when d.a=u then 'a' else 'b' end; ot text:=case when d.a=u then 'b' else 'a' end; o jsonb; s jsonb:=d.sec;
 begin
   o:=jsonb_build_object('id',d.id,'code',d.code,'game',d.game,'stake',d.stake,'status',d.status,'bot',d.bot,'me',me,'why',d.why,'win',d.win,'now',public._dl_ms(clock_timestamp()),
-    'sme',case when me='a' then d.sa else d.sb end,'sop',case when me='a' then d.sb else d.sa end,'taken',d.taken,
+    'sme',case when me='a' then d.sa else d.sb end,'sop',case when me='a' then d.sb else d.sa end,'taken',d.taken,'mode',d.mode,
+    'mst',case when me='a' then d.ma else d.mb end,'ost',case when me='a' then d.mb else d.ma end,'opid',case when me='a' then d.b else d.a end,
+    'vote',case when d.votes is not null then jsonb_build_object('me',d.votes->me,'op',d.votes->ot,'rnd',d.votes->'rnd') end,
     'p',public._dl_who(u),'inv',case when d.inv is not null then public._dl_who(d.inv) end,
     'op',case when d.bot then jsonb_build_object('n','SniR Bot') when me='a' and d.b is not null then public._dl_who(d.b) when me='b' then public._dl_who(d.a) end,
     'hist',(select coalesce(jsonb_agg(jsonb_build_object('r',h->'r','q',h->'q','ans',h->'ans','me',h->me,'op',h->case when me='a' then 'b' else 'a' end,'pme',h->('p'||me),'pop',h->case when me='a' then 'pb' else 'pa' end)),'[]'::jsonb) from jsonb_array_elements(d.hist) h));
@@ -179,10 +220,11 @@ begin
     o:=o||jsonb_build_object('rd',jsonb_build_object('r',s->'r','t0',s->'t0','dl',s->'dl','lim',s->'lim',
       'q',case when public._dl_ms(clock_timestamp())>=(s->>'t0')::bigint-250 then s->'q' end,   -- la question n'est envoyée qu'au départ de la manche
       'mine',s->('m'||me),'opok',case when d.bot then false else s ? case when me='a' then 'mb' else 'ma' end end,'used',s->('u'||me),'opused',s->case when me='a' then 'ub' else 'ua' end));
-  elsif d.status='pick' then
-    o:=o||jsonb_build_object('pick_dl',public._dl_ms(d.pick_dl));
-    if d.win=me then lo:=case when me='a' then d.b else d.a end;
-      o:=o||jsonb_build_object('need',least(d.stake,public._dl_total(lo)),'cards',(select jsonb_build_object('c',(select coalesce(jsonb_object_agg(e.key,e.value),'{}') from jsonb_each(data->'c') e where e.key !~ '^_'),'s',coalesce(data->'s','{}')) from public.docs where collection='deckcol' and id=lo::text)); end if;
+  elsif d.status='lobby' then
+    o:=o||jsonb_build_object('lb',jsonb_build_object('ph',s->'ph','v',s->'v','vdl',s->'vdl','note',s->'note',
+      'mine',s->((case s->>'ph' when 'mode' then 'm' else 'v' end)||me),'opok',case s->>'ph' when 'stake' then coalesce((s->>('ok'||ot))::boolean,false) else s ? ((case s->>'ph' when 'mode' then 'm' else 'v' end)||ot) end,
+      'ok',coalesce((s->>('ok'||me))::boolean,false),'mw',coalesce(s->('w'||me),'[]'),'ow',coalesce(s->('w'||ot),'[]'),
+      'here',(case when me='a' then d.pb else d.pa end)>now()-interval '12 seconds'));
   end if;
   return o;
 end $$;
@@ -191,71 +233,113 @@ end $$;
 create or replace function public._dl_live(u uuid, only_stake boolean default false) returns uuid language plpgsql security definer set search_path=public as $$
 declare x record; d public.duels;
 begin
-  for x in select id from public.duels where (a=u or b=u) and status in ('play','pick') order by created_at loop
+  for x in select id from public.duels where (a=u or b=u) and status in ('lobby','play') order by created_at loop
     d:=public._dl_tick(x.id);
-    if d.status in ('play','pick') and (not only_stake or (d.stake>0 and not d.bot)) then return d.id; end if;
+    if d.status in ('lobby','play') and (not only_stake or d.mode='c') then return d.id; end if;
   end loop;
   return null;
 end $$;
 
 -- ===== fonctions appelées par le site =====
-create or replace function public.duel_create(p_game text, p_stake int, p_to uuid default null, p_bot boolean default false) returns jsonb language plpgsql security definer set search_path=public as $$
+-- p_to vide = code de groupe ; p_to = invitation d'un joueur en ligne ; p_bot = nom du jeu contre le bot
+create or replace function public.duel_open(p_to uuid default null, p_bot text default null) returns jsonb language plpgsql security definer set search_path=public as $$
 declare u uuid:=auth.uid(); d public.duels; cd text; al text:='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 begin
   if u is null then return '{"err":"Connecte-toi pour jouer."}'; end if;
-  if p_game not in ('chifoumi','pays','capitale','calcul','nombre','penalty','bataille') or p_stake is null or p_stake not in (0,1,3) then return '{"err":"Choix invalide."}'; end if;
+  if p_bot is not null and p_bot not in ('chifoumi','pays','capitale','calcul','nombre','penalty','bataille') then return '{"err":"Choix invalide."}'; end if;
   perform pg_advisory_xact_lock(hashtext(u::text));
   if public._dl_live(u) is not null then return '{"err":"Tu as déjà un duel en cours."}'; end if;
-  if p_bot then p_stake:=0; p_to:=null; end if;
-  if p_stake>0 and public._dl_total(u)<p_stake then return '{"err":"Tu n''as pas assez de cartes pour cette mise."}'; end if;
-  if p_to is not null and (p_to=u or not exists(select 1 from public.duels where not bot and ((a=u and b=p_to) or (b=u and a=p_to)))) then return '{"err":"Tu peux inviter directement seulement les joueurs que tu as déjà affrontés."}'; end if;
+  if p_to is not null then
+    if p_to=u or not exists(select 1 from public.duel_online where uid=p_to and not hide and at>now()-interval '45 seconds') then return '{"err":"Ce joueur n''est plus en ligne."}'; end if;
+    if public._dl_live(p_to) is not null then return '{"err":"Ce joueur est déjà en duel."}'; end if;
+    if exists(select 1 from public.duels where a=u and inv=p_to and why='refus' and upd>now()-interval '30 seconds') then return '{"err":"Il vient de refuser. Attends un peu avant de le réinviter."}'; end if;
+  end if;
   update public.duels set status='cancel', why='remplace', upd=now() where a=u and status='wait';
   loop
     select string_agg(substr(al,1+floor(random()*length(al))::int,1),'') into cd from generate_series(1,5);
     exit when not exists(select 1 from public.duels where code=cd);
   end loop;
-  insert into public.duels(code,a,inv,bot,game,stake) values(cd,u,p_to,p_bot,p_game,p_stake) returning * into d;
-  if p_bot then d.sec:=public._dl_next(d,3500); d.status:='play'; update public.duels set sec=d.sec,status='play' where id=d.id; end if;
+  insert into public.duels(code,a,inv,bot,game,mode) values(cd,u,p_to,p_bot is not null,coalesce(p_bot,''),case when p_bot is not null then 'f' end) returning * into d;
+  if d.bot then d.sec:=public._dl_next(d,3500); d.status:='play'; update public.duels set sec=d.sec,status='play' where id=d.id; end if;
   return public._dl_view(d,u);
 end $$;
 
-create or replace function public.duel_peek(p_code text) returns jsonb language plpgsql security definer set search_path=public as $$
+drop function if exists public.duel_peek(text);
+create or replace function public.duel_join(p_code text) returns jsonb language plpgsql security definer set search_path=public as $$
 declare d public.duels; u uuid:=auth.uid();
 begin
   if u is null then return '{"err":"Connecte-toi pour jouer."}'; end if;
   select * into d from public.duels where code=upper(trim(p_code));
   if not found or (d.inv is not null and u not in (d.inv,d.a)) then return '{"err":"Aucun duel avec ce code."}'; end if;
   if d.a=u or d.b=u then return jsonb_build_object('mine',d.id); end if;
-  if d.status='wait' then d:=public._dl_tick(d.id); end if;
-  if d.status<>'wait' then return '{"err":"Ce duel est terminé ou a déjà commencé."}'; end if;
-  return jsonb_build_object('code',d.code,'game',d.game,'stake',d.stake,'from',public._dl_who(d.a),'here',d.upd>now()-interval '15 seconds');
-end $$;
-
-create or replace function public.duel_join(p_code text, p_stake int) returns jsonb language plpgsql security definer set search_path=public as $$
-declare d public.duels; u uuid:=auth.uid(); v jsonb;
-begin
-  v:=public.duel_peek(p_code); if v ? 'err' or v ? 'mine' then return v; end if;
-  select * into d from public.duels where code=v->>'code';
   perform pg_advisory_xact_lock(hashtext(least(d.a,u)::text)); perform pg_advisory_xact_lock(hashtext(greatest(d.a,u)::text));
-  select * into d from public.duels where id=d.id for update;
-  if d.status<>'wait' then return '{"err":"Ce duel a déjà commencé."}'; end if;
-  if d.upd<now()-interval '15 seconds' then return '{"err":"Ton adversaire a quitté la page d''attente. Demande-lui d''y revenir."}'; end if;   -- personne ne perd de cartes sans être là
-  if d.stake is distinct from p_stake then return '{"err":"La mise a changé, recharge la page."}'; end if;   -- on n'accepte que la mise affichée
+  d:=public._dl_tick(d.id);
+  if d.status<>'wait' then return '{"err":"Cette invitation n''est plus valable."}'; end if;
+  if d.pa<now()-interval '20 seconds' then return '{"err":"Ton adversaire a quitté la page d''attente. Demande-lui d''y revenir."}'; end if;
   if public._dl_live(u) is not null then return '{"err":"Tu as déjà un duel en cours."}'; end if;
   if public._dl_live(d.a) is not null then return '{"err":"Ton adversaire est déjà en duel."}'; end if;
-  if d.stake>0 and public._dl_total(u)<d.stake then return '{"err":"Tu n''as pas assez de cartes pour cette mise."}'; end if;
-  if d.stake>0 and public._dl_total(d.a)<d.stake then return '{"err":"Ton adversaire n''a plus assez de cartes pour cette mise."}'; end if;
   update public.duels set status='cancel', why='remplace', upd=now() where a=u and status='wait';
-  d.b:=u; d.sec:=public._dl_next(d,5000);
-  update public.duels set b=u,status='play',sec=d.sec,upd=now() where id=d.id returning * into d;
+  update public.duels set b=u,status='lobby',sec='{"ph":"mode","v":0}',pa=now(),pb=now(),upd=now() where id=d.id returning * into d;
   return public._dl_view(d,u);
+end $$;
+
+-- choix dans le salon : mode (c/f), stake (cartes misées), want (cartes demandées à l'autre), ok (valider les deux mises), vote (jeu)
+create or replace function public.duel_lobby(p_id uuid, p_act text, p_val jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
+declare d public.duels; u uuid:=auth.uid(); me text; s jsonb; ph text;
+begin
+  if u is null or not exists(select 1 from public.duels where id=p_id and (a=u or b=u)) then return '{"err":"Duel introuvable."}'; end if;
+  d:=public._dl_tick(p_id); if d.status<>'lobby' then return public._dl_view(d,u); end if;
+  me:=case when d.a=u then 'a' else 'b' end; s:=d.sec; ph:=s->>'ph';
+  if p_act='mode' and ph='mode' and p_val#>>'{}' in ('c','f') then
+    s:=s||jsonb_build_object('m'||me,p_val#>>'{}');
+    if s ? 'ma' and s ? 'mb' then
+      if s->>'ma'='c' and s->>'mb'='c' and public._dl_total(d.a)>0 and public._dl_total(d.b)>0 then d.mode:='c'; s:=s||'{"ph":"stake"}';
+      else   -- pas d'accord : personne ne mise de cartes sans l'avoir voulu
+        s:=s||jsonb_build_object('ph','vote','vdl',public._dl_ms(clock_timestamp())+30000,'note',case when s->>'ma'<>s->>'mb' then 'desaccord' when s->>'ma'='c' then 'vide' end); d.mode:='f'; end if;
+    end if;
+  elsif p_act='stake' and ph='stake' then
+    if p_val<>'[]'::jsonb and not public._dl_okstake(u,p_val) then return '{"err":"Mise impossible : 10 cartes au maximum, et seulement des cartes que tu as."}'; end if;
+    select coalesce(jsonb_agg(jsonb_build_object('id',e->>'id','s',coalesce((e->>'s')::boolean,false))),'[]') into p_val from jsonb_array_elements(p_val) e;
+    if me='a' then d.ma:=p_val; else d.mb:=p_val; end if;
+    s:=(s-'oka'-'okb')||jsonb_build_object('v',(s->>'v')::int+1);   -- toute modification annule les deux validations
+  elsif p_act='want' and ph='stake' and jsonb_typeof(p_val)='array' and jsonb_array_length(p_val)<=10 and length(p_val::text)<2000 then
+    s:=s||jsonb_build_object('w'||me,(select coalesce(jsonb_agg(distinct e),'[]') from jsonb_array_elements_text(p_val) e));
+  elsif p_act='ok' and ph='stake' then
+    if coalesce((p_val->>'on')::boolean,false) then
+      if (p_val->>'v')::int is distinct from (s->>'v')::int then return public._dl_view(d,u); end if;   -- la mise d'en face vient de changer : on ne valide que ce qu'on a vu
+      if not public._dl_okstake(d.a,d.ma) or not public._dl_okstake(d.b,d.mb) then return '{"err":"Il faut au moins une carte misée de chaque côté."}'; end if;
+      s:=s||jsonb_build_object('ok'||me,true);
+      if s ? 'oka' and s ? 'okb' then s:=s||jsonb_build_object('ph','vote','vdl',public._dl_ms(clock_timestamp())+30000); d.stake:=jsonb_array_length(d.ma)+jsonb_array_length(d.mb); end if;
+    else s:=s-('ok'||me); end if;
+  elsif p_act='vote' and ph='vote' and p_val#>>'{}' in ('chifoumi','pays','capitale','calcul','nombre','penalty','bataille') then
+    s:=s||jsonb_build_object('v'||me,p_val#>>'{}');
+  end if;
+  update public.duels set sec=s,mode=d.mode,ma=d.ma,mb=d.mb,stake=d.stake,upd=now() where id=p_id;
+  d:=public._dl_tick(p_id); return public._dl_view(d,u);
+end $$;
+
+-- cartes de l'adversaire (seulement pendant le choix des mises)
+create or replace function public.duel_cards(p_id uuid) returns jsonb language sql stable security definer set search_path=public as $$
+  select jsonb_build_object('c',(select coalesce(jsonb_object_agg(e.key,e.value),'{}') from jsonb_each(k.data->'c') e where e.key !~ '^_'),'s',coalesce(k.data->'s','{}'))
+    from public.duels d join public.docs k on k.collection='deckcol' and k.id=(case when d.a=auth.uid() then d.b else d.a end)::text
+   where d.id=p_id and auth.uid() in (d.a,d.b) and d.status='lobby' and d.sec->>'ph'='stake' $$;
+
+-- présence sur le site + invitation reçue (appelée toutes les 10 secondes par les comptes connectés)
+create or replace function public.duel_ping(p_hide boolean default null) returns jsonb language plpgsql security definer set search_path=public as $$
+declare u uuid:=auth.uid(); d public.duels;
+begin
+  if u is null then return null; end if;
+  insert into public.duel_online(uid,at,hide) values(u,now(),coalesce(p_hide,false)) on conflict (uid) do update set at=now(),hide=coalesce(p_hide,duel_online.hide);
+  select * into d from public.duels where inv=u and status='wait' and created_at>now()-interval '90 seconds' and pa>now()-interval '20 seconds' order by created_at desc limit 1;
+  if not found then return '{}'; end if;
+  return jsonb_build_object('inv',jsonb_build_object('id',d.id,'code',d.code,'from',public._dl_who(d.a)));
 end $$;
 
 create or replace function public.duel_state(p_id uuid) returns jsonb language plpgsql security definer set search_path=public as $$
 declare d public.duels; u uuid:=auth.uid();
 begin
   if u is null or not exists(select 1 from public.duels where id=p_id and (a=u or b=u)) then return '{"err":"Duel introuvable."}'; end if;
-  update public.duels set upd=now() where id=p_id and a=u and status='wait';   -- le créateur attend bien devant sa page
+  update public.duels set pa=case when a=u then now() else pa end, pb=case when b=u then now() else pb end where id=p_id and status in ('wait','lobby','play');   -- le joueur est bien devant sa page
   d:=public._dl_tick(p_id); return public._dl_view(d,u);
 end $$;
 
@@ -282,40 +366,18 @@ begin
   if u is null then return '{"err":"Connecte-toi pour jouer."}'; end if;
   select * into d from public.duels where id=p_id for update;
   if not found then return '{"err":"Duel introuvable."}'; end if;
-  if d.status='wait' and (d.a=u or d.inv=u) then update public.duels set status='cancel',why='annule',upd=now() where id=p_id; return '{"ok":true}'; end if;
+  if d.status='wait' and (d.a=u or d.inv=u) then update public.duels set status='cancel',why=case when d.inv=u then 'refus' else 'annule' end,upd=now() where id=p_id; return '{"ok":true}'; end if;
   if not coalesce(d.a=u or d.b=u,false) then return '{"err":"Duel introuvable."}'; end if;
   d:=public._dl_tick(p_id);
-  if d.status='play' then
+  if d.status='lobby' then update public.duels set status='cancel',why='parti',upd=now() where id=p_id returning * into d;   -- quitter le salon ne coûte rien
+  elsif d.status='play' then
     d:=public._dl_end(d,case when d.a=u then 'b' else 'a' end,'abandon');
-    update public.duels set status=d.status,win=d.win,why=d.why,pick_dl=d.pick_dl,upd=now() where id=p_id;
+    update public.duels set status=d.status,win=d.win,why=d.why,taken=d.taken,upd=now() where id=p_id;
   end if;
   return public._dl_view(d,u);
 end $$;
 
--- le gagnant prend ses cartes. p_cards : [{"id":"…","s":true|false}, …]
-create or replace function public.duel_pick(p_id uuid, p_cards jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
-declare d public.duels; u uuid:=auth.uid(); l uuid; it jsonb; nd int; dt jsonb; tk jsonb:='[]'; sh boolean;
-begin
-  if u is null or not exists(select 1 from public.duels where id=p_id and (a=u or b=u)) then return '{"err":"Duel introuvable."}'; end if;
-  d:=public._dl_tick(p_id);
-  if d.status<>'pick' or d.win<>(case when d.a=u then 'a' else 'b' end) then return public._dl_view(d,u); end if;
-  l:=case when d.a=u then d.b else d.a end;
-  perform pg_advisory_xact_lock(hashtext(least(l,u)::text)); perform pg_advisory_xact_lock(hashtext(greatest(l,u)::text));
-  nd:=least(d.stake,public._dl_total(l));
-  if jsonb_typeof(p_cards)<>'array' or jsonb_array_length(p_cards)<>nd then return jsonb_build_object('err','Choisis exactement '||nd||' carte(s).'); end if;
-  for it in select * from jsonb_array_elements(p_cards) loop
-    sh:=coalesce((it->>'s')::boolean,false);
-    select data into dt from public.docs where collection='deckcol' and id=l::text for update;
-    if coalesce(it->>'id','') !~ '^[^_]' or not exists(select 1 from jsonb_array_elements(public._dl_cards()) z where z->>'id'=it->>'id')
-       or (sh and public._dl_int(dt->'s'->>(it->>'id'))<1) or (not sh and public._dl_int(dt->'c'->>(it->>'id'))-public._dl_int(dt->'s'->>(it->>'id'))<1) then raise exception 'Carte indisponible, recommence ton choix.'; end if;
-    perform public._dl_move(l,it->>'id',-1,sh); perform public._dl_move(u,it->>'id',1,sh);
-    tk:=tk||jsonb_build_object('id',it->>'id','s',sh);
-  end loop;
-  update public.duels set taken=tk,status='done',upd=now() where id=p_id returning * into d;
-  return public._dl_view(d,u);
-end $$;
-
--- accueil : duel en cours, invitations, adversaires, historique, classement
+-- accueil : duel en cours, joueurs en ligne, historique, classement
 create or replace function public.duel_home() returns jsonb language plpgsql security definer set search_path=public as $$
 declare u uuid:=auth.uid(); lv uuid; x record;
 begin
@@ -323,17 +385,16 @@ begin
   lv:=public._dl_live(u);
   for x in select id from public.duels where status='wait' and (a=u or inv=u) and created_at<now()-interval '30 minutes' loop perform public._dl_tick(x.id); end loop;
   return jsonb_build_object('live',lv,'total',public._dl_total(u),
-    'wait',(select jsonb_build_object('id',id,'code',code) from public.duels where a=u and status='wait' limit 1),
-    'inv',(select coalesce(jsonb_agg(jsonb_build_object('id',id,'code',code,'game',game,'stake',stake,'from',public._dl_who(a)) order by created_at desc),'[]') from public.duels where inv=u and status='wait'),
-    'ops',(select coalesce(jsonb_agg(public._dl_who(z.o)||jsonb_build_object('id',z.o,'w',z.w,'l',z.l) order by z.m desc),'[]') from
-       (select case when a=u then b else a end o, max(created_at) m, count(*) filter (where win=case when a=u then 'a' else 'b' end) w, count(*) filter (where win=case when a=u then 'b' else 'a' end) l
-          from public.duels where not bot and b is not null and (a=u or b=u) group by 1 order by 2 desc limit 12) z),
+    'wait',(select id from public.duels where a=u and status='wait' limit 1),'hide',coalesce((select hide from public.duel_online where uid=u),false),
+    'on',(select coalesce(jsonb_agg(public._dl_who(o.uid)||jsonb_build_object('id',o.uid,'busy',o.busy) order by o.busy, lower(public._dl_name(o.uid))),'[]') from
+       (select w.uid, exists(select 1 from public.duels k where (k.a=w.uid or k.b=w.uid) and k.status in ('lobby','play') and (case when k.a=w.uid then k.pa else k.pb end)>now()-interval '45 seconds') busy
+          from public.duel_online w where w.uid<>u and not w.hide and w.at>now()-interval '35 seconds' order by w.at desc limit 60) o),
     'hist',(select coalesce(jsonb_agg(z.j order by z.upd desc),'[]') from (select upd, jsonb_build_object('game',game,'stake',stake,'r',case when win is null then 'n' when win=case when a=u then 'a' else 'b' end then 'w' else 'l' end,
         'sme',case when a=u then sa else sb end,'sop',case when a=u then sb else sa end,'op',public._dl_name(case when a=u then b else a end),'taken',taken,'at',public._dl_ms(upd)) j
         from public.duels where not bot and status='done' and (a=u or b=u) order by upd desc limit 10) z),
     'top',(select coalesce(jsonb_agg(public._dl_who(z.p)||jsonb_build_object('w',z.w,'l',z.l,'k',z.k,'me',z.p=u) order by z.w desc, z.l),'[]') from
        (select p, count(*) filter (where ok) w, count(*) filter (where not ok) l, coalesce(sum(case when ok then jsonb_array_length(coalesce(taken,'[]')) else 0 end),0) k from
-          (select a p, win='a' ok, taken from public.duels where not bot and stake>0 and status in ('done','pick') and win is not null union all select b, win='b', taken from public.duels where not bot and stake>0 and status in ('done','pick') and win is not null) y
+          (select a p, win='a' ok, taken from public.duels where not bot and stake>0 and status='done' and win is not null union all select b, win='b', taken from public.duels where not bot and stake>0 and status='done' and win is not null) y
          group by p order by 2 desc, 3 limit 20) z));
 end $$;
 
@@ -402,7 +463,7 @@ end $$;
 -- ===== droits : seules les fonctions du site sont ouvertes, et uniquement aux comptes connectés =====
 do $$ declare f record; begin
   for f in select p.oid::regprocedure::text s, p.proname n from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace
-    where ns.nspname='public' and (p.proname like '\_dl\_%' or p.proname in ('duel_create','duel_peek','duel_join','duel_state','duel_move','duel_quit','duel_pick','duel_home','deck_trade','deck_fuse')) loop
+    where ns.nspname='public' and (p.proname like '\_dl\_%' or p.proname in ('duel_open','duel_join','duel_lobby','duel_cards','duel_ping','duel_state','duel_move','duel_quit','duel_home','deck_trade','deck_fuse')) loop
     execute 'revoke all on function '||f.s||' from public, anon, authenticated';
     if f.n not like '\_dl\_%' then execute 'grant execute on function '||f.s||' to authenticated'; end if;
   end loop; end $$;

@@ -271,7 +271,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .dpk_old{font-size:14px;font-weight:700;color:#f6e3a3;letter-spacing:.2px}
 .dbtn.dsnd{z-index:300;cursor:pointer;position:absolute;right:max(4px,calc(50% - 330px));top:4px;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:none}
 .dbtn.dskip{position:absolute;z-index:300;top:4px;right:calc(max(4px,calc(50% - 330px)) + 56px);height:46px;padding:0 18px;border-radius:23px;font-size:14px;box-shadow:none;white-space:nowrap}
-.drsm{margin-top:36px;max-width:min(440px,calc(100% - 24px));padding:11px 16px;border-radius:12px;border:1px solid rgba(246,190,70,.45);background:rgba(246,190,70,.1);color:var(--tx);font-size:14px;line-height:1.45;text-align:center}.drsm[hidden]{display:none}.dbtn.dskip[hidden],.dbtn.dsnd[hidden]{display:none}.dpack .dskip,.dpack .dsnd{transition:opacity .25s}.dpack.dhero .dskip,.dpack.dhero .dsnd{opacity:0!important;pointer-events:none}
+.drsm{margin-top:36px;max-width:min(440px,calc(100% - 24px));padding:11px 16px;border-radius:12px;border:1px solid rgba(246,190,70,.45);background:rgba(246,190,70,.1);color:var(--tx);font-size:14px;line-height:1.45;text-align:center}.drsm[hidden]{display:none}.dbtn.dskip[hidden],.dbtn.dsnd[hidden]{display:none}.dinv{position:fixed;right:18px;bottom:18px;z-index:400;width:min(340px,calc(100vw - 36px));box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--ac);border-radius:16px;padding:16px 18px;box-shadow:0 16px 44px rgba(0,0,0,.5);animation:dinvi .3s ease-out}.dinv b{overflow-wrap:anywhere}.dinvb{display:flex;gap:8px;margin-top:12px}.dinvb .btn{flex:1;font-family:inherit}.dinvb .sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd)}@keyframes dinvi{from{transform:translateY(20px);opacity:0}}.dpack .dskip,.dpack .dsnd{transition:opacity .25s}.dpack.dhero .dskip,.dpack.dhero .dsnd{opacity:0!important;pointer-events:none}
 .dbtn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
 .drow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:56px 0 30px;perspective:1200px}
 .dstage{position:relative;width:100%;max-width:560px;height:300px;margin:60px auto 0}.dstage.dpile,.dstage.dact{cursor:pointer}.dtease .dback{animation:dteasec 1.1s ease-in-out infinite!important}
@@ -1473,9 +1473,23 @@ function decksView(){
 /* onglet Test (duels, échanges, fusion) : fichier à part, chargé seulement quand on l'ouvre */
 window.SNIRD={me:function(){return ME},ds:function(){return DS},deck:function(){return DECK},card:dkCard,el:el,rar:RAR,ror:ROR,goH:goH,route:function(){return (RH()||"").slice(1).split("/")},ready:dsReady,sync:function(){return dsSync().then(function(){dsRefreshUi()})},snd:SND,limit:function(){return PK_LIMIT},
   rpc:function(n,a){return sbLoad().then(function(c){return c.rpc(n,a||{})})}};
+/* duels : signale aux autres que ce compte est en ligne et affiche les invitations reçues, sur toutes les pages du site */
+(function(){var box=null,cur="",no={},off=false,old="",busy=false;
+  function close(){if(box)box.remove();box=null;cur="";if(old){document.title=old;old=""}}
+  function ping(){if(off||busy||ME.state!=="in"||!ME.user){if(ME.state!=="in")close();return}busy=true;
+    window.SNIRD.rpc("duel_ping").then(function(r){busy=false;if(r.error){if(r.error.code==="PGRST202"||r.error.code==="42883")off=true;return}
+      var v=r.data&&r.data.inv;if(!v||no[v.id])return close();if(cur===v.id)return;close();cur=v.id;
+      box=el("div","dinv");box.setAttribute("role","alertdialog");box.setAttribute("aria-label","Invitation en duel");var t=el("div");t.appendChild(el("b",null,"⚔️ "+v.from.n));t.appendChild(document.createTextNode(" t'invite en duel !"));box.appendChild(t);
+      var a=el("button","btn","Accepter"),n=el("button","btn sec","Refuser");a.type=n.type="button";
+      a.onclick=function(){no[v.id]=1;close();goH("#sniredecks/test/duel-"+v.code)};n.onclick=function(){no[v.id]=1;close();window.SNIRD.rpc("duel_quit",{p_id:v.id})};
+      var w=el("div","dinvb");w.appendChild(a);w.appendChild(n);box.appendChild(w);document.body.appendChild(box);
+      if(document.hidden){old=document.title;document.title="⚔️ "+v.from.n+" t'invite en duel !"}
+    },function(){busy=false})}
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){if(old){document.title=old;old=""}ping()}});
+  setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=1";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=2";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */
