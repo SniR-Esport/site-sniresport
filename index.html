@@ -1494,7 +1494,7 @@ function dkCollView(){
     var own=DECK.filter(function(c){return c.q===q&&DS.c[c.id]>0}).length;
     var ch=el("div","drc r-"+q);ch.title=RAR[q].l;ch.appendChild(el("i","drd"));
     ch.appendChild(el("span",null,RAB[q]+" "+own+"/"+tot));ch.setAttribute("role","button");ch.tabIndex=0;if(DKRF===q)ch.classList.add("on");ch.onclick=function(){DKRF=DKRF===q?null:q;dkCollView()};ch.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ch.onclick()}};rb.appendChild(ch)});
-  box.appendChild(rb);box.appendChild(dkExtra(dkMineX()));
+  box.appendChild(rb);
   var cats=DECK_CATS.slice();DECK.forEach(function(c){var k=c.cat||"Autres";if(cats.indexOf(k)<0)cats.push(k)});
   cats.forEach(function(k){
     var list=DECK.filter(function(c){return (c.cat||"Autres")===k&&(!DKRF||c.q===DKRF)});if(DKRF&&!list.length)return;
@@ -1542,7 +1542,6 @@ function dkDay(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.g
 /* ligne « record de série, brillantes » */
 function dkExtra(x){var d=el("div","dxt"),a=function(ic,t,v,cl,ti){var p=el("span",cl||"");p.title=ti;if(ic)p.appendChild(el("i",null,ic));p.appendChild(el("u",null,t));p.appendChild(document.createTextNode(" : "));p.appendChild(el("b",null,v));d.appendChild(p)},n=function(v){return(+v||0).toLocaleString("fr-FR")};
   a("🔥","Record de série",n(x.sr)+" jour"+(x.sr>1?"s":""),"","Jours d'affilée avec au moins un pack ouvert");a("✨","Brillantes",n(x.sh),"","Cartes brillantes possédées");return d}
-function dkMineX(){return{sr:DS.c._sr,sh:DECK.reduce(function(n,c){return n+(+DS.s[c.id]||0)},0)}}
 window.dkRefresh=function(){_dkbT=0;dkWidgets()};
 function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
   var mk=function(w,l){if(w.firstChild)return;l.forEach(function(x){var b=el("button","dkb"+(x[0]==="duel"?" go":"")),t=el("b");b.type="button";b.dataset.w=x[0];t.appendChild(el("i",null,x[1]));t.appendChild(document.createTextNode(x[2]));b.appendChild(t);b.appendChild(el("div"));b.onclick=function(){SND.ui("tap");goH("#sniredecks/"+x[0])};w.appendChild(b)})};
