@@ -1,5 +1,5 @@
 -- SniRDecks > onglet « Test » : duels entre joueurs (cartes en jeu), échange de doublons contre des packs, fusion.
--- VERSION 3 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
+-- VERSION 4 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
 -- À coller dans Supabase > SQL Editor > Run (marche que la première version ait été lancée ou non ; peut être relancé sans risque).
 -- Tout se décide ici, sur le serveur : questions, réponses, temps, gagnant et transfert des cartes.
 
@@ -164,10 +164,10 @@ end $$;
 
 -- lance la partie une fois le jeu choisi : même vote = ce jeu ; votes différents = tirage au sort entre TOUS les jeux
 create or replace function public._dl_start(d public.duels) returns public.duels language plpgsql security definer set search_path=public as $$
-declare va text:=d.sec->>'va'; vb text:=d.sec->>'vb'; al text[]:=array['chifoumi','pays','capitale','calcul','nombre','penalty','bataille']; rnd boolean;
+declare va text:=d.sec->>'va'; vb text:=d.sec->>'vb'; al text[]:=array['chifoumi','pays','calcul','nombre','bataille']; rnd boolean;
 begin
   rnd:=(va is null and vb is null) or (va is not null and vb is not null and va<>vb);
-  d.game:=case when rnd then al[1+floor(random()*7)::int] else coalesce(va,vb) end;
+  d.game:=case when rnd then al[1+floor(random()*array_length(al,1))::int] else coalesce(va,vb) end;
   d.votes:=jsonb_build_object('a',va,'b',vb,'rnd',rnd); d.sec:='{}'::jsonb; d.status:='play';
   d.sec:=public._dl_next(d,case when rnd then 7000 else 5500 end); return d;
 end $$;
@@ -263,7 +263,7 @@ create or replace function public.duel_open(p_to uuid default null, p_bot text d
 declare u uuid:=auth.uid(); d public.duels; cd text; al text:='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 begin
   if u is null then return '{"err":"Connecte-toi pour jouer."}'; end if;
-  if p_bot is not null and p_bot not in ('chifoumi','pays','capitale','calcul','nombre','penalty','bataille') then return '{"err":"Choix invalide."}'; end if;
+  if p_bot is not null and p_bot not in ('chifoumi','pays','calcul','nombre','bataille') then return '{"err":"Choix invalide."}'; end if;
   perform pg_advisory_xact_lock(hashtext(u::text));
   if public._dl_live(u) is not null then return '{"err":"Tu as déjà un duel en cours."}'; end if;
   if p_to is not null then
@@ -328,7 +328,7 @@ begin
       s:=s||jsonb_build_object('ok'||me,true);
       if s ? 'oka' and s ? 'okb' then s:=s||jsonb_build_object('ph','vote','vdl',public._dl_ms(clock_timestamp())+30000); d.stake:=jsonb_array_length(d.ma)+jsonb_array_length(d.mb); end if;
     else s:=s-('ok'||me); end if;
-  elsif p_act='vote' and ph='vote' and p_val#>>'{}' in ('chifoumi','pays','capitale','calcul','nombre','penalty','bataille') then
+  elsif p_act='vote' and ph='vote' and p_val#>>'{}' in ('chifoumi','pays','calcul','nombre','bataille') then
     s:=s||jsonb_build_object('v'||me,p_val#>>'{}');
   end if;
   update public.duels set sec=s,mode=d.mode,ma=d.ma,mb=d.mb,stake=d.stake,upd=now() where id=p_id;

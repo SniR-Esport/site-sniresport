@@ -6,11 +6,13 @@ var S=window.SNIRD,el=S.el,box=document.getElementById("dk-test");
 var GAMES={
   chifoumi:{n:"Chifoumi",i:"✊",d:"Pierre, feuille, ciseaux. Premier à 3 manches."},
   pays:{n:"Trouve le pays",i:"🌍",d:"Un drapeau, 4 pays, 5 secondes. De plus en plus dur. À 3 fautes, tu perds."},
-  capitale:{n:"Capitales",i:"🏛️",d:"Une capitale, 4 pays. 7 questions, la vitesse compte."},
+  capitale:{old:1,n:"Capitales",i:"🏛️",d:"Une capitale, 4 pays. 7 questions, la vitesse compte."},
   calcul:{n:"Calcul éclair",i:"🧮",d:"7 calculs de tête, la vitesse compte."},
-  penalty:{n:"Tirs au but",i:"🥅",d:"Choisis où tu tires et où tu plonges. 5 tirs, puis mort subite."},
+  penalty:{old:1,n:"Tirs au but",i:"🥅",d:"Choisis où tu tires et où tu plonges. 5 tirs, puis mort subite."},
   bataille:{n:"Bataille secrète",i:"🃏",d:"5 cartes de 1 à 5, chacune ne sert qu'une fois. La plus forte gagne la manche."},
   nombre:{n:"Nombre mystère",i:"🎯",d:"Un nombre caché entre 1 et 100. Le plus proche gagne. Premier à 3."}};
+/* old = jeu retiré : plus proposé, gardé seulement pour l'historique et les parties déjà lancées */
+var PLAY=Object.keys(GAMES).filter(function(k){return !GAMES[k].old});
 var PTS={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100},COST=25;
 var tab="duels",D=null,home=null,off=0,timer=null,tick=null,sig="",gen=0,st=null,bot=false,msg="",busy=false,synced={},flags={},pen="",num="",bag={};
 
@@ -101,7 +103,7 @@ function duels(w){
   add(two,P(el("h3",null,"Joueurs en ligne"),el("p",null,"Invite qui tu veux : il reçoit une notification sur le site."),ol,ck),R);w.appendChild(two)}
 function online(o){o.textContent="";if(!home.on.length){o.appendChild(el("div","empty","Personne d'autre n'est en ligne pour le moment."));return}
   var ul=el("ul","tt-l");home.on.forEach(function(x){var li=el("li"),d=el("div","g"),b=btn(x.busy?"En duel":"Inviter","btn",function(){invite(x.id)});if(!x.busy)d.appendChild(el("i","tt-dot"));d.appendChild(document.createTextNode(x.n));b.disabled=x.busy;add(li,av(x),d,b);ul.appendChild(li)});o.appendChild(ul)}
-function games(mine,f){var g=el("div","tt-g");Object.keys(GAMES).forEach(function(k){var x=GAMES[k],b=btn("",mine===k?"on":"",function(){f(k)});add(b,el("i",null,x.i),el("b",null,x.n),el("small",null,x.d));if(mine!=null)b.disabled=true;g.appendChild(b)});return g}
+function games(mine,f){var g=el("div","tt-g");PLAY.forEach(function(k){var x=GAMES[k],b=btn("",mine===k?"on":"",function(){f(k)});add(b,el("i",null,x.i),el("b",null,x.n),el("small",null,x.d));if(mine!=null)b.disabled=true;g.appendChild(b)});return g}
 function invite(id){act(function(){return S.sync().then(function(){return rpc("duel_open",{p_to:id})}).then(enter)})}
 function enter(v){if(v.err)throw v;pen="";num="";sig="";st=null;D=v;stop();draw();loop()}
 function open(id){return rpc("duel_state",{p_id:id}).then(enter)}
@@ -204,10 +206,10 @@ function play(w){
   var rd=D.rd,p=el("div","tt-p"),bar=el("div","tt-bar"),fi=el("i"),t0=rd.t0,h=D.hist[D.hist.length-1];bar.appendChild(fi);
   var live=!!rd.q&&now()>=t0-250;
   p.appendChild(bar);
-  if(!live){if(h)p.appendChild(result(h));else{var c=el("div","tt-q"),n=el("div","tt-big",""),x=GAMES[D.game],v=D.vote,ti=el("div","tt-big",x.i+" "+x.n),de=el("p",null,x.d),ks=Object.keys(GAMES),z=0;
+  if(!live){if(h)p.appendChild(result(h));else{var c=el("div","tt-q"),n=el("div","tt-big",""),x=GAMES[D.game],v=D.vote,ti=el("div","tt-big",x.i+" "+x.n),de=el("p",null,x.d),ks=PLAY,z=0;
       if(v)c.appendChild(el("p",null,(v.me?"Toi : "+GAMES[v.me].n:"Toi : pas de vote")+" · "+D.op.n+" : "+(v.op?GAMES[v.op].n:"pas de vote")+(v.rnd?" → tirage au sort !":"")));
       add(c,ti,de,n);p.appendChild(c)}
-    fi.style.width="0";tick=setInterval(function(){var l=t0-now();if(n){var roll=v&&v.rnd&&l>4300;if(roll){z++;var y=GAMES[ks[z%7]];ti.textContent=y.i+" "+y.n;de.textContent="\u00a0"}else{ti.textContent=x.i+" "+x.n;de.textContent=x.d}n.textContent=l>0&&!roll&&l<3900?Math.ceil(l/1000):"\u00a0"}if(l<=-250&&rd.q){sig="";draw()}},100)}
+    fi.style.width="0";tick=setInterval(function(){var l=t0-now();if(n){var roll=v&&v.rnd&&l>4300;if(roll){z++;var y=GAMES[ks[z%ks.length]];ti.textContent=y.i+" "+y.n;de.textContent="\u00a0"}else{ti.textContent=x.i+" "+x.n;de.textContent=x.d}n.textContent=l>0&&!roll&&l<3900?Math.ceil(l/1000):"\u00a0"}if(l<=-250&&rd.q){sig="";draw()}},100)}
   else{p.appendChild(ask(rd));var tk=function(){var k=Math.max(0,Math.min(1,(rd.dl-now())/rd.lim));fi.style.width=k*100+"%";bar.className="tt-bar"+(k<.25?" low":"")};tk();tick=setInterval(tk,100)}
   w.appendChild(p);
   var r=el("div","tt-row");r.style.justifyContent="space-between";if(D.game==="pays"){var lv=Math.min(5,1+Math.floor((rd.r-1)/3));if(rd.r===1){pre(0);pre(1)}else pre(lv)}
@@ -230,7 +232,7 @@ function done(w){
   if(tk.length){p.appendChild(el("p",null,(win?"Tu gagnes ":D.op.n+" remporte ta mise : ")+pl(tk.length,"carte")));var g=el("div","tt-won");tk.forEach(function(t){var c=card(t.id);if(c)g.appendChild(S.card(c,{shiny:t.s}))});p.appendChild(g)}
   else p.appendChild(el("p",null,D.win==null&&D.mode==="c"?"Chacun garde sa mise.":"Aucune carte en jeu."));
   if(D.mode==="c"&&!synced[D.id]){synced[D.id]=1;S.sync();if(win)S.snd.reveal("legendary")}
-  var r=el("div","tt-row"),d=D;add(r,btn("Revanche","btn",function(){act(function(){return S.sync().then(function(){return rpc("duel_open",d.bot?{p_bot:d.game}:{p_to:d.opid})}).then(function(v){if(v.err){msg=v.err;return goHome(1)}enter(v)})})}),btn("Retour","btn sec",function(){goHome(1)}));
+  var r=el("div","tt-row"),d=D;add(r,btn("Revanche","btn",function(){if(d.bot&&GAMES[d.game].old)return goHome(1);act(function(){return S.sync().then(function(){return rpc("duel_open",d.bot?{p_bot:d.game}:{p_to:d.opid})}).then(function(v){if(v.err){msg=v.err;return goHome(1)}enter(v)})})}),btn("Retour","btn sec",function(){goHome(1)}));
   p.appendChild(r);w.appendChild(p)}
 
 /* ---------- doublons : échange et fusion ---------- */
