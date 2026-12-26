@@ -234,9 +234,10 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 @media(max-width:900px){.palt .pth{display:none}.palt li{display:flex;flex-wrap:wrap;gap:5px 12px;padding:13px 14px 13px 11px}.ptp{order:1;min-width:58px}.ptl{margin-left:-8px}.ptl:empty{display:none}.ptn{order:3;flex:1 1 0}.ptg{order:4}.ptg.no{display:none}.palt li::after{content:"";order:5;flex-basis:100%}.ptr2{order:6;flex-basis:100%}.ptd{order:7}.pty{order:8;color:var(--mu)}}
 @media(max-width:760px){.ptal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:34px}.ptal li{min-height:124px;padding:18px 10px;gap:10px}.ptal li:last-child{grid-column:1/-1}.ptal b{font-size:44px}.ptal span{font-size:12px;letter-spacing:.06em}}
 /* SniRDecks : trois pages côte à côte (Test ‹ Ouvrir › Collection), reliées par des flèches */
-#dk-wrap{position:relative}.dvt{text-align:center;font-size:30px;margin:0 0 22px}.dvt[hidden]{display:none}
+/* Ouvrir et Test remplissent l'écran : le pied de page n'apparaît qu'en descendant (--dkh = écran moins l'en-tête, calculé par dkSize) */
+#dk-wrap{position:relative;width:100%}#p-sniredecks>section{position:relative;box-sizing:border-box;overflow-x:clip;min-height:var(--dkh,100vh)}#dk-wrap[data-v="ouvrir"]{padding-top:max(0px,calc((var(--dkh,100vh) - 690px)/2))}#dk-wrap[data-v="test"] .dvt{display:none}.dvt{text-align:center;font-size:30px;margin:0 0 22px}.dvt[hidden]{display:none}
 .dar{z-index:30;display:flex;align-items:center;gap:10px;color:var(--mu);font-weight:700;font-size:14px;text-decoration:none;transition:color .2s,opacity .25s}.dar[hidden]{display:none}.dar i{font:400 34px/1 system-ui,sans-serif;width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;padding-bottom:6px;box-sizing:border-box;background:var(--card);border:1px solid var(--bd);color:var(--ac);transition:transform .2s,border-color .2s}.dar:hover{color:var(--tx)}.dar:hover i{border-color:var(--ac)}.dar.l:hover i{transform:translateX(-4px)}.dar.r:hover i{transform:translateX(4px)}.dar:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:30px}
-@media(min-width:1240px){.dar{position:fixed;top:50%;margin-top:-40px;flex-direction:column}.dar.r{flex-direction:column-reverse}.dar.l{left:max(14px,calc(50vw - 690px))}.dar.r{right:max(14px,calc(50vw - 690px))}}
+@media(min-width:1240px){.dar{position:fixed;top:50%;margin-top:-40px;flex-direction:column}.dar.r{flex-direction:column-reverse}.dar.l{left:max(14px,calc(50vw - 690px))}.dar.r{right:max(14px,calc(50vw - 690px))}#dk-wrap:not([data-v="collection"]){position:static}#dk-wrap:not([data-v="collection"]) .dar{position:absolute;top:calc(var(--dkh,100vh)/2)}}
 @media(max-width:1239px){#dk-wrap[data-v="ouvrir"] .dar{position:absolute;top:200px;flex-direction:column;gap:6px;font-size:12px}#dk-wrap[data-v="ouvrir"] .dar.r{flex-direction:column-reverse;right:8px}#dk-wrap[data-v="ouvrir"] .dar.l{left:8px}#dk-wrap.dop .dar{opacity:0;pointer-events:none}#dk-wrap:not([data-v="ouvrir"]) .dar{width:fit-content;margin-bottom:14px}#dk-wrap:not([data-v="ouvrir"]) .dar.r{margin-left:auto}#dk-wrap:not([data-v="ouvrir"]) .dar i{width:42px;height:42px;font-size:28px}}
 @media(max-width:560px){.dar i{width:44px;height:44px;font-size:29px}.dvt{font-size:25px;margin-bottom:16px}}
 .dbw{position:relative;z-index:5;height:310px;transform:scale(1.35);transform-origin:50% 50%;margin:56px 0 62px;width:100%;display:flex;justify-content:center;align-items:center;perspective:900px;margin-bottom:-2px}
@@ -1479,7 +1480,10 @@ function dkCollView(){
     box.appendChild(g)});
   box.appendChild(el("div","dnote dsn",dsNote()));
 }
+function dkSize(){var s=document.querySelector("#p-sniredecks>section");if(s&&s.offsetParent)s.style.setProperty("--dkh",Math.max(656,innerHeight-Math.round(s.getBoundingClientRect().top+scrollY))+"px")}
+window.addEventListener("resize",dkSize);
 function decksView(){
+  setTimeout(dkSize,0);dkSize();
   var h=(RH()||"").slice(1).split("/");if(h[0]!=="sniredecks")return;
   var sub=h[1]==="collection"||h[1]==="test"?h[1]:"ouvrir";
   var wp=$("dk-wrap"),pv=wp.dataset.v,nv={ouvrir:["test","collection"],collection:["ouvrir",""],test:["","ouvrir"]}[sub],nm={ouvrir:"Ouvrir",collection:"Collection",test:"Test"};wp.dataset.v=sub;
@@ -1510,7 +1514,7 @@ window.SNIRD={me:function(){return ME},ds:function(){return DS},deck:function(){
   setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=6";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=7";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */
