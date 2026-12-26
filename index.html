@@ -1224,15 +1224,17 @@ function dkOpenView(){
       info.textContent="";
       await wait(300);
     }
-    /* 3. ouverture à la main : un clic retourne la carte du dessus, un autre clic la range et passe à la suivante */
+    /* 3. ouverture à la main : un clic retourne la carte du dessus, puis elle se range toute seule après un court instant */
     /* les clics trop rapides sont ignorés ; seul « Tout révéler » accélère */
-    var auto=false,res=null,lock=0;
+    var auto=false,res=null,held=null,lock=0;
     row.classList.add("dact");
     row.onclick=function(){if(res&&Date.now()>=lock){var r=res;res=null;r()}};
-    skip.hidden=false;skip.onclick=function(){auto=true;fin=true;skip.hidden=true;if(res){var r=res;res=null;r()}};
+    skip.hidden=false;skip.onclick=function(){auto=true;fin=true;skip.hidden=true;if(res){var r=res;res=null;r()}if(held)held()};
     var waitClick=function(minMs,autoMs){
       if(auto)return wait(autoMs);
       lock=Date.now()+(minMs||0);return new Promise(function(r){res=r})};
+    /* laisse la carte visible un instant avant de la ranger ; « Tout révéler » coupe l'attente */
+    var hold=function(ms){return new Promise(function(r){var t=setTimeout(function(){held=null;r()},fin?0:ms);held=function(){clearTimeout(t);held=null;r()}})};
     for(var i=0;i<cards.length;i++){
       if(fin){/* « Tout révéler » : les cartes restantes seront retournées d'un coup pendant l'étalement */
         for(var j=i;j<cards.length;j++)slots[j].classList.remove("dready","dtease");
@@ -1259,8 +1261,7 @@ function dkOpenView(){
         var sc=[1.12,1.18,1.3,1.5][tier];
         if(tier>0||mid)fa=sl.animate([{transform:Tf(sl._t)},{transform:Tf({x:0,y:-14,r:tier>1?-3:0,s:sc+.1})},{transform:Tf({x:0,y:-14,r:tier>1?2:0,s:sc})},{transform:Tf({x:0,y:-14,r:0,s:tier>2?1.4:1.1})}],{duration:[480,700,900,1300][tier],delay:200,easing:"ease-out",fill:"forwards"});
       }
-      info.textContent=auto?"":(i<cards.length-1?"Clique pour passer à la carte suivante":"Clique pour terminer");
-      await waitClick(can?[800,1100,1500,1900][tier]:300,can?[1000,1500,2400,3800][tier]:420);
+      await hold(can?[1200,1700,2400,3800][tier]:900);
       info.textContent="";
       if(fa){fa.cancel();sl._t={x:0,y:-14,r:0,s:tier>2?1.4:1.1};sl.style.transform=Tf(sl._t)}
       sl.style.zIndex=30+i;
