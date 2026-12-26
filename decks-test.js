@@ -1,4 +1,4 @@
-/* SniRDecks > onglet « Test » : duels entre joueurs, échange de doublons contre des packs, fusion, classement.
+/* SniRDecks > widgets de la page Ouvrir (s'ouvrent dans un panneau) : duels entre joueurs, échange de doublons contre des packs, fusion, classement.
    Toutes les décisions (questions, réponses, gagnant, transfert des cartes) sont prises par le serveur : voir test-duels.sql. */
 (function(){
 "use strict";
@@ -19,7 +19,7 @@ var PTS={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100},CO
 var tab="duels",D=null,home=null,off=0,timer=null,tick=null,sig="",gen=0,st=null,bot=false,msg="",busy=false,synced={},flags={},pen="",num="",bag={};
 
 var css=document.createElement("style");css.textContent=
-"#dk-test{--ok:#3ecf7a;--ko:#ef5b6a}.tt button{-webkit-tap-highlight-color:transparent}.tt-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.tt-nav button,.tt-seg button{padding:9px 16px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--mu);font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}.tt-nav button.on,.tt-seg button.on{background:var(--card);color:var(--tx);border-color:var(--ac)}"+
+"#dk-test{--ok:#3ecf7a;--ko:#ef5b6a}.tt button{-webkit-tap-highlight-color:transparent}.tt-seg button{padding:9px 16px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--mu);font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}.tt-seg button.on{background:var(--card);color:var(--tx);border-color:var(--ac)}"+
 ".tt h3{font-size:19px;margin:0 0 6px}.tt p{margin:0 0 12px;color:var(--mu);line-height:1.5}.tt-p{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:16px}.tt-2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}"+
 ".tt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0 18px}.tt-g button{text-align:left;padding:14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);cursor:pointer;font:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}.tt-g button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.tt-g i{font-style:normal;font-size:26px;display:block;margin-bottom:6px}.tt-g b{display:block;margin-bottom:3px}.tt-g small{color:var(--mu);line-height:1.4;display:block;font-size:13px}"+
 ".tt-seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.tt-ft>span{flex:1}.tt-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tt .btn{font-family:inherit;padding:12px 20px;font-size:15px}.tt .btn:disabled{opacity:.45;cursor:default}.tt .btn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd)}.tt input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font:700 18px/1.2 inherit;font-family:inherit}.tt input.cd{letter-spacing:.25em;text-transform:uppercase;text-align:center;margin-bottom:10px}"+
@@ -32,10 +32,10 @@ var css=document.createElement("style");css.textContent=
 ".tt-m{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.tt-m button{min-width:96px}.tt-m button i{font-style:normal;font-size:38px;display:block;line-height:1.2}.tt-m .cn{min-width:64px;height:92px;font-size:32px}.tt-duo{display:flex;gap:26px;align-items:center;justify-content:center;font-size:56px}.tt-duo small{display:block;font-size:13px;color:var(--mu);margin-top:4px}"+
 ".tt-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:16px 0;align-items:start}.tt-pk{position:relative;border:0;background:none;padding:0;cursor:pointer;border-radius:16px;color:inherit;font:inherit;text-align:left}.tt-pk.on{outline:3px solid var(--ac);outline-offset:2px}.tt-pk:disabled{opacity:.4;cursor:default}.tt-st{position:sticky;bottom:12px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.4)}.tt-won{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:18px 0}.tt-won>*{width:150px}"+
 ".tt-qty{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px}.tt-qty button{width:34px;height:34px;flex:none;padding:0;border-radius:9px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font:700 18px/1 inherit;cursor:pointer}.tt-qty button:disabled{opacity:.35;cursor:default}.tt-qty span{min-width:40px;white-space:nowrap;font-size:14px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.tt-pts{height:10px;border-radius:9px;background:var(--bg2);overflow:hidden;margin:10px 0}.tt-pts i{display:block;height:100%;background:var(--ac)}"+
-".tt-full{display:flex;flex-direction:column;min-height:calc(var(--dkh,100vh) - var(--pads,120px));box-sizing:border-box}.tt-full .tt-nav{justify-content:center}.tt-full .tt-nav .nos{margin-left:0!important}.tt-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 20px 70px}.tt .btn.tt-duel{font-size:26px;font-weight:900;padding:24px 64px;border-radius:18px;letter-spacing:.03em}.tt-hero p{margin:18px 0 0}.tt-back{background:none;border:0;color:var(--mu);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;padding:8px 0;margin-bottom:12px}.tt-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:7px}.tt-chk{display:flex;gap:9px;align-items:center;color:var(--mu);font-size:14px;margin-top:14px;cursor:pointer}.tt-chk input{width:auto}"+
+".tt-back{background:none;border:0;color:var(--mu);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;padding:8px 0;margin-bottom:12px}.tt-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:7px}.tt-chk{display:flex;gap:9px;align-items:center;color:var(--mu);font-size:14px;margin-top:14px;cursor:pointer}.tt-chk input{width:auto}"+
 ".tt-md{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.tt-md button{padding:26px 16px;border-radius:14px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);cursor:pointer;font:inherit}.tt-md button:disabled{cursor:default;opacity:.55}.tt-md i{font-style:normal;font-size:40px;display:block;margin-bottom:8px}.tt-md b{display:block;font-size:19px;margin-bottom:5px}.tt-md small{color:var(--mu);font-size:14px;line-height:1.45;display:block}"+
 ".tt-tb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.tt-tb .tt-p{margin:0;padding:14px}.tt-tb h3{font-size:16px;display:flex;justify-content:space-between;gap:8px}.tt-tb h3 span{color:var(--mu);font-weight:600}.tt-tb .rdy{border-color:var(--ok)}.tt-sl{display:flex;flex-wrap:wrap;gap:8px;min-height:108px;align-items:flex-start}.tt-sl>*{width:76px}.tt-sl p{width:auto;margin:auto;text-align:center;font-size:14px}.tt-bd{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;justify-content:center}.tt-bd span{font:700 11px/1 inherit;font-family:inherit;padding:5px 7px;border-radius:99px;background:var(--bg2);border:1px solid var(--bd);color:var(--mu)}.tt-bd .d{color:#f0c14b;border-color:rgba(240,193,75,.5)}.tt-bd .a{color:var(--ok);border-color:rgba(62,207,122,.5)}.tt-bd .k{color:var(--ko);border-color:rgba(239,91,106,.5)}.tt-pk .q{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:7;background:var(--ac);color:#0b1020;font:900 20px/1 inherit;font-family:inherit;border-radius:99px;padding:9px 14px;pointer-events:none}.tt-sl .tt-bd{margin-top:4px}.tt-sl .tt-bd span{font-size:9px;padding:4px 5px}"+
-"@media(max-width:1239px){.tt-full{--pads:160px}}@media(max-width:820px){.tt-2{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.tt-p{padding:15px}.tt-g{grid-template-columns:1fr 1fr}.tt-g button{padding:11px}.tt-sc strong{font-size:23px}.tt-hp{font-size:14px!important;gap:8px;letter-spacing:0}.tt-pg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tt-tb{gap:8px}.tt-tb .tt-p{padding:10px}.tt-sl>*{width:58px}.tt-md button{padding:18px 10px}.tt .btn.tt-duel{padding:22px 44px}.tt-won>*{width:125px}.tt-fl{height:120px}}";
+"@media(max-width:820px){.tt-2{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.tt-p{padding:15px}.tt-g{grid-template-columns:1fr 1fr}.tt-g button{padding:11px}.tt-sc strong{font-size:23px}.tt-hp{font-size:14px!important;gap:8px;letter-spacing:0}.tt-pg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tt-tb{gap:8px}.tt-tb .tt-p{padding:10px}.tt-sl>*{width:58px}.tt-md button{padding:18px 10px}.tt-won>*{width:125px}.tt-fl{height:120px}}";
 document.head.appendChild(css);
 
 /* drapeaux par difficulté : chargés un peu en avance, pour ne pas perdre de temps sur les 5 secondes */
@@ -43,7 +43,7 @@ var FL=["fr be ch de es pt it gb us ca br jp cn ma dz tn", "ie nl se gr pl ua tr
 function pre(n){(FL[n]||"").split(" ").forEach(function(k){if(k)getFlag(k)})}
 
 /* ---------- petits outils ---------- */
-function on(){var r=S.route();return r[0]==="sniredecks"&&r[1]==="test"}
+function on(){var r=S.route();return r[0]==="sniredecks"&&/^(duel|duel-[A-Za-z0-9]{5}|echange|fusion|classement)$/.test(r[1]||"")}
 function btn(t,cls,f){var b=el("button",cls==null?"btn":cls,t);b.type="button";b.onclick=function(e){if(!/tt-pk|nos/.test(b.className))snd("tap");return f.call(b,e)};return b}
 /* couper ou remettre le son, partout dans les duels */
 function sndB(){var b=btn("","btn sec nos",function(){S.snd.toggle();t()}),t=function(){var o=S.snd.on();b.textContent=o?"🔊":"🔇";b.title=o?"Son activé":"Son désactivé";b.setAttribute("aria-label",b.title)};t();b.style.padding="12px 14px";return b}
@@ -59,17 +59,18 @@ function rpc(n,a){var t=Date.now();return S.rpc(n,a).then(function(r){
   var v=r.data;if(v&&v.now)off=v.now+(Date.now()-t)/2-Date.now();return v})}
 function now(){return Date.now()+off}
 function stop(){clearTimeout(timer);clearInterval(tick);timer=tick=null;gen++}
-function wrap(){box.textContent="";var w=el("div","tt");box.appendChild(w);return w}
+/* tant qu'un duel est lancé, le panneau se quitte par ses propres boutons (Annuler, Quitter le salon, Abandonner) */
+function wrap(){S.lock(!!D&&/^(wait|lobby|play)$/.test(D.status));box.textContent="";var w=el("div","tt");box.appendChild(w);return w}
 function say(t){var p=el("p","tt-err",t);p.setAttribute("role","alert");return p}
 function fail(e){if(!on())return;var w=wrap();
   if(e&&e.off){w.appendChild(el("div","empty","Cette partie ouvre bientôt."));return}
   add(w,P(el("h3",null,"Connexion impossible"),say(err(e)),btn("Réessayer","btn",show)))}
 /* bouton qui lance une action : bloqué pendant l'appel, message en cas d'échec */
-function act(f){if(busy)return;busy=true;msg="";Promise.resolve().then(f).catch(function(e){if(e&&e.off)return fail(e);msg=err(e);if(D){sig="";draw();loop()}else goHome(S.route()[2]==="jouer"?1:0)}).then(function(){busy=false})}
+function act(f){if(busy)return;busy=true;msg="";Promise.resolve().then(f).catch(function(e){if(e&&e.off)return fail(e);msg=err(e);if(D){sig="";draw();loop()}else goHome()}).then(function(){busy=false})}
 
 /* ---------- navigation ---------- */
 function show(){
-  stop();var r=S.route(),k=r[2]||"";
+  stop();var r=S.route(),k=r[1]||"";
   if(["echange","fusion","classement"].indexOf(k)>=0)tab=k;else tab="duels";
   wrap().appendChild(el("div","empty","Chargement…"));
   var g=gen;
@@ -77,25 +78,20 @@ function show(){
     if(S.me().state!=="in"){var w=wrap();add(w,P(el("h3",null,"Connecte-toi pour jouer"),el("p",null,"Les duels, les échanges et la fusion utilisent la collection enregistrée sur ton compte."),btn("Ouvrir mon compte","btn",function(){S.goH("#profil")})));return}
     var m=/^duel-([A-Za-z0-9]{5})$/.exec(k);
     return S.sync().then(function(){if(g!==gen||!on())return;if(m)return join(m[1]).catch(function(e){if(e&&e.off)throw e;msg=err(e);return goHome(1)});return load()})}).catch(fail)}
-function go(t){S.goH("#sniredecks/test"+(t==="duels"?"":"/"+t))}
-function path(k){try{history.replaceState(null,"","/sniredecks/test"+(k?"/"+k:"")+location.search)}catch(e){}}
-/* p = rester sur la page d'invitation plutôt que sur le bouton Duel */
-function goHome(p){D=null;st=null;sig="";stop();if(tab==="duels")path(p===1?"jouer":"");return load()}
+function path(){try{history.replaceState(null,"","/sniredecks/"+(tab==="duels"?"duel":tab)+location.search)}catch(e){}}
+function goHome(){D=null;st=null;sig="";stop();path();return load()}
 function load(){var g=gen;return rpc("duel_home").then(function(h){if(g!==gen||!on())return;if(h.err)throw h;home=h;
   if(tab==="duels"&&!D){if(h.live)return open(h.live);if(h.wait)return open(h.wait)}
   drawHome();if(tab==="duels")timer=setTimeout(refresh,4000)}).catch(fail)}
 /* met à jour la liste des joueurs en ligne sans effacer ce que la personne est en train de taper */
 function refresh(){var g=gen;if(!on())return stop();if(document.hidden){timer=setTimeout(refresh,3000);return}
   rpc("duel_home").then(function(h){if(g!==gen||!on())return;home=h;if(h.live)return open(h.live);var o=document.getElementById("tt-on");if(o)online(o);timer=setTimeout(refresh,4000)},function(){if(g===gen)timer=setTimeout(refresh,8000)})}
-function nav(w){var n=el("div","tt-nav");[["duels","⚔️ Duel"],["echange","🔁 Doublons contre packs"],["fusion","🔥 Fusion"],["classement","🏆 Classement"]].forEach(function(t){var b=btn(t[1],t[0]===tab?"on":"",function(){go(t[0])});if(t[0]===tab)b.setAttribute("aria-current","page");n.appendChild(b)});var sb=sndB();sb.style.cssText="margin-left:auto;padding:9px 13px";n.appendChild(sb);w.appendChild(n)}
-function drawHome(){var w=wrap();nav(w);if(msg){w.appendChild(say(msg));msg=""}
+function drawHome(){var w=wrap();if(msg){w.appendChild(say(msg));msg=""}
   if(tab==="echange")return trade(w,false);if(tab==="fusion")return trade(w,true);if(tab==="classement")return board(w);duels(w)}
 
 /* ---------- 1. un bouton, puis la page d'invitation ---------- */
 function duels(w){
-  if(S.route()[2]!=="jouer"){var b=btn("⚔️ DUEL","btn tt-duel",function(){S.goH("#sniredecks/test/jouer")}),h=P(b,el("p",null,"Défie un pote ou un joueur en ligne, et mise tes cartes."));h.className="tt-hero";w.classList.add("tt-full");w.appendChild(h);return}
   if(bot){w.appendChild(btn("← Retour","tt-back",function(){bot=false;drawHome()}));var g=games(null,function(k){act(function(){return rpc("duel_open",{p_bot:k}).then(function(v){bot=false;enter(v)})})});w.appendChild(P(el("h3",null,"À quoi veux-tu jouer contre le bot ?"),g));return}
-  w.appendChild(btn("← Retour","tt-back",function(){S.goH("#sniredecks/test")}));
   var two=el("div","tt-2"),R=el("div"),ol=el("div");ol.id="tt-on";
   var ck=el("label","tt-chk"),ci=el("input");ci.type="checkbox";ci.checked=!home.hide;ci.onchange=function(){rpc("duel_ping",{p_hide:!ci.checked}).catch(function(){ci.checked=!ci.checked})};add(ck,ci,el("span",null,"M'afficher en ligne auprès des autres joueurs"));
   online(ol);
@@ -111,7 +107,7 @@ function games(mine,f){var g=el("div","tt-g");PLAY.forEach(function(k){var x=GAM
 function invite(id){snd("send");act(function(){return S.sync().then(function(){return rpc("duel_open",{p_to:id})}).then(enter)})}
 function enter(v){if(v.err)throw v;pen="";num="";sig="";st=null;D=v;stop();draw();loop()}
 function open(id){return rpc("duel_state",{p_id:id}).then(enter)}
-function join(c){return S.sync().then(function(){return rpc("duel_join",{p_code:c})}).then(function(v){if(v.err)throw v;path("jouer");if(v.mine)return open(v.mine);enter(v)})}
+function join(c){return S.sync().then(function(){return rpc("duel_join",{p_code:c})}).then(function(v){if(v.err)throw v;path();if(v.mine)return open(v.mine);enter(v)})}
 
 /* ---------- déroulement d'un duel ---------- */
 function loop(){var g=gen;clearTimeout(timer);if(!D||D.status==="done"||D.status==="cancel")return;
@@ -137,7 +133,7 @@ function draw(){
   if(D.status==="lobby")(lb.ph==="mode"?mode:lb.ph==="stake"?stakes:vote)(w);else if(D.status==="play")play(w);else done(w)}
 function hearts(){var h=D.hist[D.hist.length-1],k=D.id+":"+D.hist.length,nw=h&&shown!==k,d=el("strong","tt-hp"),a=lives(D.sop,nw&&h.pop>0),b=lives(D.sme,nw&&h.pme>0);a.setAttribute("role","img");b.setAttribute("role","img");a.setAttribute("aria-label","Tes fautes : "+D.sop+" sur 3");b.setAttribute("aria-label","Fautes de "+D.op.n+" : "+D.sme+" sur 3");return add(d,a,b)}
 function score(){var d=el("div","tt-sc"),a=el("div"),b=el("div"),n1=el("div","nm",D.p.n),n2=el("div","nm",D.op.n);n1.appendChild(el("small",null,"Toi"));n2.appendChild(el("small",null,D.bot?"Entraînement":D.mode==="c"?"Compétitif":D.mode==="f"?"Pour le fun":"Adversaire"));add(a,av(D.p),n1);add(b,av(D.op),n2);return add(d,a,LIFE[D.game]&&D.status!=="lobby"?hearts():el("strong",null,D.status==="lobby"?"VS":D.sme+" – "+D.sop),b)}
-function waiting(w){var u="https://sniresport.com/sniredecks/test/duel-"+D.code,r=el("div","tt-row"),cp=btn("Copier le lien","btn",function(){var ok=function(){cp.textContent="Lien copié"};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,function(){window.prompt("Copie ce lien :",u)});else window.prompt("Copie ce lien :",u)});
+function waiting(w){var u="https://sniresport.com/sniredecks/duel-"+D.code,r=el("div","tt-row"),cp=btn("Copier le lien","btn",function(){var ok=function(){cp.textContent="Lien copié"};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,function(){window.prompt("Copie ce lien :",u)});else window.prompt("Copie ce lien :",u)});
   add(r,cp,btn("Annuler","btn sec",function(){act(function(){return rpc("duel_quit",{p_id:D.id}).then(function(){return goHome(1)})})}));
   if(D.inv)r.removeChild(cp);
   var p=P(D.inv?av(D.inv):null,el("h3",null,D.inv?"En attente de "+D.inv.n+"…":"Ton code de groupe"),el("p",null,D.inv?"Il a reçu une notification sur le site et a 1 min 30 pour répondre.":"Envoie ce code ou le lien à ton pote."),D.inv?null:el("div","tt-code",D.code),r,el("p",null,"Reste sur cette page : le salon s'ouvre dès qu'il accepte."));if(D.inv)p.firstChild.style.margin="0 auto 12px";p.classList.add("tt-c");p.lastChild.style.margin="16px 0 0";w.appendChild(p)}
@@ -264,9 +260,9 @@ function trade(w,fu){
   row.style.marginTop="10px";add(row,ok);if(!fu)row.appendChild(btn("Tout sélectionner","btn sec",function(){L.forEach(function(x){bag[x.c.id]=x.n});up()}));row.appendChild(btn("Vider","btn sec",function(){bag={};up()}));
   add(w,pg,add(bar,lb,pr,row));up();
   function run(){var p={};Object.keys(bag).forEach(function(k){if(bag[k]>0)p[k]=bag[k]});act(function(){return S.sync().then(function(){return rpc(fu?"deck_fuse":"deck_trade",{p:p})}).then(function(v){if(v.err)throw v;return S.sync().then(function(){
-      stop();if(!fu)snd("win");var w2=wrap();nav(w2);var c=fu&&card(v.id),q=P(el("h3",null,fu?"Fusion réussie !":v.packs>1?v.packs+" packs gagnés !":"1 pack gagné !"),fu?null:el("p",null,"Il te reste "+pl(v.pts,"point")+" pour le prochain."));q.classList.add("tt-c");
+      stop();if(!fu)snd("win");var w2=wrap();var c=fu&&card(v.id),q=P(el("h3",null,fu?"Fusion réussie !":v.packs>1?v.packs+" packs gagnés !":"1 pack gagné !"),fu?null:el("p",null,"Il te reste "+pl(v.pts,"point")+" pour le prochain."));q.classList.add("tt-c");
       if(c){var g=el("div","tt-won");g.appendChild(S.card(c,{isNew:v.new}));q.appendChild(g);S.snd.start();S.snd.flip();S.snd.reveal(c.q)}
-      var r=el("div","tt-row");add(r,btn(fu?"Fusionner encore":"Ouvrir mes packs","btn",function(){if(fu)goHome();else S.goH("#sniredecks/ouvrir")}),btn("Retour","btn sec",function(){goHome()}));q.appendChild(r);w2.appendChild(q)})})})}}
+      var r=el("div","tt-row");add(r,btn(fu?"Fusionner encore":"Ouvrir mes packs","btn",function(){if(fu)goHome();else S.goH("#sniredecks")}),btn("Retour","btn sec",function(){goHome()}));q.appendChild(r);w2.appendChild(q)})})})}}
 
 function board(w){if(!home.top.length)w.appendChild(el("div","empty","Personne n'a encore gagné de duel compétitif. À toi d'ouvrir le bal !"));
   var ul=el("ul","tt-l");home.top.forEach(function(x,i){var li=el("li"),d=el("div","g"+(x.me?" me":""),x.n+(x.me?" (toi)":""));d.appendChild(el("small",null,pl(x.l,"défaite")+" · "+pl(x.k,"carte")+" gagnée"+(x.k>1?"s":"")));add(li,el("b",null,["🥇","🥈","🥉"][i]||String(i+1)),av(x),d,el("span","w",pl(x.w,"victoire")));ul.appendChild(li)});
@@ -275,5 +271,5 @@ function board(w){if(!home.top.length)w.appendChild(el("div","empty","Personne n
       d.appendChild(el("small",null,x.sme+" – "+x.sop+(k?(x.r==="w"?" · Gagné : ":" · Perdu : ")+k:x.stake?"":" · Pour le fun")));add(li,el("span",x.r==="w"?"w":x.r==="l"?"l":"",x.r==="w"?"Victoire":x.r==="l"?"Défaite":"Égalité"),d);h.appendChild(li)});
     w.appendChild(P(el("h3",null,"Tes derniers duels"),h))}}
 
-window.SNIRTEST={show:function(){if(D&&/^(play|wait|lobby)$/.test(D.status)&&(!S.route()[2]||S.route()[2]==="jouer")&&S.me().state==="in"){sig="";stop();draw();loop();return}D=null;show()}};
+window.SNIRTEST={show:function(){if(D&&/^(play|wait|lobby)$/.test(D.status)&&S.route()[1]==="duel"&&S.me().state==="in"){sig="";stop();draw();loop();return}D=null;show()}};
 })();
