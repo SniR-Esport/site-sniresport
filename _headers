@@ -11,6 +11,9 @@
   Referrer-Policy: no-referrer
   Cross-Origin-Opener-Policy: same-origin
 
+/snd/*
+  Cache-Control: public, max-age=86400
+
 /_blob/01b55c046444c223fa3300fdb6a593b2
   Content-Type: image/png
   Cache-Control: public, max-age=31536000, immutable
