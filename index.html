@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <script>try{var _t="dark";document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
-<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js?v=34"><\/script>')}catch(e){}</script>
+<script>try{if(localStorage.getItem("snir_lang")==="en")document.write('<script src="/i18n-en.js?v=35"><\/script>')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SniR Esport – Association esport Rocket League &amp; Valorant</title>
@@ -1231,7 +1231,7 @@ function dkOpenView(){
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
   var flyPrev=null,opening=false,lbl="Ouvrir un deck",pkc=el("div","dpk");
   var pkDraw=function(cnt,tm){pkc.textContent="";if(tm){var x=el("span","pkx","+1 deck dans ");x.appendChild(el("b",null,tm));pkc.appendChild(x)}var n=el("span","pkn",cnt);pkc.appendChild(n);pkc.appendChild(el("span","pkl","DECKS"))};
-  var tick=function(){if(!DSDONE){pkDraw("…","");if(!opening){btn.disabled=true;btn.textContent="Chargement…"}return}pkc.style.visibility=opening?"hidden":"";var a=pkAvail(),n=pkNext();pkDraw(PK_LIMIT?a+"/"+PK_MAX:"∞",PK_LIMIT&&a<PK_MAX&&n?pkFmt(n):"");if(!opening){var pd=!!pdGet();btn.disabled=a<1&&!pd;btn.textContent=pd?"Reprendre mon deck":a<1?"Prochain deck dans "+pkFmt(n):lbl;if(pd){rsm.hidden=false;rsm.textContent="Un deck a été interrompu pendant son ouverture. Le prochain que tu ouvres sera celui-là : il est déjà compté."}else if(rsm.textContent.indexOf("Un deck")===0)rsm.hidden=true}};
+  var tick=function(){if(!DSDONE){pkDraw("…","");if(!opening){btn.disabled=true;btn.textContent="Chargement…"}return}pkc.style.visibility=opening?"hidden":"";var a=pkAvail(),n=pkNext();pkDraw(PK_LIMIT?a+"/"+PK_MAX:"∞",PK_LIMIT&&a<PK_MAX&&n?pkFmt(n):"");if(!opening){var pd=!!pdGet();btn.disabled=a<1&&!pd;btn.textContent=pd?"Reprendre mon deck":a<1?"Prochain deck dans "+pkFmt(n):lbl;if(pd){rsm.hidden=false;rsm.style.visibility="";rsm.textContent="Un deck a été interrompu pendant son ouverture. Le prochain que tu ouvres sera celui-là : il est déjà compté."}else rsm.hidden=true}};
   btn.onclick=async function(){
     if(opening)return;info.style.color="";
     if(ME.state==="load"){info.textContent="Chargement…";return}
@@ -1245,7 +1245,7 @@ function dkOpenView(){
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
     cards.forEach(function(c){var before=DS.c[c.id]||0;c.before=before;c.isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;var nw=Date.now(),tt=DS.t[c.id];DS.t[c.id]=[tt?tt[0]:nw,nw];if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1});
     pdSet(cards);dsSave()}
-    rsm.hidden=!again;if(again)rsm.textContent="Voici le deck que tu étais en train d'ouvrir quand il a été interrompu. Ses cartes sont déjà dans ta collection.";
+    rsm.style.visibility="hidden";/* message masqué dès l'ouverture ; sa place est libérée en même temps que celle du booster, pour éviter un saut */
     tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     if(pw.style.display==="none"||pbx.classList.contains("done")||pbx.classList.contains("gone")){pw.style.display="";pw.classList.remove("nogl");pbx.className="dbp";await wait(450)}
     pbx.classList.remove("shake");void pbx.offsetWidth;pbx.classList.add("shake");await wait(560);pbx.classList.remove("shake");pbx.classList.add("tear");pw.classList.add("nogl");SND.swoosh();await wait(650);
@@ -1259,7 +1259,7 @@ function dkOpenView(){
     var off=Math.max(0,Math.min(112,(row.clientWidth-176)/2-4));
     var pileL={x:-off,y:0,r:0,s:1},pileR=off;
     slots.forEach(function(sl,i){sl._t={x:-off+rnd(-3,3),y:i*-1.5,r:rnd(-3,3),s:1};sl.style.transform=Tf(sl._t)});
-    if(!can){pbx.classList.add("gone");pw.style.display="none"}
+    if(!can){pbx.classList.add("gone");pw.style.display="none";rsm.hidden=true}
     if(can){
       /* 1. les cartes arrivent de partout et se rangent en tas */
       var base=slots.map(function(sl){return sl._t});
@@ -1270,7 +1270,7 @@ function dkOpenView(){
       SND.swoosh();
       await Promise.all(slots.map(function(sl,i){return go(sl,{x:(i-2)*7,y:dy-205-i*6,r:(i-2)*3,s:.82},620,{delay:i*130,ease:"cubic-bezier(.2,.8,.25,1)"})}));
       pbx.classList.add("gone");await wait(350);
-      var t0=row.getBoundingClientRect().top;pw.style.display="none";var sh=t0-row.getBoundingClientRect().top;
+      var t0=row.getBoundingClientRect().top;pw.style.display="none";rsm.hidden=true;var sh=t0-row.getBoundingClientRect().top;
       slots.forEach(function(sl,i){sl.style.zIndex=20-i;sl._t={x:sl._t.x,y:sl._t.y+sh,r:sl._t.r,s:sl._t.s};sl.style.transform=Tf(sl._t)});
       await Promise.all(slots.map(function(sl,i){return go(sl,base[i],600,{delay:i*70})}));
       info.textContent="";
