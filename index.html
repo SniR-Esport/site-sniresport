@@ -979,22 +979,28 @@ function fxRays(cx,cy,col,size,ms,spin){var d=fxLayer("left:"+(cx-size/2)+"px;to
 function fxShake(amp,ms,sl){var m=sl||document.querySelector("main")||document.body,kf=[],n=Math.max(6,Math.round(ms/45));for(var i=0;i<n;i++){var k=1-i/n;kf.push({transform:"translate("+((Math.random()*2-1)*amp*k)+"px,"+((Math.random()*2-1)*amp*k)+"px)"})}kf.push({transform:"none"});m.animate(kf,{duration:ms,easing:"linear",composite:sl?"add":"replace"})}
 function fxBanner(text,col,size,ms,top){size=Math.min(size,innerHeight*.1,innerWidth*.92/(text.length*1.02));var d=fxLayer("left:0;right:0;z-index:320;top:"+(top||"14%")+";text-align:center;font-weight:900;font-size:"+size+"px;line-height:1;color:#fff;text-shadow:0 0 24px "+col+",0 0 60px "+col+";letter-spacing:.2em;text-transform:uppercase;white-space:nowrap");d.textContent=text;
   d.animate([{opacity:0,transform:"scale(.6)",letterSpacing:".6em"},{opacity:1,transform:"scale(1)",letterSpacing:".2em",offset:.22},{opacity:1,transform:"scale(1.04)",letterSpacing:".24em",offset:.85},{opacity:0,transform:"scale(1.1)",letterSpacing:".3em"}],{duration:ms,easing:"ease-out"});fxDone(d,ms+50)}
+/* nom de la carte en grand au-dessus d'elle : sur 1 à 3 lignes, taille ajustée pour tenir entre le menu et la carte */
+function fxName(text,col,size,ms){
+  var d=fxLayer("left:4%;right:4%;top:8.5%;height:12.5%;z-index:320;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1.05;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6),0 0 24px "+col+",0 0 60px "+col+";letter-spacing:.06em;text-transform:uppercase"),t=document.createElement("span");
+  t.style.cssText="max-width:100%;text-wrap:balance";t.textContent=text;d.appendChild(t);
+  var f=size;d.style.fontSize=f+"px";while(f>14&&(t.offsetHeight>d.clientHeight||t.scrollWidth>d.clientWidth||t.offsetWidth>d.clientWidth)){f-=2;d.style.fontSize=f+"px"}
+  d.animate([{opacity:0,transform:"scale(.5)"},{opacity:1,transform:"scale(1.08)",offset:.14},{opacity:1,transform:"scale(1)",offset:.22},{opacity:1,transform:"scale(1.03)",offset:.88},{opacity:0,transform:"scale(1.1)"}],{duration:ms,easing:"ease-out"});fxDone(d,ms+50)}
 function fxCenter(sl){var r=sl.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
 /* explosion au moment où la carte se retourne */
-function fxExplode(q,sl,at,mute){
+function fxExplode(q,sl,at,name){
   var c=at||fxCenter(sl),cx=c[0],cy=c[1],col=FXC[q];
   if(q==="ultra"){
     fxFlash(col+"88",.55,700);fxRing(cx,cy,col,520,900,0,4);fxRing(cx,cy,"#fff",360,700,120,2);
-    fxSparks(cx,cy,[col,"#fff","#f9a8d4"],26,260,1000,7);fxRays(cx,cy,col,620,1300,40);fxShake(5,350,sl);if(!mute)fxBanner("Ultra rare",col,50,2800,"10%");
+    fxSparks(cx,cy,[col,"#fff","#f9a8d4"],26,260,1000,7);fxRays(cx,cy,col,620,1300,40);fxShake(5,350,sl);if(name)fxName(name,col,56,2900);
   }else if(q==="legendary"){
     fxFlash("#fde68a",.9,1100);fxRing(cx,cy,col,700,1100,0,5);fxRing(cx,cy,"#fff",520,900,130,3);fxRing(cx,cy,col,900,1300,260,3);
-    fxSparks(cx,cy,[col,"#fff","#fde68a","#f59e0b"],56,430,1500,9);fxRays(cx,cy,col,1100,2000,90);fxShake(8,650,sl);fxBanner("Légendaire",col,72,2900,"9%");
+    fxSparks(cx,cy,[col,"#fff","#fde68a","#f59e0b"],56,430,1500,9);fxRays(cx,cy,col,1100,2000,90);fxShake(8,650,sl);if(name)fxName(name,col,74,2900);
   }else if(q==="mythic"){
     fxFlash("#ffffff",1,1500);fxFlash("#22d3ee",.9,2200);
     [0,150,300,450,600].forEach(function(d,i){fxRing(cx,cy,["#22d3ee","#fff","#a855f7","#ec4899","#22d3ee"][i],900+i*220,1500+i*150,d,5)});
     fxSparks(cx,cy,["#22d3ee","#fff","#a855f7","#ec4899","#f2b822","#67e8f9"],120,700,2200,11);
     fxRays(cx,cy,"#67e8f9",1700,3200,130);fxRays(cx,cy,"#c084fc",1300,3200,-110);
-    fxShake(12,1100,sl);fxBanner("Mythique",col,92,3000,"9%");
+    fxShake(12,1100,sl);if(name)fxName(name,col,96,3000);
   }
 }
 /* pose « vedette » : la carte grandit au centre de l'écran (ultra rare < légendaire < mythique), toujours en restant entière à l'écran */
@@ -1284,11 +1290,11 @@ function dkOpenView(){
       else if(can&&tier===2)await fxBuildLegendary(sl,wait);
       else if(can&&tier===1)await wait(250);
       sl.classList.remove("dtease");w.classList.add("flip");SND.flip();SND.reveal(q);
-      if(cards[i].shiny){SND.shiny();if(can){fxBanner("✦ BRILLANTE ✦","#fde68a",34,1800,tier>0?"93%":"14%");if(tier===0)fxExplode("ultra",sl,null,true)}}
+      if(cards[i].shiny){SND.shiny();if(can){fxBanner("✦ BRILLANTE ✦","#fde68a",34,1800,tier>0?"93%":"14%");if(tier===0)fxExplode("ultra",sl)}}
       if(can){
         if(tier>0&&!fin){/* ultra rare, légendaire, mythique : la carte grandit au centre de l'écran, de plus en plus fort */
           var H=fxHero(tier,sl,DKZ),P=H.pose,big=function(k,rr){return Tf({x:P.x,y:P.y,r:rr||0,s:P.s*k})};hero=P;pk.classList.add("dhero");/* boutons masqués : ils passeraient sur la carte */
-          fxShow(tier,sl,H.at,function(){return !fin&&pk.isConnected});fxExplode(q,sl,H.at);
+          fxShow(tier,sl,H.at,function(){return !fin&&pk.isConnected});fxExplode(q,sl,H.at,cards[i].n);
           sl.style.willChange="auto";
           fa=sl.animate([{transform:Tf(sl._t)},{transform:big(1.14,tier>1?-4:-2),offset:.17},{transform:big(.96,tier>1?3:1),offset:.27},{transform:big(1),offset:.36},{transform:big(1.05),offset:1}],{duration:3000,easing:"ease-out",fill:"forwards"});
           /* légendaire : 1 tour complet en plus, mythique : 2 tours */
