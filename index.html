@@ -920,7 +920,9 @@ var SND=(function(){
       try{ctx=new AC();var m=ctx.createGain();m.gain.value=.85;
         var d=ctx.createDelay(.6);d.delayTime.value=.21;var fb=ctx.createGain();fb.gain.value=.28;var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1800;
         m.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);var wet=ctx.createGain();wet.gain.value=.4;lp.connect(wet);
-        out=ctx.createGain();m.connect(out);wet.connect(out);out.connect(ctx.destination);out._in=m}catch(e){ctx=null;return false}}
+        out=ctx.createGain();m.connect(out);wet.connect(out);out.connect(ctx.destination);out._in=m;
+        /* sortie « carton » : sans écho, avec un compresseur pour des claquements nets et pleins */
+        var cp=ctx.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=3;cp.attack.value=.004;cp.release.value=.09;cp.connect(out);out._dry=cp}catch(e){ctx=null;return false}}
     if(ctx.state==="suspended")ctx.resume();return true}
   function bus(){return out._in}
   /* note douce type marimba / kalimba */
@@ -936,24 +938,56 @@ var SND=(function(){
   function pad(freqs,t,dur,v,a){freqs.forEach(function(f){[-3,3].forEach(function(dt){var os=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();os.type="sine";os.frequency.value=f;os.detune.value=dt*2;
     lp.type="lowpass";lp.frequency.value=1400;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(a||.6));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     os.connect(lp);lp.connect(g);g.connect(bus());os.start(t);os.stop(t+dur+.1)})})}
+  /* --- carton / papier --- */
+  function rv(a,b){return a+Math.random()*(b-a)}
+  /* frottement de papier : bruit fait de milliers de micro-craquements. dens = craquements par seconde (fonction de 0 à 1), env = volume (fonction de 0 à 1) */
+  function paper(t,dur,dens,env,o){
+    o=o||{};var sr=ctx.sampleRate,n=Math.floor(sr*dur),b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0),e=0,k=Math.exp(-1/(sr*(o.gr||.0011))),fl=o.floor==null?.12:o.floor;
+    for(var i=0;i<n;i++){var p=i/n;if(Math.random()<dens(p)/sr)e+=rv(.25,1);e*=k;d[i]=(Math.random()*2-1)*Math.min(1.6,e+fl)*env(p)}
+    var src=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;
+    hp.type="highpass";hp.frequency.value=o.hp||500;pk.type="peaking";pk.frequency.value=(o.pk||2200)*rv(.9,1.12);pk.gain.value=7;pk.Q.value=.8;lp.type="lowpass";lp.frequency.setValueAtTime(o.lp||6500,t);if(o.lpTo)lp.frequency.exponentialRampToValueAtTime(o.lpTo,t+dur);
+    g.gain.value=o.v||.2;src.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(g);g.connect(out._dry);src.start(t)}
+  /* corps du carton qui résonne (très court) */
+  function body(t,f,dur,v){var os=ctx.createOscillator(),g=ctx.createGain();os.type="triangle";os.frequency.setValueAtTime(f*1.5,t);os.frequency.exponentialRampToValueAtTime(f,t+dur*.4);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dur);os.connect(g);g.connect(out._dry);os.start(t);os.stop(t+dur+.02)}
+  var bell=function(p){return Math.pow(Math.sin(Math.PI*p),1.3)},dec=function(c){return function(p){return Math.pow(1-p,c)}},cst=function(x){return function(){return x}};
+  /* carton qui glisse */
+  function slide(t,dur,v){paper(t,dur,cst(1500),bell,{hp:450,pk:1500,lp:2400,lpTo:4200,v:v*.5})}
+  /* claquement sec d'une carte : clic + corps */
+  function snap(t,v){var z=rv(.93,1.08);paper(t,.028,cst(4000),dec(3),{hp:700,pk:2300*z,lp:6500,floor:.8,v:v*.8});paper(t+.004,.075,cst(1800),dec(2.5),{hp:250,pk:950*z,lp:3200,floor:.4,v:v*.8});body(t,330*z,.06,v*1.1);body(t,165*z,.1,v*1.3)}
+  /* carte posée à plat sur un tas : plus mat, avec le petit souffle d'air */
+  function tap(t,v){var z=rv(.92,1.09);paper(t,.05,cst(2200),dec(3),{hp:200,pk:1300*z,lp:4200,floor:.6,v:v*1.1});body(t,215*z,.075,v*1.2);body(t,110*z,.13,v*1.5);paper(t+.012,.12,cst(700),dec(2),{hp:600,pk:2200,lp:4500,v:v*.3})}
   var N=[261.63,293.66,329.63,392,440,523.25,587.33,659.25,784,880,1046.5];   /* gamme pentatonique douce */
   var api={
     on:function(){return !muted},
     toggle:function(){muted=!muted;try{localStorage.setItem("snir_snd",muted?"0":"1")}catch(e){}if(!muted&&init())api.flip();return !muted},
     start:function(){return !muted&&init()},
-    shuffle:function(){if(muted||!ctx)return;var t=ctx.currentTime;for(var i=0;i<4;i++)noise(t+i*.07,.09,{f:1100+Math.random()*700,q:.6,v:.11,curve:2})},
-    swoosh:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.3,{f:350,to:1500,q:.5,v:.09,curve:1})},
-    flip:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.07,{f:1900,q:.5,v:.17,curve:2});tone(210,t,.12,{to:120,v:.16,lp:900})},
+    /* booster secoué : les cartes s'entrechoquent dedans */
+    pack:function(){if(muted||!ctx)return;var t=ctx.currentTime+.02;[.05,.14,.24,.33,.43].forEach(function(d,i){paper(t+d-.04,.1,cst(900),bell,{hp:600,pk:1900,lp:4500,v:.07});tap(t+d,.13+i*.02)})},
+    /* emballage cartonné déchiré : ça cède, ça se déchire de plus en plus vite, puis ça lâche */
+    tear:function(){if(muted||!ctx)return;var t=ctx.currentTime+.01;snap(t,.2);
+      paper(t+.03,.5,function(p){return 350+2600*p*p},function(p){return (.45+.55*p)*Math.min(1,p*12)*Math.min(1,(1-p)*14)},{gr:.0022,hp:350,pk:1600,lp:3600,lpTo:6500,floor:.05,v:.3});
+      paper(t+.03,.5,cst(90),function(p){return .5+.5*p},{gr:.006,hp:180,pk:700,lp:2200,floor:0,v:.45});snap(t+.53,.34)},
+    /* plusieurs cartes distribuées à la suite (n cartes, écart en s, délai avant l'arrivée) */
+    deal:function(n,gap,land){if(muted||!ctx)return;var t=ctx.currentTime+.01;for(var i=0;i<n;i++){slide(t+i*gap,.15,.2);tap(t+i*gap+(land||.15),.2+i*.02)}},
+    pick:function(){if(muted||!ctx)return;var t=ctx.currentTime;tap(t,.12);slide(t+.02,.2,.26)},
+    slide:function(){if(muted||!ctx)return;slide(ctx.currentTime,.3,.24)},
+    /* carte retournée : le carton plie en frottant puis claque */
+    flip:function(){if(muted||!ctx)return;var t=ctx.currentTime;paper(t,.15,function(p){return 600+2400*p},function(p){return .25+.75*p},{hp:400,pk:1500,lp:2400,lpTo:5000,v:.12});snap(t+.145,.42);slide(t+.17,.13,.1)},
     shiny:function(){if(muted||!ctx)return;var t=ctx.currentTime+.25;[1046.5,1318.5,1568,2093,2637].forEach(function(f,i){tone(f,t+i*.07,.7,{v:.05,lp:5000})})},
-    thud:function(){if(muted||!ctx)return;var t=ctx.currentTime;tone(95,t,.18,{to:60,v:.2,lp:500});noise(t,.06,{f:600,q:.5,v:.1})},
+    /* carte posée sur le tas */
+    thud:function(){if(muted||!ctx)return;tap(ctx.currentTime,.75)},
+    /* gros impact (mythique) */
+    boom:function(){if(muted||!ctx)return;var t=ctx.currentTime;tone(95,t,.3,{to:45,v:.32,lp:500});tap(t,.35)},
     rumble:function(dur){if(muted||!ctx)return;var t=ctx.currentTime;tone(48,t,dur,{to:92,v:.22,a:dur*.7,lp:300});noise(t,dur,{f:140,to:520,q:.6,v:.12,curve:.2});pad([65.4,98],t,dur+.5,.05,dur*.8)},
     reveal:function(q){
-      if(muted||!ctx)return;var t=ctx.currentTime+.08;
+      if(muted||!ctx||q==="common"||q==="uncommon")return;/* communes : seulement le bruit du carton */
+      var soft=q==="rare"||q==="vrare"?.5:1,t=ctx.currentTime+.24;/* après le claquement de la carte */
       var steps={common:[0],uncommon:[0,2],rare:[0,2,4],vrare:[0,2,4,5],ultra:[0,2,4,5,7],legendary:[0,2,4,5,7,9],mythic:[0,2,4,5,7,9,10]}[q]||[0];
       var gap=q==="common"?0:.11;
-      steps.forEach(function(k,i){var f=N[k];tone(f,t+i*gap,.9,{v:.15,lp:2000});tone(f*4,t+i*gap,.18,{v:.025,lp:3000})});
+      steps.forEach(function(k,i){var f=N[k];tone(f,t+i*gap,.9,{v:.15*soft,lp:2000});tone(f*4,t+i*gap,.18,{v:.025*soft,lp:3000})});
       var end=t+steps.length*gap;
-      if(q==="rare"||q==="vrare")tone(N[steps[steps.length-1]]*2,end,1.1,{v:.07,lp:1800});
+      if(q==="rare"||q==="vrare")tone(N[steps[steps.length-1]]*2,end,1.1,{v:.04,lp:1800});
       if(q==="ultra"){pad([N[0]/2,N[2]/2,N[4]/2],t,2.2,.05,.25);tone(N[7]*2,end,1.4,{v:.08,lp:2200})}
       if(q==="legendary"){pad([N[0]/2,N[2]/2,N[4]/2,N[5]/2],t,3,.06,.35);tone(N[9],end,1.8,{v:.09,lp:2400});tone(N[10],end+.12,1.8,{v:.07,lp:2400})}
       if(q==="mythic"){pad([N[0]/4,N[0]/2,N[2]/2,N[4]/2,N[5]/2],t,4.5,.08,.5);tone(N[9],end,2.4,{v:.1,lp:2600});tone(N[10],end+.15,2.4,{v:.08,lp:2600});tone(N[10]*1.5,end+.3,2.6,{v:.06,lp:2600});noise(end-.1,1.3,{f:500,to:2400,q:.5,v:.08,curve:.8})}
@@ -1030,8 +1064,8 @@ function fxShow(tier,sl,c,alive){
     fxDim("rgba(2,4,20,.97)",1,150,2350,500);
     fxBeam(x,"rgba(34,211,238,.8)",520,2900);fxBeam(x,"rgba(168,85,247,.7)",260,2700,150,38);fxBeam(x,"rgba(236,72,153,.7)",260,2700,150,-38);
     fxRain(["#22d3ee","#a855f7","#ec4899","#fff","#f2b822"],70,2900,5);
-    at(650,function(){SND.thud();fxShake(7,500,sl);[0,140].forEach(function(d,i){fxRing(x,y,["#a855f7","#fff"][i],1500+i*250,1300,d,7)});fxSparks(x,y,["#22d3ee","#fff","#a855f7"],50,760,1600,11)});
-    at(1350,function(){SND.thud();fxShake(7,500,sl);[0,140].forEach(function(d,i){fxRing(x,y,["#ec4899","#22d3ee"][i],1700+i*250,1300,d,7)});fxSparks(x,y,["#ec4899","#fff","#f2b822"],50,820,1400,11);fxFlash("#a855f7",.6,900)});
+    at(650,function(){SND.boom();fxShake(7,500,sl);[0,140].forEach(function(d,i){fxRing(x,y,["#a855f7","#fff"][i],1500+i*250,1300,d,7)});fxSparks(x,y,["#22d3ee","#fff","#a855f7"],50,760,1600,11)});
+    at(1350,function(){SND.boom();fxShake(7,500,sl);[0,140].forEach(function(d,i){fxRing(x,y,["#ec4899","#22d3ee"][i],1700+i*250,1300,d,7)});fxSparks(x,y,["#ec4899","#fff","#f2b822"],50,820,1400,11);fxFlash("#a855f7",.6,900)});
   }}
 /* montée en tension avant une carte mythique */
 async function fxBuildMythic(sl,wait){
@@ -1228,7 +1262,7 @@ function dkOpenView(){
     if(ME.state==="load"){info.textContent="Chargement…";return}
     if(ME.state!=="in"||!ME.user){info.textContent="Connecte-toi pour ouvrir des decks. Redirection vers ton compte…";info.style.color="#f5c04a";info.style.fontWeight="700";clearTimeout(btn._rd);btn._rd=setTimeout(function(){info.style.fontWeight="";goH("#profil")},1800);return}opening=true;fin=false;btn.disabled=true;if(flyPrev){var fp=flyPrev;flyPrev=null;rg.disabled=true;rcp.disabled=true;await fp()}await dsSync();if(pkAvail()<1){opening=false;tick();return}pkTake();tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     if(pw.style.display==="none"||pbx.classList.contains("done")||pbx.classList.contains("gone")){pw.style.display="";pw.classList.remove("nogl");pbx.className="dbp";await wait(450)}
-    pbx.classList.remove("shake");void pbx.offsetWidth;pbx.classList.add("shake");await wait(560);pbx.classList.remove("shake");pbx.classList.add("tear");pw.classList.add("nogl");SND.swoosh();await wait(650);
+    pbx.classList.remove("shake");void pbx.offsetWidth;pbx.classList.add("shake");SND.pack();await wait(560);pbx.classList.remove("shake");pbx.classList.add("tear");pw.classList.add("nogl");SND.tear();await wait(650);
     var cards=[],seen={},drawn={};for(var z=0;z<5;z++){var dc=dkDraw();var had=(DS.c[dc.id]||0)>0||!!drawn[dc.id];drawn[dc.id]=1;/* brillante possible seulement en doublon : jamais sur la première copie */cards.push({id:dc.id,n:dc.n,r:dc.r,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:had&&Math.random()*100<SHINY})}
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
@@ -1251,11 +1285,12 @@ function dkOpenView(){
       var pR=pbx.getBoundingClientRect(),rR=row.getBoundingClientRect();
       var dy=(pR.top+pR.height/2)-(rR.top+6+117);
       slots.forEach(function(sl){sl._t={x:0,y:dy+30,r:0,s:.6};sl.style.transform=Tf(sl._t);sl.style.zIndex=1});
-      SND.swoosh();
+      SND.deal(5,.13,.2);
       await Promise.all(slots.map(function(sl,i){return go(sl,{x:(i-2)*7,y:dy-205-i*6,r:(i-2)*3,s:.82},620,{delay:i*130,ease:"cubic-bezier(.2,.8,.25,1)"})}));
       pbx.classList.add("gone");await wait(350);
       var t0=row.getBoundingClientRect().top;pw.style.display="none";var sh=t0-row.getBoundingClientRect().top;
       slots.forEach(function(sl,i){sl.style.zIndex=20-i;sl._t={x:sl._t.x,y:sl._t.y+sh,r:sl._t.r,s:sl._t.s};sl.style.transform=Tf(sl._t)});
+      SND.deal(5,.07,.3);
       await Promise.all(slots.map(function(sl,i){return go(sl,base[i],600,{delay:i*70})}));
       info.textContent="";
       await wait(300);
@@ -1284,7 +1319,7 @@ function dkOpenView(){
       if(fin){/* « Tout révéler » cliqué pendant l'attente : cette carte suit aussi l'animation commune */
         for(var j2=i;j2<cards.length;j2++)slots[j2].classList.remove("dready","dtease");info.textContent="";break}
       sl.classList.remove("dready");info.textContent="";
-      sl.style.zIndex=100;
+      sl.style.zIndex=100;SND.pick();
       await go(sl,{x:0,y:-14,r:0,s:1.1},can?380:1);
       if(can&&tier===3)await fxBuildMythic(sl,wait);
       else if(can&&tier===2)await fxBuildLegendary(sl,wait);
@@ -1306,7 +1341,7 @@ function dkOpenView(){
       await hold(tier>0?3000:700);pk.classList.remove("dhero");
       info.textContent="";
       if(fa){sl._t=hero?{x:hero.x,y:hero.y,r:0,s:hero.s*1.05}:{x:0,y:-14,r:0,s:1.1};sl.style.transform=Tf(sl._t);fa.cancel();sl.style.willChange=""}
-      sl.style.zIndex=30+i;
+      sl.style.zIndex=30+i;if(!fin)SND.slide();
       await go(sl,{x:pileR+rnd(-5,5),y:rnd(-3,3)-i*1.5,r:rnd(-5,5),s:1},can?420:1);SND.thud();
     }
     skip.hidden=true;row.classList.remove("dact");
@@ -1319,7 +1354,7 @@ function dkOpenView(){
     var spread=false,piled=null;
     rcp.hidden=true;rg.hidden=false;rg.disabled=false;rcp.disabled=false;
     var fly=async function(){
-      SND.swoosh();info.textContent="Rangement dans ta collection…";
+      SND.deal(5,.09,.4);info.textContent="Rangement dans ta collection…";
       var tab=document.querySelector('.dtabs a[data-d="collection"]'),tr=tab?tab.getBoundingClientRect():null;
       if(can&&tr){
         await Promise.all(slots.map(function(sl,i){
@@ -1335,7 +1370,7 @@ function dkOpenView(){
       if(busy)return;busy=true;rg.disabled=true;rcp.disabled=true;
       flyPrev=null;await fly();goH("#sniredecks/collection")};
     rcp.onclick=async function(){
-      if(busy)return;busy=true;SND.swoosh();
+      if(busy)return;busy=true;if(!revAll)SND.deal(5,.07,.22);
       if(!spread){
         spread=true;rcp.textContent="Remettre en pile";row.classList.add("dspread");
         piled=slots.map(function(sl){return sl._t});
