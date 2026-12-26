@@ -2,30 +2,32 @@
    Toutes les décisions (questions, réponses, gagnant, transfert des cartes) sont prises par le serveur : voir test-duels.sql. */
 (function(){
 "use strict";
-var S=window.SNIRD,el=S.el,box=document.getElementById("dk-test");
+var S=window.SNIRD,el=S.el,box=document.getElementById("dk-test"),snd=function(n){S.snd.ui(n)};
 var GAMES={
   chifoumi:{n:"Chifoumi",i:"✊",d:"Pierre, feuille, ciseaux. Premier à 3 manches."},
   pays:{n:"Trouve le pays",i:"🌍",d:"Un drapeau, 4 pays, 5 secondes. De plus en plus dur. À 3 fautes, tu perds."},
   capitale:{old:1,n:"Capitales",i:"🏛️",d:"Une capitale, 4 pays. 7 questions, la vitesse compte."},
-  calcul:{n:"Calcul éclair",i:"🧮",d:"7 calculs de tête, la vitesse compte."},
+  calcul:{n:"Calcul éclair",i:"🧮",d:"Simple au début, puis de plus en plus dur. À 3 fautes, tu perds."},
   penalty:{old:1,n:"Tirs au but",i:"🥅",d:"Choisis où tu tires et où tu plonges. 5 tirs, puis mort subite."},
   bataille:{n:"Bataille secrète",i:"🃏",d:"5 cartes de 1 à 5, chacune ne sert qu'une fois. La plus forte gagne la manche."},
   nombre:{n:"Nombre mystère",i:"🎯",d:"Un nombre caché entre 1 et 100. Le plus proche gagne. Premier à 3."}};
 /* old = jeu retiré : plus proposé, gardé seulement pour l'historique et les parties déjà lancées */
 var PLAY=Object.keys(GAMES).filter(function(k){return !GAMES[k].old});
-var PTS={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100},COST=25;
+/* jeux à 3 vies */
+var LIFE={pays:1,calcul:1};
+var PTS={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100},COST=150;
 var tab="duels",D=null,home=null,off=0,timer=null,tick=null,sig="",gen=0,st=null,bot=false,msg="",busy=false,synced={},flags={},pen="",num="",bag={};
 
 var css=document.createElement("style");css.textContent=
 "#dk-test{--ok:#3ecf7a;--ko:#ef5b6a}.tt button{-webkit-tap-highlight-color:transparent}.tt-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.tt-nav button,.tt-seg button{padding:9px 16px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--mu);font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}.tt-nav button.on,.tt-seg button.on{background:var(--card);color:var(--tx);border-color:var(--ac)}"+
 ".tt h3{font-size:19px;margin:0 0 6px}.tt p{margin:0 0 12px;color:var(--mu);line-height:1.5}.tt-p{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:16px}.tt-2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}"+
 ".tt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0 18px}.tt-g button{text-align:left;padding:14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);cursor:pointer;font:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}.tt-g button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.tt-g i{font-style:normal;font-size:26px;display:block;margin-bottom:6px}.tt-g b{display:block;margin-bottom:3px}.tt-g small{color:var(--mu);line-height:1.4;display:block;font-size:13px}"+
-".tt-seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.tt-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tt .btn{font-family:inherit;padding:12px 20px;font-size:15px}.tt .btn:disabled{opacity:.45;cursor:default}.tt .btn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd)}.tt input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font:700 18px/1.2 inherit;font-family:inherit}.tt input.cd{letter-spacing:.25em;text-transform:uppercase;text-align:center;margin-bottom:10px}"+
+".tt-seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.tt-ft>span{flex:1}.tt-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tt .btn{font-family:inherit;padding:12px 20px;font-size:15px}.tt .btn:disabled{opacity:.45;cursor:default}.tt .btn.sec{background:var(--bg2);color:var(--tx);border:1px solid var(--bd)}.tt input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font:700 18px/1.2 inherit;font-family:inherit}.tt input.cd{letter-spacing:.25em;text-transform:uppercase;text-align:center;margin-bottom:10px}"+
 ".tt :focus-visible{outline:2px solid var(--ac);outline-offset:2px}.tt-err{color:var(--ko)!important;font-weight:600}.tt-warn{border:1px solid rgba(239,91,106,.5);background:rgba(239,91,106,.1);border-radius:12px;padding:12px 14px;color:var(--tx)!important}"+
 ".tt-l{list-style:none;margin:0;padding:0}.tt-l li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd);min-width:0}.tt-l li:first-child{border-top:0}.tt-l .g{flex:1;min-width:0;overflow-wrap:anywhere}.tt-l small{color:var(--mu);display:block}.tt-l .btn{padding:8px 13px;font-size:13px}.tt-l .w{color:var(--ok);font-weight:700}.tt-l .l{color:var(--ko);font-weight:700}.tt-l .me{color:var(--ac)}"+
 ".tt-av{width:34px;height:34px;border-radius:50%;flex:none;background:var(--bg2);border:1px solid var(--bd);display:grid;place-items:center;font-weight:800;overflow:hidden}.tt-av img{width:100%;height:100%;object-fit:cover}.tt-code{font:900 clamp(38px,11vw,64px)/1 inherit;font-family:inherit;letter-spacing:.16em;text-indent:.16em;color:var(--ac);margin:14px 0 18px}.tt-c{text-align:center}.tt-c .tt-row{justify-content:center}"+
 ".tt-sc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:14px}.tt-sc>div{display:flex;align-items:center;gap:10px;min-width:0}.tt-sc>div:last-child{flex-direction:row-reverse;text-align:right}.tt-sc .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.tt-sc .nm small{display:block;color:var(--mu);font-weight:500}.tt-sc strong{font-size:30px;font-variant-numeric:tabular-nums;white-space:nowrap}"+
-".tt-hp{display:flex;gap:14px;font-size:20px!important;letter-spacing:1px}.tt-bar{height:6px;border-radius:9px;background:var(--bg2);overflow:hidden;margin:0 0 22px}.tt-bar i{display:block;height:100%;background:var(--ac);width:100%}.tt-bar.low i{background:var(--ko)}.tt-q{min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}.tt-q p{margin:0}.tt-q h3{font-size:22px;margin:0}.tt-big{font-weight:900;font-size:clamp(34px,8vw,60px);line-height:1.1}.tt-fl{height:150px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 1px rgba(128,140,170,.9)) drop-shadow(0 6px 14px rgba(0,0,0,.35))}"+
+".tt-hp{display:flex;gap:14px;font-size:20px!important;letter-spacing:1px}.tt-h{position:relative;display:inline-block;width:1.25em;height:1.25em;line-height:1.25em;text-align:center}.tt-h.brk{animation:tth .45s ease-in-out}.tt-h.brk>.off{animation:ttin .4s ease-out .75s both}.tt-h i{position:absolute;inset:0;font-style:normal;animation:ttl .75s cubic-bezier(.5,0,.8,.5) .42s both}.tt-h .l{clip-path:polygon(0 0,50% 0,38% 28%,60% 48%,42% 70%,50% 100%,0 100%)}.tt-h .r{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%,42% 70%,60% 48%,38% 28%);animation-name:ttr}.tt-hb{font-size:84px;line-height:1.25;margin:-6px 0}.tt-hb .off{opacity:0!important;animation:none!important}@keyframes tth{0%,100%{transform:none}20%{transform:scale(1.35)}40%{transform:scale(1.25) rotate(-9deg)}60%{transform:scale(1.25) rotate(9deg)}80%{transform:scale(1.15) rotate(-5deg)}}@keyframes ttl{0%{transform:none;opacity:1}100%{transform:translate(-55%,75%) rotate(-48deg);opacity:0}}@keyframes ttr{0%{transform:none;opacity:1}100%{transform:translate(55%,75%) rotate(48deg);opacity:0}}@keyframes ttin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}@keyframes ttpop{0%{transform:scale(1.9);opacity:0}35%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:1}}@keyframes ttgo{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15);opacity:1}65%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}.tt-gz{position:relative}.tt-n{font-size:clamp(70px,16vw,120px);font-weight:900;line-height:1;color:var(--ac);min-height:1em}.tt-n.p{animation:ttpop .5s ease-out}.tt-go{position:absolute;left:50%;top:42%;z-index:9;pointer-events:none;font-size:clamp(80px,20vw,150px);font-weight:900;color:var(--ac);text-shadow:0 6px 30px rgba(0,0,0,.6);white-space:nowrap;animation:ttgo .75s ease-out both}.tt-bar{height:6px;border-radius:9px;background:var(--bg2);overflow:hidden;margin:0 0 22px}.tt-bar i{display:block;height:100%;background:var(--ac);width:100%}.tt-bar.low i{background:var(--ko)}.tt-q{min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}.tt-q p{margin:0}.tt-q h3{font-size:22px;margin:0}.tt-big{font-weight:900;font-size:clamp(34px,8vw,60px);line-height:1.1}.tt-fl{height:150px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 1px rgba(128,140,170,.9)) drop-shadow(0 6px 14px rgba(0,0,0,.35))}"+
 ".tt-o{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,100%)}.tt-o button,.tt-m button{padding:15px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font:700 16px/1.25 inherit;font-family:inherit;cursor:pointer;min-height:54px}.tt-o button:hover:not(:disabled),.tt-m button:hover:not(:disabled){border-color:var(--ac)}.tt-o button:disabled,.tt-m button:disabled{cursor:default;opacity:.6}.tt .on2{border-color:var(--ac)!important;box-shadow:inset 0 0 0 1px var(--ac);opacity:1!important}.tt .good{border-color:var(--ok)!important;box-shadow:inset 0 0 0 1px var(--ok);opacity:1!important}.tt .bad{border-color:var(--ko)!important;opacity:1!important}"+
 ".tt-m{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.tt-m button{min-width:96px}.tt-m button i{font-style:normal;font-size:38px;display:block;line-height:1.2}.tt-m .cn{min-width:64px;height:92px;font-size:32px}.tt-duo{display:flex;gap:26px;align-items:center;justify-content:center;font-size:56px}.tt-duo small{display:block;font-size:13px;color:var(--mu);margin-top:4px}"+
 ".tt-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:16px 0;align-items:start}.tt-pk{position:relative;border:0;background:none;padding:0;cursor:pointer;border-radius:16px;color:inherit;font:inherit;text-align:left}.tt-pk.on{outline:3px solid var(--ac);outline-offset:2px}.tt-pk:disabled{opacity:.4;cursor:default}.tt-st{position:sticky;bottom:12px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.4)}.tt-won{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:18px 0}.tt-won>*{width:150px}"+
@@ -42,7 +44,9 @@ function pre(n){(FL[n]||"").split(" ").forEach(function(k){if(k)getFlag(k)})}
 
 /* ---------- petits outils ---------- */
 function on(){var r=S.route();return r[0]==="sniredecks"&&r[1]==="test"}
-function btn(t,cls,f){var b=el("button",cls==null?"btn":cls,t);b.type="button";b.onclick=f;return b}
+function btn(t,cls,f){var b=el("button",cls==null?"btn":cls,t);b.type="button";b.onclick=function(e){if(!/tt-pk|nos/.test(b.className))snd("tap");return f.call(b,e)};return b}
+/* couper ou remettre le son, partout dans les duels */
+function sndB(){var b=btn("","btn sec nos",function(){S.snd.toggle();t()}),t=function(){var o=S.snd.on();b.textContent=o?"🔊":"🔇";b.title=o?"Son activé":"Son désactivé";b.setAttribute("aria-label",b.title)};t();b.style.padding="12px 14px";return b}
 function P(){var d=el("div","tt-p");for(var i=0;i<arguments.length;i++)if(arguments[i])d.appendChild(arguments[i]);return d}
 function add(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p}
 function card(id){return S.deck().filter(function(c){return c.id===id})[0]}
@@ -83,7 +87,7 @@ function load(){var g=gen;return rpc("duel_home").then(function(h){if(g!==gen||!
 /* met à jour la liste des joueurs en ligne sans effacer ce que la personne est en train de taper */
 function refresh(){var g=gen;if(!on())return stop();if(document.hidden){timer=setTimeout(refresh,3000);return}
   rpc("duel_home").then(function(h){if(g!==gen||!on())return;home=h;if(h.live)return open(h.live);var o=document.getElementById("tt-on");if(o)online(o);timer=setTimeout(refresh,4000)},function(){if(g===gen)timer=setTimeout(refresh,8000)})}
-function nav(w){var n=el("div","tt-nav");[["duels","⚔️ Duel"],["echange","🔁 Doublons contre packs"],["fusion","🔥 Fusion"],["classement","🏆 Classement"]].forEach(function(t){var b=btn(t[1],t[0]===tab?"on":"",function(){go(t[0])});if(t[0]===tab)b.setAttribute("aria-current","page");n.appendChild(b)});w.appendChild(n)}
+function nav(w){var n=el("div","tt-nav");[["duels","⚔️ Duel"],["echange","🔁 Doublons contre packs"],["fusion","🔥 Fusion"],["classement","🏆 Classement"]].forEach(function(t){var b=btn(t[1],t[0]===tab?"on":"",function(){go(t[0])});if(t[0]===tab)b.setAttribute("aria-current","page");n.appendChild(b)});var sb=sndB();sb.style.cssText="margin-left:auto;padding:9px 13px";n.appendChild(sb);w.appendChild(n)}
 function drawHome(){var w=wrap();nav(w);if(msg){w.appendChild(say(msg));msg=""}
   if(tab==="echange")return trade(w,false);if(tab==="fusion")return trade(w,true);if(tab==="classement")return board(w);duels(w)}
 
@@ -104,7 +108,7 @@ function duels(w){
 function online(o){o.textContent="";if(!home.on.length){o.appendChild(el("div","empty","Personne d'autre n'est en ligne pour le moment."));return}
   var ul=el("ul","tt-l");home.on.forEach(function(x){var li=el("li"),d=el("div","g"),b=btn(x.busy?"En duel":"Inviter","btn",function(){invite(x.id)});if(!x.busy)d.appendChild(el("i","tt-dot"));d.appendChild(document.createTextNode(x.n));b.disabled=x.busy;add(li,av(x),d,b);ul.appendChild(li)});o.appendChild(ul)}
 function games(mine,f){var g=el("div","tt-g");PLAY.forEach(function(k){var x=GAMES[k],b=btn("",mine===k?"on":"",function(){f(k)});add(b,el("i",null,x.i),el("b",null,x.n),el("small",null,x.d));if(mine!=null)b.disabled=true;g.appendChild(b)});return g}
-function invite(id){act(function(){return S.sync().then(function(){return rpc("duel_open",{p_to:id})}).then(enter)})}
+function invite(id){snd("send");act(function(){return S.sync().then(function(){return rpc("duel_open",{p_to:id})}).then(enter)})}
 function enter(v){if(v.err)throw v;pen="";num="";sig="";st=null;D=v;stop();draw();loop()}
 function open(id){return rpc("duel_state",{p_id:id}).then(enter)}
 function join(c){return S.sync().then(function(){return rpc("duel_join",{p_code:c})}).then(function(v){if(v.err)throw v;path("jouer");if(v.mine)return open(v.mine);enter(v)})}
@@ -115,26 +119,31 @@ function loop(){var g=gen;clearTimeout(timer);if(!D||D.status==="done"||D.status
   if(D.status==="play"){var t=D.rd.t0-now();if(!D.rd.q&&t>-300)d=Math.max(60,Math.min(d,t));/* la question arrive pile au départ de la manche */}
   timer=setTimeout(function(){if(g!==gen)return;if(!on()){stop();D=null;return}
     var id=D.id;rpc("duel_state",{p_id:id}).then(function(v){if(g!==gen||!D||D.id!==id)return;if(v.err)throw v;D=v;draw();loop()}).catch(function(){if(g===gen)timer=setTimeout(loop,1500)})},d)}
-function move(m){if(!D||D.status!=="play"||D.rd.mine||D._s===D.rd.r)return;var r=D.rd.r,id=D.id,g=gen;D._s=r;D.rd.mine=m;S.snd.start();S.snd.flip();sig="";draw();
+function move(m){if(!D||D.status!=="play"||D.rd.mine||D._s===D.rd.r)return;var r=D.rd.r,id=D.id,g=gen;D._s=r;D.rd.mine=m;snd("put");sig="";draw();
   rpc("duel_move",{p_id:id,p_round:r,p_move:m}).then(function(v){if(g!==gen||!D||D.id!==id)return;D=v;draw();loop()}).catch(function(){if(g===gen&&D){D.rd.mine=null;D._s=0;sig="";draw()}})}
+function sounds(){var a=pv,b=pv={id:D.id,s:D.status,ph:D.lb&&D.lb.ph,o:!!(D.lb&&D.lb.opok),h:D.hist.length,n:D.ost?D.ost.length:0};if(!a||a.id!==b.id){if(D.status==="lobby")snd("join");return}
+  if(a.s==="wait"&&b.s==="lobby")snd("join");else if(b.s==="lobby"){if(a.ph!==b.ph)snd("ok");else if(b.o&&!a.o)snd("send");else if(b.n>a.n)snd("put");else if(b.n<a.n)snd("take")}
+  if(b.h>a.h){var h=D.hist[D.hist.length-1];if(LIFE[D.game]){if(h.pop)snd("heart");else{snd("good");if(h.pme)setTimeout(function(){snd("heartop")},250)}}else snd(h.pme>h.pop?"good":h.pme<h.pop?"bad":"tap")}
+  if(a.s!==b.s){if(b.s==="cancel")snd("bad");if(b.s==="done")setTimeout(function(){snd(D&&D.win===D.me?"win":D&&D.win==null?"send":"lose")},b.h>a.h?750:0)}}
 function draw(){
-  if(!D||!on())return;var rd=D.rd,lb=D.lb;if(D.status==="lobby"&&lb.ph==="stake"&&st&&st.id===D.id&&box.contains(st.root)&&!msg){st.up();return}
+  if(!D||!on())return;sounds();var rd=D.rd,lb=D.lb;if(D.status==="lobby"&&lb.ph==="stake"&&st&&st.id===D.id&&box.contains(st.root)&&!msg){st.up();return}
   var s=[D.id,D.status,D.hist.length,rd&&rd.r,rd&&!!rd.q,rd&&rd.mine,rd&&rd.opok,lb&&lb.ph,lb&&lb.mine,lb&&lb.opok,lb&&lb.here,msg].join("|");
   if(s===sig)return;sig=s;clearInterval(tick);
   var w=wrap();if(msg){w.appendChild(say(msg));msg=""}
   if(D.status==="wait")return waiting(w);
   if(D.status==="cancel"){var n=D.op?D.op.n:D.inv?D.inv.n:"Ton adversaire",p=P(el("h3",null,D.why==="refus"?n+" a refusé":"Duel annulé"),el("p",null,D.why==="absents"?"Aucun des deux joueurs n'a répondu. Personne ne perd de carte.":D.why==="expire"?(D.inv?n+" n'a pas répondu à temps.":"Personne n'a rejoint le duel à temps."):D.why==="parti"?"Un joueur a quitté le salon. Personne ne perd de carte.":D.why==="refus"?"Tu peux inviter quelqu'un d'autre.":"Ce duel n'existe plus."),btn("Retour","btn",function(){goHome(1)}));p.classList.add("tt-c");w.appendChild(p);return}
   w.appendChild(score());
+  if(D.hist.length){var ak=D.id+":"+D.hist.length;setTimeout(function(){shown=ak},0)}
   if(D.status==="lobby")(lb.ph==="mode"?mode:lb.ph==="stake"?stakes:vote)(w);else if(D.status==="play")play(w);else done(w)}
-function hearts(){var d=el("strong","tt-hp"),a=el("span",null,lives(D.sop)),b=el("span",null,lives(D.sme));a.setAttribute("aria-label","Tes fautes : "+D.sop+" sur 3");b.setAttribute("aria-label","Fautes de "+D.op.n+" : "+D.sme+" sur 3");return add(d,a,b)}
-function score(){var d=el("div","tt-sc"),a=el("div"),b=el("div"),n1=el("div","nm",D.p.n),n2=el("div","nm",D.op.n);n1.appendChild(el("small",null,"Toi"));n2.appendChild(el("small",null,D.bot?"Entraînement":D.mode==="c"?"Compétitif":D.mode==="f"?"Pour le fun":"Adversaire"));add(a,av(D.p),n1);add(b,av(D.op),n2);return add(d,a,D.game==="pays"&&D.status!=="lobby"?hearts():el("strong",null,D.status==="lobby"?"VS":D.sme+" – "+D.sop),b)}
+function hearts(){var h=D.hist[D.hist.length-1],k=D.id+":"+D.hist.length,nw=h&&shown!==k,d=el("strong","tt-hp"),a=lives(D.sop,nw&&h.pop>0),b=lives(D.sme,nw&&h.pme>0);a.setAttribute("role","img");b.setAttribute("role","img");a.setAttribute("aria-label","Tes fautes : "+D.sop+" sur 3");b.setAttribute("aria-label","Fautes de "+D.op.n+" : "+D.sme+" sur 3");return add(d,a,b)}
+function score(){var d=el("div","tt-sc"),a=el("div"),b=el("div"),n1=el("div","nm",D.p.n),n2=el("div","nm",D.op.n);n1.appendChild(el("small",null,"Toi"));n2.appendChild(el("small",null,D.bot?"Entraînement":D.mode==="c"?"Compétitif":D.mode==="f"?"Pour le fun":"Adversaire"));add(a,av(D.p),n1);add(b,av(D.op),n2);return add(d,a,LIFE[D.game]&&D.status!=="lobby"?hearts():el("strong",null,D.status==="lobby"?"VS":D.sme+" – "+D.sop),b)}
 function waiting(w){var u="https://sniresport.com/sniredecks/test/duel-"+D.code,r=el("div","tt-row"),cp=btn("Copier le lien","btn",function(){var ok=function(){cp.textContent="Lien copié"};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,function(){window.prompt("Copie ce lien :",u)});else window.prompt("Copie ce lien :",u)});
   add(r,cp,btn("Annuler","btn sec",function(){act(function(){return rpc("duel_quit",{p_id:D.id}).then(function(){return goHome(1)})})}));
   if(D.inv)r.removeChild(cp);
   var p=P(D.inv?av(D.inv):null,el("h3",null,D.inv?"En attente de "+D.inv.n+"…":"Ton code de groupe"),el("p",null,D.inv?"Il a reçu une notification sur le site et a 1 min 30 pour répondre.":"Envoie ce code ou le lien à ton pote."),D.inv?null:el("div","tt-code",D.code),r,el("p",null,"Reste sur cette page : le salon s'ouvre dès qu'il accepte."));if(D.inv)p.firstChild.style.margin="0 auto 12px";p.classList.add("tt-c");p.lastChild.style.margin="16px 0 0";w.appendChild(p)}
 /* ---------- 2. le salon : compétitif ou fun, mises, vote ---------- */
 function lob(a,v){var g=gen,id=D.id;return rpc("duel_lobby",{p_id:id,p_act:a,p_val:v}).then(function(x){if(g!==gen||!D||D.id!==id)return;if(x.err)throw x;D=x;draw();loop()}).catch(function(e){if(g!==gen)return;msg=err(e);sig="";if(st)st=null;draw();loop()})}
-function leave(){var r=el("div","tt-row");r.style.justifyContent="space-between";add(r,el("span",null,D.lb.here?"":"⏳ "+D.op.n+" ne répond plus…"),btn("Quitter le salon","btn sec",function(){act(function(){return rpc("duel_quit",{p_id:D.id}).then(function(){return goHome(1)})})}));return r}
+function leave(){var r=el("div","tt-row");r.style.justifyContent="space-between";r.className="tt-row tt-ft";add(r,el("span",null,D.lb.here?"":"⏳ "+D.op.n+" ne répond plus…"),sndB(),btn("Quitter le salon","btn sec",function(){act(function(){return rpc("duel_quit",{p_id:D.id}).then(function(){return goHome(1)})})}));return r}
 function mode(w){var m=D.lb.mine,g=el("div","tt-md");[["c","🏆","Compétitif","Chacun mise de 1 à 10 cartes. Le gagnant prend la mise de l'autre."],["f","🎉","Pour le fun","Aucune carte en jeu."]].forEach(function(x){var b=btn("",m===x[0]?"on2":"",function(){D.lb.mine=x[0];sig="";draw();lob("mode",x[0])});b.disabled=m!=null;g.appendChild(add(b,el("i",null,x[1]),el("b",null,x[2]),el("small",null,x[3])))});
   var p=P(el("h3",null,"Vous jouez comment ?"),el("p",null,"Le compétitif demande l'accord des deux joueurs. Sinon, c'est pour le fun."),g,el("p",null,m!=null?"En attente du choix de "+D.op.n+"…":D.lb.opok?D.op.n+" a déjà choisi.":"\u00a0"));p.classList.add("tt-c");p.lastChild.setAttribute("aria-live","polite");add(w,p,leave())}
 function vote(w){var m=D.lb.mine,t=el("p"),n=D.lb.note;
@@ -149,7 +158,7 @@ function pot(){var g=el("div","tt-tb");[["Ta mise",D.mst],["Mise de "+D.op.n,D.o
 function stakes(w){
   var root=el("div"),me=S.ds(),mine=D.mst.slice(),op=null,view="me",want=D.lb.mw.slice(),sent=null,fly=false;
   st={id:D.id,root:root,up:function(){}};
-  var tb=el("div","tt-tb"),A=el("div","tt-p"),B=el("div","tt-p"),seg=el("div","tt-seg"),pg=el("div","tt-pg"),bar=el("div","tt-p tt-st tt-row"),lb=el("span"),ok=btn("Valider les mises","btn",function(){var o=!D.lb.ok;D.lb.ok=o;up();lob("ok",{on:o,v:D.lb.v})}),lv=el("div");lb.style.flex="1";lb.setAttribute("aria-live","polite");add(bar,lb,ok);
+  var tb=el("div","tt-tb"),A=el("div","tt-p"),B=el("div","tt-p"),seg=el("div","tt-seg"),pg=el("div","tt-pg"),bar=el("div","tt-p tt-st tt-row"),lb=el("span"),ok=btn("Valider les mises","btn",function(){var o=!D.lb.ok;D.lb.ok=o;snd(o?"ok":"take");up();lob("ok",{on:o,v:D.lb.v})}),lv=el("div");lb.style.flex="1";lb.setAttribute("aria-live","polite");add(bar,lb,ok);
   var b1=btn("Mes cartes","",function(){view="me";grid()}),b2=btn("Cartes de "+D.op.n,"",function(){view="op";grid()}),info=el("p");add(seg,b1,b2);
   function own(o,id){return Math.floor(+(o&&o.c&&o.c[id])||0)}
   function shy(o,id){return Math.min(own(o,id),Math.floor(+(o&&o.s&&o.s[id])||0))}
@@ -159,13 +168,13 @@ function stakes(w){
   function dup(n){return n>1?["Doublon ×"+n,"d"]:["Unique",""]}
   /* envoie la mise après une courte pause, pour ne pas faire un appel par clic */
   function push(){D.lb.ok=D.lb.opok=false;clearTimeout(sent);sent=setTimeout(function(){sent=null;fly=true;lob("stake",mine.map(function(x){return{id:x.id,s:!!x.s}})).then(function(){fly=false;if(!sent)up()})},350);up()}
-  function put(x){if(used(x)<x.n&&mine.length<10)mine.push({id:x.id,s:x.s});else mine=mine.filter(function(y){return key(y)!==key(x)});push()}
+  function put(x){if(used(x)<x.n&&mine.length<10){mine.push({id:x.id,s:x.s});snd("put")}else{mine=mine.filter(function(y){return key(y)!==key(x)});snd("take")}push()}
   function grid(){b1.className=view==="me"?"on":"";b2.className=view==="op"?"on":"";b1.setAttribute("aria-pressed",view==="me");b2.setAttribute("aria-pressed",view==="op");pg.textContent="";
     info.textContent=view==="me"?"Clique sur une carte pour la miser, 10 au maximum. Reclique pour ajouter un doublon ou la retirer.":"Clique sur une carte pour la demander : "+D.op.n+" verra que tu la veux.";
     if(view==="op"&&!op){pg.appendChild(el("p",null,"Chargement…"));return}
     var L=list(view==="me"?me:op);if(view==="op"){var h={};L=L.filter(function(x){if(h[x.id])return false;return h[x.id]=1})}
     var ow=D.lb.ow;L.sort(function(x,y){var a=view==="me"?(ow.indexOf(y.id)>=0)-(ow.indexOf(x.id)>=0):0;return a||S.ror.indexOf(x.k.q)-S.ror.indexOf(y.k.q)||y.s-x.s||x.k.n.localeCompare(y.k.n)});
-    L.forEach(function(x){var b=btn("","tt-pk",function(){if(view==="me")put(x);else{var i=want.indexOf(x.id);if(i>=0)want.splice(i,1);else if(want.length<10)want.push(x.id);marks();clearTimeout(st.w);st.w=setTimeout(function(){lob("want",want)},350)}});b._x=x;b.appendChild(S.card(x.k,{shiny:x.s}));b._b=el("div");b._q=el("span","q");b._q.hidden=true;add(b,b._q,b._b);pg.appendChild(b)});marks()}
+    L.forEach(function(x){var b=btn("","tt-pk",function(){if(view==="me")put(x);else{var i=want.indexOf(x.id);snd(i>=0?"take":"put");if(i>=0)want.splice(i,1);else if(want.length<10)want.push(x.id);marks();clearTimeout(st.w);st.w=setTimeout(function(){lob("want",want)},350)}});b._x=x;b.appendChild(S.card(x.k,{shiny:x.s}));b._b=el("div");b._q=el("span","q");b._q.hidden=true;add(b,b._q,b._b);pg.appendChild(b)});marks()}
   function marks(){Array.prototype.forEach.call(pg.children,function(b){var x=b._x;if(!x)return;var n=view==="me"?used(x):want.indexOf(x.id)>=0?1:0;b.classList.toggle("on",n>0);b.setAttribute("aria-pressed",n>0);b._q.hidden=!n;b._q.textContent=view==="me"?"×"+n:"Demandée";b._b.textContent="";var o=own(me,x.id);
       var d=view==="me"?bd(dup(x.t),D.lb.ow.indexOf(x.id)>=0?["Demandée","k"]:null):bd(dup(x.t),o?["Tu l'as",""]:["Il te manque","a"]);b._b.appendChild(d);b.setAttribute("aria-label",x.k.n+(x.s?", brillante":"")+", "+d.textContent)})}
   var last="";
@@ -173,7 +182,7 @@ function stakes(w){
     A.className="tt-p"+(a?" rdy":"");B.className="tt-p"+(o?" rdy":"");A.textContent=B.textContent="";
     var h1=el("h3",null,"Ta mise"+(a?" ✅":"")),h2=el("h3",null,D.op.n+(o?" ✅":""));h1.appendChild(el("span",null,mine.length+" / 10"));h2.appendChild(el("span",null,D.ost.length+" / 10"));
     var l1=el("div","tt-sl"),l2=el("div","tt-sl");
-    mine.forEach(function(x,i){var b=btn("","tt-pk",function(){mine.splice(i,1);push()});b.title="Retirer";b.setAttribute("aria-label","Retirer "+((card(x.id)||{}).n||""));b.appendChild(mini(x));l1.appendChild(b)});
+    mine.forEach(function(x,i){var b=btn("","tt-pk",function(){snd("take");mine.splice(i,1);push()});b.title="Retirer";b.setAttribute("aria-label","Retirer "+((card(x.id)||{}).n||""));b.appendChild(mini(x));l1.appendChild(b)});
     D.ost.forEach(function(x){l2.appendChild(mini(x,bd(dup(op?own(op,x.id):1),own(me,x.id)?["Tu l'as",""]:["Manque","a"])))});
     if(!mine.length)l1.appendChild(el("p",null,"Choisis tes cartes ci-dessous"));if(!D.ost.length)l2.appendChild(el("p",null,"Rien pour l'instant"));
     add(A,h1,l1);add(B,h2,l2);
@@ -187,33 +196,36 @@ function stakes(w){
 /* le nom du fichier du drapeau donnerait la réponse : on affiche une copie anonyme */
 function flag(k){var i=document.createElement("img");i.className="tt-fl";i.alt="Drapeau à deviner";getFlag(k).then(function(u){i.src=u},function(){delete flags[k];i.src="/img/drapeaux/"+k+".webp"});return i}
 function getFlag(k){return flags[k]=flags[k]||fetch("/img/drapeaux/"+k+".webp").then(function(r){return r.blob()}).then(function(b){return URL.createObjectURL(b)})}
-/* vies restantes au jeu des pays */
-function lives(f){var n=Math.max(0,3-f);return "❤️❤️❤️".slice(0,n*2)+"🖤🖤🖤".slice(0,(3-n)*2)}
+/* 3 cœurs ; brk = le cœur qui vient d'être perdu se brise en deux */
+function heart(on,brk,cls){var h=el("span","tt-h"+(brk?" brk":"")+(cls?" "+cls:""));h.appendChild(el("span","off",on?"❤️":"🖤"));if(brk){h.appendChild(el("i","l","❤️"));h.appendChild(el("i","r","❤️"))}return h}
+function lives(f,brk){var d=el("span");for(var i=0;i<3;i++)d.appendChild(heart(i<3-f,brk&&i===3-f));return d}
+var shown="",goed="",pv=null;
 var CH={p:["✊","Pierre"],f:["✋","Feuille"],c:["✌️","Ciseaux"]},DIR={g:"à gauche",c:"au centre",d:"à droite"};
 function face(m){if(m==null)return"💤";if(D.game==="chifoumi")return CH[m][0];return m}
 function duo(a,b){var d=el("div","tt-duo"),x=el("div",null,face(a)),y=el("div",null,face(b));x.appendChild(el("small",null,"Toi"));y.appendChild(el("small",null,D.op.n));return add(d,x,y)}
 /* résultat de la manche qui vient de finir */
 function result(h){var q=el("div","tt-q"),t=h.pme>h.pop?"Manche gagnée !":h.pme<h.pop?"Manche perdue":"Égalité";
-  if(h.q.o){var pt=D.game!=="pays";t=(h.me==null?"Trop tard !":h.me===h.ans?"Bonne réponse !":"Raté !")+(pt?h.me===h.ans?" +"+h.pme:"":h.me===h.ans?"":" Une faute");
+  if(h.q.o){var pt=!LIFE[D.game],ko=!pt&&h.me!==h.ans;if(ko&&shown!==D.id+":"+D.hist.length)q.appendChild(heart(false,true,"tt-hb"));t=(h.me==null?"Trop tard !":h.me===h.ans?"Bonne réponse !":"Raté !")+(pt?h.me===h.ans?" +"+h.pme:"":h.me===h.ans?"":" Tu perds une vie");
     if(h.q.f)q.appendChild(flag(h.q.f));else q.appendChild(el("div","tt-big",h.q.t));
-    add(q,el("h3",null,t),el("p",null,"Réponse : "+h.q.o[+h.ans]+" · "+D.op.n+(h.op==null?" n'a pas répondu":h.op===h.ans?" a trouvé"+(pt?", +"+h.pop:""):" s'est trompé")))}
+    add(q,el("h3",null,t),el("p",null,"Réponse : "+h.q.o[+h.ans]+" · "+D.op.n+(h.op==null?" n'a pas répondu":h.op===h.ans?" a trouvé"+(pt?", +"+h.pop:""):" s'est trompé")));if(!pt&&(h.pme||h.pop)&&D.status==="play")q.appendChild(el("p",null,"On repart au niveau facile."))}
   else if(D.game==="penalty"){add(q,el("div","tt-duo",(h.pme?"⚽":"🧤")+" "+(h.pop?"⚽":"🧤")),el("h3",null,h.pme?"But pour toi !":h.me==null?"Tu n'as pas tiré":"Ton tir est arrêté"),
     el("p",null,(h.op!=null?D.op.n+(h.pop?" marque ":" tire ")+DIR[h.op.charAt(0)]+(h.pop?".":", tu l'arrêtes !"):D.op.n+" n'a pas tiré.")+(h.op!=null?" Il a plongé "+DIR[h.op.charAt(1)]+".":"")))}
   else if(D.game==="nombre")add(q,el("div","tt-big",h.ans),el("h3",null,t),el("p",null,"Toi : "+(h.me==null?"rien":h.me)+" · "+D.op.n+" : "+(h.op==null?"rien":h.op)));
   else add(q,duo(h.me,h.op),el("h3",null,t));
   return q}
 function play(w){
-  var rd=D.rd,p=el("div","tt-p"),bar=el("div","tt-bar"),fi=el("i"),t0=rd.t0,h=D.hist[D.hist.length-1];bar.appendChild(fi);
+  var rd=D.rd,p=el("div","tt-p tt-gz"),bar=el("div","tt-bar"),fi=el("i"),t0=rd.t0,h=D.hist[D.hist.length-1];bar.appendChild(fi);
   var live=!!rd.q&&now()>=t0-250;
   p.appendChild(bar);
-  if(!live){if(h)p.appendChild(result(h));else{var c=el("div","tt-q"),n=el("div","tt-big",""),x=GAMES[D.game],v=D.vote,ti=el("div","tt-big",x.i+" "+x.n),de=el("p",null,x.d),ks=PLAY,z=0;
+  if(!live){if(h)p.appendChild(result(h));else{var c=el("div","tt-q"),n=el("div","tt-n",""),cn=0,x=GAMES[D.game],v=D.vote,ti=el("div","tt-big",x.i+" "+x.n),de=el("p",null,x.d),ks=PLAY,z=0;
       if(v)c.appendChild(el("p",null,(v.me?"Toi : "+GAMES[v.me].n:"Toi : pas de vote")+" · "+D.op.n+" : "+(v.op?GAMES[v.op].n:"pas de vote")+(v.rnd?" → tirage au sort !":"")));
       add(c,ti,de,n);p.appendChild(c)}
-    fi.style.width="0";tick=setInterval(function(){var l=t0-now();if(n){var roll=v&&v.rnd&&l>4300;if(roll){z++;var y=GAMES[ks[z%ks.length]];ti.textContent=y.i+" "+y.n;de.textContent="\u00a0"}else{ti.textContent=x.i+" "+x.n;de.textContent=x.d}n.textContent=l>0&&!roll&&l<3900?Math.ceil(l/1000):"\u00a0"}if(l<=-250&&rd.q){sig="";draw()}},100)}
-  else{p.appendChild(ask(rd));var tk=function(){var k=Math.max(0,Math.min(1,(rd.dl-now())/rd.lim));fi.style.width=k*100+"%";bar.className="tt-bar"+(k<.25?" low":"")};tk();tick=setInterval(tk,100)}
+    fi.style.width="0";tick=setInterval(function(){var l=t0-now();if(n){var roll=v&&v.rnd&&l>4300;if(roll){if(++z%2)snd("roll");var y=GAMES[ks[z%ks.length]];ti.textContent=y.i+" "+y.n;de.textContent="\u00a0"}else{ti.textContent=x.i+" "+x.n;de.textContent=x.d}var k=l>0&&l<=3000&&!roll?4-Math.ceil(l/1000):0;if(k!==cn){cn=k;n.textContent=k||"\u00a0";if(k){n.classList.remove("p");void n.offsetWidth;n.classList.add("p");snd("count")}}}if(l<=-250&&rd.q){sig="";draw()}},100)}
+  else{if(rd.r===1&&goed!==D.id){goed=D.id;var gw=Math.max(0,t0-now());setTimeout(function(){if(!p.isConnected&&!box.querySelector(".tt-q"))return;var go_=el("div","tt-go","GO !"),h_=box.querySelector(".tt-gz");if(!h_)return;h_.appendChild(go_);snd("go");setTimeout(function(){go_.remove()},800)},gw)}
+    p.appendChild(ask(rd));var tk=function(){var k=Math.max(0,Math.min(1,(rd.dl-now())/rd.lim));fi.style.width=k*100+"%";bar.className="tt-bar"+(k<.25?" low":"")};tk();tick=setInterval(tk,100)}
   w.appendChild(p);
-  var r=el("div","tt-row");r.style.justifyContent="space-between";if(D.game==="pays"){var lv=Math.min(5,1+Math.floor((rd.r-1)/3));if(rd.r===1){pre(0);pre(1)}else pre(lv)}
-  add(r,el("span",null,"Manche "+rd.r+(D.game==="pays"?" · "+(D.sme>=3&&D.sop>=3?"Mort subite !":"Difficulté "+"★★★★★".slice(0,lv)+"☆☆☆☆☆".slice(lv)):"")),btn(D.bot?"Arrêter":"Abandonner","btn sec",function(){var b=this;if(!D.bot&&b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent=D.mode==="c"?"Confirmer : tu perds ta mise":"Confirmer l'abandon";return}act(function(){return rpc("duel_quit",{p_id:D.id}).then(enter)})}));w.appendChild(r)}
+  var r=el("div","tt-row");r.style.justifyContent="space-between";var lv=rd.lv||1;if(D.game==="pays"){pre(0);pre(lv)}
+  r.className="tt-row tt-ft";add(r,el("span",null,"Manche "+rd.r+(LIFE[D.game]?" · "+(D.sme>=3&&D.sop>=3?"Mort subite !":"Difficulté "+"★★★★★".slice(0,lv)+"☆☆☆☆☆".slice(lv)):"")),sndB(),btn(D.bot?"Arrêter":"Abandonner","btn sec",function(){var b=this;if(!D.bot&&b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent=D.mode==="c"?"Confirmer : tu perds ta mise":"Confirmer l'abandon";return}act(function(){return rpc("duel_quit",{p_id:D.id}).then(enter)})}));w.appendChild(r)}
 function ask(rd){var q=el("div","tt-q"),m=rd.mine,wt=m!=null?(D.bot?"Joué !":rd.opok?"Résultat…":"Joué ! "+D.op.n+" réfléchit…"):rd.opok?D.op.n+" a déjà joué !":"";
   if(rd.q.o){if(rd.q.f)q.appendChild(flag(rd.q.f));else q.appendChild(el("div","tt-big",rd.q.t));if(D.game==="capitale")q.appendChild(el("p",null,"C'est la capitale de quel pays ?"));
     var o=el("div","tt-o");rd.q.o.forEach(function(x,i){var b=btn(x,m===String(i)?"on2":"",function(){move(String(i))});b.disabled=m!=null;o.appendChild(b)});q.appendChild(o)}
@@ -231,7 +243,7 @@ function done(w){
   if(D.why&&/abandon/.test(D.why))p.appendChild(el("p",null,win?D.op.n+" a abandonné.":"Tu as abandonné."));else if(D.why&&/absent/.test(D.why))p.appendChild(el("p",null,win?D.op.n+" ne répondait plus.":"Tu n'as pas répondu pendant 3 manches."));
   if(tk.length){p.appendChild(el("p",null,(win?"Tu gagnes ":D.op.n+" remporte ta mise : ")+pl(tk.length,"carte")));var g=el("div","tt-won");tk.forEach(function(t){var c=card(t.id);if(c)g.appendChild(S.card(c,{shiny:t.s}))});p.appendChild(g)}
   else p.appendChild(el("p",null,D.win==null&&D.mode==="c"?"Chacun garde sa mise.":"Aucune carte en jeu."));
-  if(D.mode==="c"&&!synced[D.id]){synced[D.id]=1;S.sync();if(win)S.snd.reveal("legendary")}
+  if(D.mode==="c"&&!synced[D.id]){synced[D.id]=1;S.sync()}
   var r=el("div","tt-row"),d=D;add(r,btn("Revanche","btn",function(){if(d.bot&&GAMES[d.game].old)return goHome(1);act(function(){return S.sync().then(function(){return rpc("duel_open",d.bot?{p_bot:d.game}:{p_to:d.opid})}).then(function(v){if(v.err){msg=v.err;return goHome(1)}enter(v)})})}),btn("Retour","btn sec",function(){goHome(1)}));
   p.appendChild(r);w.appendChild(p)}
 
@@ -248,11 +260,11 @@ function trade(w,fu){
   var up=function(){var t=tot();L.forEach(function(x){var k=bag[x.c.id]||0;x.t.textContent=k+" / "+x.n;x.m.disabled=!k;x.a.disabled=k>=x.n||(fu&&(t.n>=5||(t.q&&t.q!==x.c.q)))});
     if(fu){lb.textContent=t.n+" / 5"+(t.q?" · "+S.rar[t.q].l:"");fi.style.width=t.n*20+"%";ok.disabled=t.n!==5}
     else{var a=pt+t.p,k=Math.floor(a/COST);lb.textContent=pl(a,"point")+(pt?" (dont "+pt+" gardés)":"")+" → "+pl(k,"pack");fi.style.width=(k?100:a/COST*100)+"%";ok.disabled=k<1}};
-  L.forEach(function(x){var d=el("div"),q=el("div","tt-qty");x.m=btn("−","",function(){bag[x.c.id]--;up()});x.a=btn("+","",function(){bag[x.c.id]=(bag[x.c.id]||0)+1;up()});x.m.setAttribute("aria-label","Retirer "+x.c.n);x.a.setAttribute("aria-label","Ajouter "+x.c.n);x.t=el("span");add(q,x.m,x.t,x.a);add(d,S.card(x.c,{count:x.n+1}),q);pg.appendChild(d)});
+  L.forEach(function(x){var d=el("div"),q=el("div","tt-qty");x.m=btn("−","nos",function(){snd("take");bag[x.c.id]--;up()});x.a=btn("+","nos",function(){snd("put");bag[x.c.id]=(bag[x.c.id]||0)+1;up()});x.m.setAttribute("aria-label","Retirer "+x.c.n);x.a.setAttribute("aria-label","Ajouter "+x.c.n);x.t=el("span");add(q,x.m,x.t,x.a);add(d,S.card(x.c,{count:x.n+1}),q);pg.appendChild(d)});
   row.style.marginTop="10px";add(row,ok);if(!fu)row.appendChild(btn("Tout sélectionner","btn sec",function(){L.forEach(function(x){bag[x.c.id]=x.n});up()}));row.appendChild(btn("Vider","btn sec",function(){bag={};up()}));
   add(w,pg,add(bar,lb,pr,row));up();
   function run(){var p={};Object.keys(bag).forEach(function(k){if(bag[k]>0)p[k]=bag[k]});act(function(){return S.sync().then(function(){return rpc(fu?"deck_fuse":"deck_trade",{p:p})}).then(function(v){if(v.err)throw v;return S.sync().then(function(){
-      stop();var w2=wrap();nav(w2);var c=fu&&card(v.id),q=P(el("h3",null,fu?"Fusion réussie !":v.packs>1?v.packs+" packs gagnés !":"1 pack gagné !"),fu?null:el("p",null,"Il te reste "+pl(v.pts,"point")+" pour le prochain."));q.classList.add("tt-c");
+      stop();if(!fu)snd("win");var w2=wrap();nav(w2);var c=fu&&card(v.id),q=P(el("h3",null,fu?"Fusion réussie !":v.packs>1?v.packs+" packs gagnés !":"1 pack gagné !"),fu?null:el("p",null,"Il te reste "+pl(v.pts,"point")+" pour le prochain."));q.classList.add("tt-c");
       if(c){var g=el("div","tt-won");g.appendChild(S.card(c,{isNew:v.new}));q.appendChild(g);S.snd.start();S.snd.flip();S.snd.reveal(c.q)}
       var r=el("div","tt-row");add(r,btn(fu?"Fusionner encore":"Ouvrir mes packs","btn",function(){if(fu)goHome();else S.goH("#sniredecks/ouvrir")}),btn("Retour","btn sec",function(){goHome()}));q.appendChild(r);w2.appendChild(q)})})})}}
 

@@ -1,5 +1,5 @@
 -- SniRDecks > onglet « Test » : duels entre joueurs (cartes en jeu), échange de doublons contre des packs, fusion.
--- VERSION 4 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
+-- VERSION 5 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
 -- À coller dans Supabase > SQL Editor > Run (marche que la première version ait été lancée ou non ; peut être relancé sans risque).
 -- Tout se décide ici, sur le serveur : questions, réponses, temps, gagnant et transfert des cartes.
 
@@ -99,12 +99,14 @@ create function public._dl_countries() returns table(k text, n text, cap text, l
 
 -- prépare la manche suivante
 create or replace function public._dl_next(d public.duels, wait_ms int) returns jsonb language plpgsql volatile set search_path=public as $$
-declare r int := coalesce((d.sec->>'r')::int,0)+1; q jsonb := '{}'; ans text; lim int := 20000; x record; o jsonb; v int; a int; b int; op int; arr int[]; now_ bigint := public._dl_ms(clock_timestamp()); mb text; tb int; ub jsonb; ua jsonb; seen jsonb := coalesce(d.sec->'seen','[]'); nv int;
+declare r int := coalesce((d.sec->>'r')::int,0)+1; q jsonb := '{}'; ans text; lim int := 20000; x record; o jsonb; v int; a int; b int; op int; arr int[]; now_ bigint := public._dl_ms(clock_timestamp()); mb text; tb int; ub jsonb; ua jsonb; seen jsonb := coalesce(d.sec->'seen','[]'); base int := coalesce((d.sec->>'base')::int,0); nv int;
 begin
   ua:=coalesce(d.sec->'ua','[]'); ub:=coalesce(d.sec->'ub','[]');
+  -- jeux à 3 vies : un cran plus dur toutes les 3 manches, et retour au plus facile dès qu'un joueur perd une vie (base = cette manche)
+  if d.game in ('pays','calcul') then nv:=least(5,1+(r-1-base)/3); end if;
   if d.game in ('pays','capitale') then
-    if d.game='pays' then   -- 5 secondes ; un cran plus dur toutes les 3 manches
-      lim:=5000; nv:=least(5,1+(r-1)/3);
+    if d.game='pays' then
+      lim:=5000;
       select * into x from public._dl_countries() c where not seen ? c.k order by abs(c.lvl-nv), random() limit 1;
     else
       lim:=12000;
@@ -115,10 +117,27 @@ begin
     select (i-1)::text into ans from jsonb_array_elements_text(o) with ordinality e(t,i) where t=x.n;
     q:=case when d.game='pays' then jsonb_build_object('f',x.k,'o',o) else jsonb_build_object('t',x.cap,'o',o) end;
   elsif d.game='calcul' then
-    lim:=12000; op:=floor(random()*3);
-    if op=0 then a:=12+floor(random()*80); b:=11+floor(random()*80); v:=a+b; q:=jsonb_build_object('t',a||' + '||b);
-    elsif op=1 then a:=40+floor(random()*60); b:=11+floor(random()*29); v:=a-b; q:=jsonb_build_object('t',a||' − '||b);
-    else a:=3+floor(random()*10); b:=4+floor(random()*12); v:=a*b; q:=jsonb_build_object('t',a||' × '||b); end if;
+    lim:=(array[5000,6000,8000,10000,12000])[nv]; op:=floor(random()*3)::int;
+    if nv=1 then
+      if op<2 then a:=1+floor(random()*9)::int; b:=1+floor(random()*9)::int; v:=a+b; q:=jsonb_build_object('t',a||' + '||b);
+      else a:=6+floor(random()*9)::int; b:=1+floor(random()*5)::int; v:=a-b; q:=jsonb_build_object('t',a||' − '||b); end if;
+    elsif nv=2 then
+      if op=0 then a:=11+floor(random()*30)::int; b:=3+floor(random()*15)::int; v:=a+b; q:=jsonb_build_object('t',a||' + '||b);
+      elsif op=1 then a:=20+floor(random()*20)::int; b:=3+floor(random()*13)::int; v:=a-b; q:=jsonb_build_object('t',a||' − '||b);
+      else a:=2+floor(random()*4)::int; b:=2+floor(random()*9)::int; v:=a*b; q:=jsonb_build_object('t',a||' × '||b); end if;
+    elsif nv=3 then
+      if op=0 then a:=25+floor(random()*60)::int; b:=15+floor(random()*60)::int; v:=a+b; q:=jsonb_build_object('t',a||' + '||b);
+      elsif op=1 then a:=50+floor(random()*50)::int; b:=14+floor(random()*34)::int; v:=a-b; q:=jsonb_build_object('t',a||' − '||b);
+      else a:=4+floor(random()*6)::int; b:=6+floor(random()*4)::int; v:=a*b; q:=jsonb_build_object('t',a||' × '||b); end if;
+    elsif nv=4 then
+      if op=0 then a:=3+floor(random()*7)::int; b:=4+floor(random()*6)::int; op:=6+floor(random()*24)::int; v:=a*b+op; q:=jsonb_build_object('t',a||' × '||b||' + '||op);
+      elsif op=1 then a:=12+floor(random()*14)::int; b:=3+floor(random()*6)::int; v:=a*b; q:=jsonb_build_object('t',a||' × '||b);
+      else a:=110+floor(random()*90)::int; b:=25+floor(random()*60)::int; v:=a-b; q:=jsonb_build_object('t',a||' − '||b); end if;
+    else
+      if op=0 then a:=11+floor(random()*9)::int; b:=11+floor(random()*9)::int; v:=a*b; q:=jsonb_build_object('t',a||' × '||b);
+      elsif op=1 then a:=12+floor(random()*18)::int; b:=4+floor(random()*6)::int; op:=13+floor(random()*35)::int; v:=a*b-op; q:=jsonb_build_object('t',a||' × '||b||' − '||op);
+      else a:=145+floor(random()*400)::int; b:=126+floor(random()*330)::int; v:=a+b; q:=jsonb_build_object('t',a||' + '||b); end if;
+    end if;
     select array_agg(z) into arr from (select w z from (select v w union all (select v+k from unnest(array[-10,-3,-2,-1,1,2,3,10]) k where v+k>=0 order by random() limit 3)) y order by random()) z2;
     ans:=(array_position(arr,v)-1)::text; q:=q||jsonb_build_object('o',to_jsonb(arr));
   elsif d.game='nombre' then ans:=(1+floor(random()*100)::int)::text;
@@ -126,14 +145,14 @@ begin
   end if;
   if d.bot then
     tb:=2500+floor(random()*5000);
-    if d.game='pays' then tb:=1500+floor(random()*2500); mb:=case when random()<(array[.95,.85,.7,.55,.4])[nv] then ans else floor(random()*4)::int::text end;
-    elsif d.game in ('capitale','calcul') then mb:=case when random()<.55 then ans else floor(random()*4)::int::text end;
+    if d.game in ('pays','calcul') then tb:=lim*(.3+.5*random()); mb:=case when random()<(array[.95,.85,.7,.55,.4])[nv] then ans else floor(random()*4)::int::text end;
+    elsif d.game='capitale' then mb:=case when random()<.55 then ans else floor(random()*4)::int::text end;
     elsif d.game='chifoumi' then mb:=(array['p','f','c'])[1+floor(random()*3)::int];
     elsif d.game='nombre' then mb:=(15+floor(random()*70)::int)::text;
     elsif d.game='penalty' then mb:=(array['g','c','d'])[1+floor(random()*3)::int]||(array['g','c','d'])[1+floor(random()*3)::int];
     else select i::text into mb from generate_series(1,5) i where not ub @> to_jsonb(i) order by random() limit 1; end if;
   end if;
-  return jsonb_strip_nulls(jsonb_build_object('r',r,'q',q,'ans',ans,'t0',now_+wait_ms,'dl',now_+wait_ms+lim,'lim',lim,'ua',ua,'ub',ub,'seen',seen,'mb',mb,'tb',tb,'xa',coalesce((d.sec->>'xa')::int,0),'xb',coalesce((d.sec->>'xb')::int,0)));
+  return jsonb_strip_nulls(jsonb_build_object('r',r,'q',q,'ans',ans,'t0',now_+wait_ms,'dl',now_+wait_ms+lim,'lim',lim,'ua',ua,'ub',ub,'seen',seen,'base',base,'lv',nv,'mb',mb,'tb',tb,'xa',coalesce((d.sec->>'xa')::int,0),'xb',coalesce((d.sec->>'xb')::int,0)));
 end $$;
 
 -- une mise est valable si : 1 à 10 cartes, toutes dans la collection du joueur (brillantes comprises)
@@ -201,8 +220,9 @@ begin
       pb:=(mb is not null and (ma is null or abs(mb::int-(s->>'ans')::int)<abs(ma::int-(s->>'ans')::int)))::int;
     elsif d.game='penalty' then
       pa:=(ma is not null and (mb is null or left(ma,1)<>right(mb,1)))::int; pb:=(mb is not null and (ma is null or left(mb,1)<>right(ma,1)))::int;
-    elsif d.game='pays' then   -- une erreur ou pas de réponse = une faute ; on compte ici les fautes de l'adversaire
+    elsif d.game in ('pays','calcul') then   -- une erreur ou pas de réponse = une faute ; on compte ici les fautes de l'adversaire
       pa:=(mb is distinct from s->>'ans')::int; pb:=(ma is distinct from s->>'ans')::int;
+      if pa+pb>0 then s:=jsonb_set(s,'{base}',to_jsonb(r)); end if;
     else   -- quiz : 100 points la bonne réponse + jusqu'à 50 selon la vitesse
       if ma=s->>'ans' then pa:=100+round(50*greatest(0,1-(s->>'ta')::numeric/lim)); end if;
       if mb=s->>'ans' then pb:=100+round(50*greatest(0,1-(s->>'tb')::numeric/lim)); end if;
@@ -213,8 +233,8 @@ begin
     if xa>=2 and xb>=2 then d.status:='cancel'; d.why:='absents';
     elsif xa>=3 then d:=public._dl_end(d,'b','absent'); elsif xb>=3 then d:=public._dl_end(d,'a','absent');
     else
-      fin:=case when d.game in ('chifoumi','nombre') then greatest(d.sa,d.sb)>=3 when d.game='pays' then greatest(d.sa,d.sb)>=3 and d.sa<>d.sb when d.game='penalty' then r>=5 and d.sa<>d.sb when d.game='bataille' then r%5=0 and d.sa<>d.sb else r>=7 and d.sa<>d.sb end;
-      if fin or r>=(case when d.game='pays' then 60 else 15 end) then d:=public._dl_end(d,case when d.sa>d.sb then 'a' when d.sb>d.sa then 'b' end,'score');
+      fin:=case when d.game in ('chifoumi','nombre') then greatest(d.sa,d.sb)>=3 when d.game in ('pays','calcul') then greatest(d.sa,d.sb)>=3 and d.sa<>d.sb when d.game='penalty' then r>=5 and d.sa<>d.sb when d.game='bataille' then r%5=0 and d.sa<>d.sb else r>=7 and d.sa<>d.sb end;
+      if fin or r>=(case when d.game in ('pays','calcul') then 60 else 15 end) then d:=public._dl_end(d,case when d.sa>d.sb then 'a' when d.sb>d.sa then 'b' end,'score');
       else d.sec:=public._dl_next(d,case when d.game in ('pays','capitale','calcul') then 2600 else 3000 end); end if;
     end if;
   else return d; end if;
@@ -234,7 +254,7 @@ begin
     'op',case when d.bot then jsonb_build_object('n','SniR Bot') when me='a' and d.b is not null then public._dl_who(d.b) when me='b' then public._dl_who(d.a) end,
     'hist',(select coalesce(jsonb_agg(jsonb_build_object('r',h->'r','q',h->'q','ans',h->'ans','me',h->me,'op',h->case when me='a' then 'b' else 'a' end,'pme',h->('p'||me),'pop',h->case when me='a' then 'pb' else 'pa' end)),'[]'::jsonb) from jsonb_array_elements(d.hist) h));
   if d.status='play' then
-    o:=o||jsonb_build_object('rd',jsonb_build_object('r',s->'r','t0',s->'t0','dl',s->'dl','lim',s->'lim',
+    o:=o||jsonb_build_object('rd',jsonb_build_object('r',s->'r','t0',s->'t0','dl',s->'dl','lim',s->'lim','lv',s->'lv',
       'q',case when public._dl_ms(clock_timestamp())>=(s->>'t0')::bigint-250 then s->'q' end,   -- la question n'est envoyée qu'au départ de la manche
       'mine',s->('m'||me),'opok',case when d.bot then false else s ? case when me='a' then 'mb' else 'ma' end end,'used',s->('u'||me),'opused',s->case when me='a' then 'ub' else 'ua' end));
   elsif d.status='lobby' then
@@ -430,7 +450,7 @@ begin
   return query select e.key, public._dl_int(e.value)::int, (select z->>'q' from jsonb_array_elements(public._dl_cards()) z where z->>'id'=e.key limit 1) from jsonb_each_text(p) e;
 end $$;
 
--- 25 points = 1 pack ; les points en trop sont gardés
+-- 150 points = 1 pack ; les points en trop sont gardés
 create or replace function public.deck_trade(p jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
 declare u uuid:=auth.uid(); x record; pt bigint:=0; c jsonb; k bigint;
 begin
@@ -438,10 +458,10 @@ begin
   perform pg_advisory_xact_lock(hashtext(u::text));
   for x in select * from public._dl_dups(u,p) loop pt:=pt+x.n*public._dl_pts(x.q); perform public._dl_move(u,x.id,-x.n,false); end loop;
   select data->'c' into c from public.docs where collection='deckcol' and docs.id=u::text;
-  pt:=pt+public._dl_int(c->>'_pt'); k:=pt/25;
-  c:=c||jsonb_build_object('_pt',pt%25,'_bg',public._dl_int(c->>'_bg')+k);
+  pt:=pt+public._dl_int(c->>'_pt'); k:=pt/150;
+  c:=c||jsonb_build_object('_pt',pt%150,'_bg',public._dl_int(c->>'_bg')+k);
   update public.docs set data=jsonb_set(data,'{c}',c) where collection='deckcol' and docs.id=u::text;
-  return jsonb_build_object('packs',k,'pts',pt%25);
+  return jsonb_build_object('packs',k,'pts',pt%150);
 end $$;
 
 -- fusion : 5 doublons de la même rareté = 1 carte au hasard de la rareté au-dessus

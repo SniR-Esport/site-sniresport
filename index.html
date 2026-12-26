@@ -233,7 +233,12 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .ptg{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ac)}.pth .ptg{font-weight:400;color:inherit}.ptg.no{color:var(--mu);font-weight:400}
 @media(max-width:900px){.palt .pth{display:none}.palt li{display:flex;flex-wrap:wrap;gap:5px 12px;padding:13px 14px 13px 11px}.ptp{order:1;min-width:58px}.ptl{margin-left:-8px}.ptl:empty{display:none}.ptn{order:3;flex:1 1 0}.ptg{order:4}.ptg.no{display:none}.palt li::after{content:"";order:5;flex-basis:100%}.ptr2{order:6;flex-basis:100%}.ptd{order:7}.pty{order:8;color:var(--mu)}}
 @media(max-width:760px){.ptal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:34px}.ptal li{min-height:124px;padding:18px 10px;gap:10px}.ptal li:last-child{grid-column:1/-1}.ptal b{font-size:44px}.ptal span{font-size:12px;letter-spacing:.06em}}
-.dtabs{display:flex;gap:8px;margin:6px 0 22px}.dtabs a{padding:9px 20px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);font-weight:600}.dtabs a.on{background:var(--bg2);color:var(--tx);border-color:var(--ac)}
+/* SniRDecks : trois pages côte à côte (Test ‹ Ouvrir › Collection), reliées par des flèches */
+#dk-wrap{position:relative}.dvt{text-align:center;font-size:30px;margin:0 0 22px}.dvt[hidden]{display:none}
+.dar{z-index:30;display:flex;align-items:center;gap:10px;color:var(--mu);font-weight:700;font-size:14px;text-decoration:none;transition:color .2s,opacity .25s}.dar[hidden]{display:none}.dar i{font:400 34px/1 system-ui,sans-serif;width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;padding-bottom:6px;box-sizing:border-box;background:var(--card);border:1px solid var(--bd);color:var(--ac);transition:transform .2s,border-color .2s}.dar:hover{color:var(--tx)}.dar:hover i{border-color:var(--ac)}.dar.l:hover i{transform:translateX(-4px)}.dar.r:hover i{transform:translateX(4px)}.dar:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:30px}
+@media(min-width:1240px){.dar{position:fixed;top:50%;margin-top:-40px;flex-direction:column}.dar.r{flex-direction:column-reverse}.dar.l{left:max(14px,calc(50vw - 690px))}.dar.r{right:max(14px,calc(50vw - 690px))}}
+@media(max-width:1239px){#dk-wrap[data-v="ouvrir"] .dar{position:absolute;top:200px;flex-direction:column;gap:6px;font-size:12px}#dk-wrap[data-v="ouvrir"] .dar.r{flex-direction:column-reverse;right:8px}#dk-wrap[data-v="ouvrir"] .dar.l{left:8px}#dk-wrap.dop .dar{opacity:0;pointer-events:none}#dk-wrap:not([data-v="ouvrir"]) .dar{width:fit-content;margin-bottom:14px}#dk-wrap:not([data-v="ouvrir"]) .dar.r{margin-left:auto}#dk-wrap:not([data-v="ouvrir"]) .dar i{width:42px;height:42px;font-size:28px}}
+@media(max-width:560px){.dar i{width:44px;height:44px;font-size:29px}.dvt{font-size:25px;margin-bottom:16px}}
 .dbw{position:relative;z-index:5;height:310px;transform:scale(1.35);transform-origin:50% 50%;margin:56px 0 62px;width:100%;display:flex;justify-content:center;align-items:center;perspective:900px;margin-bottom:-2px}
 
 .dbp{transform-origin:50% 50% -20px;position:relative;width:170px;height:270px;cursor:pointer;transform-style:preserve-3d;animation:dbturn 5s ease-in-out infinite;transition:transform .5s,opacity .5s}
@@ -558,9 +563,10 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
   </div></section>
 </div>
 <div class="page" id="p-sniredecks">
-  <section><div class="wrap">
-    <p class="sub">Ouvre des decks, découvre les cartes SniR Esport et complète ta collection.</p>
-    <div class="dtabs"><a href="#sniredecks/ouvrir" data-d="ouvrir">Ouvrir</a><a href="#sniredecks/collection" data-d="collection">Collection</a><a href="#sniredecks/test" data-d="test">Test</a></div>
+  <section><div class="wrap" id="dk-wrap" data-v="ouvrir">
+    <a class="dar l" id="dar-l" href="#sniredecks/test"><i aria-hidden="true">‹</i><span>Test</span></a>
+    <a class="dar r" id="dar-r" href="#sniredecks/collection"><span>Collection</span><i aria-hidden="true">›</i></a>
+    <h2 class="dvt" id="dk-title" hidden></h2>
     <div id="dk-open"></div>
     <div id="dk-coll" hidden></div>
     <div id="dk-test" hidden></div>
@@ -942,6 +948,17 @@ var SND=(function(){
     on:function(){return !muted},
     toggle:function(){muted=!muted;try{localStorage.setItem("snir_snd",muted?"0":"1")}catch(e){}if(!muted&&init())api.flip();return !muted},
     start:function(){return !muted&&init()},
+    /* petits sons doux de l'interface des duels : [note, départ, durée, volume] */
+    ui:function(n){if(muted||!init())return;var t=ctx.currentTime+.01,k={
+        tap:[[659,0,.09,.035]],put:[[523,0,.16,.07],[784,.05,.2,.05]],take:[[523,0,.14,.05],[392,.05,.18,.05]],
+        ok:[[523,0,.2,.08],[659,.08,.22,.08],[880,.16,.4,.08]],join:[[392,0,.25,.07],[523,.1,.25,.07],[784,.2,.5,.08]],
+        invite:[[784,0,.35,.09],[1046,.14,.5,.09],[784,.5,.35,.07],[1046,.64,.7,.08]],send:[[523,0,.18,.06],[880,.09,.3,.06]],
+        count:[[523,0,.22,.1]],go:[[784,0,.5,.1],[1046,.02,.7,.1],[1318,.04,.7,.05]],roll:[[880,0,.05,.03]],
+        good:[[784,0,.2,.08],[1046,.09,.4,.08]],bad:[[440,0,.22,.06],[349,.12,.35,.06]],
+        heart:[[1174,0,.12,.05],[1046,.05,.14,.05],[784,.12,.22,.07],[587,.24,.3,.07],[440,.38,.55,.07]],heartop:[[1046,0,.12,.03],[784,.08,.25,.035]],
+        win:[[523,0,.3,.09],[659,.12,.3,.09],[784,.24,.3,.09],[1046,.36,1.1,.1],[1318,.5,1.2,.06]],lose:[[523,0,.35,.07],[440,.2,.35,.07],[392,.4,.4,.07],[330,.6,.9,.07]]}[n];
+      if(!k)return;k.forEach(function(x){tone(x[0],t+x[1],x[2],{v:x[3],lp:2600,a:.008})});
+      if(n==="put"||n==="take")noise(t,.07,{f:1300,q:.5,v:.05,curve:2});if(n==="heart")noise(t,.2,{f:2400,to:900,q:.6,v:.035,curve:2})},
     shuffle:function(){if(muted||!ctx)return;var t=ctx.currentTime;for(var i=0;i<4;i++)noise(t+i*.07,.09,{f:1100+Math.random()*700,q:.6,v:.11,curve:2})},
     swoosh:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.3,{f:350,to:1500,q:.5,v:.09,curve:1})},
     flip:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.07,{f:1900,q:.5,v:.17,curve:2});tone(210,t,.12,{to:120,v:.16,lp:900})},
@@ -1234,7 +1251,7 @@ function dkOpenView(){
     return a.finished.then(function(){sl.style.transform=Tf(to);a.cancel()})};
   var flyPrev=null,opening=false,lbl="Ouvrir un deck",pkc=el("div","dpk");
   var pkDraw=function(cnt,tm){pkc.textContent="";if(tm){var x=el("span","pkx","+1 deck dans ");x.appendChild(el("b",null,tm));pkc.appendChild(x)}var n=el("span","pkn",cnt);pkc.appendChild(n);pkc.appendChild(el("span","pkl","DECKS"))};
-  var tick=function(){if(!DSDONE){pkDraw("…","");if(!opening){btn.disabled=true;btn.textContent="Chargement…"}return}pkc.style.visibility=opening?"hidden":"";var a=pkAvail(),n=pkNext(),bs=pkBonus();pkDraw(PK_LIMIT?(a-bs)+"/"+PK_MAX+(bs?" +"+bs:""):"∞",PK_LIMIT&&a-bs<PK_MAX&&n?pkFmt(n):"");if(!opening){var pd=!!pdGet();btn.disabled=a<1&&!pd;btn.textContent=pd?"Reprendre mon deck":a<1?"Prochain deck dans "+pkFmt(n):lbl;if(pd){rsm.hidden=false;rsm.style.visibility="";rsm.textContent="Un deck a été interrompu pendant son ouverture. Le prochain que tu ouvres sera celui-là : il est déjà compté."}else rsm.hidden=true}};
+  var tick=function(){if(pk.isConnected)$("dk-wrap").classList.toggle("dop",opening);if(!DSDONE){pkDraw("…","");if(!opening){btn.disabled=true;btn.textContent="Chargement…"}return}pkc.style.visibility=opening?"hidden":"";var a=pkAvail(),n=pkNext(),bs=pkBonus();pkDraw(PK_LIMIT?(a-bs)+"/"+PK_MAX+(bs?" +"+bs:""):"∞",PK_LIMIT&&a-bs<PK_MAX&&n?pkFmt(n):"");if(!opening){var pd=!!pdGet();btn.disabled=a<1&&!pd;btn.textContent=pd?"Reprendre mon deck":a<1?"Prochain deck dans "+pkFmt(n):lbl;if(pd){rsm.hidden=false;rsm.style.visibility="";rsm.textContent="Un deck a été interrompu pendant son ouverture. Le prochain que tu ouvres sera celui-là : il est déjà compté."}else rsm.hidden=true}};
   btn.onclick=async function(){
     if(opening)return;info.style.color="";
     if(ME.state==="load"){info.textContent="Chargement…";return}
@@ -1339,7 +1356,7 @@ function dkOpenView(){
     rcp.hidden=true;rg.hidden=false;rg.disabled=false;rcp.disabled=false;
     var fly=async function(){
       SND.swoosh();info.textContent="Rangement dans ta collection…";
-      var tab=document.querySelector('.dtabs a[data-d="collection"]'),tr=tab?tab.getBoundingClientRect():null;
+      var tab=$("dar-r"),tr=tab?tab.getBoundingClientRect():null;
       if(can&&tr){
         await Promise.all(slots.map(function(sl,i){
           var r=sl.getBoundingClientRect(),dx=tr.left+tr.width/2-(r.left+r.width/2),dy=tr.top+tr.height/2-(r.top+r.height/2),t=sl._t;
@@ -1465,7 +1482,10 @@ function dkCollView(){
 function decksView(){
   var h=(RH()||"").slice(1).split("/");if(h[0]!=="sniredecks")return;
   var sub=h[1]==="collection"||h[1]==="test"?h[1]:"ouvrir";
-  Array.prototype.forEach.call(document.querySelectorAll(".dtabs a"),function(a){a.className=a.dataset.d===sub?"on":""});
+  var wp=$("dk-wrap"),pv=wp.dataset.v,nv={ouvrir:["test","collection"],collection:["ouvrir",""],test:["","ouvrir"]}[sub],nm={ouvrir:"Ouvrir",collection:"Collection",test:"Test"};wp.dataset.v=sub;
+  ["dar-l","dar-r"].forEach(function(id,i){var a=$(id),t=nv[i];a.hidden=!t;if(!t)return;var h="#sniredecks"+(t==="ouvrir"?"":"/"+t);a.dataset.rt=h;a.setAttribute("href",pathOf(h));a.querySelector("span").textContent=nm[t];a.setAttribute("aria-label","Aller à "+nm[t])});
+  $("dk-title").hidden=sub==="ouvrir"||!!h[2]&&sub==="collection";$("dk-title").textContent=sub==="collection"?"Ma collection":nm[sub];
+  if(pv!==sub){var od=["test","ouvrir","collection"],vw=$(sub==="ouvrir"?"dk-open":sub==="collection"?"dk-coll":"dk-test");if(vw.animate)vw.animate([{transform:"translateX("+(od.indexOf(sub)>od.indexOf(pv)?60:-60)+"px)",opacity:0},{transform:"none",opacity:1}],{duration:280,easing:"ease-out"})}
   $("dk-open").hidden=sub!=="ouvrir";$("dk-coll").hidden=sub!=="collection";$("dk-test").hidden=sub!=="test";
   if(sub!=="ouvrir"&&window.__dkSub==="ouvrir"&&typeof dkOpenView==="function")dkOpenView();window.__dkSub=sub;
   if(sub==="collection")dkCollView();
@@ -1479,17 +1499,18 @@ window.SNIRD={me:function(){return ME},ds:function(){return DS},deck:function(){
   function ping(){if(off||busy||ME.state!=="in"||!ME.user){if(ME.state!=="in")close();return}busy=true;
     window.SNIRD.rpc("duel_ping").then(function(r){busy=false;if(r.error){if(r.error.code==="PGRST202"||r.error.code==="42883")off=true;return}
       var v=r.data&&r.data.inv;if(!v||no[v.id])return close();if(cur===v.id)return;close();cur=v.id;
-      box=el("div","dinv");box.setAttribute("role","alertdialog");box.setAttribute("aria-label","Invitation en duel");var t=el("div");t.appendChild(el("b",null,"⚔️ "+v.from.n));t.appendChild(document.createTextNode(" t'invite en duel !"));box.appendChild(t);
+      SND.ui("invite");box=el("div","dinv");box.setAttribute("role","alertdialog");box.setAttribute("aria-label","Invitation en duel");var t=el("div");t.appendChild(el("b",null,"⚔️ "+v.from.n));t.appendChild(document.createTextNode(" t'invite en duel !"));box.appendChild(t);
       var a=el("button","btn","Accepter"),n=el("button","btn sec","Refuser");a.type=n.type="button";
-      a.onclick=function(){no[v.id]=1;close();goH("#sniredecks/test/duel-"+v.code)};n.onclick=function(){no[v.id]=1;close();window.SNIRD.rpc("duel_quit",{p_id:v.id})};
+      a.onclick=function(){SND.ui("ok");no[v.id]=1;close();goH("#sniredecks/test/duel-"+v.code)};n.onclick=function(){SND.ui("take");no[v.id]=1;close();window.SNIRD.rpc("duel_quit",{p_id:v.id})};
       var w=el("div","dinvb");w.appendChild(a);w.appendChild(n);box.appendChild(w);document.body.appendChild(box);
       if(document.hidden){old=document.title;document.title="⚔️ "+v.from.n+" t'invite en duel !"}
     },function(){busy=false})}
   document.addEventListener("visibilitychange",function(){if(!document.hidden){if(old){document.title=old;old=""}ping()}});
+  document.addEventListener("pointerdown",function f(){if(ME.state!=="in")return;document.removeEventListener("pointerdown",f);SND.start()});
   setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=5";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=6";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */
