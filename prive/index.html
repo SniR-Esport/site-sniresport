@@ -3242,13 +3242,16 @@ document.addEventListener("keydown",function(e){var sl=e.target;if(!sl||sl.tagNa
 })();
 </script>
 <script>
-/* Sécurité : déconnexion automatique après 30 min sans aucune action (PC partagé, onglet oublié). */
-(function(){var T=30*60*1000,tm=null,last=Date.now();
-function out(){Promise.resolve(window.claude&&claude.use("user")).then(function(u){if(u&&u.signOut)return u.signOut()}).catch(function(){})}
-function arm(){last=Date.now();clearTimeout(tm);tm=setTimeout(out,T)}
-["pointerdown","keydown","touchstart","scroll","mousemove"].forEach(function(ev){addEventListener(ev,function(){if(Date.now()-last>5000)arm()},{passive:true,capture:true})});
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-last>T)out()});
-arm()})();
+/* Sécurité : déconnexion automatique après 30 jours sans aucune visite (le dernier passage est gardé dans le navigateur ; un simple setTimeout de 30 jours dépasserait la limite des navigateurs). */
+(function(){var T=30*24*3600*1000,K="snir_last_seen",last=0;
+function get(){try{return +localStorage.getItem(K)||0}catch(e){return 0}}
+function put(){last=Date.now();try{localStorage.setItem(K,String(last))}catch(e){}}
+function out(){try{localStorage.removeItem(K)}catch(e){}Promise.resolve(window.claude&&claude.use("user")).then(function(u){if(u&&u.signOut)return u.signOut()}).catch(function(){})}
+var g=get();if(g&&Date.now()-g>T){out();return}
+put();
+["pointerdown","keydown","touchstart"].forEach(function(ev){addEventListener(ev,function(){if(Date.now()-last>60000)put()},{passive:true,capture:true})});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){var g=get();if(g&&Date.now()-g>T)out();else if(Date.now()-last>60000)put()}});
+setInterval(function(){if(!document.hidden&&Date.now()-last>60000)put()},300000)})();
 </script>
 </body>
 </html>
