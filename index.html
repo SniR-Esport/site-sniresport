@@ -945,7 +945,7 @@ var SND=(function(){
     swoosh:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.3,{f:350,to:1500,q:.5,v:.09,curve:1})},
     flip:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.07,{f:1900,q:.5,v:.17,curve:2});tone(210,t,.12,{to:120,v:.16,lp:900})},
     shiny:function(){if(muted||!ctx)return;var t=ctx.currentTime+.25;[1046.5,1318.5,1568,2093,2637].forEach(function(f,i){tone(f,t+i*.07,.7,{v:.05,lp:5000})})},
-    thud:function(){if(muted||!ctx)return;var t=ctx.currentTime;tone(95,t,.18,{to:60,v:.2,lp:500});noise(t,.06,{f:600,q:.5,v:.1})},
+    thud:function(){if(muted||!ctx)return;var t=ctx.currentTime;noise(t,.06,{f:600,q:.5,v:.1})/* sans coup grave : ça faisait « battement de cœur » */},
     rumble:function(dur){if(muted||!ctx)return;var t=ctx.currentTime;tone(48,t,dur,{to:92,v:.22,a:dur*.7,lp:300});noise(t,dur,{f:140,to:520,q:.6,v:.12,curve:.2});pad([65.4,98],t,dur+.5,.05,dur*.8)},
     reveal:function(q){
       if(muted||!ctx)return;var t=ctx.currentTime+.08;
@@ -1030,8 +1030,8 @@ function fxShow(tier,sl,c,alive){
     fxDim("rgba(2,4,20,.97)",1,150,2350,500);
     fxBeam(x,"rgba(34,211,238,.8)",520,2900);fxBeam(x,"rgba(168,85,247,.7)",260,2700,150,38);fxBeam(x,"rgba(236,72,153,.7)",260,2700,150,-38);
     fxRain(["#22d3ee","#a855f7","#ec4899","#fff","#f2b822"],70,2900,5);
-    at(650,function(){SND.thud();fxShake(7,500,sl);[0,140].forEach(function(d,i){fxRing(x,y,["#a855f7","#fff"][i],1500+i*250,1300,d,7)});fxSparks(x,y,["#22d3ee","#fff","#a855f7"],50,760,1600,11)});
-    at(1350,function(){SND.thud();fxShake(7,500,sl);[0,140].forEach(function(d,i){fxRing(x,y,["#ec4899","#22d3ee"][i],1700+i*250,1300,d,7)});fxSparks(x,y,["#ec4899","#fff","#f2b822"],50,820,1400,11);fxFlash("#a855f7",.6,900)});
+    at(650,function(){fxShake(7,500,sl);[0,140].forEach(function(d,i){fxRing(x,y,["#a855f7","#fff"][i],1500+i*250,1300,d,7)});fxSparks(x,y,["#22d3ee","#fff","#a855f7"],50,760,1600,11)});
+    at(1350,function(){fxShake(7,500,sl);[0,140].forEach(function(d,i){fxRing(x,y,["#ec4899","#22d3ee"][i],1700+i*250,1300,d,7)});fxSparks(x,y,["#ec4899","#fff","#f2b822"],50,820,1400,11);fxFlash("#a855f7",.6,900)});
   }}
 /* montée en tension avant une carte mythique */
 async function fxBuildMythic(sl,wait){
