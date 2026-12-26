@@ -1566,7 +1566,7 @@ function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
   if(!_dkbOff&&Date.now()-_dkbT>60000){_dkbT=Date.now();window.SNIRD.rpc("deck_board").then(function(r){if(r.error){if(no(r))_dkbOff=true;return}if(r.data&&r.data.pts)DKBD=r.data;dkWidgets()},function(){});}}
 setInterval(function(){var w=$("dk-widgets");if(w&&w.offsetParent&&!DKP)dkWidgets()},15000);
 /* duels, échanges, fusion, classement : fichier à part, chargé seulement quand on l'ouvre */
-window.SNIRD={extra:dkExtra,streak:function(){return +DS.c._sd>=dkDay()-1&&DS.c._ss?DS.c._sd-DS.c._ss+1:0},lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:function(){return ME},ds:function(){return DS},deck:function(){return DECK},card:dkCard,el:el,rar:RAR,ror:ROR,goH:goH,route:function(){return (RH()||"").slice(1).split("/")},ready:dsReady,detail:function(id){goH("#sniredecks/collection/"+encodeURIComponent(id))},sync:function(){return dsSync().then(function(){dsRefreshUi()})},snd:SND,limit:function(){return PK_LIMIT},
+window.SNIRD={extra:dkExtra,lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:function(){return ME},ds:function(){return DS},deck:function(){return DECK},card:dkCard,el:el,rar:RAR,ror:ROR,goH:goH,route:function(){return (RH()||"").slice(1).split("/")},ready:dsReady,detail:function(id){goH("#sniredecks/collection/"+encodeURIComponent(id))},sync:function(){return dsSync().then(function(){dsRefreshUi()})},snd:SND,limit:function(){return PK_LIMIT},
   rpc:function(n,a){return sbLoad().then(function(c){return c.rpc(n,a||{})})}};
 /* duels : signale aux autres que ce compte est en ligne et affiche les invitations reçues, sur toutes les pages du site */
 (function(){var box=null,cur="",no={},off=false,old="",busy=false;
@@ -1585,7 +1585,7 @@ window.SNIRD={extra:dkExtra,streak:function(){return +DS.c._sd>=dkDay()-1&&DS.c.
   setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=14";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=15";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */
