@@ -1284,7 +1284,7 @@ function dkOpenView(){
       await waitClick(0,300);
       if(fin){/* « Tout révéler » cliqué pendant l'attente : cette carte suit aussi l'animation commune */
         for(var j2=i;j2<cards.length;j2++)slots[j2].classList.remove("dready","dtease");info.textContent="";break}
-      sl.classList.remove("dready");info.textContent="";
+      sl.classList.remove("dready");info.textContent="";skip.hidden=true;/* « Tout révéler » : seulement tant qu'aucune carte n'est retournée */
       sl.style.zIndex=100;
       await go(sl,{x:0,y:-14,r:0,s:1.1},can?380:1);
       if(can&&tier===3)await fxBuildMythic(sl,wait);
