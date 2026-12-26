@@ -233,37 +233,25 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .ptg{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ac)}.pth .ptg{font-weight:400;color:inherit}.ptg.no{color:var(--mu);font-weight:400}
 @media(max-width:900px){.palt .pth{display:none}.palt li{display:flex;flex-wrap:wrap;gap:5px 12px;padding:13px 14px 13px 11px}.ptp{order:1;min-width:58px}.ptl{margin-left:-8px}.ptl:empty{display:none}.ptn{order:3;flex:1 1 0}.ptg{order:4}.ptg.no{display:none}.palt li::after{content:"";order:5;flex-basis:100%}.ptr2{order:6;flex-basis:100%}.ptd{order:7}.pty{order:8;color:var(--mu)}}
 @media(max-width:760px){.ptal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:34px}.ptal li{min-height:124px;padding:18px 10px;gap:10px}.ptal li:last-child{grid-column:1/-1}.ptal b{font-size:44px}.ptal span{font-size:12px;letter-spacing:.06em}}
-/* SniRDecks : deux pages côte à côte (Ouvrir › Collection), reliées par une flèche */
+/* SniRDecks : le pack au centre, des widgets de chaque côté */
 /* Ouvrir et Test remplissent l'écran : le pied de page n'apparaît qu'en descendant (--dkh = écran moins l'en-tête, calculé par dkSize) */
-#p-sniredecks>section{position:relative;box-sizing:border-box;overflow-x:clip;min-height:var(--dkh,100vh)}#dk-wrap[data-v="ouvrir"]{padding-top:max(0px,calc((var(--dkh,100vh) - 760px)/2))}.dvt{text-align:center;font-size:30px;margin:0 0 22px}.dvt[hidden]{display:none}
+#p-sniredecks>section{position:relative;box-sizing:border-box;overflow-x:clip;min-height:var(--dkh,100vh)}#dk-wrap[data-v="ouvrir"]{padding-top:max(0px,calc((var(--dkh,100vh) - 760px)/2))}
 /* widgets à gauche du pack : duel, doublons, fusion, classement ; chacun ouvre un panneau par-dessus la page */
 /* ouverture en cours : pas de pied de page, et la page ne défile plus (sauf écran trop bas pour tout montrer) */
 html.dkf footer,html.dkf #contact{display:none!important}@media(min-height:600px){html.dkf{overflow:hidden}html.dkf body{padding-right:var(--sbw,0px)}}
 /* hors ouverture, les cartes et les boutons passent sous la barre du haut quand on descend */
 #dk-wrap:not(.dop) #dk-open{position:relative;z-index:1}
 /* pendant l'ouverture : plus rien autour, seulement le pack et les cartes */
-.dkw,.dside{transition:opacity .35s}#dk-wrap.dop .dkw,#dk-wrap.dop .dside{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .35s,visibility 0s .35s}#dk-wrap.dop .dside *{pointer-events:none}
+.dkw{transition:opacity .35s}#dk-wrap.dop .dkw{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 @media(min-width:1100px) and (min-height:760px){#dk-open .dbw{transform:scale(1.55);margin:84px 0 30px}#dk-open .dstage:not(:empty){height:334px;margin-top:78px}}
 .dkw{--ww:clamp(200px,15vw,250px);display:none;gap:12px}#dk-wrap[data-v="ouvrir"] .dkw{display:grid}
 .dkb{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;cursor:pointer;transition:border-color .2s,transform .2s}.dkb:hover{border-color:var(--ac);transform:translateX(4px)}.dkb:focus-visible{outline:2px solid var(--ac);outline-offset:3px}.dkb b{display:flex;align-items:center;gap:9px;font-size:15px}.dkb b i{font-style:normal;font-size:20px}.dkb small{display:block;color:var(--mu);font-size:13px;line-height:1.45;margin-top:5px}.dkb .pb{display:block;height:6px;border-radius:9px;background:var(--bg2);overflow:hidden;margin-top:9px}.dkb .pb u{display:block;height:100%;background:var(--ac);text-decoration:none}.dkb ol{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.dkb li{display:flex;gap:7px;padding:3px 0}.dkb li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dkb li em{font-style:normal;color:var(--mu)}
-.dkb.go{background:linear-gradient(135deg,#ebb83a,#c88c12);border:0;color:#0b1020;padding:18px 16px}.dkb.go b{font-size:23px;font-weight:900;letter-spacing:.03em}.dkb.go b i{font-size:25px}.dkb.go small{color:#2a2208;font-weight:600}
-@media(min-width:1100px){.dkw{position:absolute;z-index:5;width:var(--ww);left:clamp(18px,calc((100vw - 1300px)/2 - var(--ww) - 12px),150px);top:calc(var(--dkh,100vh)/2);transform:translateY(-50%)}#dk-wrap[data-v="ouvrir"]{max-width:min(1300px,calc(100vw - 2*var(--wm)));--wm:calc(clamp(200px,15vw,250px) + 34px)}}
-@media(max-width:1099px){.dkw{grid-template-columns:1fr 1fr;max-width:560px;margin:10px auto 0}#dk-wrap{display:flex;flex-direction:column}#dk-wrap .dkw{order:9;width:100%}.dkb:hover{transform:none}.dkb.go b{font-size:20px}}
+.dkm{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;pointer-events:none}.dkm .dc{border-width:3px!important;border-radius:9px!important;background-size:calc(100% - 6px) calc(100% - 6px),300% 300%}.dkm .dc:after{border-radius:6px}.dkm .no{aspect-ratio:3/4;border:2px dashed var(--bd);border-radius:9px;display:grid;place-items:center;color:var(--mu);font-size:20px}.dkb .st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.dkb .st span{font-size:11px;color:var(--mu)}.dkb .st strong{display:block;font-size:19px;color:var(--tx);font-variant-numeric:tabular-nums}.dkw.rt .dkb:hover{transform:translateX(-4px)}.dkb.go{background:linear-gradient(135deg,#ebb83a,#c88c12);border:0;color:#0b1020;padding:18px 16px}.dkb.go b{font-size:23px;font-weight:900;letter-spacing:.03em}.dkb.go b i{font-size:25px}.dkb.go small{color:#2a2208;font-weight:600}
+@media(min-width:1100px){.dkw{position:absolute;z-index:5;width:var(--ww);left:clamp(18px,calc((100vw - 1300px)/2 - var(--ww) - 12px),150px);top:calc(var(--dkh,100vh)/2);transform:translateY(-50%)}.dkw.rt{left:auto;right:clamp(18px,calc((100vw - 1300px)/2 - var(--ww) - 12px),150px)}#dk-wrap[data-v="ouvrir"]{max-width:min(1300px,calc(100vw - 2*var(--wm)));--wm:calc(clamp(200px,15vw,250px) + 34px)}}
+@media(max-width:1099px){.dkw{grid-template-columns:1fr 1fr;max-width:560px;margin:10px auto 0}#dk-wrap{display:flex;flex-direction:column}#dk-wrap .dkw{order:9;width:100%}#dk-wrap .dkw.rt{margin-top:12px}.dkw.rt .dkb:hover{transform:none}.dkw.rt .dkb:first-child{grid-column:1/-1}.dkb:hover{transform:none}.dkb.go b{font-size:20px}}
 .dkp{position:fixed;inset:0;z-index:200;background:rgba(5,8,18,.72);backdrop-filter:blur(5px);overflow-y:auto;overscroll-behavior:contain;padding:28px 16px}.dkp[hidden]{display:none}.dkpi{max-width:1080px;margin:0 auto;background:var(--bg);border:1px solid var(--bd);border-radius:22px;padding:20px 24px 26px;box-sizing:border-box;min-height:min(640px,calc(100vh - 56px));box-shadow:0 30px 80px rgba(0,0,0,.55)}.dkph{display:flex;align-items:center;gap:8px;margin-bottom:18px}.dkph h2{flex:1;font-size:23px;margin:0}.dkpb{width:42px;height:42px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px;cursor:pointer}.dkpb:hover{border-color:var(--ac)}.dkpb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.dkp.lock #dk-px{display:none}
 @media(max-width:560px){.dkp{padding:0}.dkpi{border-radius:0;border:0;min-height:100vh;padding:14px 14px 24px}.dkb{padding:12px}}
-/* sur chaque bord : le début de la page voisine, coupé et fondu, avec la flèche posée dessus (comme les résultats) */
-#dk-wrap{position:static}.dside{position:absolute;top:0;bottom:0;width:var(--dw);z-index:4;pointer-events:none;--dw:clamp(84px,calc((100vw - 1040px)/2 - 14px),240px)}.dside.l{left:0}.dside.r{right:0}
-.dar{--h:min(600px,calc(var(--dkh,100vh) - 40px));position:sticky;top:calc(77px + (var(--dkh,100vh) - var(--h))/2);height:var(--h);display:block;pointer-events:auto;color:var(--tx);text-decoration:none;transition:opacity .25s}.dar[hidden]{display:none}
-.dpv{position:absolute;inset:0;overflow:hidden;opacity:.6;transition:opacity .25s}.dside.r .dpv{-webkit-mask:linear-gradient(90deg,#000 15%,transparent 96%);mask:linear-gradient(90deg,#000 15%,transparent 96%)}.dside.l .dpv{-webkit-mask:linear-gradient(270deg,#000 15%,transparent 96%);mask:linear-gradient(270deg,#000 15%,transparent 96%)}
-.dar:hover .dpv{opacity:1}.dpv>div{position:absolute;top:50%;transform:translateY(-50%);transition:transform .3s ease-out;pointer-events:none}.dside.r .dpv>div{left:6px}.dside.l .dpv>div{right:6px}.dside.r .dar:hover .dpv>div{transform:translate(-8px,-50%)}.dside.l .dar:hover .dpv>div{transform:translate(8px,-50%)}
-.dar>i{position:absolute;top:50%;margin-top:-24px;font:400 30px/1 system-ui,sans-serif;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding-bottom:5px;box-sizing:border-box;background:var(--card);border:1px solid var(--bd);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:border-color .2s,color .2s}:root[data-theme="light"] .dar>i{color:var(--tx)}.dar:hover>i{border-color:var(--ac);color:var(--ac)}.dside.r .dar>i{right:calc(50% - 24px)}.dside.l .dar>i{left:calc(50% - 24px)}
-.dar>span{position:absolute;left:0;right:0;top:calc(50% + 32px);text-align:center;font-weight:700;font-size:13px;text-shadow:0 1px 6px var(--bg),0 0 12px var(--bg)}.dar:focus-visible{outline:2px solid var(--ac);outline-offset:-3px;border-radius:14px}
-.dpc{display:grid;grid-template-columns:150px 150px;gap:14px;width:314px}.dpb{width:240px;aspect-ratio:3/4;position:relative}.dpb .dback{position:absolute;inset:0;animation:none}
-@media(max-width:1239px){.dside{--dw:62px}.dar{--h:430px;top:130px}.dar>i{width:42px;height:42px;font-size:26px;margin-top:-21px}.dside.r .dar>i{right:calc(50% - 21px)}.dside.l .dar>i{left:calc(50% - 21px)}.dar>span{font-size:11px;top:calc(50% + 26px)}.dpc{grid-template-columns:110px 110px;width:230px}.dpb{width:170px}
-#dk-wrap.dop .dar{opacity:0;pointer-events:none}/* cartes étalées : plus d'aperçu, les flèches descendent à côté des boutons */#dk-wrap.dct[data-v="ouvrir"] .dpv{display:none}#dk-wrap.dct[data-v="ouvrir"] .dar{position:absolute;top:520px;height:110px;width:100%}
-/* pages pleine largeur sur petit écran : pas la place pour l'aperçu, la flèche se met en haut */
-#dk-wrap:not([data-v="ouvrir"]) .dside{position:static;width:auto;height:auto}#dk-wrap:not([data-v="ouvrir"]) .dar{position:static;display:flex;align-items:center;gap:10px;height:auto;width:fit-content;margin-bottom:14px;color:var(--mu)}#dk-wrap:not([data-v="ouvrir"]) .dar[hidden],#dk-wrap:not([data-v="ouvrir"]) .dpv{display:none}#dk-wrap:not([data-v="ouvrir"]) .dside.r .dar{margin-left:auto;flex-direction:row-reverse}#dk-wrap:not([data-v="ouvrir"]) .dar>i,#dk-wrap:not([data-v="ouvrir"]) .dar>span{position:static;margin:0;font-weight:700;font-size:14px}#dk-wrap:not([data-v="ouvrir"]) .dar>i{font-size:26px}}
-@media(max-width:560px){.dvt{font-size:25px;margin-bottom:16px}}
+
 .dbw{position:relative;z-index:5;height:310px;transform:scale(1.35);transform-origin:50% 50%;margin:56px 0 62px;width:100%;display:flex;justify-content:center;align-items:center;perspective:900px;margin-bottom:-2px}
 
 .dbp{transform-origin:50% 50% -20px;position:relative;width:170px;height:270px;cursor:pointer;transform-style:preserve-3d;animation:dbturn 5s ease-in-out infinite;transition:transform .5s,opacity .5s}
@@ -590,16 +578,13 @@ footer.sft{padding:0;margin-top:64px;border-top:1px solid var(--bd);background:#
 <div class="page" id="p-sniredecks">
   <section><div class="wrap" id="dk-wrap" data-v="ouvrir">
     <div class="dkw" id="dk-widgets"></div>
-    <div class="dside l"><a class="dar" id="dar-l" href="#sniredecks"><div class="dpv" aria-hidden="true"></div><i aria-hidden="true">‹</i><span>Ouvrir</span></a></div>
-    <div class="dside r"><a class="dar" id="dar-r" href="#sniredecks/collection"><div class="dpv" aria-hidden="true"></div><i aria-hidden="true">›</i><span>Collection</span></a></div>
-    <h2 class="dvt" id="dk-title" hidden></h2>
     <div id="dk-open"></div>
-    <div id="dk-coll" hidden></div>
+    <div class="dkw rt" id="dk-widgets-r"></div>
   </div></section>
 </div>
 </main>
 
-<div id="dk-panel" class="dkp" role="dialog" aria-modal="true" aria-labelledby="dk-pt" hidden><div class="dkpi"><div class="dkph"><h2 id="dk-pt"></h2><button type="button" class="dkpb" id="dk-ps"></button><button type="button" class="dkpb" id="dk-px" aria-label="Fermer">✕</button></div><div id="dk-test"></div></div></div>
+<div id="dk-panel" class="dkp" role="dialog" aria-modal="true" aria-labelledby="dk-pt" hidden><div class="dkpi"><div class="dkph"><h2 id="dk-pt"></h2><button type="button" class="dkpb" id="dk-ps"></button><button type="button" class="dkpb" id="dk-px" aria-label="Fermer">✕</button></div><div id="dk-test"></div><div id="dk-coll" hidden></div></div></div>
 <div id="pbk" class="pbk"></div>
 <aside id="profD" class="pdr" aria-hidden="true"><div class="pdh"><h2>Compte</h2><button id="pdx" class="pdc" type="button" aria-label="Fermer">✕</button></div><div id="profB" class="profb"><div class="empty">Chargement…</div></div></aside>
 <section class="ctb" id="contact"><div class="ctw"><div class="ctl"><h2>CONTACTEZ-<span>NOUS</span></h2><p>Une question, un partenariat, une candidature ?<br>Écris-nous, on te répond vite.</p></div>
@@ -1212,7 +1197,7 @@ function pdGet(){if(ME.state!=="in"||!ME.user||!DECK.length)return null;
     return o.length?o:null}catch(e){return null}}
 function dsNote(){return ME.state==="in"?"Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Connecte-toi (bouton Compte) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils."}
 var DSDONE=false;setTimeout(function(){if(!DSDONE){DSDONE=true;if(window.__pkTick)window.__pkTick()}},7000);
-function dsRefreshUi(){DSDONE=true;if(typeof dkPeek==="function"){dkPeek();dkWidgets()}if(window.__pkTick)window.__pkTick();Array.prototype.forEach.call(document.querySelectorAll(".dsn"),function(n){n.textContent=dsNote()});var cb=$("dk-coll");if(cb&&!cb.hidden&&typeof dkCollView==="function")dkCollView()}
+function dsRefreshUi(){DSDONE=true;if(typeof dkWidgets==="function")dkWidgets();if(window.__pkTick)window.__pkTick();Array.prototype.forEach.call(document.querySelectorAll(".dsn"),function(n){n.textContent=dsNote()});var cb=$("dk-coll");if(cb&&!cb.hidden&&typeof dkCollView==="function")dkCollView()}
 /* attend que l'état de connexion soit connu */
 function dsReady(){return new Promise(function(ok){var n=0;(function w(){if(ME.state!=="load"||n++>40)ok();else setTimeout(w,100)})()})}
 /* récupère la collection du compte, la fusionne avec ce navigateur (le plus grand nombre de chaque carte) puis la réenregistre */
@@ -1290,7 +1275,7 @@ function dkOpenView(){
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
     cards.forEach(function(c){var before=DS.c[c.id]||0;c.before=before;c.isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;var nw=Date.now(),tt=DS.t[c.id];DS.t[c.id]=[tt?tt[0]:nw,nw];if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1});
-    pdSet(cards);dsSave()}
+    dkCount(cards);pdSet(cards);dsSave()}
     rsm.style.visibility="hidden";/* message masqué dès l'ouverture ; sa place est libérée en même temps que celle du booster, pour éviter un saut */
     tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
     if(pw.style.display==="none"||pbx.classList.contains("done")||pbx.classList.contains("gone")){sb.hidden=true;pw.style.display="";pw.classList.remove("nogl");pbx.className="dbp";await wait(450)}
@@ -1382,7 +1367,7 @@ function dkOpenView(){
     rcp.hidden=true;rg.hidden=false;rg.disabled=false;rcp.disabled=false;
     var fly=async function(){
       SND.swoosh();info.textContent="Rangement dans ta collection…";
-      var tab=$("dar-r"),tr=tab?tab.getBoundingClientRect():null;
+      var tab=document.querySelector('[data-w="collection"]'),tr=tab?tab.getBoundingClientRect():null;
       if(can&&tr){
         await Promise.all(slots.map(function(sl,i){
           var r=sl.getBoundingClientRect(),dx=tr.left+tr.width/2-(r.left+r.width/2),dy=tr.top+tr.height/2-(r.top+r.height/2),t=sl._t;
@@ -1395,7 +1380,7 @@ function dkOpenView(){
     flyPrev=fly;
     rg.onclick=async function(){
       if(busy)return;busy=true;rg.disabled=true;rcp.disabled=true;
-      flyPrev=null;await fly();goH("#sniredecks/collection")};
+      flyPrev=null;await fly();goH("#sniredecks/collection");dkOpenView()};
     rcp.onclick=async function(){
       if(busy)return;busy=true;SND.swoosh();
       if(!spread){
@@ -1419,7 +1404,7 @@ function dkOpenView(){
       busy=false};
     row.onclick=null;
     await rcp.onclick();info.textContent="";
-    lbl="Ouvrir un autre deck";opening=false;tick();dkPeek();dkWidgets();
+    lbl="Ouvrir un autre deck";opening=false;tick();dkRefresh();
   };
   var sb=el("button","dbtn sec");sb.type="button";sb.className="dbtn sec dsnd";sb.hidden=true;/* bouton du son : seulement une fois le pack ouvert */sb.style.cssText="";
   var SVGON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',SVGOFF='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
@@ -1505,13 +1490,6 @@ function dkCollView(){
     box.appendChild(g)});
   box.appendChild(el("div","dnote dsn",dsNote()));
 }
-/* aperçu de la page voisine sur les bords (purement décoratif) */
-function dkPeek(){["dar-l","dar-r"].forEach(function(id){var a=$(id);if(!a||a.hidden)return;var t=a.dataset.to,b=a.querySelector(".dpv"),d,own=[];
-  if(t==="collection"){own=DECK.filter(function(c){return DS.c[c.id]>0}).sort(function(x,y){return ROR.indexOf(x.q)-ROR.indexOf(y.q)||x.n.localeCompare(y.n)}).slice(0,6)}
-  var k=t+":"+own.map(function(c){return c.id+(DS.s[c.id]>0?"*":"")}).join();if(b.dataset.k===k)return;b.dataset.k=k;b.textContent="";
-  if(t==="collection"){d=el("div","dpc");for(var i=0;i<6;i++)d.appendChild(own[i]?dkCard(own[i],{shiny:DS.s[own[i].id]>0}):dkCard({q:"common",n:""},{locked:true}))}
-  else{d=el("div","dpb");d.appendChild(dkBack())}
-  b.appendChild(d)})}
 function dkFocus(on){var d=document.documentElement;if(d.classList.contains("dkf")===!!on)return;if(on){d.style.setProperty("--sbw",Math.max(0,innerWidth-d.clientWidth)+"px");scrollTo(0,0)}d.classList.toggle("dkf",!!on)}
 function dkSize(){var s=document.querySelector("#p-sniredecks>section");if(s&&s.offsetParent)s.style.setProperty("--dkh",Math.max(656,innerHeight-Math.round(s.getBoundingClientRect().top+scrollY))+"px")}
 window.addEventListener("resize",dkSize);
@@ -1519,41 +1497,53 @@ function decksView(){
   setTimeout(dkSize,0);dkSize();
   var h=(RH()||"").slice(1).split("/");if(h[0]!=="sniredecks"){dkPanel("");dkFocus(false);return}
   if(h[1]==="test"){/* anciennes adresses de l'onglet Test */h=["sniredecks",!h[2]||h[2]==="jouer"?"duel":h[2]];try{history.replaceState(null,"","/"+h.join("/")+location.search)}catch(e){}}
-  var pn=/^duel(-|$)/.test(h[1]||"")?"duel":["echange","fusion","classement"].indexOf(h[1])>=0?h[1]:"";
-  var sub=h[1]==="collection"?"collection":"ouvrir";
-  var wp=$("dk-wrap"),pv=wp.dataset.v,nv={ouvrir:["","collection"],collection:["ouvrir",""]}[sub],nm={ouvrir:"Ouvrir",collection:"Collection"};wp.dataset.v=sub;
-  ["dar-l","dar-r"].forEach(function(id,i){var a=$(id),t=nv[i];a.hidden=!t;if(!t)return;var h="#sniredecks"+(t==="ouvrir"?"":"/"+t);a.dataset.rt=h;a.setAttribute("href",pathOf(h));a.lastElementChild.textContent=nm[t];a.dataset.to=t;a.setAttribute("aria-label","Aller à "+nm[t])});
-  dkPeek();
-  $("dk-title").hidden=sub==="ouvrir"||!!h[2]&&sub==="collection";$("dk-title").textContent=sub==="collection"?"Ma collection":nm[sub];
-  if(pv!==sub){var od=["ouvrir","collection"],vw=$(sub==="ouvrir"?"dk-open":"dk-coll");if(vw.animate)vw.animate([{transform:"translateX("+(od.indexOf(sub)>od.indexOf(pv)?60:-60)+"px)",opacity:0},{transform:"none",opacity:1}],{duration:280,easing:"ease-out"})}
-  $("dk-open").hidden=sub!=="ouvrir";$("dk-coll").hidden=sub!=="collection";
-  if(sub!=="ouvrir"&&window.__dkSub==="ouvrir"&&typeof dkOpenView==="function")dkOpenView();window.__dkSub=sub;
-  if(sub==="collection")dkCollView();
-  dkWidgets();dkPanel(pn);if(pn)dkTestView()}
+  var pn=/^duel(-|$)/.test(h[1]||"")?"duel":["echange","fusion","classement","vitrine","collection","joueur"].indexOf(h[1])>=0?h[1]:"";
+  dkWidgets();dkPanel(pn);
+  if(pn==="collection"){var det=h[2]||"",p=$("dk-panel");if(det&&!DKDET)DKSCR=p.scrollTop;dkCollView();if(det!==DKDET)p.scrollTop=det?0:DKSCR;DKDET=det}
+  else if(pn)dkTestView()}
+var DKDET="",DKSCR=0;/* carte ouverte dans la collection, et position dans la liste pour y revenir */
 /* panneau d'un widget, par-dessus la page */
 var DKP="",DKPF=null;
-function dkPanel(k){var p=$("dk-panel");if(!p||k===DKP)return;var was=DKP;DKP=k;p.hidden=!k;document.documentElement.style.overflow=k?"hidden":"";
+function dkPanel(k){var p=$("dk-panel");if(!p||k===DKP)return;var was=DKP;DKP=k;p.hidden=!k;$("dk-coll").hidden=k!=="collection";$("dk-test").hidden=!k||k==="collection";if(k!=="collection"){DKDET="";DKSCR=0}document.documentElement.style.overflow=k?"hidden":"";
   if(!k){p.classList.remove("lock");if(DKPF&&DKPF.isConnected)DKPF.focus({preventScroll:true});DKPF=null;dkWidgets();return}
-  $("dk-pt").textContent={duel:"⚔️ Duel",echange:"🔁 Doublons contre packs",fusion:"🔥 Fusion",classement:"🏆 Classement"}[k];dkSndB();p.scrollTop=0;
+  $("dk-pt").textContent={duel:"⚔️ Duel",echange:"🔁 Doublons contre packs",fusion:"🔥 Fusion",classement:"🏆 Classements",vitrine:"⭐ Vitrine",collection:"🃏 Ma collection",joueur:"👤 Profil"}[k];dkSndB();p.scrollTop=0;
   if(!was){DKPF=document.activeElement;var c=p.firstElementChild;if(c.animate)c.animate([{transform:"translateY(24px) scale(.98)",opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"});$("dk-px").focus({preventScroll:true})}}
 function dkSndB(){var b=$("dk-ps"),o=SND.on();b.textContent=o?"🔊":"🔇";b.setAttribute("aria-label",o?"Couper le son":"Remettre le son")}
 (function(){var p=$("dk-panel"),x=function(){if(!p.classList.contains("lock"))goH("#sniredecks")};$("dk-px").onclick=x;$("dk-ps").onclick=function(){SND.toggle();dkSndB()};
   p.addEventListener("pointerdown",function(e){if(e.target===p)x()});document.addEventListener("keydown",function(e){if(p.hidden)return;if(e.key==="Escape")x();
     if(e.key==="Tab"){var f=Array.prototype.filter.call(p.querySelectorAll("button,input,a[href]"),function(n){return !n.disabled&&n.offsetParent}),a=document.activeElement;if(!f.length)return;if(!p.contains(a)||(e.shiftKey?a===f[0]:a===f[f.length-1])){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}})})();
-/* widgets : chiffres calculés sur la collection ; duels et classement demandés au serveur */
-var DKH=null,_dkhT=0,_dkhOff=false;
-function dkWidgets(){var w=$("dk-widgets");if(!w)return;
-  if(!w.firstChild)[["duel","⚔️","DUEL"],["echange","🔁","Doublons contre packs"],["fusion","🔥","Fusion"],["classement","🏆","Classement"]].forEach(function(x){var b=el("button","dkb"+(x[0]==="duel"?" go":"")),t=el("b");b.type="button";b.dataset.w=x[0];t.appendChild(el("i",null,x[1]));t.appendChild(document.createTextNode(x[2]));b.appendChild(t);b.appendChild(el("div"));b.onclick=function(){SND.ui("tap");goH("#sniredecks/"+x[0])};w.appendChild(b)});
-  var inn=ME.state==="in",h=inn?DKH:null,B=function(k){var d=w.querySelector('[data-w="'+k+'"]').lastChild;d.textContent="";return d},pts={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100},tot=+DS.c._pt||0,by={},fu=0;
-  DECK.forEach(function(c){var n=(+DS.c[c.id]||0)-Math.max(1,+DS.s[c.id]||0);if(n>0){tot+=n*pts[c.q];by[c.q]=(by[c.q]||0)+n}});Object.keys(by).forEach(function(q){if(q!=="mythic")fu+=Math.floor(by[q]/5)});
-  B("duel").appendChild(el("small",null,h&&h.live?"Duel en cours : reprendre":h&&h.on&&h.on.length?h.on.length+" joueur"+(h.on.length>1?"s":"")+" en ligne":"Défie un pote et mise tes cartes"));
-  var d=B("echange"),pk=Math.floor(tot/150);d.appendChild(el("small",null,tot.toLocaleString("fr-FR")+" point"+(tot>1?"s":"")+(pk?" → "+pk+" pack"+(pk>1?"s":""):" sur 150")));var pb=el("span","pb"),u=el("u");u.style.width=(pk?100:tot/1.5)+"%";pb.appendChild(u);d.appendChild(pb);
-  B("fusion").appendChild(el("small",null,fu?fu+" fusion"+(fu>1?"s":"")+" possible"+(fu>1?"s":""):"5 doublons = 1 carte plus rare"));
-  d=B("classement");if(h&&h.top&&h.top.length){var o=el("ol");h.top.slice(0,3).forEach(function(x,i){var li=el("li");li.appendChild(document.createTextNode(["🥇","🥈","🥉"][i]));li.appendChild(el("span",null,x.n));li.appendChild(el("em",null,x.w+" V"));o.appendChild(li)});d.appendChild(o)}else d.appendChild(el("small",null,"Les meilleurs duellistes"));
-  if(inn&&!_dkhOff&&!DKP&&!document.hidden&&Date.now()-_dkhT>14000){_dkhT=Date.now();window.SNIRD.rpc("duel_home").then(function(r){if(r.error){if(r.error.code==="PGRST202"||r.error.code==="42883")_dkhOff=true;return}DKH=r.data;dkWidgets()},function(){})}}
+/* widgets : chiffres calculés sur la collection ; joueurs en ligne, classements et vitrine demandés au serveur */
+var DKH=null,DKBD=null,DKVT=null,_dkhT=0,_dkbT=0,_dkhOff=false,_dkbOff=false;
+var DKPTS={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100};
+/* packs ouverts et points gagnés, pour les classements (une brillante compte double) */
+function dkTotals(){var n=0,p=0;DECK.forEach(function(c){var q=+DS.c[c.id]||0;n+=q;p+=(q+(+DS.s[c.id]||0))*DKPTS[c.q]});return[Math.floor(n/5),p]}
+function dkCount(cards){if(!DS.c._pk&&!DS.c._pp){var t=dkTotals();DS.c._pk=t[0];DS.c._pp=t[1]}DS.c._pk=(+DS.c._pk||0)+1;cards.forEach(function(c){DS.c._pp=(+DS.c._pp||0)+DKPTS[c.q]*(c.shiny?2:1)})}
+window.dkRefresh=function(){_dkbT=0;dkWidgets()};
+function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
+  var mk=function(w,l){if(w.firstChild)return;l.forEach(function(x){var b=el("button","dkb"+(x[0]==="duel"?" go":"")),t=el("b");b.type="button";b.dataset.w=x[0];t.appendChild(el("i",null,x[1]));t.appendChild(document.createTextNode(x[2]));b.appendChild(t);b.appendChild(el("div"));b.onclick=function(){SND.ui("tap");goH("#sniredecks/"+(x[0]==="joueur"?"joueur/"+(ME.user?ME.user.id:"moi"):x[0]))};w.appendChild(b)})};
+  mk(L,[["duel","⚔️","DUEL"],["echange","🔁","Doublons contre packs"],["fusion","🔥","Fusion"],["classement","🏆","Classements"]]);mk(R,[["collection","🃏","Ma collection"],["vitrine","⭐","Vitrine"],["joueur","📊","Mes stats"]]);
+  var inn=ME.state==="in",h=inn?DKH:null,bd=inn?DKBD:null,B=function(k,key){var d=(L.querySelector('[data-w="'+k+'"]')||R.querySelector('[data-w="'+k+'"]')).lastChild;if(d._k===key)return null;d._k=key;d.textContent="";return d},tot=+DS.c._pt||0,by={},fu=0,d,fr=function(n){return (+n||0).toLocaleString("fr-FR")};
+  DECK.forEach(function(c){var n=(+DS.c[c.id]||0)-Math.max(1,+DS.s[c.id]||0);if(n>0){tot+=n*DKPTS[c.q];by[c.q]=(by[c.q]||0)+n}});Object.keys(by).forEach(function(q){if(q!=="mythic")fu+=Math.floor(by[q]/5)});
+  var tx=h&&h.live?"Duel en cours : reprendre":h&&h.on&&h.on.length?h.on.length+" joueur"+(h.on.length>1?"s":"")+" en ligne":"Défie un pote et mise tes cartes";
+  if(d=B("duel",tx))d.appendChild(el("small",null,tx));
+  var bar=function(p){var pb=el("span","pb"),u=el("u");u.style.width=p+"%";pb.appendChild(u);return pb},pk=Math.floor(tot/150);
+  if(d=B("echange",tot)){d.appendChild(el("small",null,fr(tot)+" point"+(tot>1?"s":"")+(pk?" → "+pk+" pack"+(pk>1?"s":""):" sur 150")));d.appendChild(bar(pk?100:tot/1.5))}
+  if(d=B("fusion",fu))d.appendChild(el("small",null,fu?fu+" fusion"+(fu>1?"s":"")+" possible"+(fu>1?"s":""):"5 doublons = 1 carte plus rare"));
+  var tp=bd&&bd.pts?bd.pts.slice(0,3):[];
+  if(d=B("classement",JSON.stringify(tp))){if(tp.length){var o=el("ol");tp.forEach(function(x,i){var li=el("li");li.appendChild(document.createTextNode(["🥇","🥈","🥉"][i]));li.appendChild(el("span",null,x.n));li.appendChild(el("em",null,fr(x.v)+" pts"));o.appendChild(li)});d.appendChild(o)}else d.appendChild(el("small",null,"Points, packs, cartes et duels"))}
+  /* à droite */
+  var own=DECK.filter(function(c){return DS.c[c.id]>0}),top=own.slice().sort(function(x,y){return ROR.indexOf(x.q)-ROR.indexOf(y.q)||x.n.localeCompare(y.n)}).slice(0,3),mini=function(l){var g=el("div","dkm");for(var i=0;i<3;i++){var c=l[i]&&(l[i].q?l[i]:DECK.filter(function(z){return z.id===l[i].id})[0]);g.appendChild(c?dkCard(c,{shiny:l[i].q?DS.s[c.id]>0:l[i].s}):el("div","no","+"))}return g};
+  if(d=B("collection",DECK.length+":"+own.length+":"+top.map(function(c){return c.id+(DS.s[c.id]>0)}).join())){d.appendChild(el("small",null,own.length+" / "+DECK.length+" cartes"));d.appendChild(bar(DECK.length?own.length/DECK.length*100:0));if(top.length)d.appendChild(mini(top))}
+  var vt=inn&&DKVT||[];
+  if(d=B("vitrine",DECK.length+JSON.stringify(vt))){d.appendChild(el("small",null,vt.length?"Tes cartes préférées, visibles par tous":"Expose tes 3 cartes préférées"));d.appendChild(mini(vt))}
+  var pks=+DS.c._pk||0,pps=+DS.c._pp||0;if(!pks&&!pps){var t0=dkTotals();pks=t0[0];pps=t0[1]}
+  if(d=B("joueur",pks+":"+pps+":"+(bd&&bd.me?bd.me.rp+"/"+bd.n:""))){var st=el("div","st");[["Points",pps,bd&&bd.me&&bd.me.rp],["Packs ouverts",pks,bd&&bd.me&&bd.me.rk]].forEach(function(x){var a=el("span",null,x[0]);a.appendChild(el("strong",null,fr(x[1])));if(x[2])a.appendChild(document.createTextNode(x[2]+(x[2]===1?"er":"e")+" sur "+fr(bd.n)));st.appendChild(a)});d.appendChild(st)}
+  if(!inn||DKP||document.hidden)return;var no=function(r){return r.error&&(r.error.code==="PGRST202"||r.error.code==="42883")};
+  if(!_dkhOff&&Date.now()-_dkhT>14000){_dkhT=Date.now();window.SNIRD.rpc("duel_home").then(function(r){if(r.error){if(no(r))_dkhOff=true;return}DKH=r.data;dkWidgets()},function(){})}
+  if(!_dkbOff&&Date.now()-_dkbT>60000){_dkbT=Date.now();window.SNIRD.rpc("deck_board").then(function(r){if(r.error){if(no(r))_dkbOff=true;return}if(r.data&&r.data.pts)DKBD=r.data;dkWidgets()},function(){});window.SNIRD.rpc("deck_showcases").then(function(r){if(!r.error&&r.data&&r.data.mine){DKVT=r.data.mine;dkWidgets()}},function(){})}}
 setInterval(function(){var w=$("dk-widgets");if(w&&w.offsetParent&&!DKP)dkWidgets()},15000);
 /* duels, échanges, fusion, classement : fichier à part, chargé seulement quand on l'ouvre */
-window.SNIRD={lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:function(){return ME},ds:function(){return DS},deck:function(){return DECK},card:dkCard,el:el,rar:RAR,ror:ROR,goH:goH,route:function(){return (RH()||"").slice(1).split("/")},ready:dsReady,sync:function(){return dsSync().then(function(){dsRefreshUi()})},snd:SND,limit:function(){return PK_LIMIT},
+window.SNIRD={lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:function(){return ME},ds:function(){return DS},deck:function(){return DECK},card:dkCard,el:el,rar:RAR,ror:ROR,goH:goH,route:function(){return (RH()||"").slice(1).split("/")},ready:dsReady,setVit:function(v){DKVT=v;dkWidgets()},detail:function(id){goH("#sniredecks/collection/"+encodeURIComponent(id))},sync:function(){return dsSync().then(function(){dsRefreshUi()})},snd:SND,limit:function(){return PK_LIMIT},
   rpc:function(n,a){return sbLoad().then(function(c){return c.rpc(n,a||{})})}};
 /* duels : signale aux autres que ce compte est en ligne et affiche les invitations reçues, sur toutes les pages du site */
 (function(){var box=null,cur="",no={},off=false,old="",busy=false;
@@ -1572,7 +1562,7 @@ window.SNIRD={lock:function(on){$("dk-panel").classList.toggle("lock",on)},me:fu
   setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=8";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=9";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */

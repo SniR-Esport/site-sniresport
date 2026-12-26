@@ -1,5 +1,5 @@
 -- SniRDecks > onglet « Test » : duels entre joueurs (cartes en jeu), échange de doublons contre des packs, fusion.
--- VERSION 5 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
+-- VERSION 6 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
 -- À coller dans Supabase > SQL Editor > Run (marche que la première version ait été lancée ou non ; peut être relancé sans risque).
 -- Tout se décide ici, sur le serveur : questions, réponses, temps, gagnant et transfert des cartes.
 
@@ -23,6 +23,7 @@ alter table public.duels add column if not exists votes jsonb;                  
 alter table public.duels add column if not exists pa timestamptz not null default now();  -- dernière présence de chaque joueur
 alter table public.duels add column if not exists pb timestamptz not null default now();
 update public.duels set status='done' where status='pick';
+update public.duels set mode='c' where mode is null and stake>0 and not bot;
 create index if not exists duels_a on public.duels(a, status);
 create index if not exists duels_b on public.duels(b, status);
 alter table public.duels enable row level security;   -- aucune règle : personne ne lit la table directement
@@ -483,6 +484,76 @@ begin
   return jsonb_build_object('id',got,'new',nw);
 end $$;
 
+-- ===== profils, vitrines et classements =====
+-- compteurs gardés avec la collection : _pk = packs ouverts, _pp = points gagnés (ils ne baissent jamais, même après un échange ou un duel perdu)
+-- comptes existants : estimation de départ d'après les cartes possédées (5 cartes = 1 pack, une brillante compte double)
+update public.docs d set data=jsonb_set(d.data,'{c}',(d.data->'c')||jsonb_build_object('_pk',z.n/5,'_pp',z.p))
+  from (select k.id, coalesce(sum(public._dl_int(e.value)),0)::bigint n,
+               coalesce(sum((public._dl_int(e.value)+public._dl_int(k.data->'s'->>e.key))*public._dl_pts(c->>'q')),0)::bigint p
+          from public.docs k cross join lateral jsonb_each_text(k.data->'c') e join lateral jsonb_array_elements(public._dl_cards()) c on c->>'id'=e.key
+         where k.collection='deckcol' and jsonb_typeof(k.data->'c')='object' group by k.id) z
+ where d.collection='deckcol' and d.id=z.id and not (d.data->'c' ? '_pk');
+
+-- les chiffres de tous les joueurs, avec leur rang
+create or replace function public._dl_all() returns table(uid uuid, pts bigint, packs bigint, cards bigint, wins bigint, rp bigint, rk bigint, rc bigint, rw bigint) language sql stable security definer set search_path=public as $$
+  with k as (select c->>'id' id from jsonb_array_elements(public._dl_cards()) c),
+  w as (select case when win='a' then a else b end u, count(*) n from public.duels where not bot and mode='c' and status='done' and win is not null group by 1),
+  x as (select u.id uid, public._dl_int(d.data->'c'->>'_pp') pts, public._dl_int(d.data->'c'->>'_pk') packs,
+               (select count(*) from k where public._dl_int(d.data->'c'->>k.id)>0) cards, coalesce(w.n,0) wins
+          from public.docs d join auth.users u on u.id::text=d.id left join w on w.u=u.id where d.collection='deckcol')
+  select x.uid,x.pts,x.packs,x.cards,x.wins, rank() over(order by x.pts desc), rank() over(order by x.packs desc), rank() over(order by x.cards desc), rank() over(order by x.wins desc)
+    from x where x.cards>0 or x.packs>0 $$;
+
+create or replace function public.deck_board() returns jsonb language plpgsql stable security definer set search_path=public as $$
+declare u uuid:=auth.uid(); t jsonb;
+begin
+  if u is null then return '{"err":"Connecte-toi pour voir le classement."}'; end if;
+  with a as materialized (select * from public._dl_all())
+  select jsonb_build_object('n',(select count(*) from a),'me',(select to_jsonb(a) from a where a.uid=u),
+    'pts',  (select coalesce(jsonb_agg(public._dl_who(z.uid)||jsonb_build_object('id',z.uid,'v',z.pts,'r',z.rp,'me',z.uid=u) order by z.rp),'[]') from (select * from a where pts>0 order by rp limit 30) z),
+    'packs',(select coalesce(jsonb_agg(public._dl_who(z.uid)||jsonb_build_object('id',z.uid,'v',z.packs,'r',z.rk,'me',z.uid=u) order by z.rk),'[]') from (select * from a where packs>0 order by rk limit 30) z),
+    'cards',(select coalesce(jsonb_agg(public._dl_who(z.uid)||jsonb_build_object('id',z.uid,'v',z.cards,'r',z.rc,'me',z.uid=u) order by z.rc),'[]') from (select * from a where cards>0 order by rc limit 30) z),
+    'wins', (select coalesce(jsonb_agg(public._dl_who(z.uid)||jsonb_build_object('id',z.uid,'v',z.wins,'r',z.rw,'me',z.uid=u) order by z.rw),'[]') from (select * from a where wins>0 order by rw limit 30) z)) into t;
+  return t;
+end $$;
+
+-- vitrine d'un joueur : ses 3 cartes, sans celles qu'il n'a plus
+create or replace function public._dl_vit(p uuid) returns jsonb language sql stable security definer set search_path=public as $$
+  select coalesce((select jsonb_agg(jsonb_build_object('id',e.v->>'id','s',(e.v->>'s')='true' and public._dl_int(k.data->'s'->>(e.v->>'id'))>0) order by e.o)
+    from public.docs v join public.docs k on k.collection='deckcol' and k.id=v.id cross join lateral jsonb_array_elements(v.data->'v') with ordinality e(v,o)
+   where v.collection='deckvit' and v.id=p::text and public._dl_int(k.data->'c'->>(e.v->>'id'))>0),'[]'::jsonb) $$;
+
+create or replace function public.deck_showcase(p_cards jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
+declare u uuid:=auth.uid();
+begin
+  if u is null then return '{"err":"Connecte-toi pour créer ta vitrine."}'; end if;
+  if jsonb_typeof(p_cards) is distinct from 'array' or jsonb_array_length(p_cards)>3 or (select count(distinct e->>'id')<>count(*) from jsonb_array_elements(p_cards) e)
+     or (jsonb_array_length(p_cards)>0 and exists(select 1 from jsonb_array_elements(p_cards) e where not public._dl_okstake(u,jsonb_build_array(jsonb_build_object('id',e->>'id','s',(e->>'s')='true')))))
+     then return '{"err":"Choisis jusqu''à 3 cartes différentes de ta collection."}'; end if;
+  insert into public.docs(collection,id,data,updated_at) values('deckvit',u::text,jsonb_build_object('v',(select coalesce(jsonb_agg(jsonb_build_object('id',e->>'id','s',(e->>'s')='true')),'[]') from jsonb_array_elements(p_cards) e)),now())
+    on conflict (collection,id) do update set data=excluded.data,updated_at=now();
+  return jsonb_build_object('v',public._dl_vit(u));
+end $$;
+
+-- ma vitrine + celles des autres joueurs (les plus récentes d'abord)
+create or replace function public.deck_showcases() returns jsonb language sql stable security definer set search_path=public as $$
+  select case when auth.uid() is null then '{"err":"Connecte-toi pour voir les vitrines."}'::jsonb else jsonb_build_object('mine',public._dl_vit(auth.uid()),
+    'all',(select coalesce(jsonb_agg(public._dl_who(z.id)||jsonb_build_object('id',z.id,'v',z.v) order by z.t desc),'[]') from
+      (select u.id, x.updated_at t, public._dl_vit(u.id) v from public.docs x join auth.users u on u.id::text=x.id where x.collection='deckvit' and u.id<>auth.uid() order by x.updated_at desc limit 60) z where z.v<>'[]'::jsonb)) end $$;
+
+create or replace function public.deck_profile(p_uid uuid) returns jsonb language plpgsql stable security definer set search_path=public as $$
+declare a record; d jsonb;
+begin
+  if auth.uid() is null then return '{"err":"Connecte-toi pour voir les profils."}'; end if;
+  select * into a from public._dl_all() where uid=p_uid;
+  if not found then return '{"err":"Ce joueur n''a pas encore de collection."}'; end if;
+  select data into d from public.docs where collection='deckcol' and id=p_uid::text;
+  return public._dl_who(p_uid)||jsonb_build_object('id',p_uid,'st',to_jsonb(a)-'uid','n_all',(select count(*) from public._dl_all()),'vit',public._dl_vit(p_uid),
+    'lost',(select count(*) from public.duels where not bot and mode='c' and status='done' and ((a.uid=duels.a and win='b') or (a.uid=duels.b and win='a'))),
+    'shiny',(select coalesce(sum(public._dl_int(e.value)),0) from jsonb_each_text(coalesce(d->'s','{}')) e),
+    'by',(select jsonb_object_agg(z.q,jsonb_build_array(z.o,z.t)) from (select c->>'q' q, count(*) filter (where public._dl_int(d->'c'->>(c->>'id'))>0) o, count(*) t from jsonb_array_elements(public._dl_cards()) c group by 1) z));
+end $$;
+
 -- un navigateur resté sur une ancienne version ne peut plus écraser la collection après un duel, un échange ou une correction d'admin
 create or replace function public.deck_set(p_data jsonb) returns boolean language plpgsql security definer set search_path=public as $$
 declare old jsonb;
@@ -491,6 +562,9 @@ begin
   if p_data is null or jsonb_typeof(p_data) <> 'object' or length(p_data::text) > 60000 then return false; end if;
   select data->'c' into old from public.docs where collection='deckcol' and id=auth.uid()::text for update;
   if public._dl_int(old->>'_adm')>public._dl_int(p_data->'c'->>'_adm') then return false; end if;
+  if old ? '_pk' then   -- les compteurs du classement ne peuvent pas baisser
+    p_data:=jsonb_set(p_data,'{c}',coalesce(p_data->'c','{}')||jsonb_build_object('_pk',greatest(public._dl_int(old->>'_pk'),public._dl_int(p_data->'c'->>'_pk')),'_pp',greatest(public._dl_int(old->>'_pp'),public._dl_int(p_data->'c'->>'_pp'))));
+  end if;
   insert into public.docs(collection, id, data, updated_at)
     values ('deckcol', auth.uid()::text, jsonb_build_object('c', coalesce(p_data->'c','{}'::jsonb), 's', coalesce(p_data->'s','{}'::jsonb), 't', coalesce(p_data->'t','{}'::jsonb), 'uid', auth.uid()::text), now())
   on conflict (collection, id) do update set data = excluded.data, updated_at = now();
@@ -500,7 +574,7 @@ end $$;
 -- ===== droits : seules les fonctions du site sont ouvertes, et uniquement aux comptes connectés =====
 do $$ declare f record; begin
   for f in select p.oid::regprocedure::text s, p.proname n from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace
-    where ns.nspname='public' and (p.proname like '\_dl\_%' or p.proname in ('duel_open','duel_join','duel_lobby','duel_cards','duel_ping','duel_state','duel_move','duel_quit','duel_home','deck_trade','deck_fuse')) loop
+    where ns.nspname='public' and (p.proname like '\_dl\_%' or p.proname in ('duel_open','duel_join','duel_lobby','duel_cards','duel_ping','duel_state','duel_move','duel_quit','duel_home','deck_board','deck_profile','deck_showcase','deck_showcases','deck_trade','deck_fuse')) loop
     execute 'revoke all on function '||f.s||' from public, anon, authenticated';
     if f.n not like '\_dl\_%' then execute 'grant execute on function '||f.s||' to authenticated'; end if;
   end loop; end $$;
