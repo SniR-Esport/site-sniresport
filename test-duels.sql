@@ -1,5 +1,5 @@
 -- SniRDecks > onglet « Test » : duels entre joueurs (cartes en jeu), échange de doublons contre des packs, fusion.
--- VERSION 2 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
+-- VERSION 3 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
 -- À coller dans Supabase > SQL Editor > Run (marche que la première version ait été lancée ou non ; peut être relancé sans risque).
 -- Tout se décide ici, sur le serveur : questions, réponses, temps, gagnant et transfert des cartes.
 
@@ -76,28 +76,42 @@ begin
   update public.docs set data=d||jsonb_build_object('c',c,'s',s,'t',t), updated_at=now() where collection='deckcol' and id=p::text;
 end $$;
 
-create or replace function public._dl_countries() returns table(k text, n text, cap text) language sql immutable set search_path=public as $$ values
-('fr','France','Paris'),('be','Belgique','Bruxelles'),('ch','Suisse','Berne'),('de','Allemagne','Berlin'),('es','Espagne','Madrid'),('pt','Portugal','Lisbonne'),('it','Italie','Rome'),('gb','Royaume-Uni','Londres'),('ie','Irlande','Dublin'),('nl','Pays-Bas','Amsterdam'),
-('lu','Luxembourg','Luxembourg'),('dk','Danemark','Copenhague'),('se','Suède','Stockholm'),('no','Norvège','Oslo'),('fi','Finlande','Helsinki'),('is','Islande','Reykjavik'),('pl','Pologne','Varsovie'),('cz','Tchéquie','Prague'),('sk','Slovaquie','Bratislava'),('at','Autriche','Vienne'),
-('hu','Hongrie','Budapest'),('ro','Roumanie','Bucarest'),('bg','Bulgarie','Sofia'),('gr','Grèce','Athènes'),('hr','Croatie','Zagreb'),('si','Slovénie','Ljubljana'),('rs','Serbie','Belgrade'),('ba','Bosnie-Herzégovine','Sarajevo'),('al','Albanie','Tirana'),('mk','Macédoine du Nord','Skopje'),
-('ee','Estonie','Tallinn'),('lv','Lettonie','Riga'),('lt','Lituanie','Vilnius'),('ua','Ukraine','Kyiv'),('md','Moldavie','Chisinau'),('mt','Malte','La Valette'),('cy','Chypre','Nicosie'),('tr','Turquie','Ankara'),('ge','Géorgie','Tbilissi'),('am','Arménie','Erevan'),
-('ma','Maroc','Rabat'),('dz','Algérie','Alger'),('tn','Tunisie','Tunis'),('eg','Égypte','Le Caire'),('sn','Sénégal','Dakar'),('ci','Côte d''Ivoire','Yamoussoukro'),('cm','Cameroun','Yaoundé'),('ng','Nigeria','Abuja'),('gh','Ghana','Accra'),('ml','Mali','Bamako'),
-('ke','Kenya','Nairobi'),('et','Éthiopie','Addis-Abeba'),('mg','Madagascar','Antananarivo'),('ao','Angola','Luanda'),('mz','Mozambique','Maputo'),('ga','Gabon','Libreville'),('us','États-Unis','Washington'),('ca','Canada','Ottawa'),('mx','Mexique','Mexico'),('br','Brésil','Brasilia'),
-('ar','Argentine','Buenos Aires'),('cl','Chili','Santiago'),('pe','Pérou','Lima'),('co','Colombie','Bogota'),('uy','Uruguay','Montevideo'),('py','Paraguay','Asuncion'),('ec','Équateur','Quito'),('ve','Venezuela','Caracas'),('cu','Cuba','La Havane'),('jm','Jamaïque','Kingston'),
-('ht','Haïti','Port-au-Prince'),('cr','Costa Rica','San José'),('pa','Panama','Panama'),('jp','Japon','Tokyo'),('cn','Chine','Pékin'),('kr','Corée du Sud','Séoul'),('in','Inde','New Delhi'),('th','Thaïlande','Bangkok'),('vn','Viêt Nam','Hanoï'),('id','Indonésie','Jakarta'),
-('my','Malaisie','Kuala Lumpur'),('ph','Philippines','Manille'),('np','Népal','Katmandou'),('mn','Mongolie','Oulan-Bator'),('kz','Kazakhstan','Astana'),('sa','Arabie saoudite','Riyad'),('ae','Émirats arabes unis','Abou Dabi'),('qa','Qatar','Doha'),('lb','Liban','Beyrouth'),('jo','Jordanie','Amman'),
-('au','Australie','Canberra'),('nz','Nouvelle-Zélande','Wellington'),('fj','Fidji','Suva') $$;
+-- lvl : difficulté du drapeau, de 1 (très connu) à 5 (très dur)
+drop function if exists public._dl_countries();
+create function public._dl_countries() returns table(k text, n text, cap text, lvl int) language sql immutable set search_path=public as $$ values
+('fr','France','Paris',1),('be','Belgique','Bruxelles',1),('ch','Suisse','Berne',1),('de','Allemagne','Berlin',1),('es','Espagne','Madrid',1),('pt','Portugal','Lisbonne',1),('it','Italie','Rome',1),('gb','Royaume-Uni','Londres',1),
+('us','États-Unis','Washington',1),('ca','Canada','Ottawa',1),('br','Brésil','Brasilia',1),('jp','Japon','Tokyo',1),('cn','Chine','Pékin',1),('ma','Maroc','Rabat',1),('dz','Algérie','Alger',1),('tn','Tunisie','Tunis',1),
+('ie','Irlande','Dublin',2),('nl','Pays-Bas','Amsterdam',2),('se','Suède','Stockholm',2),('gr','Grèce','Athènes',2),('pl','Pologne','Varsovie',2),('ua','Ukraine','Kyiv',2),('tr','Turquie','Ankara',2),('hr','Croatie','Zagreb',2),
+('ar','Argentine','Buenos Aires',2),('mx','Mexique','Mexico',2),('au','Australie','Canberra',2),('kr','Corée du Sud','Séoul',2),('in','Inde','New Delhi',2),('sn','Sénégal','Dakar',2),('cm','Cameroun','Yaoundé',2),('ci','Côte d''Ivoire','Yamoussoukro',2),
+('dk','Danemark','Copenhague',2),('at','Autriche','Vienne',2),('za','Afrique du Sud','Pretoria',2),('no','Norvège','Oslo',3),('fi','Finlande','Helsinki',3),('ro','Roumanie','Bucarest',3),('cz','Tchéquie','Prague',3),('hu','Hongrie','Budapest',3),
+('eg','Égypte','Le Caire',3),('co','Colombie','Bogota',3),('cl','Chili','Santiago',3),('pe','Pérou','Lima',3),('uy','Uruguay','Montevideo',3),('jm','Jamaïque','Kingston',3),('cu','Cuba','La Havane',3),('th','Thaïlande','Bangkok',3),
+('vn','Viêt Nam','Hanoï',3),('sa','Arabie saoudite','Riyad',3),('qa','Qatar','Doha',3),('lb','Liban','Beyrouth',3),('ng','Nigeria','Abuja',3),('ml','Mali','Bamako',3),('nz','Nouvelle-Zélande','Wellington',3),('is','Islande','Reykjavik',3),
+('lu','Luxembourg','Luxembourg',3),('rs','Serbie','Belgrade',3),('al','Albanie','Tirana',3),('bg','Bulgarie','Sofia',4),('si','Slovénie','Ljubljana',4),('sk','Slovaquie','Bratislava',4),('ba','Bosnie-Herzégovine','Sarajevo',4),('mk','Macédoine du Nord','Skopje',4),
+('ee','Estonie','Tallinn',4),('lv','Lettonie','Riga',4),('lt','Lituanie','Vilnius',4),('mt','Malte','La Valette',4),('cy','Chypre','Nicosie',4),('ge','Géorgie','Tbilissi',4),('am','Arménie','Erevan',4),('az','Azerbaïdjan','Bakou',4),
+('gh','Ghana','Accra',4),('ke','Kenya','Nairobi',4),('mg','Madagascar','Antananarivo',4),('ga','Gabon','Libreville',4),('ve','Venezuela','Caracas',4),('ec','Équateur','Quito',4),('py','Paraguay','Asuncion',4),('ht','Haïti','Port-au-Prince',4),
+('cr','Costa Rica','San José',4),('pa','Panama','Panama',4),('id','Indonésie','Jakarta',4),('my','Malaisie','Kuala Lumpur',4),('ph','Philippines','Manille',4),('ae','Émirats arabes unis','Abou Dabi',4),('jo','Jordanie','Amman',4),('kz','Kazakhstan','Astana',4),
+('np','Népal','Katmandou',4),('md','Moldavie','Chisinau',5),('et','Éthiopie','Addis-Abeba',5),('ao','Angola','Luanda',5),('mz','Mozambique','Maputo',5),('mn','Mongolie','Oulan-Bator',5),('fj','Fidji','Suva',5),('kg','Kirghizistan','Bichkek',5),
+('tj','Tadjikistan','Douchanbé',5),('tm','Turkménistan','Achgabat',5),('uz','Ouzbékistan','Tachkent',5),('bt','Bhoutan','Thimphou',5),('bn','Brunei','Bandar Seri Begawan',5),('ki','Kiribati','Tarawa-Sud',5),('pw','Palaos','Ngerulmud',5),('vu','Vanuatu','Port-Vila',5),
+('nr','Nauru','Yaren',5),('tv','Tuvalu','Funafuti',5),('sb','Îles Salomon','Honiara',5),('ws','Samoa','Apia',5),('pg','Papouasie-Nouvelle-Guinée','Port Moresby',5),('km','Comores','Moroni',5),('dj','Djibouti','Djibouti',5),('er','Érythrée','Asmara',5),
+('ls','Lesotho','Maseru',5),('sz','Eswatini','Mbabane',5),('bw','Botswana','Gaborone',5),('na','Namibie','Windhoek',5),('zm','Zambie','Lusaka',5),('mw','Malawi','Lilongwe',5),('rw','Rwanda','Kigali',5),('bi','Burundi','Gitega',5),
+('gm','Gambie','Banjul',5),('sl','Sierra Leone','Freetown',5),('st','Sao Tomé-et-Principe','São Tomé',5),('sc','Seychelles','Victoria',5),('mu','Maurice','Port-Louis',5),('sr','Suriname','Paramaribo',5),('gy','Guyana','Georgetown',5),('bz','Belize','Belmopan',5),
+('dm','Dominique','Roseau',5),('kn','Saint-Christophe-et-Niévès','Basseterre',5),('tl','Timor oriental','Dili',5) $$;
 
 -- prépare la manche suivante
 create or replace function public._dl_next(d public.duels, wait_ms int) returns jsonb language plpgsql volatile set search_path=public as $$
-declare r int := coalesce((d.sec->>'r')::int,0)+1; q jsonb := '{}'; ans text; lim int := 20000; x record; o jsonb; v int; a int; b int; op int; arr int[]; now_ bigint := public._dl_ms(clock_timestamp()); mb text; tb int; ub jsonb; ua jsonb; seen jsonb := coalesce(d.sec->'seen','[]');
+declare r int := coalesce((d.sec->>'r')::int,0)+1; q jsonb := '{}'; ans text; lim int := 20000; x record; o jsonb; v int; a int; b int; op int; arr int[]; now_ bigint := public._dl_ms(clock_timestamp()); mb text; tb int; ub jsonb; ua jsonb; seen jsonb := coalesce(d.sec->'seen','[]'); nv int;
 begin
   ua:=coalesce(d.sec->'ua','[]'); ub:=coalesce(d.sec->'ub','[]');
   if d.game in ('pays','capitale') then
-    lim:=12000;
-    select * into x from public._dl_countries() c where not seen ? c.k and (d.game='pays' or c.n<>c.cap) order by random() limit 1;
+    if d.game='pays' then   -- 5 secondes ; un cran plus dur toutes les 3 manches
+      lim:=5000; nv:=least(5,1+(r-1)/3);
+      select * into x from public._dl_countries() c where not seen ? c.k order by abs(c.lvl-nv), random() limit 1;
+    else
+      lim:=12000;
+      select * into x from public._dl_countries() c where not seen ? c.k and c.lvl<=4 and c.n<>c.cap order by random() limit 1;
+    end if;
     seen:=seen||to_jsonb(x.k);
-    select jsonb_agg(z.n order by z.o) into o from (select y.n, random() o from (select x.n union all (select c.n from public._dl_countries() c where c.k<>x.k order by random() limit 3)) y) z;
+    select jsonb_agg(z.n order by z.o) into o from (select y.n, random() o from (select x.n union all (select c.n from public._dl_countries() c where c.k<>x.k and (x.k||c.k) not in ('nllu','lunl') order by case when d.game='pays' then greatest(1,abs(c.lvl-x.lvl)) end, random() limit 3)) y) z;
     select (i-1)::text into ans from jsonb_array_elements_text(o) with ordinality e(t,i) where t=x.n;
     q:=case when d.game='pays' then jsonb_build_object('f',x.k,'o',o) else jsonb_build_object('t',x.cap,'o',o) end;
   elsif d.game='calcul' then
@@ -112,7 +126,8 @@ begin
   end if;
   if d.bot then
     tb:=2500+floor(random()*5000);
-    if d.game in ('pays','capitale','calcul') then mb:=case when random()<.55 then ans else floor(random()*4)::int::text end;
+    if d.game='pays' then tb:=1500+floor(random()*2500); mb:=case when random()<(array[.95,.85,.7,.55,.4])[nv] then ans else floor(random()*4)::int::text end;
+    elsif d.game in ('capitale','calcul') then mb:=case when random()<.55 then ans else floor(random()*4)::int::text end;
     elsif d.game='chifoumi' then mb:=(array['p','f','c'])[1+floor(random()*3)::int];
     elsif d.game='nombre' then mb:=(15+floor(random()*70)::int)::text;
     elsif d.game='penalty' then mb:=(array['g','c','d'])[1+floor(random()*3)::int]||(array['g','c','d'])[1+floor(random()*3)::int];
@@ -186,6 +201,8 @@ begin
       pb:=(mb is not null and (ma is null or abs(mb::int-(s->>'ans')::int)<abs(ma::int-(s->>'ans')::int)))::int;
     elsif d.game='penalty' then
       pa:=(ma is not null and (mb is null or left(ma,1)<>right(mb,1)))::int; pb:=(mb is not null and (ma is null or left(mb,1)<>right(ma,1)))::int;
+    elsif d.game='pays' then   -- une erreur ou pas de réponse = une faute ; on compte ici les fautes de l'adversaire
+      pa:=(mb is distinct from s->>'ans')::int; pb:=(ma is distinct from s->>'ans')::int;
     else   -- quiz : 100 points la bonne réponse + jusqu'à 50 selon la vitesse
       if ma=s->>'ans' then pa:=100+round(50*greatest(0,1-(s->>'ta')::numeric/lim)); end if;
       if mb=s->>'ans' then pb:=100+round(50*greatest(0,1-(s->>'tb')::numeric/lim)); end if;
@@ -196,8 +213,8 @@ begin
     if xa>=2 and xb>=2 then d.status:='cancel'; d.why:='absents';
     elsif xa>=3 then d:=public._dl_end(d,'b','absent'); elsif xb>=3 then d:=public._dl_end(d,'a','absent');
     else
-      fin:=case when d.game in ('chifoumi','nombre') then greatest(d.sa,d.sb)>=3 when d.game='penalty' then r>=5 and d.sa<>d.sb when d.game='bataille' then r%5=0 and d.sa<>d.sb else r>=7 and d.sa<>d.sb end;
-      if fin or r>=15 then d:=public._dl_end(d,case when d.sa>d.sb then 'a' when d.sb>d.sa then 'b' end,'score');
+      fin:=case when d.game in ('chifoumi','nombre') then greatest(d.sa,d.sb)>=3 when d.game='pays' then greatest(d.sa,d.sb)>=3 and d.sa<>d.sb when d.game='penalty' then r>=5 and d.sa<>d.sb when d.game='bataille' then r%5=0 and d.sa<>d.sb else r>=7 and d.sa<>d.sb end;
+      if fin or r>=(case when d.game='pays' then 60 else 15 end) then d:=public._dl_end(d,case when d.sa>d.sb then 'a' when d.sb>d.sa then 'b' end,'score');
       else d.sec:=public._dl_next(d,case when d.game in ('pays','capitale','calcul') then 2600 else 3000 end); end if;
     end if;
   else return d; end if;
