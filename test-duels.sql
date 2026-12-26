@@ -1,5 +1,5 @@
 -- SniRDecks > onglet « Test » : duels entre joueurs (cartes en jeu), échange de doublons contre des packs, fusion.
--- VERSION 7 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
+-- VERSION 8 : salon (invitation, compétitif ou fun, mises choisies par les deux joueurs, vote du jeu), joueurs en ligne.
 -- À coller dans Supabase > SQL Editor > Run (marche que la première version ait été lancée ou non ; peut être relancé sans risque).
 -- Tout se décide ici, sur le serveur : questions, réponses, temps, gagnant et transfert des cartes.
 
@@ -415,6 +415,13 @@ begin
   return public._dl_view(d,u);
 end $$;
 
+-- 10 derniers duels d'un joueur (vus de son côté), affichés sur son profil
+create or replace function public._dl_hist(u uuid) returns jsonb language sql stable security definer set search_path=public as $$
+  select coalesce(jsonb_agg(z.j order by z.upd desc),'[]') from (select upd, jsonb_build_object('game',game,'stake',stake,'r',case when win is null then 'n' when win=case when a=u then 'a' else 'b' end then 'w' else 'l' end,
+        'sme',case when a=u then sa else sb end,'sop',case when a=u then sb else sa end,'op',public._dl_name(case when a=u then b else a end),'taken',taken,'at',public._dl_ms(upd)) j
+        from public.duels where not bot and status='done' and (a=u or b=u) order by upd desc limit 10) z
+$$;
+
 -- accueil : duel en cours, joueurs en ligne, historique, classement
 create or replace function public.duel_home() returns jsonb language plpgsql security definer set search_path=public as $$
 declare u uuid:=auth.uid(); lv uuid; x record;
@@ -427,9 +434,7 @@ begin
     'on',(select coalesce(jsonb_agg(public._dl_who(o.uid)||jsonb_build_object('id',o.uid,'busy',o.busy) order by o.busy, lower(public._dl_name(o.uid))),'[]') from
        (select w.uid, exists(select 1 from public.duels k where (k.a=w.uid or k.b=w.uid) and k.status in ('lobby','play') and (case when k.a=w.uid then k.pa else k.pb end)>now()-interval '45 seconds') busy
           from public.duel_online w where w.uid<>u and not w.hide and w.at>now()-interval '35 seconds' order by w.at desc limit 60) o),
-    'hist',(select coalesce(jsonb_agg(z.j order by z.upd desc),'[]') from (select upd, jsonb_build_object('game',game,'stake',stake,'r',case when win is null then 'n' when win=case when a=u then 'a' else 'b' end then 'w' else 'l' end,
-        'sme',case when a=u then sa else sb end,'sop',case when a=u then sb else sa end,'op',public._dl_name(case when a=u then b else a end),'taken',taken,'at',public._dl_ms(upd)) j
-        from public.duels where not bot and status='done' and (a=u or b=u) order by upd desc limit 10) z),
+    'hist',public._dl_hist(u),
     'top',(select coalesce(jsonb_agg(public._dl_who(z.p)||jsonb_build_object('w',z.w,'l',z.l,'k',z.k,'me',z.p=u) order by z.w desc, z.l),'[]') from
        (select p, count(*) filter (where ok) w, count(*) filter (where not ok) l, coalesce(sum(case when ok then jsonb_array_length(coalesce(taken,'[]')) else 0 end),0) k from
           (select a p, win='a' ok, taken from public.duels where not bot and stake>0 and status='done' and win is not null union all select b, win='b', taken from public.duels where not bot and stake>0 and status='done' and win is not null) y
@@ -548,7 +553,7 @@ begin
   select * into a from public._dl_all() where uid=p_uid;
   if not found then return '{"err":"Ce joueur n''a pas encore de collection."}'; end if;
   select data into d from public.docs where collection='deckcol' and id=p_uid::text;
-  return public._dl_who(p_uid)||jsonb_build_object('id',p_uid,'st',to_jsonb(a)-'uid','n_all',(select count(*) from public._dl_all()),'vit',public._dl_vit(p_uid),
+  return public._dl_who(p_uid)||jsonb_build_object('id',p_uid,'st',to_jsonb(a)-'uid','n_all',(select count(*) from public._dl_all()),'vit',public._dl_vit(p_uid),'hist',public._dl_hist(p_uid),
     'lost',(select count(*) from public.duels where not bot and mode='c' and status='done' and ((a.uid=duels.a and win='b') or (a.uid=duels.b and win='a'))),
     'x',jsonb_build_object('sr',public._dl_int(d->'c'->>'_sr'),'rb',public._dl_int(d->'c'->>'_rb'),'gp',public._dl_int(d->'c'->>'_gp'),   -- record de série (jours), rainbow, god packs
       'sn',case when public._dl_int(d->'c'->>'_sd')>=floor(extract(epoch from now() at time zone 'Europe/Paris')/86400)-1 and d->'c' ? '_ss' then public._dl_int(d->'c'->>'_sd')-public._dl_int(d->'c'->>'_ss')+1 else 0 end),

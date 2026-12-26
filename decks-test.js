@@ -268,7 +268,7 @@ function trade(w,fu){
 var bk="pts",BD=[["pts","✨ Points","point"],["packs","🎴 Packs ouverts","pack"],["cards","🃏 Cartes","carte différente"],["wins","⚔️ Duels gagnés","duel gagné"]];
 function fr(n){return(+n||0).toLocaleString("fr-FR")}
 function rk(n){return n+(n===1?"er":"e")}
-function boards(){var g=gen;return Promise.all([rpc("deck_board"),rpc("duel_home")]).then(function(a){if(g!==gen||!on())return;if(a[0].err)throw a[0];home=a[1];board(a[0])})}
+function boards(){var g=gen;return rpc("deck_board").then(function(b){if(g!==gen||!on())return;if(b.err)throw b;board(b)})}
 function tile(t,v,sub,x){var d=el("div","tt-tl"),b=el("strong",null,v);d.appendChild(el("span",null,t));if(x)b.appendChild(el("em",null," "+x));d.appendChild(b);var sm=el("small"),pm=/^\d+(?:er|e)(?= sur )/.exec(sub);if(pm){sm.appendChild(el("b",null,pm[0]));sub=sub.slice(pm[0].length)}sm.appendChild(document.createTextNode(sub));d.appendChild(sm);return d}
 /* les 4 grandes cases sont les boutons : un clic affiche le classement correspondant */
 function board(b,foc){var w=wrap(),x=BD.filter(function(z){return z[0]===bk})[0],m=b.me||{},tl=el("div","tt-ts tt-bt");
@@ -277,17 +277,22 @@ function board(b,foc){var w=wrap(),x=BD.filter(function(z){return z[0]===bk})[0]
   w.appendChild(el("h3","tt-bh","Classement · "+x[1]));
   var L=b[bk];if(!L.length)w.appendChild(el("div","empty",bk==="wins"?"Personne n'a encore gagné de duel compétitif. À toi d'ouvrir le bal !":"Pas encore de classement."));
   else{var ul=el("ul","tt-l");L.forEach(function(p){var li=el("li"),nb=btn("","tt-nm"+(p.me?" me":""),function(){S.goH("#sniredecks/joueur/"+p.id)}),r=el("b","tt-rk",["🥇","🥈","🥉"][p.r-1]||String(p.r));nb.appendChild(av(p));nb.appendChild(el("span",null,p.n+(p.me?" (toi)":"")));add(li,r,nb,el("strong",null,fr(p.v)),el("small","tt-u",p.v>1?x[2].replace(/(\S+)/g,"$1s"):x[2]));ul.appendChild(li)});
-    w.appendChild(P(ul,bk==="pts"?el("p","tt-nt","Points gagnés à chaque carte sortie d'un pack : Commune 1 · Peu commune 2 · Rare 4 · "+S.rar.vrare.l+" 8 · Ultra rare 20 · Légendaire 40 · Mythique 100. Une brillante compte double. Échanger ou perdre des cartes ne fait pas baisser tes points."):bk==="wins"?el("p","tt-nt","Seuls les duels compétitifs comptent."):null))}
-  if(home.hist.length){var h=el("ul","tt-l");home.hist.forEach(function(x){var li=el("li"),d=el("div","g",(GAMES[x.game]||{n:"Duel"}).n+" contre "+x.op),k=(x.taken||[]).map(function(t){var c=card(t.id);return c?c.n:"Carte"}).join(", ");
-      d.appendChild(el("small",null,x.sme+" – "+x.sop+(k?(x.r==="w"?" · Gagné : ":" · Perdu : ")+k:x.stake?"":" · Pour le fun")));add(li,el("span",x.r==="w"?"w":x.r==="l"?"l":"",x.r==="w"?"Victoire":x.r==="l"?"Défaite":"Égalité"),d);h.appendChild(li)});
-    w.appendChild(P(el("h3",null,"Tes derniers duels"),h))}}
+    w.appendChild(P(ul,bk==="pts"?el("p","tt-nt","Points gagnés à chaque carte sortie d'un pack : Commune 1 · Peu commune 2 · Rare 4 · "+S.rar.vrare.l+" 8 · Ultra rare 20 · Légendaire 40 · Mythique 100. Une brillante compte double. Échanger ou perdre des cartes ne fait pas baisser tes points."):bk==="wins"?el("p","tt-nt","Seuls les duels compétitifs comptent."):null))}}
+
+/* derniers duels, sur les profils */
+function duels(L){var h=el("ul","tt-l");L.forEach(function(x){var li=el("li"),d=el("div","g",(GAMES[x.game]||{n:"Duel"}).n+" contre "+x.op),k=(x.taken||[]).map(function(t){var c=card(t.id);return c?c.n:"Carte"}).join(", ");
+  d.appendChild(el("small",null,x.sme+" – "+x.sop+(k?(x.r==="w"?" · Gagné : ":" · Perdu : ")+k:x.stake?"":" · Pour le fun")));add(li,el("span",x.r==="w"?"w":x.r==="l"?"l":"",x.r==="w"?"Victoire":x.r==="l"?"Défaite":"Égalité"),d);h.appendChild(li)});
+  return P(el("h3",null,"⚔️ Derniers duels"),h)}
 
 /* ---------- profil d'un joueur ---------- */
-function prof(id){var g=gen;return rpc("deck_profile",{p_uid:id}).then(function(p){if(g!==gen||!on())return;if(p.err){add(wrap(),btn("← Classements","tt-back",function(){S.goH("#sniredecks/classement")}),el("div","empty",p.err));return}
+function prof(id){var g=gen;return rpc("deck_profile",{p_uid:id}).then(function(p){
+  /* SQL d'avant la version 8 : seul mon propre historique est disponible */
+  return !p.err&&!p.hist&&S.me().user.id===p.id?rpc("duel_home").then(function(h){p.hist=h.hist;return p},function(){return p}):p}).then(function(p){if(g!==gen||!on())return;if(p.err){add(wrap(),btn("← Classements","tt-back",function(){S.goH("#sniredecks/classement")}),el("div","empty",p.err));return}
   var w=wrap(),h=el("div","tt-pf"),me=S.me().user.id===p.id,t=p.st,own=0,all=0;h.appendChild(av(p));h.appendChild(el("h3",null,p.n+(me?" (toi)":"")));add(w,btn("← Classements","tt-back",function(){S.goH("#sniredecks/classement")}),h);
   var tl=el("div","tt-ts p6");tl.appendChild(tile("Points",fr(t.pts),rk(t.rp)+" sur "+fr(p.n_all)));tl.appendChild(tile("Packs ouverts",fr(t.packs),rk(t.rk)+" sur "+fr(p.n_all)));tl.appendChild(tile("Cartes différentes",fr(t.cards),rk(t.rc)+" sur "+fr(p.n_all)));tl.appendChild(tile("Chance",t.packs?(t.pts/t.packs).toFixed(1).replace(".",","):"0","points gagnés par pack","pts / pack"));tl.appendChild(tile("Duels gagnés",fr(t.wins),rk(t.rw)+" sur "+fr(p.n_all)+" · "+pl(p.lost,"défaite")));tl.appendChild(tile("Série en cours",fr(p.x?p.x.sn:0),"jours d'affilée avec un pack ouvert",p.x&&p.x.sn>1?"jours":"jour"));w.appendChild(tl);
   var ch=el("div","tt-ch");S.ror.slice().reverse().forEach(function(q){var b=p.by&&p.by[q];if(!b)return;own+=b[0];all+=b[1];var c=el("span","r-"+q);c.appendChild(el("i"));c.appendChild(document.createTextNode(S.rar[q].l+" "+b[0]+"/"+b[1]+(b[0]===b[1]?" ✓":"")));ch.appendChild(c)});
   var pc=all?Math.round(own/all*100):0,br=el("div","tt-pts"),fi=el("i"),hd=el("h3",null,"Collection");fi.style.width=pc+"%";br.appendChild(fi);hd.appendChild(el("span",null,own+" sur "+all+" · "+pc+" %"));hd.className="tt-sp";w.appendChild(P(hd,br,ch,S.extra({sr:p.x&&p.x.sr,rb:p.x&&p.x.rb,gp:p.x&&p.x.gp,sh:p.shiny})));
+  if(p.hist&&p.hist.length)w.appendChild(duels(p.hist));
   var v=P(el("h3",null,"⭐ Vitrine"));if(p.vit.length)v.appendChild(show3(p.vit));else v.appendChild(el("p",null,me?"Tu n'as pas encore choisi tes 3 cartes préférées.":p.n+" n'a pas encore de vitrine."));if(me)v.appendChild(btn(p.vit.length?"Modifier ma vitrine":"Créer ma vitrine","btn sec",function(){S.goH("#sniredecks/collection")}));w.appendChild(v)})}
 function show3(v){var g=el("div","tt-won");v.forEach(function(x){var c=card(x.id);if(c)g.appendChild(S.card(c,{shiny:x.s}))});return g}
 
