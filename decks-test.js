@@ -249,7 +249,7 @@ function done(w){
 
 /* ---------- doublons : échange et fusion ---------- */
 /* ---------- objectifs : quêtes du jour, roue de la chance, doublons ---------- */
-var DP=1,WCOL={common:"#6b7280",uncommon:"#22c55e",rare:"#2563eb",vrare:"#a855f7",ultra:"#f472b6",legendary:"#f2b822",mythic:"#22d3ee"},WPK=["#3b82f6","#f59e0b","#ef4458","#14b8a6"];
+var DP=1,WCOL={common:"#6b7280",uncommon:"#22c55e",rare:"#2563eb",vrare:"#a855f7",ultra:"#f472b6",legendary:"#f2b822",mythic:"#22d3ee"},WPK=["#3b82f6","#f59e0b","#ef4458","#14b8a6","#ec4899","#84cc16","#f97316","#8b5cf6"];
 function objectifs(w){
   var qs=P(el("h3",null,"Quêtes du jour"),el("p",null,"Des quêtes chaque jour, des packs en récompense. Elles changent chaque jour à minuit.")),wh=P(el("h3",null,"Roue de la chance"),el("p",null,"1 tour gratuit par jour : des packs, ou une carte d'une certaine rareté."));
   add(w,qs,wh);
@@ -263,7 +263,7 @@ function shade(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=f
 function wheel(box,spins,WS){
   var n=WS.length,seg=360/n,C=150,RR=128,disc=el("div","tt-wd"),ov=el("div","tt-wo"),wr=el("div","tt-wh");
   var S=sv("svg",{viewBox:"0 0 300 300"},disc),df=sv("defs",{},S),pt=function(r,deg){var a=(deg-90)*Math.PI/180;return[(C+r*Math.cos(a)).toFixed(2),(C+r*Math.sin(a)).toFixed(2)]};
-  WS.forEach(function(z,i){var col=z.k==="card"?(WCOL[z.q]||"#6b7280"):WPK[i%WPK.length];
+  WS.forEach(function(z,i){var col=z.k==="card"?(WCOL[z.q]||"#6b7280"):WPK[((z.n||1)-1)%WPK.length];
     var gr=sv("radialGradient",{id:"twg"+i,cx:C,cy:C,r:RR,gradientUnits:"userSpaceOnUse"},df);sv("stop",{offset:"0.15","stop-color":shade(col,-.45)},gr);sv("stop",{offset:"1","stop-color":shade(col,.12)},gr);
     var p0=pt(RR,i*seg),p1=pt(RR,(i+1)*seg);sv("path",{d:"M"+C+" "+C+"L"+p0[0]+" "+p0[1]+"A"+RR+" "+RR+" 0 "+(seg>180?1:0)+" 1 "+p1[0]+" "+p1[1]+"Z",fill:"url(#twg"+i+")",stroke:"rgba(8,12,28,.55)","stroke-width":"2"},S);
     var mid=i*seg+seg/2,flip=mid>180,g=sv("g",{transform:"rotate("+mid+" "+C+" "+C+") translate("+C+" "+(C-84)+") rotate("+(flip?90:-90)+")"},S),pack=z.k==="pack",
