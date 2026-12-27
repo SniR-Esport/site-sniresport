@@ -249,15 +249,16 @@ function done(w){
 
 /* ---------- doublons : échange et fusion ---------- */
 /* ---------- objectifs : quêtes du jour, roue de la chance, doublons ---------- */
-var WH=[["+1 pack","#3b82f6"],["Commune","#6b7280"],["+2 packs","#a855f7"],["Peu commune","#22c55e"],["Rare","#2563eb"],["+1 pack","#f59e0b"],["Super rare","#a855f7"],["+3 packs","#ef4458"]];
+var WCOL={common:"#6b7280",uncommon:"#22c55e",rare:"#2563eb",vrare:"#a855f7",ultra:"#f472b6",legendary:"#f2b822",mythic:"#22d3ee"},WPK=["#3b82f6","#f59e0b","#ef4458","#14b8a6"];
 function objectifs(w){
-  var qs=P(el("h3",null,"Quêtes du jour"),el("p",null,"3 quêtes par jour, 1 pack pour chacune. Elles changent chaque jour à minuit.")),wh=P(el("h3",null,"Roue de la chance"),el("p",null,"1 tour gratuit par jour : des packs, ou une carte d'une certaine rareté."));
-  add(w,qs,wh);objDoublons(w);
+  var qs=P(el("h3",null,"Quêtes du jour"),el("p",null,"Des quêtes chaque jour, des packs en récompense. Elles changent chaque jour à minuit.")),wh=P(el("h3",null,"Roue de la chance"),el("p",null,"1 tour gratuit par jour : des packs, ou une carte d'une certaine rareté."));
+  add(w,qs,wh);
   var body=el("div","tt-qb");qs.appendChild(body);body.appendChild(el("p","tt-mu","Chargement…"));
   var drawQ=function(v){body.textContent="";(v.q||[]).forEach(function(x){var r=el("div","tt-qr"+(x.cl?" cl":""));var t=el("div","tt-qt");t.appendChild(el("b",null,x.t));var bar=el("div","tt-qbar"),f=el("i");f.style.width=Math.min(100,x.v/x.g*100)+"%";bar.appendChild(f);t.appendChild(bar);t.appendChild(el("small",null,x.v+" / "+x.g));r.appendChild(t);
-      var b=btn(x.cl?"✓ Récupéré":x.v>=x.g?"+1 pack":"En cours","btn"+(x.v>=x.g&&!x.cl?"":" sec"),function(){if(x.cl||x.v<x.g)return;b.disabled=true;act(function(){return rpc("deck_quest_claim",{p_id:x.id}).then(function(z){if(z.err)throw z;snd("win");return S.sync()}).then(function(){return rpc("deck_quests")}).then(function(z){x.cl=true;drawQ(z)})})});b.disabled=x.cl||x.v<x.g;r.appendChild(b);body.appendChild(r)})};
-  rpc("deck_quests").then(function(v){if(v.err)throw v;drawQ(v);wheel(wh,v.spun)}).catch(function(e){body.textContent="";if(e&&e.off)body.appendChild(el("p","tt-mu","Les objectifs arrivent bientôt."));else body.appendChild(say(err(e)))})}
-function wheel(box,spun){
+      var b=btn(x.cl?"✓ Récupéré":x.v>=x.g?"+"+pl(x.r||1,"pack"):"En cours","btn"+(x.v>=x.g&&!x.cl?"":" sec"),function(){if(x.cl||x.v<x.g)return;b.disabled=true;act(function(){return rpc("deck_quest_claim",{p_id:x.id}).then(function(z){if(z.err)throw z;snd("win");return S.sync()}).then(function(){return rpc("deck_quests")}).then(function(z){x.cl=true;drawQ(z)})})});b.disabled=x.cl||x.v<x.g;r.appendChild(b);body.appendChild(r)})};
+  rpc("deck_quests").then(function(v){if(v.err)throw v;COST=v.dbl||150;if(!(v.q||[]).length){body.textContent="";body.appendChild(el("p","tt-mu","Pas de quête aujourd'hui."))}else drawQ(v);if((v.wh||[]).length)wheel(wh,v.spun,v.wh);else wh.remove();objDoublons(w)}).catch(function(e){body.textContent="";if(e&&e.off)body.appendChild(el("p","tt-mu","Les objectifs arrivent bientôt."));else body.appendChild(say(err(e)))})}
+function wheel(box,spun,WS){
+  var WH=WS.map(function(z,i){return[z.t,z.k==="card"?(WCOL[z.q]||"#6b7280"):WPK[i%WPK.length]]});
   var wr=el("div","tt-wh"),disc=el("div","tt-wd"),n=WH.length,seg=360/n,g=[];WH.forEach(function(z,i){g.push(z[1]+" "+i*seg+"deg "+(i+1)*seg+"deg")});disc.style.background="conic-gradient("+g.join(",")+")";
   WH.forEach(function(z,i){var l=el("span",null,z[0]);l.style.transform="rotate("+(i*seg+seg/2)+"deg) translateY(-96px)";disc.appendChild(l)});
   wr.appendChild(el("i","tt-wp"));wr.appendChild(disc);box.appendChild(wr);
