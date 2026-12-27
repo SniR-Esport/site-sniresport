@@ -1471,7 +1471,7 @@ function dkDetail(id,box){
     if(sh){var b=el("div",null,"✦ Brillante : ");b.appendChild(el("b",null,dkPct(sh,pl)));b.appendChild(document.createTextNode(" ("+sh.toLocaleString("fr-FR")+" joueur"+(sh>1?"s":"")+")"));ex.appendChild(b)}}
   if(ex.childNodes.length)P.appendChild(ex);
   R.appendChild(P);
-  var I=el("div","ddg");[["CATÉGORIE",c.cat||"—"],["RARETÉ",RAR[c.q].l]].forEach(function(kv){var d=el("div");d.appendChild(el("small",null,kv[0]));d.appendChild(el("b",null,kv[1]));I.appendChild(d)});
+  var I=el("div","ddg");[["CATÉGORIE",c.cat||"—"],["RARETÉ",RAR[c.q].l]].forEach(function(kv){var d=el("div");d.appendChild(el("small",null,kv[0]));var vb=el("b",null,kv[1]);if(kv[0]==="RARETÉ")vb.style.color=RCOL2[c.q];d.appendChild(vb);I.appendChild(d)});
   R.appendChild(I);w.appendChild(R);box.appendChild(w)}
 var DKRF=null;
 /* ma vitrine, en haut de la collection : en mode modification, un clic sur une carte de la collection l'ajoute ou la retire */
@@ -2406,7 +2406,7 @@ fetch(URL_+"/rest/v1/rpc/public_decks",{method:"POST",headers:{"apikey":KEY,"Con
     if(c.d)R.appendChild(el("p","ddt",c.d));
     var P=el("div","ddk");P.appendChild(el("div","ddh","MA COLLECTION"));var top=el("div","ddx"),x=el("div","ddm");x.appendChild(el("b",null,"×1"));x.appendChild(el("span",null,"exemplaire"));top.appendChild(x);P.appendChild(top);
     var ex=el("div","ddr"),a=el("div",null,"Possédée par ");a.appendChild(el("b",null,"28 % des joueurs"));a.appendChild(document.createTextNode(" (5 joueurs)"));ex.appendChild(a);P.appendChild(ex);R.appendChild(P);
-    var I=el("div","ddg");[["CATÉGORIE",c.cat||"—"],["RARETÉ",RAR[c.q].l]].forEach(function(kv){var d=el("div");d.appendChild(el("small",null,kv[0]));d.appendChild(el("b",null,kv[1]));I.appendChild(d)});R.appendChild(I);w.appendChild(R);wrap.appendChild(w);
+    var I=el("div","ddg");[["CATÉGORIE",c.cat||"—"],["RARETÉ",RAR[c.q].l]].forEach(function(kv){var d=el("div");d.appendChild(el("small",null,kv[0]));var vb=el("b",null,kv[1]);if(kv[0]==="RARETÉ")vb.style.color=RCOL2[c.q];d.appendChild(vb);I.appendChild(d)});R.appendChild(I);w.appendChild(R);wrap.appendChild(w);
     var sm=el("div");sm.style.cssText="margin-top:30px;max-width:150px";var sl=el("small",null,"Dans la collection");sl.style.cssText="display:block;color:#8d97b3;margin-bottom:8px;font-size:12px";sm.appendChild(sl);sm.appendChild(dkCard(c,{shiny:shOn}));wrap.appendChild(sm)};
   draw();window.addEventListener("storage",function(e){if(e.key===K)draw()})
 })();
