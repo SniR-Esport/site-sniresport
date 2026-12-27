@@ -1518,7 +1518,7 @@ function dkCollView(){
     if(DECK_CAT_DESC[k])box.appendChild(el("div","dcd",DECK_CAT_DESC[k]));
     if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
-    list.slice().sort(function(a,b){return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
+    list.slice().sort(function(a,b){if(a.o!=null||b.o!=null)return a.o==null?1:b.o==null?-1:a.o-b.o;return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
       var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0,count:n});if(n){cd.classList.add("dclk");cd.tabIndex=0;cd.dataset.id=c.id;cd.onclick=function(){if(DKVE)dkvTog(c.id);else goH("#sniredecks/collection/"+encodeURIComponent(c.id))};cd.onkeydown=function(e){if(e.key==="Enter")cd.onclick()};g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
   box.appendChild(el("div","dnote dsn",dsNote()));dkvDraw(vb);
@@ -2381,7 +2381,7 @@ function applyDeckCfg(cfg){
   var str=function(v,n){return typeof v==="string"?v.slice(0,n):""};
   var cats=[],desc={};cfg.cats.forEach(function(c){var n=str(c&&c.n,60);if(n&&cats.indexOf(n)<0){cats.push(n);desc[n]=str(c.d,200)}});
   var cards=[],ids={};cfg.cards.forEach(function(c){if(!c||c.h)return;var n=str(c.n,120);if(!n)return;var id=str(c.id,80)||dkId(n);if(ids[id])return;ids[id]=1;
-    cards.push({id:id,n:n,r:str(c.r,80),r2:str(c.r2,80),r3:str(c.r3,80),d:str(c.d,400),cat:str(c.cat,60),q:RAR[c.q]?c.q:"common",c:FLAGS[c.c]?c.c:"",photo:/^\/(?!\/)/.test(c.photo||"")?c.photo:""})});
+    cards.push({id:id,n:n,r:str(c.r,80),r2:str(c.r2,80),r3:str(c.r3,80),d:str(c.d,400),cat:str(c.cat,60),q:RAR[c.q]?c.q:"common",c:FLAGS[c.c]?c.c:"",photo:/^\/(?!\/)/.test(c.photo||"")?c.photo:"",o:(c.o!=null&&isFinite(+c.o))?+c.o:null})});
   if(cfg.rates)Object.keys(RAR).forEach(function(k){var v=Number(cfg.rates[k]);if(isFinite(v)&&v>=0)RAR[k].w=v});
   if(cfg.shiny!=null){var sv=Number(cfg.shiny);if(isFinite(sv)&&sv>=0&&sv<=100)SHINY=sv}
   DECK_CATS=cats;DECK_CAT_DESC=desc;buildDeck(cards);
