@@ -1626,8 +1626,8 @@ function dkTutoDraw(){
   c.appendChild(dots);c.appendChild(el("h3",null,px?s.t.replace(/^\d+\.\s*/,""):s.t));c.appendChild(el("p",null,txt));
   var row=el("div","dktr"),sk=el("button","dkts","Passer le tuto");sk.type="button";sk.onclick=dkTutoEnd;if(!s.last)row.appendChild(sk);else row.appendChild(el("span"));
   var bw=el("div","dktb");
-  if(DKT>0&&!s.last&&!s.need){var pv=el("button","btn sec","Retour");pv.type="button";pv.onclick=function(){window._dkMode=null;DKT--;dkTutoGo()};bw.appendChild(pv)}
-  var nx=el("button","btn",s.last?"Terminer":px?"Compris":"Suivant");nx.type="button";nx.id="dk-tnx";if(s.need&&!window._dkOpened)window._dkTbase=window._dkOpened||0;nx.onclick=function(){if(nx.disabled)return;if(s.last){dkTutoEnd();return}window._dkMode=null;DKT++;dkTutoGo()};if(!s.need)bw.appendChild(nx);row.appendChild(bw);c.appendChild(row);
+  if(false){var pv=el("button","btn sec","Retour");pv.type="button";pv.onclick=function(){window._dkMode=null;DKT--;dkTutoGo()};bw.appendChild(pv)}
+  var nx=el("button","btn",s.last?"Terminer":"Compris");nx.type="button";nx.id="dk-tnx";if(s.need&&!window._dkOpened)window._dkTbase=window._dkOpened||0;nx.onclick=function(){if(nx.disabled)return;if(s.last){dkTutoEnd();return}window._dkMode=null;DKT++;dkTutoGo()};if(!s.need)bw.appendChild(nx);row.appendChild(bw);c.appendChild(row);
   if(s.sel){var t=document.querySelector([].concat(s.sel)[0]);if(t&&t.offsetParent){try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}}
   dkTutoPos();setTimeout(dkTutoPos,450);clearInterval(window._dkTi);window._dkTi=setInterval(dkTutoPos,300)}
 function dkTutoGo(){window._dkMode=null;var s=DKT_S[DKT];if(s.go&&RH()!==s.go)goH(s.go);dkTutoDraw()}
