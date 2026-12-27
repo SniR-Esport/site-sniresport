@@ -249,18 +249,18 @@ function done(w){
 
 /* ---------- doublons : échange et fusion ---------- */
 /* ---------- objectifs : quêtes du jour, roue de la chance, doublons ---------- */
-var WCOL={common:"#6b7280",uncommon:"#22c55e",rare:"#2563eb",vrare:"#a855f7",ultra:"#f472b6",legendary:"#f2b822",mythic:"#22d3ee"},WPK=["#3b82f6","#f59e0b","#ef4458","#14b8a6"];
+var DP=1,WCOL={common:"#6b7280",uncommon:"#22c55e",rare:"#2563eb",vrare:"#a855f7",ultra:"#f472b6",legendary:"#f2b822",mythic:"#22d3ee"},WPK=["#3b82f6","#f59e0b","#ef4458","#14b8a6"];
 function objectifs(w){
   var qs=P(el("h3",null,"Quêtes du jour"),el("p",null,"Des quêtes chaque jour, des packs en récompense. Elles changent chaque jour à minuit.")),wh=P(el("h3",null,"Roue de la chance"),el("p",null,"1 tour gratuit par jour : des packs, ou une carte d'une certaine rareté."));
   add(w,qs,wh);
   var body=el("div","tt-qb");qs.appendChild(body);body.appendChild(el("p","tt-mu","Chargement…"));
   var drawQ=function(v){body.textContent="";(v.q||[]).forEach(function(x){var r=el("div","tt-qr"+(x.cl?" cl":""));var t=el("div","tt-qt");t.appendChild(el("b",null,x.t));var bar=el("div","tt-qbar"),f=el("i");f.style.width=Math.min(100,x.v/x.g*100)+"%";bar.appendChild(f);t.appendChild(bar);t.appendChild(el("small",null,x.v+" / "+x.g));r.appendChild(t);
       var b=btn(x.cl?"✓ Récupéré":x.v>=x.g?"+"+pl(x.r||1,"pack"):"En cours","btn"+(x.v>=x.g&&!x.cl?"":" sec"),function(){if(x.cl||x.v<x.g)return;b.disabled=true;act(function(){return rpc("deck_quest_claim",{p_id:x.id}).then(function(z){if(z.err)throw z;snd("win");return S.sync()}).then(function(){return rpc("deck_quests")}).then(function(z){x.cl=true;drawQ(z)})})});b.disabled=x.cl||x.v<x.g;r.appendChild(b);body.appendChild(r)})};
-  rpc("deck_quests").then(function(v){if(v.err)throw v;COST=v.dbl||150;if(!(v.q||[]).length){body.textContent="";body.appendChild(el("p","tt-mu","Pas de quête aujourd'hui."))}else drawQ(v);if((v.wh||[]).length)wheel(wh,v.spun,v.wh);else wh.remove();objDoublons(w)}).catch(function(e){body.textContent="";if(e&&e.off)body.appendChild(el("p","tt-mu","Les objectifs arrivent bientôt."));else body.appendChild(say(err(e)))})}
+  rpc("deck_quests").then(function(v){if(v.err)throw v;COST=v.dbl||150;DP=v.dp||1;if(!(v.q||[]).length){body.textContent="";body.appendChild(el("p","tt-mu","Pas de quête aujourd'hui."))}else drawQ(v);if((v.wh||[]).length)wheel(wh,v.spins||0,v.wh);else wh.remove();objDoublons(w)}).catch(function(e){body.textContent="";if(e&&e.off)body.appendChild(el("p","tt-mu","Les objectifs arrivent bientôt."));else body.appendChild(say(err(e)))})}
 var NS="http://www.w3.org/2000/svg";
 function sv(t,a,p){var n=document.createElementNS(NS,t);for(var k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n}
 function shade(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=f<0?0:255,p=Math.abs(f),m=function(v){return Math.round((t-v)*p+v)};return"rgb("+m(r)+","+m(g)+","+m(b)+")"}
-function wheel(box,spun,WS){
+function wheel(box,spins,WS){
   var n=WS.length,seg=360/n,C=150,RR=128,disc=el("div","tt-wd"),ov=el("div","tt-wo"),wr=el("div","tt-wh");
   var S=sv("svg",{viewBox:"0 0 300 300"},disc),df=sv("defs",{},S),pt=function(r,deg){var a=(deg-90)*Math.PI/180;return[(C+r*Math.cos(a)).toFixed(2),(C+r*Math.sin(a)).toFixed(2)]};
   WS.forEach(function(z,i){var col=z.k==="card"?(WCOL[z.q]||"#6b7280"):WPK[i%WPK.length];
@@ -280,15 +280,16 @@ function wheel(box,spun,WS){
   sv("path",{d:"M150 30L136 4Q150 -6 164 4Z",fill:"url(#twr)",stroke:"#6b440b","stroke-width":2,"stroke-linejoin":"round"},O);sv("circle",{cx:150,cy:11,r:3.5,fill:"#fff"},O);
   sv("ellipse",{cx:112,cy:78,rx:70,ry:34,fill:"rgba(255,255,255,.07)",transform:"rotate(-32 112 78)"},O);
   wr.appendChild(disc);wr.appendChild(ov);box.appendChild(wr);
-  var res=el("p","tt-wr",spun?"Tu as déjà tourné la roue aujourd'hui. Reviens demain !":"");box.appendChild(res);
-  var b=btn(spun?"Reviens demain":"Tourner la roue","btn",function(){if(b.disabled)return;b.disabled=true;res.textContent="";act(function(){return rpc("deck_wheel").then(function(z){if(z.err)throw z;var tgt=360*6-(z.i*seg+seg/2);disc.style.transition="transform 4.6s cubic-bezier(.12,.7,.1,1)";disc.style.transform="rotate("+tgt+"deg)";snd("tap");
-      return new Promise(function(ok){setTimeout(function(){ok(z)},4800)})}).then(function(z){var c=z.k==="card"?card(z.id):null;res.textContent=z.k==="pack"?"🎉 Tu gagnes "+pl(z.n,"pack")+" !":"🎉 Tu gagnes la carte "+(c?c.n:"")+" !";b.textContent="Reviens demain";snd("win");return S.sync()})})});
-  b.disabled=!!spun;box.appendChild(b)}
+  var res=el("p","tt-wr",spins<1?"Plus de tour pour aujourd'hui. Reviens demain !":""),rot=0;box.appendChild(res);
+  var lab=function(){return spins>0?"Tourner la roue"+(spins>1?" ("+spins+" tours)":""):"Reviens demain"};
+  var b=btn(lab(),"btn",function(){if(b.disabled)return;b.disabled=true;res.textContent="";act(function(){return rpc("deck_wheel").then(function(z){if(z.err)throw z;var ctr=z.i*seg+seg/2,want=((360-ctr)%360+360)%360;rot=rot+360*6+((want-rot%360)+360)%360;disc.style.transition="transform 4.6s cubic-bezier(.12,.7,.1,1)";disc.style.transform="rotate("+rot+"deg)";snd("tap");
+      return new Promise(function(ok){setTimeout(function(){ok(z)},4800)})}).then(function(z){var c=z.k==="card"?card(z.id):null;res.textContent=z.k==="pack"?"🎉 Tu gagnes "+pl(z.n,"pack")+" !":"🎉 Tu gagnes la carte "+(c?c.n:"")+" !";spins=z.left!=null?z.left:Math.max(0,spins-1);b.textContent=lab();b.disabled=spins<1;snd("win");return S.sync()})})});
+  b.disabled=spins<1;box.appendChild(b)}
 function objDoublons(w){
   var ds=S.ds(),pt=Math.floor(+ds.c._pt||0),n=0;S.deck().forEach(function(c){var k=Math.floor(+ds.c[c.id]||0)-Math.max(1,Math.floor(+ds.s[c.id]||0));if(k>0)n+=k});
-  var a=n+pt,k=Math.floor(a/COST),bx=P(el("h3",null,COST+" doublons = 1 pack"),el("p",null,"Les doublons échangés sont choisis au hasard. Tu gardes toujours un exemplaire de chaque carte, et tes brillantes ne partent jamais."));
+  var a=n+pt,k=Math.floor(a/COST),bx=P(el("h3",null,COST+" doublons = "+pl(DP,"pack")),el("p",null,"Les doublons échangés sont choisis au hasard. Tu gardes toujours un exemplaire de chaque carte, et tes brillantes ne partent jamais."));
   var bar=el("div","tt-pts"),fi=el("i");fi.style.width=Math.min(100,a/COST*100)+"%";bar.appendChild(fi);bx.appendChild(el("small","tt-mu",fr(a)+" / "+COST+" doublons"));bx.appendChild(bar);
-  var ms=el("p","tt-wr",""),b=btn(k>0?"Échanger : +"+pl(k,"pack"):"Pas assez de doublons","btn",function(){if(b.disabled)return;b.disabled=true;act(function(){return S.sync().then(function(){return rpc("deck_trade_auto")}).then(function(z){if(z.err)throw z;snd("win");ms.textContent=z.packs>0?"✓ "+pl(z.packs,"pack")+" gagné"+(z.packs>1?"s":"")+".":"Pas assez de doublons.";return S.sync()}).then(function(){drawHome()})})});b.disabled=k<1;bx.appendChild(ms);bx.appendChild(b);w.appendChild(bx)}
+  var ms=el("p","tt-wr",""),b=btn(k>0?"Échanger : +"+pl(k*DP,"pack"):"Pas assez de doublons","btn",function(){if(b.disabled)return;b.disabled=true;act(function(){return S.sync().then(function(){return rpc("deck_trade_auto")}).then(function(z){if(z.err)throw z;snd("win");ms.textContent=z.packs>0?"✓ "+pl(z.packs,"pack")+" gagné"+(z.packs>1?"s":"")+".":"Pas assez de doublons.";return S.sync()}).then(function(){drawHome()})})});b.disabled=k<1;bx.appendChild(ms);bx.appendChild(b);w.appendChild(bx)}
 function tradeAuto(w){
   var ds=S.ds(),pt=Math.floor(+ds.c._pt||0),bg=Math.floor(+ds.c._bg||0),n=0;
   S.deck().forEach(function(c){var k=Math.floor(+ds.c[c.id]||0)-Math.max(1,Math.floor(+ds.s[c.id]||0));if(k>0)n+=k});
