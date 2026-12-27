@@ -1587,16 +1587,23 @@ var DKT_S=[
  {t:"Conseil : les doublons",x:"Si tu tires une carte que tu as déjà, c'est un doublon. Pas de panique : les doublons servent à gagner des decks dans l'onglet Objectifs. Tu gardes toujours un exemplaire de chaque carte.",go:"#sniredecks"},
  {t:"C'est à toi de jouer !",x:"Clique sur « Ouvrir un deck » pour lancer ta collection. Bonne chance !",sel:["#dk-open .dbp","#dk-open .dbtn:not(.sec)"],lb:"Commence ici",go:"#sniredecks",last:1}];
 if(typeof DUEL_OFF!=="undefined"&&DUEL_OFF)DKT_S=DKT_S.filter(function(z){return z.sel!=='[data-w="duel"]'});
+var DKT_PX={collection:"Voici ta collection. En haut, ta vitrine (tes 3 cartes préférées, bouton « Modifier »). Dessous, ta progression par rareté, puis toutes tes cartes classées par catégorie : fais défiler pour les voir. Clique sur une carte pour voir sa fiche. Quand tu as fini, ferme avec la croix ✕ ou clique sur « Compris ».",objectifs:"Voici les Objectifs. Tes quêtes du jour (3 par jour) : une fois terminées, clique sur le bouton pour récupérer ta récompense. Plus bas, la roue de la chance à tourner, et l'échange de tes doublons contre des decks. Quand tu as fini, ferme avec la croix ✕ ou clique sur « Compris ».",classement:"Voici les Stats et classements : tes points, tes decks ouverts, et le classement des joueurs. Tu peux aussi y voir les vitrines des autres. Quand tu as fini, ferme avec la croix ✕ ou clique sur « Compris »."};
+DKT_S.forEach(function(z){var m=typeof z.sel==="string"&&z.sel.match(/data-w="(\w+)"/);if(m){z.wk=m[1];if(z.open)z.px=DKT_PX[m[1]]}});
+function dkBusy(){var st=document.querySelector("#dk-open .dstage");return !!(st&&st.querySelector(".dslot")&&!st.classList.contains("dspread"))}
+if(!window._dkCl){window._dkCl=1;document.addEventListener("click",function(e){if(DKT===null)return;var w=e.target.closest&&e.target.closest("[data-w]");if(!w)return;var i=DKT_S.findIndex(function(z){return z.wk===w.dataset.w});if(i<0||i===DKT)return;setTimeout(function(){window._dkMode=null;DKT=i;dkTutoDraw()},0)},true)}
 function dkTutoClear(){document.querySelectorAll(".dkhl").forEach(function(n){n.classList.remove("dkhl")});var q=$("dk-spot");if(q)q.remove()}
 function dkTutoEnd(){clearInterval(window._dkTi);var c=$("dk-tuto");if(c)c.remove();dkTutoClear();DKT=null;DS.c._tu=1;dsSave();var h=(RH()||"").slice(1).split("/");if(h[0]==="sniredecks"&&h[1])goH("#sniredecks")}
 function dkTutoPos(){
   var s=DKT!==null&&DKT_S[DKT],c=$("dk-tuto"),q=$("dk-spot");if(!s||!c)return;
-  if(s.open&&RH()!==s.go){if(q)q.hidden=true;c.style.cssText="";if(!window._dkAdv){var st0=DKT;window._dkAdv=setTimeout(function(){window._dkAdv=0;if(DKT===st0){goH(s.go);DKT++;dkTutoGo()}},2200)}return}
+  if(s.open){var inP=RH()!==s.go;if(inP&&window._dkMode!=="px"){window._dkMode="px";dkTutoDraw();return}
+    if(!inP&&window._dkMode==="px"){window._dkMode=null;DKT++;dkTutoGo();return}
+    if(inP){if(q)q.hidden=true;c.style.cssText="";return}}
+  if(s.wk&&dkBusy()){if(q)q.hidden=true;c.style.cssText="";return}
   var nd=s.need,ok=!nd||(nd==="open"?!!window._dkOpened:(window._dkFlips||0)>=5);window._dkTd=window._dkTd||{};
   var nb=$("dk-tnx"),pn=c.querySelector("p"),hint=c.querySelector(".dkth");
   if(nd&&pn){var msg=ok?"Bien joué ! On passe à la suite…":(nd==="open"?"Ouvre un deck pour pouvoir passer à la suite.":"Retourne tes cartes ("+Math.min(5,window._dkFlips||0)+"/5) pour continuer.");if(!hint){hint=el("div","dkth");pn.after(hint)}hint.textContent=msg;hint.className="dkth"+(ok?" ok":"")}
   if(nb){nb.disabled=!ok;nb.style.opacity=ok?"":".4";nb.style.cursor=ok?"":"not-allowed"}
-  if(nd&&ok&&!window._dkTd[DKT]){if(q)q.hidden=true;if(!window._dkAdv){var stp=DKT;window._dkAdv=setTimeout(function(){window._dkAdv=0;window._dkTd[stp]=1;if(DKT===stp){DKT++;dkTutoGo()}},stp===1?1600:1200)}return}
+  if(nd&&ok&&!window._dkTd[DKT]&&!(nd==="flip"&&dkBusy())){if(q)q.hidden=true;if(!window._dkAdv){var stp=DKT;window._dkAdv=setTimeout(function(){window._dkAdv=0;window._dkTd[stp]=1;if(DKT===stp){DKT++;dkTutoGo()}},stp===1?1600:1200)}return}
   var sl=s.sel?[].concat(s.sel):[],r=null,vh=window.innerHeight,vw=window.innerWidth;
   sl.forEach(function(z){document.querySelectorAll(z).forEach(function(t){if(!t.offsetParent)return;var b=t.getBoundingClientRect();if(!b.width)return;r=r?{left:Math.min(r.left,b.left),top:Math.min(r.top,b.top),right:Math.max(r.right,b.right),bottom:Math.max(r.bottom,b.bottom)}:{left:b.left,top:b.top,right:b.right,bottom:b.bottom}})});
   if(r){r.width=r.right-r.left;r.height=r.bottom-r.top}
@@ -1614,16 +1621,16 @@ function dkTutoPos(){
 function dkTutoDraw(){
   var s=DKT_S[DKT],c=$("dk-tuto");if(!c){c=el("div");c.id="dk-tuto";c.setAttribute("role","dialog");c.setAttribute("aria-label","Tutoriel SniRDecks");document.body.appendChild(c)}
   c.textContent="";dkTutoClear();c.style.cssText="";
-  var txt=s.x||(DUEL_OFF?"Le bloc « Duel », tout en haut à gauche. Bientôt, tu pourras défier un autre joueur et miser des cartes. Il n'est pas encore ouvert : il est barré pour l'instant.":"Le bloc « Duel », en haut à gauche. Défie un autre joueur à un jeu rapide et mise des cartes : le gagnant les récupère.");
+  var px=window._dkMode==="px"&&s.px,txt=px?s.px:s.x||(DUEL_OFF?"Le bloc « Duel », tout en haut à gauche. Bientôt, tu pourras défier un autre joueur et miser des cartes. Il n'est pas encore ouvert : il est barré pour l'instant.":"Le bloc « Duel », en haut à gauche. Défie un autre joueur à un jeu rapide et mise des cartes : le gagnant les récupère.");
   var dots=el("div","dktd");DKT_S.forEach(function(z,k){dots.appendChild(el("i",k===DKT?"on":""))});
-  c.appendChild(dots);c.appendChild(el("h3",null,s.t));c.appendChild(el("p",null,txt));
+  c.appendChild(dots);c.appendChild(el("h3",null,px?s.t.replace(/^\d+\.\s*/,""):s.t));c.appendChild(el("p",null,txt));
   var row=el("div","dktr"),sk=el("button","dkts","Passer le tuto");sk.type="button";sk.onclick=dkTutoEnd;if(!s.last)row.appendChild(sk);else row.appendChild(el("span"));
   var bw=el("div","dktb");
-  if(DKT>0&&!s.last){var pv=el("button","btn sec","Retour");pv.type="button";pv.onclick=function(){DKT--;dkTutoGo()};bw.appendChild(pv)}
-  var nx=el("button","btn",s.last?"Terminer":"Suivant");nx.type="button";nx.id="dk-tnx";if(s.need&&!window._dkOpened)window._dkTbase=window._dkOpened||0;nx.onclick=function(){if(nx.disabled)return;if(s.last){dkTutoEnd();return}DKT++;dkTutoGo()};bw.appendChild(nx);row.appendChild(bw);c.appendChild(row);
+  if(DKT>0&&!s.last){var pv=el("button","btn sec","Retour");pv.type="button";pv.onclick=function(){window._dkMode=null;DKT--;dkTutoGo()};bw.appendChild(pv)}
+  var nx=el("button","btn",s.last?"Terminer":px?"Compris":"Suivant");nx.type="button";nx.id="dk-tnx";if(s.need&&!window._dkOpened)window._dkTbase=window._dkOpened||0;nx.onclick=function(){if(nx.disabled)return;if(s.last){dkTutoEnd();return}window._dkMode=null;DKT++;dkTutoGo()};bw.appendChild(nx);row.appendChild(bw);c.appendChild(row);
   if(s.sel){var t=document.querySelector([].concat(s.sel)[0]);if(t&&t.offsetParent){try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}}
   dkTutoPos();setTimeout(dkTutoPos,450);clearInterval(window._dkTi);window._dkTi=setInterval(dkTutoPos,300)}
-function dkTutoGo(){var s=DKT_S[DKT];if(s.go&&RH()!==s.go)goH(s.go);dkTutoDraw()}
+function dkTutoGo(){window._dkMode=null;var s=DKT_S[DKT];if(s.go&&RH()!==s.go)goH(s.go);dkTutoDraw()}
 function dkTutoCheck(){
   if(DKT!==null||_dkTutoSeen||ME.state!=="in"||!DSDONE||!DSOK||DS.c._tu||!DECK.length)return;
   var h=(RH()||"").slice(1).split("/");if(h[0]!=="sniredecks"||h[1])return;var w=$("dk-widgets");if(!w||!w.offsetParent)return;
