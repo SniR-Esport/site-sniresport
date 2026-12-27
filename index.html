@@ -1576,8 +1576,7 @@ function dkGate(){
 setInterval(dkGate,1500);
 var DKT=null,_dkTutoSeen=false;
 var DKT_S=[
- {t:"Bienvenue dans SniRDecks !",x:"Collectionne les cartes de la SniR : les membres, les équipes, les évènements… Ce petit tour d'une minute te montre où cliquer pour tout faire. Tu peux le passer quand tu veux.",go:"#sniredecks"},
- {t:"1. Ouvre un deck",x:"Clique sur le gros bouton doré « Ouvrir un deck », juste sous le deck. Tu reçois 5 cartes : clique sur chacune pour la retourner et voir ce que tu as obtenu.",sel:["#dk-open .dbp","#dk-open .dbtn:not(.sec)"],lb:"Clique sur le bouton",need:"open",go:"#sniredecks"},
+ {t:"1. Ouvre un deck",x:"Bienvenue dans SniRDecks ! Collectionne les cartes de la SniR. Pour commencer, clique sur le gros bouton doré « Ouvrir un deck », juste sous le deck. Tu reçois 5 cartes : clique sur chacune pour la retourner et voir ce que tu as obtenu.",sel:["#dk-open .dbp","#dk-open .dbtn:not(.sec)"],lb:"Clique sur le bouton",need:"open",go:"#sniredecks"},
  {t:"2. Retourne tes cartes",x:"Tes 5 cartes sont en tas. Clique sur le tas : la carte du dessus se retourne et tu vois ce que tu as obtenu. Clique encore pour la suivante, jusqu'à la 5e. (« Tout révéler » les retourne d'un coup.)",sel:["#dk-open .dstage .dslot"],lb:"Clique sur les cartes",need:"flip",go:"#sniredecks"},
  {t:"3. Ma collection",x:"Le bloc « Ma collection », à droite. Toutes tes cartes y sont : clique sur l'une d'elles pour voir sa fiche. Tu peux aussi choisir 3 cartes pour ta vitrine, visible par les autres joueurs.",sel:'[data-w="collection"]',open:1,lb:"Clique ici",go:"#sniredecks"},
  {t:"4. Objectifs",x:"Le bloc « Objectifs », à gauche. Clique dessus pour ouvrir : tes quêtes du jour (des decks à gagner), la roue de la chance à tourner gratuitement, et l'échange de tes doublons contre des decks.",sel:'[data-w="objectifs"]',open:1,lb:"Clique ici",go:"#sniredecks"},
@@ -1603,7 +1602,7 @@ function dkTutoPos(){
   var nb=$("dk-tnx"),pn=c.querySelector("p"),hint=c.querySelector(".dkth");
   if(nd&&pn){var msg=ok?"Bien joué ! On passe à la suite…":(nd==="open"?"Ouvre un deck pour pouvoir passer à la suite.":"Retourne tes cartes ("+Math.min(5,window._dkFlips||0)+"/5) pour continuer.");if(!hint){hint=el("div","dkth");pn.after(hint)}hint.textContent=msg;hint.className="dkth"+(ok?" ok":"")}
   if(nb){nb.disabled=!ok;nb.style.opacity=ok?"":".4";nb.style.cursor=ok?"":"not-allowed"}
-  if(nd&&ok&&!window._dkTd[DKT]&&!(nd==="flip"&&dkBusy())){if(q)q.hidden=true;if(!window._dkAdv){var stp=DKT;window._dkAdv=setTimeout(function(){window._dkAdv=0;window._dkTd[stp]=1;if(DKT===stp){DKT++;dkTutoGo()}},stp===1?1600:1200)}return}
+  if(nd&&ok&&!window._dkTd[DKT]&&!(nd==="flip"&&dkBusy())){if(q)q.hidden=true;if(!window._dkAdv){var stp=DKT;window._dkAdv=setTimeout(function(){window._dkAdv=0;window._dkTd[stp]=1;if(DKT===stp){DKT++;dkTutoGo()}},DKT_S[stp].need==="open"?1600:1200)}return}
   var sl=s.sel?[].concat(s.sel):[],r=null,vh=window.innerHeight,vw=window.innerWidth;
   sl.forEach(function(z){document.querySelectorAll(z).forEach(function(t){if(!t.offsetParent)return;var b=t.getBoundingClientRect();if(!b.width)return;r=r?{left:Math.min(r.left,b.left),top:Math.min(r.top,b.top),right:Math.max(r.right,b.right),bottom:Math.max(r.bottom,b.bottom)}:{left:b.left,top:b.top,right:b.right,bottom:b.bottom}})});
   if(r){r.width=r.right-r.left;r.height=r.bottom-r.top}
