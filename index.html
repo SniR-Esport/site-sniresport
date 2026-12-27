@@ -1327,8 +1327,8 @@ function dkOpenView(){
     /* les clics trop rapides sont ignorés ; seul « Tout révéler » accélère */
     var auto=false,res=null,held=null,lock=0;
     row.classList.add("dact");
-    row.onclick=function(){if(res&&Date.now()>=lock){var r=res;res=null;r()}};
-    skip.hidden=false;skip.onclick=function(){auto=true;fin=true;skip.hidden=true;if(res){var r=res;res=null;r()}if(held)held();Array.prototype.forEach.call(document.querySelectorAll(".fxl"),function(n){n.remove()})};
+    row.onclick=function(){if(res&&Date.now()>=lock){window._dkFlips=(window._dkFlips||0)+1;var r=res;res=null;r()}};
+    skip.hidden=false;skip.onclick=function(){window._dkFlips=99;auto=true;fin=true;skip.hidden=true;if(res){var r=res;res=null;r()}if(held)held();Array.prototype.forEach.call(document.querySelectorAll(".fxl"),function(n){n.remove()})};
     var waitClick=function(minMs,autoMs){
       if(auto)return wait(autoMs);
       lock=Date.now()+(minMs||0);return new Promise(function(r){res=r})};
@@ -1558,7 +1558,7 @@ var DKPTS={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100};
 /* packs ouverts et points gagnés, pour les classements (une brillante compte double) */
 function dkTotals(){var n=0,p=0;DECK.forEach(function(c){var q=+DS.c[c.id]||0;n+=q;p+=(q+(+DS.s[c.id]||0))*DKPTS[c.q]});return[Math.floor(n/5),p]}
 function dkQuestTick(cards){try{var cs=[],sr=0,sh=0,nw=0;cards.forEach(function(c){if(c.cat)cs.push(c.cat);if(c.q==="vrare"||c.q==="ultra"||c.q==="legendary"||c.q==="mythic")sr++;if(c.shiny)sh++;if(c.isNew)nw++});sbLoad().then(function(x){return x.rpc("deck_quest_tick",{p:{decks:1,sr:sr,shiny:sh,newc:nw,cats:cs.filter(function(v,k){return cs.indexOf(v)===k})}})}).catch(function(){})}catch(e){}}
-function dkCount(cards){window._dkOpened=(window._dkOpened||0)+1;dkQuestTick(cards);if(!DS.c._pk&&!DS.c._pp){var t=dkTotals();DS.c._pk=t[0];DS.c._pp=t[1]}DS.c._pk=(+DS.c._pk||0)+1;cards.forEach(function(c){DS.c._pp=(+DS.c._pp||0)+DKPTS[c.q]*(c.shiny?2:1)});
+function dkCount(cards){window._dkOpened=(window._dkOpened||0)+1;window._dkFlips=0;dkQuestTick(cards);if(!DS.c._pk&&!DS.c._pp){var t=dkTotals();DS.c._pk=t[0];DS.c._pp=t[1]}DS.c._pk=(+DS.c._pk||0)+1;cards.forEach(function(c){DS.c._pp=(+DS.c._pp||0)+DKPTS[c.q]*(c.shiny?2:1)});
   /* série : jours d'affilée avec au moins un pack (_ss = premier jour, _sd = dernier jour, _sr = record) */
   var t=dkDay(),sd=+DS.c._sd||0;if(sd<t){if(sd!==t-1||!DS.c._ss)DS.c._ss=t;DS.c._sd=t}DS.c._sr=Math.max(+DS.c._sr||0,DS.c._sd-DS.c._ss+1);}
 function dkDay(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
@@ -1577,20 +1577,24 @@ setInterval(dkGate,1500);
 var DKT=null,_dkTutoSeen=false;
 var DKT_S=[
  {t:"Bienvenue dans SniRDecks !",x:"Collectionne les cartes de la SniR : les membres, les équipes, les évènements… Ce petit tour d'une minute te montre où cliquer pour tout faire. Tu peux le passer quand tu veux.",go:"#sniredecks"},
- {t:"1. Ouvre un deck",x:"Clique sur le gros bouton doré « Ouvrir un deck », juste sous le deck. Tu reçois 5 cartes : clique sur chacune pour la retourner et voir ce que tu as obtenu.",sel:["#dk-open .dbp","#dk-open .dbtn:not(.sec)"],lb:"Clique sur le bouton",need:1,go:"#sniredecks"},
- {t:"2. Raretés et cartes brillantes",x:"Chaque carte a une rareté, écrite sur la carte : Commune, Peu commune, Rare, Super rare, Ultra rare, Légendaire, Mythique. Plus elle est rare, plus elle est dure à obtenir. Certaines sortent en version brillante ✦.",sel:["#dk-open .dbp"],lb:"Ton deck",go:"#sniredecks"},
- {t:"3. Les doublons",x:"Si tu tires une carte que tu as déjà, c'est un doublon. Pas de panique : les doublons servent à gagner des decks dans l'onglet Objectifs. Tu gardes toujours un exemplaire de chaque carte.",go:"#sniredecks"},
- {t:"4. Objectifs",x:"Le bloc « Objectifs », à gauche. Clique dessus pour ouvrir : tes quêtes du jour (des decks à gagner), la roue de la chance à tourner gratuitement, et l'échange de tes doublons contre des decks.",sel:'[data-w="objectifs"]',lb:"Clique ici",go:"#sniredecks"},
- {t:"5. Ma collection",x:"Le bloc « Ma collection », à droite. Toutes tes cartes y sont : clique sur l'une d'elles pour voir sa fiche. Tu peux aussi choisir 3 cartes pour ta vitrine, visible par les autres joueurs.",sel:'[data-w="collection"]',lb:"Clique ici",go:"#sniredecks"},
- {t:"6. Stats et classements",x:"Le bloc « Stats et classements », à droite. Tes points, tes decks ouverts, et le classement des joueurs : compare-toi aux autres ! Les joueurs présents dès le début portent le tag β BÊTA.",sel:'[data-w="classement"]',lb:"Clique ici",go:"#sniredecks"},
- {t:"7. Duel",x:"",sel:'[data-w="duel"]',lb:"Le Duel",go:"#sniredecks"},
+ {t:"1. Ouvre un deck",x:"Clique sur le gros bouton doré « Ouvrir un deck », juste sous le deck. Tu reçois 5 cartes : clique sur chacune pour la retourner et voir ce que tu as obtenu.",sel:["#dk-open .dbp","#dk-open .dbtn:not(.sec)"],lb:"Clique sur le bouton",need:"open",go:"#sniredecks"},
+ {t:"2. Retourne tes cartes",x:"Tes 5 cartes sont en tas. Clique sur le tas : la carte du dessus se retourne et tu vois ce que tu as obtenu. Clique encore pour la suivante, jusqu'à la 5e. (« Tout révéler » les retourne d'un coup.)",sel:["#dk-open .dstage"],lb:"Clique sur le tas de cartes",need:"flip",go:"#sniredecks"},
+ {t:"3. Raretés et cartes brillantes",x:"Regarde les cartes que tu viens de retourner : chacune a une rareté, écrite sur la carte : Commune, Peu commune, Rare, Super rare, Ultra rare, Légendaire, Mythique. Plus elle est rare, plus elle est dure à obtenir. Certaines sortent en version brillante ✦.",go:"#sniredecks"},
+ {t:"4. Les doublons",x:"Si tu tires une carte que tu as déjà, c'est un doublon. Pas de panique : les doublons servent à gagner des decks dans l'onglet Objectifs. Tu gardes toujours un exemplaire de chaque carte.",go:"#sniredecks"},
+ {t:"5. Objectifs",x:"Le bloc « Objectifs », à gauche. Clique dessus pour ouvrir : tes quêtes du jour (des decks à gagner), la roue de la chance à tourner gratuitement, et l'échange de tes doublons contre des decks.",sel:'[data-w="objectifs"]',lb:"Clique ici",go:"#sniredecks"},
+ {t:"6. Ma collection",x:"Le bloc « Ma collection », à droite. Toutes tes cartes y sont : clique sur l'une d'elles pour voir sa fiche. Tu peux aussi choisir 3 cartes pour ta vitrine, visible par les autres joueurs.",sel:'[data-w="collection"]',lb:"Clique ici",go:"#sniredecks"},
+ {t:"7. Stats et classements",x:"Le bloc « Stats et classements », à droite. Tes points, tes decks ouverts, et le classement des joueurs : compare-toi aux autres ! Les joueurs présents dès le début portent le tag β BÊTA.",sel:'[data-w="classement"]',lb:"Clique ici",go:"#sniredecks"},
+ {t:"8. Duel",x:"",sel:'[data-w="duel"]',lb:"Le Duel",go:"#sniredecks"},
  {t:"C'est à toi de jouer !",x:"Clique sur « Ouvrir un deck » pour lancer ta collection. Bonne chance !",sel:["#dk-open .dbp","#dk-open .dbtn:not(.sec)"],lb:"Commence ici",go:"#sniredecks",last:1}];
 function dkTutoClear(){document.querySelectorAll(".dkhl").forEach(function(n){n.classList.remove("dkhl")});var q=$("dk-spot");if(q)q.remove()}
 function dkTutoEnd(){clearInterval(window._dkTi);var c=$("dk-tuto");if(c)c.remove();dkTutoClear();DKT=null;DS.c._tu=1;dsSave();var h=(RH()||"").slice(1).split("/");if(h[0]==="sniredecks"&&h[1])goH("#sniredecks")}
 function dkTutoPos(){
   var s=DKT!==null&&DKT_S[DKT],c=$("dk-tuto"),q=$("dk-spot");if(!s||!c)return;
-  var nb=$("dk-tnx"),pn=c.querySelector("p"),lk=!!(s.need&&!window._dkOpened);if(nb){nb.disabled=lk;nb.style.opacity=lk?".4":"";nb.style.cursor=lk?"not-allowed":""}
-  if(pn){var hint=c.querySelector(".dkth");if(lk&&!hint){hint=el("div","dkth","Ouvre un deck pour pouvoir passer à la suite.");pn.after(hint)}else if(!lk&&hint){hint.textContent="Bien joué ! Tu peux passer à la suite.";hint.className="dkth ok"}}
+  var nd=s.need,ok=!nd||(nd==="open"?!!window._dkOpened:(window._dkFlips||0)>=5);window._dkTd=window._dkTd||{};
+  var nb=$("dk-tnx"),pn=c.querySelector("p"),hint=c.querySelector(".dkth");
+  if(nd&&pn){var msg=ok?"Bien joué ! On passe à la suite…":(nd==="open"?"Ouvre un deck pour pouvoir passer à la suite.":"Retourne tes cartes ("+Math.min(5,window._dkFlips||0)+"/5) pour continuer.");if(!hint){hint=el("div","dkth");pn.after(hint)}hint.textContent=msg;hint.className="dkth"+(ok?" ok":"")}
+  if(nb){nb.disabled=!ok;nb.style.opacity=ok?"":".4";nb.style.cursor=ok?"":"not-allowed"}
+  if(nd&&ok&&!window._dkTd[DKT]){if(q)q.hidden=true;if(!window._dkAdv){var stp=DKT;window._dkAdv=setTimeout(function(){window._dkAdv=0;window._dkTd[stp]=1;if(DKT===stp){DKT++;dkTutoGo()}},stp===1?1600:1200)}return}
   var sl=s.sel?[].concat(s.sel):[],r=null,vh=window.innerHeight,vw=window.innerWidth;
   sl.forEach(function(z){var t=document.querySelector(z);if(!t||!t.offsetParent)return;var b=t.getBoundingClientRect();if(!b.width)return;r=r?{left:Math.min(r.left,b.left),top:Math.min(r.top,b.top),right:Math.max(r.right,b.right),bottom:Math.max(r.bottom,b.bottom)}:{left:b.left,top:b.top,right:b.right,bottom:b.bottom}});
   if(r){r.width=r.right-r.left;r.height=r.bottom-r.top}
@@ -1621,7 +1625,7 @@ function dkTutoGo(){var s=DKT_S[DKT];if(s.go&&RH()!==s.go)goH(s.go);dkTutoDraw()
 function dkTutoCheck(){
   if(DKT!==null||_dkTutoSeen||ME.state!=="in"||!DSDONE||!DSOK||DS.c._tu||!DECK.length)return;
   var h=(RH()||"").slice(1).split("/");if(h[0]!=="sniredecks"||h[1])return;var w=$("dk-widgets");if(!w||!w.offsetParent)return;
-  _dkTutoSeen=true;window._dkOpened=0;DKT=0;dkTutoGo()}
+  _dkTutoSeen=true;window._dkOpened=0;window._dkTd={};DKT=0;dkTutoGo()}
 function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;dkGate();dkTutoCheck();
   var mk=function(w,l){if(w.firstChild)return;l.forEach(function(x){var b=el("button","dkb"+(x[0]==="duel"?" go":"")),t=el("b");b.type="button";b.dataset.w=x[0];t.appendChild(el("i",null,x[1]));t.appendChild(document.createTextNode(x[2]));b.appendChild(t);b.appendChild(el("div"));b.onclick=function(){if(x[0]==="duel"&&DUEL_OFF)return;SND.ui("tap");goH("#sniredecks/"+x[0])};if(x[0]==="duel"&&DUEL_OFF){b.disabled=true;b.title="Les duels sont fermés pour le moment";b.classList.add("off")}var ap=b;if(x[0]==="duel"&&DUEL_OFF){ap=el("div","dkwr");ap.appendChild(b);var bn=el("div","dkbn");bn.appendChild(el("span",null,"BIENTÔT DISPONIBLE"));ap.appendChild(bn)}w.appendChild(ap)})};
   mk(L,[["duel","⚔️","DUEL"],["objectifs","🎯","Objectifs"]]);mk(R,[["collection","🃏","Ma collection"],["classement","🏆","Stats et classements"]]);
