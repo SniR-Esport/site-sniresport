@@ -1177,7 +1177,7 @@ try{if((+localStorage.getItem("snir_decks_ep")||0)<DSEP){Object.keys(localStorag
 (function(){var v=dsRead(DSK);DS.c=v.c;DS.s=v.s})();
 function dsPush(){
   if(!(ME.state==="in"&&ME.user))return Promise.resolve(false);
-  return sbLoad().then(function(c){return c.rpc("deck_set",{p_data:{c:dsMax(DS.c,{_ep:DSEP}),s:DS.s,t:DS.t}})}).then(function(r){DSOK=!(r&&r.error)&&!(r&&r.data===false);if(r&&r.data===false&&Date.now()-(dsPush._r||0)>5000){dsPush._r=Date.now();setTimeout(function(){dsSync().then(dsRefreshUi)},50)}return DSOK},function(){return false})}
+  return sbLoad().then(function(c){return c.rpc("deck_set",{p_data:{c:dsMax(DS.c,{_ep:DSEP}),s:DS.s,t:DS.t}})}).then(function(r){DSOK=!(r&&r.error)&&!(r&&r.data===false);if(r&&r.data===false&&Date.now()-(dsPush._r||0)>5000){dsPush._r=Date.now();setTimeout(function(){dsSync().then(dsRefreshUi)},50)}if(DSOK)setTimeout(dkAuto,0);return DSOK},function(){return false})}
 function dsSave(){try{localStorage.setItem(dsKey(),JSON.stringify(DS))}catch(e){}
   if(ME.state==="in"){clearTimeout(_dsT);_dsT=setTimeout(dsPush,350)}}
 /* packs : 10 maximum en stock, 1 de rechargé toutes les minutes (état = un horodatage _pb, enregistré avec la collection) */
@@ -1200,6 +1200,13 @@ function pdGet(){if(ME.state!=="in"||!ME.user||!DECK.length)return null;
     return o.length?o:null}catch(e){return null}}
 function dsNote(){return ME.state==="in"?"Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Connecte-toi (bouton Compte) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils."}
 var DSDONE=false;setTimeout(function(){if(!DSDONE){DSDONE=true;if(window.__pkTick)window.__pkTick()}},7000);
+/* échange automatique : dès 150 doublons, le serveur en retire 150 au hasard et ajoute 1 pack */
+var _atBusy=false,_atFail=0;
+function dkAuto(){
+  if(_atBusy||Date.now()-_atFail<60000||ME.state!=="in"||!ME.user||!DECK.length)return;
+  var n=+DS.c._pt||0;DECK.forEach(function(c){var k=(+DS.c[c.id]||0)-Math.max(1,+DS.s[c.id]||0);if(k>0)n+=k});
+  if(n<150)return;_atBusy=true;
+  dsPush().then(function(){return sbLoad()}).then(function(c){return c.rpc("deck_trade_auto")}).then(function(r){if(r&&r.error)throw 1;return dsSync()}).then(function(){_atBusy=false;dsRefreshUi()},function(){_atBusy=false;_atFail=Date.now()})}
 function dsRefreshUi(){DSDONE=true;if(typeof dkWidgets==="function")dkWidgets();if(window.__pkTick)window.__pkTick();Array.prototype.forEach.call(document.querySelectorAll(".dsn"),function(n){n.textContent=dsNote()});var cb=$("dk-coll");if(cb&&!cb.hidden&&typeof dkCollView==="function")dkCollView()}
 /* attend que l'état de connexion soit connu */
 function dsReady(){return new Promise(function(ok){var n=0;(function w(){if(ME.state!=="load"||n++>40)ok();else setTimeout(w,100)})()})}
@@ -1598,7 +1605,7 @@ window.SNIRD={extra:dkExtra,lock:function(on){$("dk-panel").classList.toggle("lo
   setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=28";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=29";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */

@@ -588,3 +588,30 @@ do $$ declare f record; begin
     if f.n not like '\_dl\_%' then execute 'grant execute on function '||f.s||' to authenticated'; end if;
   end loop; end $$;
 grant execute on function public.deck_set(jsonb) to authenticated;
+
+-- échange automatique : dès 150 doublons (brillantes et 1er exemplaire exclus), 150 doublons au hasard sont retirés contre 1 pack
+create or replace function public.deck_trade_auto() returns jsonb language plpgsql security definer set search_path=public as $$
+declare u uuid:=auth.uid(); c jsonb; s jsonb; pt bigint; tot bigint; k bigint; need bigint; x record;
+begin
+  if u is null then return '{"err":"Connecte-toi."}'; end if;
+  perform pg_advisory_xact_lock(hashtext(u::text));
+  select data->'c', coalesce(data->'s','{}') into c, s from public.docs where collection='deckcol' and id=u::text;
+  if c is null then return jsonb_build_object('packs',0); end if;
+  select coalesce(sum(public._dl_int(e.value)-greatest(1,public._dl_int(s->>e.key))),0) into tot from jsonb_each_text(c) e
+    where e.key !~ '^_' and public._dl_int(e.value)-greatest(1,public._dl_int(s->>e.key))>0 and exists(select 1 from jsonb_array_elements(public._dl_cards()) z where z->>'id'=e.key);
+  pt:=public._dl_int(c->>'_pt'); k:=(tot+pt)/150;
+  if k<1 then return jsonb_build_object('packs',0); end if;
+  need:=k*150-pt;
+  for x in select id, count(*)::int n from (
+      select e.key id from jsonb_each_text(c) e, generate_series(1,greatest(0,public._dl_int(e.value)-greatest(1,public._dl_int(s->>e.key))))
+       where e.key !~ '^_' and exists(select 1 from jsonb_array_elements(public._dl_cards()) z where z->>'id'=e.key)
+       order by random() limit need) q group by id loop
+    perform public._dl_move(u,x.id,-x.n,false);
+  end loop;
+  select data->'c' into c from public.docs where collection='deckcol' and id=u::text;
+  c:=c||jsonb_build_object('_pt',0,'_bg',public._dl_int(c->>'_bg')+k);
+  update public.docs set data=jsonb_set(data,'{c}',c) where collection='deckcol' and id=u::text;
+  return jsonb_build_object('packs',k);
+end $$;
+revoke all on function public.deck_trade_auto() from public, anon;
+grant execute on function public.deck_trade_auto() to authenticated;
