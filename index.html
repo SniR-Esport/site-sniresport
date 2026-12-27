@@ -1201,17 +1201,6 @@ function pdGet(){if(ME.state!=="in"||!ME.user||!DECK.length)return null;
     return o.length?o:null}catch(e){return null}}
 function dsNote(){return ME.state==="in"?"Ta collection est enregistrée sur ton compte : tu la retrouves sur tous tes appareils.":"Connecte-toi (bouton Compte) pour garder ta collection sur ton compte et la retrouver sur tous tes appareils."}
 var DSDONE=false;setTimeout(function(){if(!DSDONE){DSDONE=true;if(window.__pkTick)window.__pkTick()}},7000);
-/* carte « doublons contre packs » : s'ouvre sous le bouton du menu, l'échange (au hasard) se fait en un clic */
-var DKTOT=0,_ecBusy=false,_ecMsg="";
-function dkEcDraw(){var c=document.getElementById("dk-ec");if(!c)return;var n=DKTOT,k=Math.floor(n/150),r=n%150;c.textContent="";
-  c.appendChild(el("div","ect","150 DOUBLONS = 1 PACK"));
-  var bar=el("div","ecb"),f=el("i");f.style.width=Math.min(100,n/1.5)+"%";bar.appendChild(f);var row=el("div","ecr");row.appendChild(bar);row.appendChild(el("span",null,n.toLocaleString("fr-FR")+" / 150"));c.appendChild(row);
-  c.appendChild(el("p","ecs",_ecMsg||(k>0?"Prête ! "+(k>1?k+" packs à gagner.":"1 pack à gagner."):"Encore "+(150-n)+" doublon"+(150-n>1?"s":"")+" pour le prochain pack.")));
-  var bt=el("button","ecg",_ecBusy?"Échange…":k>0?"Échanger : +"+k+" pack"+(k>1?"s":""):"Échanger");bt.type="button";bt.disabled=k<1||_ecBusy||ME.state!=="in";bt.onclick=dkEcGo;c.appendChild(bt);
-  c.appendChild(el("p","ecn","Les doublons échangés sont choisis au hasard. Tu gardes toujours un exemplaire de chaque carte et tes brillantes ne partent jamais."))}
-function dkEcToggle(b){var c=document.getElementById("dk-ec");if(c){c.remove();return}c=el("div","dkec");c.id="dk-ec";b.parentNode.insertBefore(c,b.nextSibling);_ecMsg="";dkEcDraw()}
-function dkEcGo(){if(_ecBusy)return;_ecBusy=true;_ecMsg="";dkEcDraw();var before=+DS.c._bg||0;
-  dsPush().then(function(){return sbLoad()}).then(function(c){return c.rpc("deck_trade_auto")}).then(function(r){if(r&&r.error)throw 1;var k=r&&r.data&&r.data.packs||0;_ecMsg=k>0?"✓ "+k+" pack"+(k>1?"s":"")+" gagné"+(k>1?"s":"")+" avec tes doublons.":"Pas assez de doublons.";SND.ui("ok");return dsSync()}).then(function(){_ecBusy=false;dsRefreshUi();dkEcDraw()},function(){_ecBusy=false;_ecMsg="L'échange a échoué. Réessaie.";dkEcDraw()})}
 function dsRefreshUi(){DSDONE=true;if(typeof dkWidgets==="function")dkWidgets();if(window.__pkTick)window.__pkTick();Array.prototype.forEach.call(document.querySelectorAll(".dsn"),function(n){n.textContent=dsNote()});var cb=$("dk-coll");if(cb&&!cb.hidden&&typeof dkCollView==="function")dkCollView()}
 /* attend que l'état de connexion soit connu */
 function dsReady(){return new Promise(function(ok){var n=0;(function w(){if(ME.state!=="load"||n++>40)ok();else setTimeout(w,100)})()})}
@@ -1542,7 +1531,7 @@ function decksView(){
   setTimeout(dkSize,0);dkSize();
   var h=(RH()||"").slice(1).split("/");if(h[0]!=="sniredecks"){dkPanel("");dkFocus(false);return}
   if(h[1]==="test"){/* anciennes adresses de l'onglet Test */h=["sniredecks",!h[2]||h[2]==="jouer"?"duel":h[2]];try{history.replaceState(null,"","/"+h.join("/")+location.search)}catch(e){}}
-  var pn=/^duel(-|$)/.test(h[1]||"")?"duel":["echange","fusion","classement","vitrine","collection","joueur"].indexOf(h[1])>=0?h[1]:"";
+  var pn=/^duel(-|$)/.test(h[1]||"")?"duel":["objectifs","fusion","classement","vitrine","collection","joueur"].indexOf(h[1]==="echange"?"objectifs":h[1])>=0?(h[1]==="echange"?"objectifs":h[1]):"";
   dkWidgets();dkPanel(pn);
   if(pn==="collection"){var det=h[2]||"",p=$("dk-panel");if(det&&!DKDET)DKSCR=p.scrollTop;dkCollView();if(det!==DKDET)p.scrollTop=det?0:DKSCR;DKDET=det}
   else if(pn)dkTestView()}
@@ -1551,7 +1540,7 @@ var DKDET="",DKSCR=0;/* carte ouverte dans la collection, et position dans la li
 var DKP="",DKPF=null;
 function dkPanel(k){var p=$("dk-panel");if(!p||k===DKP)return;var was=DKP;DKP=k;p.hidden=!k;$("dk-coll").hidden=k!=="collection";$("dk-test").hidden=!k||k==="collection";if(k!=="collection"){DKDET="";DKSCR=0;DKVE=false;_dkvM=""}document.documentElement.style.overflow=k?"hidden":"";
   if(!k){p.classList.remove("lock");if(DKPF&&DKPF.isConnected)DKPF.focus({preventScroll:true});DKPF=null;dkWidgets();return}
-  $("dk-pt").textContent={duel:"⚔️ Duel",echange:"🔁 Doublons contre packs",fusion:"🔥 Fusion",classement:"🏆 Stats et classements",vitrine:"⭐ Vitrines des joueurs",collection:"🃏 Ma collection",joueur:"👤 Profil"}[k];dkSndB();p.scrollTop=0;
+  $("dk-pt").textContent={duel:"⚔️ Duel",objectifs:"🎯 Objectifs",fusion:"🔥 Fusion",classement:"🏆 Stats et classements",vitrine:"⭐ Vitrines des joueurs",collection:"🃏 Ma collection",joueur:"👤 Profil"}[k];dkSndB();p.scrollTop=0;
   if(!was){DKPF=document.activeElement;var c=p.firstElementChild;if(c.animate)c.animate([{transform:"translateY(24px) scale(.98)",opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"});$("dk-px").focus({preventScroll:true})}}
 function dkSndB(){var b=$("dk-ps"),o=SND.on();b.textContent=o?"🔊":"🔇";b.setAttribute("aria-label",o?"Couper le son":"Remettre le son")}
 (function(){var p=$("dk-panel"),x=function(){if(!p.classList.contains("lock"))goH("#sniredecks")};$("dk-px").onclick=x;$("dk-ps").onclick=function(){SND.toggle();dkSndB()};
@@ -1562,7 +1551,8 @@ var DKH=null,DKBD=null,DKVT=null,_dkhT=0,_dkbT=0,_dkhOff=false,_dkbOff=false;
 var DKPTS={common:1,uncommon:2,rare:4,vrare:8,ultra:20,legendary:40,mythic:100};
 /* packs ouverts et points gagnés, pour les classements (une brillante compte double) */
 function dkTotals(){var n=0,p=0;DECK.forEach(function(c){var q=+DS.c[c.id]||0;n+=q;p+=(q+(+DS.s[c.id]||0))*DKPTS[c.q]});return[Math.floor(n/5),p]}
-function dkCount(cards){if(!DS.c._pk&&!DS.c._pp){var t=dkTotals();DS.c._pk=t[0];DS.c._pp=t[1]}DS.c._pk=(+DS.c._pk||0)+1;cards.forEach(function(c){DS.c._pp=(+DS.c._pp||0)+DKPTS[c.q]*(c.shiny?2:1)});
+function dkQuestTick(cards){try{var cs=[],sr=0,sh=0,nw=0;cards.forEach(function(c){if(c.cat)cs.push(c.cat);if(c.q==="vrare"||c.q==="ultra"||c.q==="legendary"||c.q==="mythic")sr++;if(c.shiny)sh++;if(c.isNew)nw++});sbLoad().then(function(x){return x.rpc("deck_quest_tick",{p:{decks:1,sr:sr,shiny:sh,newc:nw,cats:cs.filter(function(v,k){return cs.indexOf(v)===k})}})}).catch(function(){})}catch(e){}}
+function dkCount(cards){dkQuestTick(cards);if(!DS.c._pk&&!DS.c._pp){var t=dkTotals();DS.c._pk=t[0];DS.c._pp=t[1]}DS.c._pk=(+DS.c._pk||0)+1;cards.forEach(function(c){DS.c._pp=(+DS.c._pp||0)+DKPTS[c.q]*(c.shiny?2:1)});
   /* série : jours d'affilée avec au moins un pack (_ss = premier jour, _sd = dernier jour, _sr = record) */
   var t=dkDay(),sd=+DS.c._sd||0;if(sd<t){if(sd!==t-1||!DS.c._ss)DS.c._ss=t;DS.c._sd=t}DS.c._sr=Math.max(+DS.c._sr||0,DS.c._sd-DS.c._ss+1);}
 function dkDay(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
@@ -1571,15 +1561,14 @@ function dkExtra(x){var d=el("div","dxt"),a=function(ic,t,v,cl,ti){var p=el("spa
   a("🔥","Record de série",n(x.sr)+" jour"+(x.sr>1?"s":""),"","Jours d'affilée avec au moins un pack ouvert");a("✨","Brillantes",n(x.sh),"","Cartes brillantes possédées");return d}
 window.dkRefresh=function(){_dkbT=0;dkWidgets()};
 function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
-  var mk=function(w,l){if(w.firstChild)return;l.forEach(function(x){var b=el("button","dkb"+(x[0]==="duel"?" go":"")),t=el("b");b.type="button";b.dataset.w=x[0];t.appendChild(el("i",null,x[1]));t.appendChild(document.createTextNode(x[2]));b.appendChild(t);b.appendChild(el("div"));b.onclick=function(){SND.ui("tap");if(x[0]==="echange"){dkEcToggle(b);return}goH("#sniredecks/"+x[0])};w.appendChild(b)})};
-  mk(L,[["duel","⚔️","DUEL"],["echange","🔁","Doublons contre packs"]]);mk(R,[["collection","🃏","Ma collection"],["classement","🏆","Stats et classements"]]);
+  var mk=function(w,l){if(w.firstChild)return;l.forEach(function(x){var b=el("button","dkb"+(x[0]==="duel"?" go":"")),t=el("b");b.type="button";b.dataset.w=x[0];t.appendChild(el("i",null,x[1]));t.appendChild(document.createTextNode(x[2]));b.appendChild(t);b.appendChild(el("div"));b.onclick=function(){SND.ui("tap");goH("#sniredecks/"+x[0])};w.appendChild(b)})};
+  mk(L,[["duel","⚔️","DUEL"],["objectifs","🎯","Objectifs"]]);mk(R,[["collection","🃏","Ma collection"],["classement","🏆","Stats et classements"]]);
   var inn=ME.state==="in",h=inn?DKH:null,bd=inn?DKBD:null,B=function(k,key){var d=(L.querySelector('[data-w="'+k+'"]')||R.querySelector('[data-w="'+k+'"]')).lastChild;if(d._k===key)return null;d._k=key;d.textContent="";return d},tot=+DS.c._pt||0,by={},fu=0,d,fr=function(n){return (+n||0).toLocaleString("fr-FR")};
   DECK.forEach(function(c){var n=(+DS.c[c.id]||0)-Math.max(1,+DS.s[c.id]||0);if(n>0){tot+=n;by[c.q]=(by[c.q]||0)+n}});Object.keys(by).forEach(function(q){if(q!=="mythic")fu+=Math.floor(by[q]/5)});
   var tx=h&&h.live?"Duel en cours : reprendre":h&&h.on&&h.on.length?h.on.length+" joueur"+(h.on.length>1?"s":"")+" en ligne":"Défie un pote et mise tes cartes";
   if(d=B("duel",tx))d.appendChild(el("small",null,tx));
-  DKTOT=tot;if(typeof dkEcDraw==="function")dkEcDraw();
-  var bar=function(p){var pb=el("span","pb"),u=el("u");u.style.width=p+"%";pb.appendChild(u);return pb},pk=Math.floor(tot/150);
-  if(d=B("echange",tot)){d.appendChild(el("small",null,fr(tot)+" doublon"+(tot>1?"s":"")+(pk?" → "+pk+" pack"+(pk>1?"s":""):" sur 150")));d.appendChild(bar(pk?100:tot/1.5))}
+    var bar=function(p){var pb=el("span","pb"),u=el("u");u.style.width=p+"%";pb.appendChild(u);return pb},pk=Math.floor(tot/150);
+  if(d=B("objectifs",tot)){d.appendChild(el("small",null,"Quêtes du jour, roue, "+fr(tot)+" doublon"+(tot>1?"s":"")+(pk?" → "+pk+" pack"+(pk>1?"s":""):" sur 150")));d.appendChild(bar(pk?100:tot/1.5))}
   /* à droite */
   var own=DECK.filter(function(c){return DS.c[c.id]>0}),top=own.slice().sort(function(x,y){return ROR.indexOf(x.q)-ROR.indexOf(y.q)||x.n.localeCompare(y.n)}).slice(0,3),mini=function(l){var g=el("div","dkm");for(var i=0;i<3;i++){var c=l[i];g.appendChild(c?dkCard(c,{shiny:DS.s[c.id]>0}):el("div","no","+"))}return g};
   if(d=B("collection",DECK.length+":"+own.length+":"+top.map(function(c){return c.id+(DS.s[c.id]>0)}).join())){d.appendChild(el("small",null,own.length+" / "+DECK.length+" cartes"));d.appendChild(bar(DECK.length?own.length/DECK.length*100:0));if(top.length)d.appendChild(mini(top))}
@@ -1611,7 +1600,7 @@ window.SNIRD={extra:dkExtra,lock:function(on){$("dk-panel").classList.toggle("lo
   setInterval(ping,10000);setTimeout(ping,3000);window.__duelPing=ping})();
 var _dkT=null;
 function dkTestView(){if(window.SNIRTEST)return window.SNIRTEST.show();var b=$("dk-test");
-  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=30";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
+  if(!_dkT){b.textContent="";b.appendChild(el("div","empty","Chargement…"));_dkT=document.createElement("script");_dkT.src="/decks-test.js?v=31";_dkT.onload=function(){if(window.SNIRTEST)window.SNIRTEST.show()};_dkT.onerror=function(){_dkT=null;b.textContent="";b.appendChild(el("div","empty","Le chargement a échoué. Recharge la page."))};document.head.appendChild(_dkT)}}
 function buildDeck(cards){
   DECK=cards;
   /* nettoyage : ignorer les cartes qui n'existent plus */
