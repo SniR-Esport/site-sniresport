@@ -1651,7 +1651,7 @@ function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
   if(d=B("classement",pks+":"+pps+":"+(bd&&bd.me?bd.me.rp+"/"+bd.me.rk+"/"+bd.n:"")+JSON.stringify(tp))){var st=el("div","st");[["Points",pps,bd&&bd.me&&bd.me.rp],["Packs ouverts",pks,bd&&bd.me&&bd.me.rk]].forEach(function(x){var a=el("span",null,x[0]);a.appendChild(el("strong",null,fr(x[1])));if(x[2]){a.appendChild(el("b",null,x[2]+(x[2]===1?"er":"e")));a.appendChild(document.createTextNode(" sur "+fr(bd.n)))}st.appendChild(a)});d.appendChild(st);
     if(tp.length){var o=el("ol");tp.forEach(function(x,i){var li=el("li",x.me?"me":"");li.appendChild(document.createTextNode(["🥇","🥈","🥉"][i]));li.appendChild(el("span",null,x.n));li.appendChild(el("em",null,fr(x.v)+" pts"));o.appendChild(li)});d.appendChild(o)}}
   if(!inn||DKP||document.hidden)return;var no=function(r){return r.error&&(r.error.code==="PGRST202"||r.error.code==="42883")};
-  if(!_dkhOff&&Date.now()-_dkhT>14000){_dkhT=Date.now();window.SNIRD.rpc("duel_home").then(function(r){if(r.error){if(no(r))_dkhOff=true;return}DKH=r.data;dkWidgets()},function(){})}
+  if(!_dkhOff&&!DUEL_OFF&&Date.now()-_dkhT>14000){_dkhT=Date.now();window.SNIRD.rpc("duel_home").then(function(r){if(r.error){if(no(r))_dkhOff=true;return}DKH=r.data;dkWidgets()},function(){})}
   if(!_dkbOff&&Date.now()-_dkbT>60000){_dkbT=Date.now();window.SNIRD.rpc("deck_board").then(function(r){if(r.error){if(no(r))_dkbOff=true;return}if(r.data&&r.data.pts)DKBD=r.data;dkWidgets()},function(){});}}
 setInterval(function(){var w=$("dk-widgets");if(w&&w.offsetParent&&!DKP)dkWidgets()},15000);
 /* duels, échanges, fusion, classement : fichier à part, chargé seulement quand on l'ouvre */
@@ -1660,7 +1660,7 @@ window.SNIRD={extra:dkExtra,lock:function(on){$("dk-panel").classList.toggle("lo
 /* duels : signale aux autres que ce compte est en ligne et affiche les invitations reçues, sur toutes les pages du site */
 (function(){var box=null,cur="",no={},off=false,old="",busy=false;
   function close(){if(box)box.remove();box=null;cur="";if(old){document.title=old;old=""}}
-  function ping(){if(off||busy||ME.state!=="in"||!ME.user){if(ME.state!=="in")close();return}busy=true;
+  function ping(){if(DUEL_OFF)return;if(off||busy||ME.state!=="in"||!ME.user){if(ME.state!=="in")close();return}busy=true;
     window.SNIRD.rpc("duel_ping").then(function(r){busy=false;if(r.error){if(r.error.code==="PGRST202"||r.error.code==="42883")off=true;return}
       var v=r.data&&r.data.inv;if(!v||no[v.id])return close();if(cur===v.id)return;close();cur=v.id;
       SND.ui("invite");box=el("div","dinv");box.setAttribute("role","alertdialog");box.setAttribute("aria-label","Invitation en duel");var t=el("div");t.appendChild(el("b",null,"⚔️ "+v.from.n));t.appendChild(document.createTextNode(" t'invite en duel !"));box.appendChild(t);
