@@ -73,6 +73,7 @@ begin
     if qs>0 then s:=jsonb_set(s,array[card],to_jsonb(qs)); else s:=s-card; end if;
     if n>0 then t:=jsonb_set(t,array[card],jsonb_build_array(coalesce(t->card->0,to_jsonb(nw)),nw)); end if;
   end if;
+  if n>0 then c:=jsonb_set(c,array['_a_'||card],to_jsonb(public._dl_int(c->>('_a_'||card))+n)); end if;   -- total obtenu depuis le début
   c:=jsonb_set(c,'{_adm}',to_jsonb(greatest(nw,public._dl_int(c->>'_adm')+1)));   -- les navigateurs remplacent alors leur copie
   update public.docs set data=d||jsonb_build_object('c',c,'s',s,'t',t), updated_at=now() where collection='deckcol' and id=p::text;
 end $$;

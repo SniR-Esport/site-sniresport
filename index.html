@@ -1283,7 +1283,7 @@ function dkOpenView(){
     cards=[];var seen={},drawn={};/* jamais plus d'une carte ultra rare, légendaire ou mythique par deck */var big=null;for(var z=0;z<5;z++){var dc=dkDraw(big);if(dc.q==="ultra"||dc.q==="legendary"||dc.q==="mythic")big={ultra:1,legendary:1,mythic:1};var had=(DS.c[dc.id]||0)>0||!!drawn[dc.id];drawn[dc.id]=1;/* brillante possible seulement en doublon : jamais sur la première copie */cards.push({id:dc.id,n:dc.n,r:dc.r,r2:dc.r2,r3:dc.r3,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:had&&Math.random()*100<SHINY})}
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
-    cards.forEach(function(c){var before=DS.c[c.id]||0;c.before=before;c.isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;var nw=Date.now(),tt=DS.t[c.id];DS.t[c.id]=[tt?tt[0]:nw,nw];if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1});
+    cards.forEach(function(c){var before=DS.c[c.id]||0;c.before=before;c.isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;DS.c["_a_"+c.id]=Math.max(+DS.c["_a_"+c.id]||0,before)+1;var nw=Date.now(),tt=DS.t[c.id];DS.t[c.id]=[tt?tt[0]:nw,nw];if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1});
     dkCount(cards);pdSet(cards);dsSave()}
     rsm.style.visibility="hidden";/* message masqué dès l'ouverture ; sa place est libérée en même temps que celle du booster, pour éviter un saut */
     tick();row.textContent="";info.textContent="";rcp.hidden=true;rcp.textContent="Récap des cartes";row.classList.remove("dspread");SND.start();
@@ -1461,7 +1461,7 @@ function dkDetail(id,box){
   var pill=el("span","ddp",RAR[c.q].l);pill.style.background=RCOL2[c.q];R.appendChild(pill);
   if(c.d)R.appendChild(el("p","ddt",c.d));
   var P=el("div","ddk");P.appendChild(el("div","ddh","MA COLLECTION"));
-  var top=el("div","ddx");var x=el("div","ddm");x.appendChild(el("b",null,"×"+n));x.appendChild(el("span",null,n>1?"exemplaires":"exemplaire"));top.appendChild(x);
+  var top=el("div","ddx");var x=el("div","ddm");var at=Math.max(+DS.c["_a_"+id]||0,n);x.appendChild(el("b",null,"×"+at));x.appendChild(el("span",null,"fois obtenue au total"));top.appendChild(x);
   if(t){var dl=el("div","ddl");dl.appendChild(el("div",null,"Première obtention : "));dl.firstChild.appendChild(el("b",null,dkDate(t[0])));var l2=el("div",null,"Dernière : ");l2.appendChild(el("b",null,dkDate(t[1])));dl.appendChild(l2);top.appendChild(dl)}
   P.appendChild(top);
   var ex=el("div","ddr");
@@ -1519,7 +1519,7 @@ function dkCollView(){
     if(!list.length){box.appendChild(el("div","empty","Cartes bientôt disponibles."));return}
     var g=el("div","dgrid");
     list.slice().sort(function(a,b){if(a.o!=null||b.o!=null)return a.o==null?1:b.o==null?-1:a.o-b.o;return ROR.indexOf(a.q)-ROR.indexOf(b.q)||a.n.localeCompare(b.n)}).forEach(function(c){
-      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0,count:n});if(n){cd.classList.add("dclk");cd.tabIndex=0;cd.dataset.id=c.id;cd.onclick=function(){if(DKVE)dkvTog(c.id);else goH("#sniredecks/collection/"+encodeURIComponent(c.id))};cd.onkeydown=function(e){if(e.key==="Enter")cd.onclick()};g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
+      var n=DS.c[c.id]||0;var ns=(DS.s&&DS.s[c.id])||0;var cd=dkCard(c,{locked:!n,shiny:ns>0});if(n){cd.classList.add("dclk");cd.tabIndex=0;cd.dataset.id=c.id;cd.onclick=function(){if(DKVE)dkvTog(c.id);else goH("#sniredecks/collection/"+encodeURIComponent(c.id))};cd.onkeydown=function(e){if(e.key==="Enter")cd.onclick()};g.appendChild(cd)}else{var w=el("div","dcl");w.appendChild(cd);w.appendChild(el("div","dcap",c.n));g.appendChild(w)}});
     box.appendChild(g)});
   box.appendChild(el("div","dnote dsn",dsNote()));dkvDraw(vb);
 }
