@@ -1567,7 +1567,6 @@ function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
   if(d=B("duel",tx))d.appendChild(el("small",null,tx));
   var bar=function(p){var pb=el("span","pb"),u=el("u");u.style.width=p+"%";pb.appendChild(u);return pb},pk=Math.floor(tot/150);
   if(d=B("echange",tot)){d.appendChild(el("small",null,fr(tot)+" point"+(tot>1?"s":"")+(pk?" → "+pk+" pack"+(pk>1?"s":""):" sur 150")));d.appendChild(bar(pk?100:tot/1.5))}
-  if(d=B("fusion",fu))d.appendChild(el("small",null,fu?fu+" fusion"+(fu>1?"s":"")+" possible"+(fu>1?"s":""):"5 doublons = 1 carte plus rare"));
   /* à droite */
   var own=DECK.filter(function(c){return DS.c[c.id]>0}),top=own.slice().sort(function(x,y){return ROR.indexOf(x.q)-ROR.indexOf(y.q)||x.n.localeCompare(y.n)}).slice(0,3),mini=function(l){var g=el("div","dkm");for(var i=0;i<3;i++){var c=l[i];g.appendChild(c?dkCard(c,{shiny:DS.s[c.id]>0}):el("div","no","+"))}return g};
   if(d=B("collection",DECK.length+":"+own.length+":"+top.map(function(c){return c.id+(DS.s[c.id]>0)}).join())){d.appendChild(el("small",null,own.length+" / "+DECK.length+" cartes"));d.appendChild(bar(DECK.length?own.length/DECK.length*100:0));if(top.length)d.appendChild(mini(top))}
