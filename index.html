@@ -1562,11 +1562,11 @@ function dkWidgets(){var L=$("dk-widgets"),R=$("dk-widgets-r");if(!L||!R)return;
   var mk=function(w,l){if(w.firstChild)return;l.forEach(function(x){var b=el("button","dkb"+(x[0]==="duel"?" go":"")),t=el("b");b.type="button";b.dataset.w=x[0];t.appendChild(el("i",null,x[1]));t.appendChild(document.createTextNode(x[2]));b.appendChild(t);b.appendChild(el("div"));b.onclick=function(){SND.ui("tap");goH("#sniredecks/"+x[0])};w.appendChild(b)})};
   mk(L,[["duel","⚔️","DUEL"],["echange","🔁","Doublons contre packs"]]);mk(R,[["collection","🃏","Ma collection"],["classement","🏆","Stats et classements"]]);
   var inn=ME.state==="in",h=inn?DKH:null,bd=inn?DKBD:null,B=function(k,key){var d=(L.querySelector('[data-w="'+k+'"]')||R.querySelector('[data-w="'+k+'"]')).lastChild;if(d._k===key)return null;d._k=key;d.textContent="";return d},tot=+DS.c._pt||0,by={},fu=0,d,fr=function(n){return (+n||0).toLocaleString("fr-FR")};
-  DECK.forEach(function(c){var n=(+DS.c[c.id]||0)-Math.max(1,+DS.s[c.id]||0);if(n>0){tot+=n*DKPTS[c.q];by[c.q]=(by[c.q]||0)+n}});Object.keys(by).forEach(function(q){if(q!=="mythic")fu+=Math.floor(by[q]/5)});
+  DECK.forEach(function(c){var n=(+DS.c[c.id]||0)-Math.max(1,+DS.s[c.id]||0);if(n>0){tot+=n;by[c.q]=(by[c.q]||0)+n}});Object.keys(by).forEach(function(q){if(q!=="mythic")fu+=Math.floor(by[q]/5)});
   var tx=h&&h.live?"Duel en cours : reprendre":h&&h.on&&h.on.length?h.on.length+" joueur"+(h.on.length>1?"s":"")+" en ligne":"Défie un pote et mise tes cartes";
   if(d=B("duel",tx))d.appendChild(el("small",null,tx));
   var bar=function(p){var pb=el("span","pb"),u=el("u");u.style.width=p+"%";pb.appendChild(u);return pb},pk=Math.floor(tot/150);
-  if(d=B("echange",tot)){d.appendChild(el("small",null,fr(tot)+" point"+(tot>1?"s":"")+(pk?" → "+pk+" pack"+(pk>1?"s":""):" sur 150")));d.appendChild(bar(pk?100:tot/1.5))}
+  if(d=B("echange",tot)){d.appendChild(el("small",null,fr(tot)+" doublon"+(tot>1?"s":"")+(pk?" → "+pk+" pack"+(pk>1?"s":""):" sur 150")));d.appendChild(bar(pk?100:tot/1.5))}
   /* à droite */
   var own=DECK.filter(function(c){return DS.c[c.id]>0}),top=own.slice().sort(function(x,y){return ROR.indexOf(x.q)-ROR.indexOf(y.q)||x.n.localeCompare(y.n)}).slice(0,3),mini=function(l){var g=el("div","dkm");for(var i=0;i<3;i++){var c=l[i];g.appendChild(c?dkCard(c,{shiny:DS.s[c.id]>0}):el("div","no","+"))}return g};
   if(d=B("collection",DECK.length+":"+own.length+":"+top.map(function(c){return c.id+(DS.s[c.id]>0)}).join())){d.appendChild(el("small",null,own.length+" / "+DECK.length+" cartes"));d.appendChild(bar(DECK.length?own.length/DECK.length*100:0));if(top.length)d.appendChild(mini(top))}
