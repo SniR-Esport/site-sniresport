@@ -1577,26 +1577,30 @@ setInterval(dkGate,1500);
 var DKT=null,_dkTutoSeen=false;
 var DKT_S=[
  {t:"Bienvenue dans SniRDecks !",x:"Collectionne les cartes de la SniR : les membres, les équipes, les évènements… Ce petit tour d'une minute te montre où cliquer pour tout faire. Tu peux le passer quand tu veux.",go:"#sniredecks"},
- {t:"1. Ouvre un deck",x:"Clique sur le gros bouton doré « Ouvrir un deck », juste sous le deck. Tu reçois 5 cartes : clique sur chacune pour la retourner et voir ce que tu as obtenu.",sel:"#dk-open .dbtn:not(.sec)",lb:"Clique ici",need:1,go:"#sniredecks"},
- {t:"2. Raretés et cartes brillantes",x:"Chaque carte a une rareté, écrite sur la carte : Commune, Peu commune, Rare, Super rare, Ultra rare, Légendaire, Mythique. Plus elle est rare, plus elle est dure à obtenir. Certaines sortent en version brillante ✦.",sel:"#dk-open .dbw",lb:"Ton deck",go:"#sniredecks"},
+ {t:"1. Ouvre un deck",x:"Clique sur le gros bouton doré « Ouvrir un deck », juste sous le deck. Tu reçois 5 cartes : clique sur chacune pour la retourner et voir ce que tu as obtenu.",sel:["#dk-open .dbp","#dk-open .dbtn:not(.sec)"],lb:"Clique sur le bouton",need:1,go:"#sniredecks"},
+ {t:"2. Raretés et cartes brillantes",x:"Chaque carte a une rareté, écrite sur la carte : Commune, Peu commune, Rare, Super rare, Ultra rare, Légendaire, Mythique. Plus elle est rare, plus elle est dure à obtenir. Certaines sortent en version brillante ✦.",sel:["#dk-open .dbp"],lb:"Ton deck",go:"#sniredecks"},
  {t:"3. Les doublons",x:"Si tu tires une carte que tu as déjà, c'est un doublon. Pas de panique : les doublons servent à gagner des decks dans l'onglet Objectifs. Tu gardes toujours un exemplaire de chaque carte.",go:"#sniredecks"},
  {t:"4. Objectifs",x:"Le bloc « Objectifs », à gauche. Clique dessus pour ouvrir : tes quêtes du jour (des decks à gagner), la roue de la chance à tourner gratuitement, et l'échange de tes doublons contre des decks.",sel:'[data-w="objectifs"]',lb:"Clique ici",go:"#sniredecks"},
  {t:"5. Ma collection",x:"Le bloc « Ma collection », à droite. Toutes tes cartes y sont : clique sur l'une d'elles pour voir sa fiche. Tu peux aussi choisir 3 cartes pour ta vitrine, visible par les autres joueurs.",sel:'[data-w="collection"]',lb:"Clique ici",go:"#sniredecks"},
  {t:"6. Stats et classements",x:"Le bloc « Stats et classements », à droite. Tes points, tes decks ouverts, et le classement des joueurs : compare-toi aux autres ! Les joueurs présents dès le début portent le tag β BÊTA.",sel:'[data-w="classement"]',lb:"Clique ici",go:"#sniredecks"},
  {t:"7. Duel",x:"",sel:'[data-w="duel"]',lb:"Le Duel",go:"#sniredecks"},
- {t:"C'est à toi de jouer !",x:"Clique sur « Ouvrir un deck » pour lancer ta collection. Bonne chance !",sel:"#dk-open .dbtn:not(.sec)",lb:"Commence ici",go:"#sniredecks",last:1}];
+ {t:"C'est à toi de jouer !",x:"Clique sur « Ouvrir un deck » pour lancer ta collection. Bonne chance !",sel:["#dk-open .dbp","#dk-open .dbtn:not(.sec)"],lb:"Commence ici",go:"#sniredecks",last:1}];
 function dkTutoClear(){document.querySelectorAll(".dkhl").forEach(function(n){n.classList.remove("dkhl")});var q=$("dk-spot");if(q)q.remove()}
 function dkTutoEnd(){clearInterval(window._dkTi);var c=$("dk-tuto");if(c)c.remove();dkTutoClear();DKT=null;DS.c._tu=1;dsSave();var h=(RH()||"").slice(1).split("/");if(h[0]==="sniredecks"&&h[1])goH("#sniredecks")}
 function dkTutoPos(){
   var s=DKT!==null&&DKT_S[DKT],c=$("dk-tuto"),q=$("dk-spot");if(!s||!c)return;
   var nb=$("dk-tnx"),pn=c.querySelector("p"),lk=!!(s.need&&!window._dkOpened);if(nb){nb.disabled=lk;nb.style.opacity=lk?".4":"";nb.style.cursor=lk?"not-allowed":""}
   if(pn){var hint=c.querySelector(".dkth");if(lk&&!hint){hint=el("div","dkth","Ouvre un deck pour pouvoir passer à la suite.");pn.after(hint)}else if(!lk&&hint){hint.textContent="Bien joué ! Tu peux passer à la suite.";hint.className="dkth ok"}}
-  var t=s.sel?document.querySelector(s.sel):null,r=t&&t.offsetParent&&t.getBoundingClientRect(),vh=window.innerHeight;
-  if(!r||!r.width||r.bottom<0||r.top>vh){if(q)q.hidden=true;c.style.cssText=s.need?"bottom:auto;top:84px":"";return}
+  var sl=s.sel?[].concat(s.sel):[],r=null,vh=window.innerHeight,vw=window.innerWidth;
+  sl.forEach(function(z){var t=document.querySelector(z);if(!t||!t.offsetParent)return;var b=t.getBoundingClientRect();if(!b.width)return;r=r?{left:Math.min(r.left,b.left),top:Math.min(r.top,b.top),right:Math.max(r.right,b.right),bottom:Math.max(r.bottom,b.bottom)}:{left:b.left,top:b.top,right:b.right,bottom:b.bottom}});
+  if(r){r.width=r.right-r.left;r.height=r.bottom-r.top}
+  if(!r||r.bottom<0||r.top>vh){if(q)q.hidden=true;c.style.cssText=s.need?"bottom:auto;top:84px":"";return}
   if(!q){q=el("div");q.id="dk-spot";var lb=el("span","dksl",s.lb||"");q.appendChild(lb);document.body.appendChild(q)}
   q.hidden=false;var pd=8;q.style.left=(r.left-pd)+"px";q.style.top=(r.top-pd)+"px";q.style.width=(r.width+pd*2)+"px";q.style.height=(r.height+pd*2)+"px";
   var ch=c.offsetHeight,below=vh-r.bottom,above=r.top,up;
   if(below>=ch+70)up=false;else if(above>=ch+70)up=true;else{up=null}
+  if(up===null&&vw>=900){var sw=340;if(r.left-pd>=sw+36){c.style.cssText="bottom:auto;transform:none;width:"+sw+"px;left:"+(r.left-pd-sw-24)+"px;top:"+Math.max(8,Math.min(vh-c.offsetHeight-8,(r.top+r.bottom)/2-c.offsetHeight/2))+"px";q.className="";return}
+   if(vw-r.right-pd>=sw+36){c.style.cssText="bottom:auto;transform:none;width:"+sw+"px;left:"+(r.right+pd+24)+"px;top:"+Math.max(8,Math.min(vh-c.offsetHeight-8,(r.top+r.bottom)/2-c.offsetHeight/2))+"px";q.className="";return}}
   q.className=up===true?"dkbl":"";
   if(up===null){c.style.cssText="top:auto;bottom:14px";q.className="dkbl"}
   else if(up){c.style.cssText="bottom:auto;top:"+Math.max(8,r.top-pd-ch-62)+"px"}
@@ -1611,7 +1615,7 @@ function dkTutoDraw(){
   var bw=el("div","dktb");
   if(DKT>0&&!s.last){var pv=el("button","btn sec","Retour");pv.type="button";pv.onclick=function(){DKT--;dkTutoGo()};bw.appendChild(pv)}
   var nx=el("button","btn",s.last?"Terminer":"Suivant");nx.type="button";nx.id="dk-tnx";if(s.need&&!window._dkOpened)window._dkTbase=window._dkOpened||0;nx.onclick=function(){if(nx.disabled)return;if(s.last){dkTutoEnd();return}DKT++;dkTutoGo()};bw.appendChild(nx);row.appendChild(bw);c.appendChild(row);
-  if(s.sel){var t=document.querySelector(s.sel);if(t&&t.offsetParent){try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}}
+  if(s.sel){var t=document.querySelector([].concat(s.sel)[0]);if(t&&t.offsetParent){try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}}
   dkTutoPos();setTimeout(dkTutoPos,450);clearInterval(window._dkTi);window._dkTi=setInterval(dkTutoPos,300)}
 function dkTutoGo(){var s=DKT_S[DKT];if(s.go&&RH()!==s.go)goH(s.go);dkTutoDraw()}
 function dkTutoCheck(){
