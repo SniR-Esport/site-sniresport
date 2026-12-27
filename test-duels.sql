@@ -456,13 +456,13 @@ begin
   return query select e.key, public._dl_int(e.value)::int, (select z->>'q' from jsonb_array_elements(public._dl_cards()) z where z->>'id'=e.key limit 1) from jsonb_each_text(p) e;
 end $$;
 
--- 150 points = 1 pack ; les points en trop sont gardés
+-- 150 doublons = 1 pack (1 doublon = 1, quelle que soit la rareté) ; les doublons en trop sont gardés
 create or replace function public.deck_trade(p jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
 declare u uuid:=auth.uid(); x record; pt bigint:=0; c jsonb; k bigint;
 begin
   if u is null then return '{"err":"Connecte-toi pour échanger."}'; end if;
   perform pg_advisory_xact_lock(hashtext(u::text));
-  for x in select * from public._dl_dups(u,p) loop pt:=pt+x.n*public._dl_pts(x.q); perform public._dl_move(u,x.id,-x.n,false); end loop;
+  for x in select * from public._dl_dups(u,p) loop pt:=pt+x.n; perform public._dl_move(u,x.id,-x.n,false); end loop;
   select data->'c' into c from public.docs where collection='deckcol' and docs.id=u::text;
   pt:=pt+public._dl_int(c->>'_pt'); k:=pt/150;
   c:=c||jsonb_build_object('_pt',pt%150,'_bg',public._dl_int(c->>'_bg')+k);

@@ -251,19 +251,19 @@ function trade(w,fu){
   var ds=S.ds(),pt=Math.floor(+ds.c._pt||0),L=S.deck().map(function(c){var n=Math.floor(+ds.c[c.id]||0),s=Math.floor(+ds.s[c.id]||0);return{c:c,n:n-Math.max(1,s)}}).filter(function(x){return x.n>0&&!(fu&&x.c.q==="mythic")});
   L.sort(function(a,b){return S.ror.indexOf(b.c.q)-S.ror.indexOf(a.c.q)||b.n-a.n});bag={};
   var hd=fu?P(el("h3",null,"5 doublons = 1 carte de la rareté au-dessus"),el("p",null,"Choisis 5 doublons de la même rareté : tu les perds et tu reçois une carte au hasard de la rareté supérieure.")):
-    P(el("h3",null,COST+" points = 1 pack"),el("p",null,"Commune 1 · Peu commune 2 · Rare 4 · "+S.rar.vrare.l+" 8 · Ultra rare 20 · Légendaire 40 · Mythique 100. Les points en trop sont gardés pour la prochaine fois."),S.limit()?null:el("p",null,"En ce moment les packs sont illimités : ceux que tu gagnes ici serviront quand la limite sera active."));
+    P(el("h3",null,COST+" doublons = 1 pack"),el("p",null,"Chaque doublon compte pour 1, quelle que soit sa rareté. Les doublons en trop sont gardés de côté pour la prochaine fois."),S.limit()?null:el("p",null,"En ce moment les packs sont illimités : ceux que tu gagnes ici serviront quand la limite sera active."));
   hd.appendChild(el("p",null,"Tu gardes toujours au moins un exemplaire de chaque carte, et tes brillantes ne partent jamais."));w.appendChild(hd);
   if(!L.length){w.appendChild(el("div","empty","Pas encore de doublon "+(fu?"à fusionner":"à échanger")+". Ouvre des decks pour en avoir."));return}
   var pg=el("div","tt-pg"),bar=el("div","tt-p tt-st"),lb=el("div"),pr=el("div","tt-pts"),fi=el("i"),row=el("div","tt-row"),ok=btn(fu?"Fusionner":"Échanger","btn",run);pr.appendChild(fi);
-  var tot=function(){var n=0,p=0,q=null;L.forEach(function(x){var k=bag[x.c.id]||0;if(k){n+=k;p+=k*PTS[x.c.q];q=x.c.q}});return{n:n,p:p,q:q}};
+  var tot=function(){var n=0,p=0,q=null;L.forEach(function(x){var k=bag[x.c.id]||0;if(k){n+=k;p+=k;q=x.c.q}});return{n:n,p:p,q:q}};
   var up=function(){var t=tot();L.forEach(function(x){var k=bag[x.c.id]||0;x.t.textContent=k+" / "+x.n;x.m.disabled=!k;x.a.disabled=k>=x.n||(fu&&(t.n>=5||(t.q&&t.q!==x.c.q)))});
     if(fu){lb.textContent=t.n+" / 5"+(t.q?" · "+S.rar[t.q].l:"");fi.style.width=t.n*20+"%";ok.disabled=t.n!==5}
-    else{var a=pt+t.p,k=Math.floor(a/COST);lb.textContent=pl(a,"point")+(pt?" (dont "+pt+" gardés)":"")+" → "+pl(k,"pack");fi.style.width=(k?100:a/COST*100)+"%";ok.disabled=k<1}};
+    else{var a=pt+t.p,k=Math.floor(a/COST);lb.textContent=pl(a,"doublon")+(pt?" (dont "+pt+" gardés)":"")+" → "+pl(k,"pack");fi.style.width=(k?100:a/COST*100)+"%";ok.disabled=k<1}};
   L.forEach(function(x){var d=el("div"),q=el("div","tt-qty");x.m=btn("−","nos",function(){snd("take");bag[x.c.id]--;up()});x.a=btn("+","nos",function(){snd("put");bag[x.c.id]=(bag[x.c.id]||0)+1;up()});x.m.setAttribute("aria-label","Retirer "+x.c.n);x.a.setAttribute("aria-label","Ajouter "+x.c.n);x.t=el("span");add(q,x.m,x.t,x.a);add(d,S.card(x.c,{count:x.n+1}),q);pg.appendChild(d)});
   row.style.marginTop="10px";add(row,ok);if(!fu)row.appendChild(btn("Tout sélectionner","btn sec",function(){L.forEach(function(x){bag[x.c.id]=x.n});up()}));row.appendChild(btn("Vider","btn sec",function(){bag={};up()}));
   add(w,pg,add(bar,lb,pr,row));up();
   function run(){var p={};Object.keys(bag).forEach(function(k){if(bag[k]>0)p[k]=bag[k]});act(function(){return S.sync().then(function(){return rpc(fu?"deck_fuse":"deck_trade",{p:p})}).then(function(v){if(v.err)throw v;return S.sync().then(function(){
-      stop();if(!fu)snd("win");var w2=wrap();var c=fu&&card(v.id),q=P(el("h3",null,fu?"Fusion réussie !":v.packs>1?v.packs+" packs gagnés !":"1 pack gagné !"),fu?null:el("p",null,"Il te reste "+pl(v.pts,"point")+" pour le prochain."));q.classList.add("tt-c");
+      stop();if(!fu)snd("win");var w2=wrap();var c=fu&&card(v.id),q=P(el("h3",null,fu?"Fusion réussie !":v.packs>1?v.packs+" packs gagnés !":"1 pack gagné !"),fu?null:el("p",null,"Il te reste "+pl(v.pts,"doublon")+" de côté pour le prochain."));q.classList.add("tt-c");
       if(c){var g=el("div","tt-won");g.appendChild(S.card(c,{isNew:v.new}));q.appendChild(g);S.snd.start();S.snd.flip();S.snd.reveal(c.q)}
       var r=el("div","tt-row");add(r,btn(fu?"Fusionner encore":"Ouvrir mes packs","btn",function(){if(fu)goHome();else S.goH("#sniredecks")}),btn("Retour","btn sec",function(){goHome()}));q.appendChild(r);w2.appendChild(q)})})})}}
 
