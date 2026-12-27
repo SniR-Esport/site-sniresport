@@ -262,11 +262,11 @@ function sv(t,a,p){var n=document.createElementNS(NS,t);for(var k in a)n.setAttr
 function shade(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=f<0?0:255,p=Math.abs(f),m=function(v){return Math.round((t-v)*p+v)};return"rgb("+m(r)+","+m(g)+","+m(b)+")"}
 function wheel(box,spins,WS){
   var n=WS.length,seg=360/n,C=150,RR=128,disc=el("div","tt-wd"),ov=el("div","tt-wo"),wr=el("div","tt-wh");
-  var S=sv("svg",{viewBox:"0 0 300 300"},disc),df=sv("defs",{},S),pt=function(r,deg){var a=(deg-90)*Math.PI/180;return[(C+r*Math.cos(a)).toFixed(2),(C+r*Math.sin(a)).toFixed(2)]};
+  var SV=sv("svg",{viewBox:"0 0 300 300"},disc),df=sv("defs",{},SV),pt=function(r,deg){var a=(deg-90)*Math.PI/180;return[(C+r*Math.cos(a)).toFixed(2),(C+r*Math.sin(a)).toFixed(2)]};
   WS.forEach(function(z,i){var col=z.k==="card"?(WCOL[z.q]||"#6b7280"):WPK[((z.n||1)-1)%WPK.length];
     var gr=sv("radialGradient",{id:"twg"+i,cx:C,cy:C,r:RR,gradientUnits:"userSpaceOnUse"},df);sv("stop",{offset:"0.15","stop-color":shade(col,-.45)},gr);sv("stop",{offset:"1","stop-color":shade(col,.12)},gr);
-    var p0=pt(RR,i*seg),p1=pt(RR,(i+1)*seg);sv("path",{d:"M"+C+" "+C+"L"+p0[0]+" "+p0[1]+"A"+RR+" "+RR+" 0 "+(seg>180?1:0)+" 1 "+p1[0]+" "+p1[1]+"Z",fill:"url(#twg"+i+")",stroke:"rgba(8,12,28,.55)","stroke-width":"2"},S);
-    var mid=i*seg+seg/2,flip=mid>180,g=sv("g",{transform:"rotate("+mid+" "+C+" "+C+") translate("+C+" "+(C-84)+") rotate("+(flip?90:-90)+")"},S),pack=z.k==="pack",
+    var p0=pt(RR,i*seg),p1=pt(RR,(i+1)*seg);sv("path",{d:"M"+C+" "+C+"L"+p0[0]+" "+p0[1]+"A"+RR+" "+RR+" 0 "+(seg>180?1:0)+" 1 "+p1[0]+" "+p1[1]+"Z",fill:"url(#twg"+i+")",stroke:"rgba(8,12,28,.55)","stroke-width":"2"},SV);
+    var mid=i*seg+seg/2,flip=mid>180,g=sv("g",{transform:"rotate("+mid+" "+C+" "+C+") translate("+C+" "+(C-84)+") rotate("+(flip?90:-90)+")"},SV),pack=z.k==="pack",
       l1=pack?"+"+(z.n||1):"CARTE",l2=pack?((z.n||1)>1?"PACKS":"PACK"):String(z.t||"").toUpperCase();
     var t1=sv("text",{x:0,y:pack?4:-4,"text-anchor":"middle","font-family":"system-ui,sans-serif","font-weight":"900","font-size":pack?(n>8?20:24):9,fill:"#fff","letter-spacing":pack?0:1.5,opacity:pack?1:.85},g);t1.textContent=l1;
     var t2=sv("text",{x:0,y:pack?17:10,"text-anchor":"middle","font-family":"system-ui,sans-serif","font-weight":"800","font-size":pack?9:(l2.length>9?10:12),fill:"#fff","letter-spacing":".8"},g);t2.textContent=l2;
@@ -282,7 +282,7 @@ function wheel(box,spins,WS){
   wr.appendChild(disc);wr.appendChild(ov);box.appendChild(wr);
   var res=el("p","tt-wr",spins<1?"Plus de tour pour aujourd'hui. Reviens demain !":""),rot=0;box.appendChild(res);
   var lab=function(){return spins>0?"Tourner la roue"+(spins>1?" ("+spins+" tours)":""):"Reviens demain"};
-  var b=btn(lab(),"btn",function(){if(b.disabled)return;b.disabled=true;res.textContent="";act(function(){return rpc("deck_wheel").then(function(z){if(z.err)throw z;var ctr=z.i*seg+seg/2,want=((360-ctr)%360+360)%360;rot=rot+360*6+((want-rot%360)+360)%360;disc.style.transition="transform 4.6s cubic-bezier(.12,.7,.1,1)";disc.style.transform="rotate("+rot+"deg)";snd("tap");
+  var b=btn(lab(),"btn",function(){if(b.disabled)return;b.disabled=true;res.textContent="";act(function(){return rpc("deck_wheel").then(function(z){if(z.err)throw z;var ctr=z.i*seg+seg/2,want=((360-ctr)%360+360)%360;var prev=rot;rot=rot+360*6+((want-rot%360)+360)%360;var N=Math.min(120,Math.round((rot-prev)/seg));for(var q=1;q<=N;q++)(function(q){setTimeout(function(){snd("tick")},4600*(1-Math.pow(1-q/N,1/3)))})(q);disc.style.transition="transform 4.6s cubic-bezier(.12,.7,.1,1)";disc.style.transform="rotate("+rot+"deg)";snd("tap");
       return new Promise(function(ok){setTimeout(function(){ok(z)},4800)})}).then(function(z){var c=z.k==="card"?card(z.id):null;res.textContent=z.k==="pack"?"🎉 Tu gagnes "+pl(z.n,"pack")+" !":"🎉 Tu gagnes la carte "+(c?c.n:"")+" !";spins=z.left!=null?z.left:Math.max(0,spins-1);b.textContent=lab();b.disabled=spins<1;snd("win");return S.sync()})})});
   b.disabled=spins<1;box.appendChild(b)}
 function objDoublons(w){
