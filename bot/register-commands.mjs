@@ -8,7 +8,8 @@ const cmds = [
   { name: "tournois", description: "Liste des tournois SniR" },
   { name: "bracket", description: "Lien et état du bracket d'un tournoi", options: [tn] },
   { name: "resultats", description: "Derniers résultats d'un tournoi", options: [tn] },
-  { name: "prochains", description: "Prochains matchs à jouer", options: [tn] }
+  { name: "prochains", description: "Prochains matchs à jouer", options: [tn] },
+  { name: "vitrine", description: "Affiche l'image de ta vitrine SniRDecks" }
 ];
 const r = await fetch(`https://discord.com/api/v10/applications/${app}/commands`, { method: "PUT", headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(cmds) });
 console.log(r.status, r.ok ? "Commandes enregistrées." : await r.text());

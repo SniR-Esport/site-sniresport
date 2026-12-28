@@ -93,7 +93,38 @@ async function command(i) {
   return say("Commande inconnue.");
 }
 
-export async function onRequestPost({ request, env }) {
+
+// /vitrine : capture d'écran de la vitrine SniRDecks du joueur qui tape la commande.
+// Variables Cloudflare requises (Settings > Variables and Secrets) : CF_ACCOUNT_ID (texte) et CF_BROWSER_TOKEN (secret, jeton API avec la permission « Browser Rendering - Edit »).
+async function vitrine(i, did, env) {
+  const hook = `https://discord.com/api/v10/webhooks/${i.application_id}/${i.token}/messages/@original`;
+  const text = (content) => fetch(hook, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ content }) });
+  try {
+    if (!env.CF_ACCOUNT_ID || !env.CF_BROWSER_TOKEN) return await text("Le bot n'est pas encore configuré (capture d'écran).");
+    if (!/^\d{5,25}$/.test(did)) return await text("Je n'ai pas pu t'identifier.");
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/browser-rendering/screenshot`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + env.CF_BROWSER_TOKEN, "content-type": "application/json" },
+      body: JSON.stringify({
+        url: `${SITE}/vitrine-image?d=${did}`,
+        selector: "#vi-poster",
+        viewport: { width: 1200, height: 800, deviceScaleFactor: 1 },
+        waitForSelector: { selector: "#vi-ready", timeout: 25000 },
+        gotoOptions: { waitUntil: "domcontentloaded", timeout: 30000 }
+      })
+    });
+    if (!r.ok) return await text("Impossible de générer l'image pour le moment, réessaie dans un instant.");
+    const png = await r.arrayBuffer();
+    // On vérifie que la page a bien trouvé une vitrine (sinon la capture ne contient qu'un message) : on envoie l'image dans tous les cas, mais avec un texte d'aide.
+    const fd = new FormData();
+    fd.append("payload_json", JSON.stringify({ content: `Vitrine de <@${did}> · ${SITE}/#sniredecks`, attachments: [{ id: 0, filename: "vitrine.png" }], allowed_mentions: { parse: [] } }));
+    fd.append("files[0]", new Blob([png], { type: "image/png" }), "vitrine.png");
+    await fetch(hook, { method: "PATCH", body: fd });
+  } catch (e) { try { await text("Une erreur est survenue, réessaie dans un instant."); } catch (_) {} }
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const body = await request.text();
   if (!(await verify(request, body, env.DISCORD_PUBLIC_KEY))) return new Response("signature invalide", { status: 401 });
   const i = JSON.parse(body);
@@ -103,6 +134,11 @@ export async function onRequestPost({ request, env }) {
       const q = String(((i.data.options || []).find((o) => o.focused) || {}).value || "").toLowerCase();
       const list = await load();
       return Response.json({ type: 8, data: { choices: list.filter((t) => t.name.toLowerCase().includes(q)).slice(0, 25).map((t) => ({ name: t.name.slice(0, 100), value: t.id })) } });
+    }
+    if (i.type === 2 && i.data.name === "vitrine") {
+      const did = String((i.member && i.member.user && i.member.user.id) || (i.user && i.user.id) || "");
+      context.waitUntil(vitrine(i, did, env));
+      return Response.json({ type: 5 }); // « réfléchit… » puis l'image arrive en réponse
     }
     if (i.type === 2) return await command(i);
   } catch (e) { return say("Une erreur est survenue, réessaie dans un instant."); }

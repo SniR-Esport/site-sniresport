@@ -2479,6 +2479,31 @@ function applyDeckCfg(cfg){
 fetch(URL_+"/rest/v1/rpc/public_decks",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:"{}"})
  .then(function(r){return r.ok?r.json():null}).then(applyDeckCfg).catch(function(){});
 
+/* Image de vitrine pour le bot Discord (/vitrine) : page rendue par une capture d'écran côté serveur, lit seulement la vitrine publique d'un joueur */
+(function(){
+  if(!/^\/vitrine-image\/?$/.test(location.pathname))return;
+  var d=(new URLSearchParams(location.search).get("d")||"").replace(/\D/g,"").slice(0,25);
+  var box=el("div");box.id="vi-box";box.style.cssText="position:fixed;inset:0;z-index:99999;overflow:auto;background:#070b18;display:flex;align-items:flex-start;justify-content:flex-start";document.body.appendChild(box);
+  var P=el("div");P.id="vi-poster";P.style.cssText="width:1100px;box-sizing:border-box;padding:34px 40px 40px;background:radial-gradient(ellipse at 50% 0,#1d2a5e 0,#0c1230 55%,#070b18 100%);color:#fff;font-family:system-ui,sans-serif;position:relative;overflow:hidden";box.appendChild(P);
+  var done=function(){var r=el("i");r.id="vi-ready";r.style.display="none";P.appendChild(r)};
+  var fail=function(t){P.appendChild(el("div",null,t)).style.cssText="padding:60px;text-align:center;font-size:22px";done()};
+  var t0=Date.now(),go=function(){
+    if(!DECK.length){if(Date.now()-t0>15000)return fail("Cartes indisponibles");return setTimeout(go,150)}
+    window.SNIRD.rpc("deck_vitrine_discord",{p_did:d}).then(function(r){var j=r&&r.data;if(!j||j.err||!(j.v&&j.v.length))return fail("Aucune vitrine");
+      var hd=el("div");hd.style.cssText="display:flex;align-items:center;gap:18px;margin-bottom:26px";P.appendChild(hd);
+      if(j.av&&/^https:\/\/cdn\.discordapp\.com\//.test(j.av)){var im=el("img");im.src=j.av;im.alt="";im.style.cssText="width:64px;height:64px;border-radius:50%;border:3px solid #f6d02f";hd.appendChild(im)}
+      var tx=el("div");tx.appendChild(el("div",null,"Vitrine de "+String(j.n||"Joueur").slice(0,40))).style.cssText="font:900 34px/1.1 system-ui,sans-serif";
+      var sb=el("div",null,"SniRDecks · sniresport.com");sb.style.cssText="margin-top:4px;color:#f6d02f;font-weight:700;letter-spacing:.14em;font-size:14px;text-transform:uppercase";tx.appendChild(sb);hd.appendChild(tx);
+      var row=el("div");row.style.cssText="display:flex;gap:30px;justify-content:center";P.appendChild(row);
+      var COL=["#f6d02f","#cfd6e6","#d99a63"];
+      j.v.slice(0,3).forEach(function(v,k){var c=DECK.filter(function(x){return x.id===v.id})[0];if(!c)return;
+        var col=el("div");col.style.cssText="width:300px;flex:none";var lb=el("div",null,"TOP "+(k+1));lb.style.cssText="text-align:center;font:900 italic 26px/1 system-ui,sans-serif;margin-bottom:12px;color:"+COL[k];col.appendChild(lb);
+        var w=el("div");w.style.cssText="width:300px";w.appendChild(dkCard(c,{shiny:!!v.s}));col.appendChild(w);row.appendChild(col)});
+      var imgs=[].slice.call(P.querySelectorAll("img")),n=imgs.length,fin=function(){if(--n<=0)setTimeout(done,350)};
+      if(!n)setTimeout(done,350);else imgs.forEach(function(m){if(m.complete)fin();else{m.onload=m.onerror=fin}});setTimeout(function(){if(!$("vi-ready"))done()},8000)
+    },function(){fail("Erreur")})};
+  go()})();
+
 /* Aperçu d'une carte depuis l'éditeur (onglet ouvert par le bouton « Aperçu sur le site ») : lit ce que l'éditeur a tapé, rien n'est publié */
 (function(){
   if(location.hash!=="#apercu-carte"&&!/^\/apercu-carte\/?$/.test(location.pathname))return;
