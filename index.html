@@ -1263,7 +1263,20 @@ function dkCard(c,o){
   if(o.count>1)d.appendChild(el("div","dx","×"+o.count));
   return d}
 /* no : raretés interdites pour ce tirage (ex. {ultra:1,legendary:1,mythic:1}) */
-function dkDraw(no){
+/* taux par deck : RP[q] = chance qu'un deck contienne au moins une carte de cette rareté (indépendants entre eux) */
+var RP=null;
+function dkPlan(no){
+  if(!RP)return null;
+  var have={};DECK.forEach(function(c){if(!no||!no[c.q])have[c.q]=1});if(!Object.keys(have).length)DECK.forEach(function(c){have[c.q]=1});
+  var sel=[],big1=false;
+  ROR.forEach(function(q){if(have[q]&&Math.random()<(RP[q]||0)){if(q==="ultra"||q==="legendary"||q==="mythic"){if(big1)return;big1=true}sel.push(q)}});
+  sel=sel.slice(0,5);
+  var fill=sel.filter(function(q){return q!=="ultra"&&q!=="legendary"&&q!=="mythic"});
+  if(!fill.length){for(var i=ROR.length-1;i>=0;i--)if(have[ROR[i]]&&ROR[i]!=="ultra"&&ROR[i]!=="legendary"&&ROR[i]!=="mythic"){fill=[ROR[i]];break}if(!fill.length)fill=[ROR[ROR.length-1]]}
+  while(sel.length<5){var t=0;fill.forEach(function(q){t+=Math.max(RP[q]||0,.0001)});var r=Math.random()*t,pick=fill[0];for(var j=0;j<fill.length;j++){r-=Math.max(RP[fill[j]]||0,.0001);if(r<0){pick=fill[j];break}}sel.push(pick)}
+  return sel}
+function dkDraw(no,fq){
+  if(fq){var fp=DECK.filter(function(c){return c.q===fq});if(fp.length)return fp[Math.floor(Math.random()*fp.length)]}
   var have={};DECK.forEach(function(c){if(!no||!no[c.q])have[c.q]=1});if(!Object.keys(have).length)DECK.forEach(function(c){have[c.q]=1});
   var tot=0;ROR.forEach(function(q){if(have[q])tot+=RAR[q].w});
   var r=Math.random()*tot,q="common";
@@ -1296,7 +1309,7 @@ function dkOpenView(){
     if(!again){
     if(pkAvail()<1){opening=false;tick();return}pkTake();
     /* tirage enregistré tout de suite, avant l'animation : une coupure ne fait rien perdre */
-    cards=[];var seen={},drawn={};/* jamais plus d'une carte ultra rare, légendaire ou mythique par deck */var big=DKT!==null?{ultra:1,legendary:1,mythic:1}:null;/* pendant le tuto : jamais plus rare que super rare */for(var z=0;z<5;z++){var dc=dkDraw(big);if(dc.q==="ultra"||dc.q==="legendary"||dc.q==="mythic")big={ultra:1,legendary:1,mythic:1};var had=(DS.c[dc.id]||0)>0||!!drawn[dc.id];drawn[dc.id]=1;/* brillante possible seulement en doublon : jamais sur la première copie */cards.push({id:dc.id,n:dc.n,r:dc.r,r2:dc.r2,r3:dc.r3,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:had&&Math.random()*100<SHINY})}
+    cards=[];var seen={},drawn={};/* jamais plus d'une carte ultra rare, légendaire ou mythique par deck */var big=DKT!==null?{ultra:1,legendary:1,mythic:1}:null;/* pendant le tuto : jamais plus rare que super rare */var plan=dkPlan(big);for(var z=0;z<5;z++){var dc=dkDraw(big,plan&&plan[z]);if(dc.q==="ultra"||dc.q==="legendary"||dc.q==="mythic")big={ultra:1,legendary:1,mythic:1};var had=(DS.c[dc.id]||0)>0||!!drawn[dc.id];drawn[dc.id]=1;/* brillante possible seulement en doublon : jamais sur la première copie */cards.push({id:dc.id,n:dc.n,r:dc.r,r2:dc.r2,r3:dc.r3,cat:dc.cat,q:dc.q,c:dc.c,photo:dc.photo,shiny:had&&Math.random()*100<SHINY})}
     /* ordre croissant : de la plus commune à la plus rare (la meilleure carte sort en dernier) */
     cards=cards.map(function(c,i){return[c,i]}).sort(function(a,b){return ROR.indexOf(b[0].q)-ROR.indexOf(a[0].q)||a[1]-b[1]}).map(function(z){return z[0]});
     cards.forEach(function(c){var before=DS.c[c.id]||0;c.before=before;c.isNew=before===0&&!seen[c.id];seen[c.id]=1;DS.c[c.id]=before+1;DS.c["_a_"+c.id]=Math.max(+DS.c["_a_"+c.id]||0,before)+1;var nw=Date.now(),tt=DS.t[c.id];DS.t[c.id]=[tt?tt[0]:nw,nw];if(c.shiny)DS.s[c.id]=(DS.s[c.id]||0)+1});
@@ -2472,7 +2485,7 @@ function applyDeckCfg(cfg){
   var cats=[],desc={};cfg.cats.forEach(function(c){var n=str(c&&c.n,60);if(n&&cats.indexOf(n)<0){cats.push(n);desc[n]=str(c.d,200)}});
   var cards=[],ids={};cfg.cards.forEach(function(c){if(!c||c.h)return;var n=str(c.n,120);if(!n)return;var id=str(c.id,80)||dkId(n);if(ids[id])return;ids[id]=1;
     cards.push({id:id,n:n,r:str(c.r,80),r2:str(c.r2,80),r3:str(c.r3,80),d:str(c.d,400),cat:str(c.cat,60),q:RAR[c.q]?c.q:"common",c:FLAGS[c.c]?c.c:"",photo:/^\/(?!\/)/.test(c.photo||"")?c.photo:"",o:(c.o!=null&&isFinite(+c.o))?+c.o:null})});
-  if(cfg.rates)Object.keys(RAR).forEach(function(k){var v=Number(cfg.rates[k]);if(isFinite(v)&&v>=0)RAR[k].w=v});
+  if(cfg.rates){RP={};Object.keys(RAR).forEach(function(k){var v=Number(cfg.rates[k]);if(isFinite(v)&&v>=0){RAR[k].w=v;RP[k]=Math.min(1,v/100)}else RP[k]=0})}
   if(cfg.shiny!=null){var sv=Number(cfg.shiny);if(isFinite(sv)&&sv>=0&&sv<=100)SHINY=sv}
   DECK_CATS=cats;DECK_CAT_DESC=desc;buildDeck(cards);
 }
