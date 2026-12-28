@@ -5,7 +5,10 @@
 --  * on garde tous les champs ajoutés, modifiés ou supprimés, avec l'ancienne et la nouvelle valeur (seuls les clés de
 --    chiffrement des contrats, les fichiers et les mots de passe sont masqués) ; les espaces personnels ne sont pas suivis ;
 --  * seuls le Président, le Vice-Président et l'admin du site peuvent lire le journal ; personne ne peut le modifier ;
---  * les entrées de plus de 2 ans sont effacées automatiquement.
+--  * les entrées de plus de 2 ans sont effacées automatiquement ;
+--  * PROTECTION : si un compte qui n'est ni Président ni Vice-Président fait plus de 5 modifications (ajouts, changements,
+--    suppressions dans l'espace privé) en moins d'une minute, il est bloqué : plus aucune écriture n'est possible pour lui
+--    jusqu'à ce que le Président ou le Vice-Président le débloque depuis la page Logs.
 -- Nécessite d'avoir déjà lancé compta.sql (fonction compta_access).
 
 create table if not exists public.audit_log (
@@ -18,10 +21,25 @@ create table if not exists public.audit_log (
   label text,
   ch jsonb
 );
+alter table public.audit_log add column if not exists lk boolean not null default true;
+create index if not exists audit_log_uid_idx on public.audit_log (uid, at desc);
 create index if not exists audit_log_at_idx on public.audit_log (at desc);
 alter table public.audit_log enable row level security;
 revoke all on public.audit_log from anon, authenticated;
 revoke all on sequence public.audit_log_id_seq from anon, authenticated;
+
+create table if not exists public.write_lock (
+  id bigserial primary key,
+  uid uuid not null,
+  at timestamptz not null default now(),
+  n int,
+  released boolean not null default false,
+  released_at timestamptz
+);
+create index if not exists write_lock_uid_idx on public.write_lock (uid) where not released;
+alter table public.write_lock enable row level security;
+revoke all on public.write_lock from anon, authenticated;
+revoke all on sequence public.write_lock_id_seq from anon, authenticated;
 
 -- Une ligne du journal : champ, ancienne valeur, nouvelle valeur (clés de chiffrement, mots de passe et fichiers masqués).
 create or replace function public.audit_chg(k text, ov jsonb, nv jsonb) returns jsonb
@@ -37,7 +55,7 @@ create or replace function public.audit_docs() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
   o jsonb; n jsonb; src jsonb; k text; ch jsonb := '[]'::jsonb;
-  lab text; c text; i text; cnt int := 0;
+  lab text; c text; i text; cnt int := 0; counts boolean; n6 int;
 begin
   begin
     c := coalesce(new.collection, old.collection);
@@ -65,8 +83,23 @@ begin
         ch := ch || public.audit_chg(k, o->k, n->k);
       end loop;
     end if;
-    insert into public.audit_log (uid, coll, doc_id, op, label, ch)
-    values (auth.uid(), c, i, tg_op, nullif(lab, ''), case when jsonb_array_length(ch) > 0 then ch end);
+    -- compte pour la protection : parties de gestion, sauf un simple changement d'ordre
+    counts := c in ('poles','members','events','links','goals','scrimres','valmatch','teaminfo','pubres','rosterarch',
+                    'compta','concept','msgs','posts','gcmd','grnd','com','sniredecks')
+              and not (tg_op = 'UPDATE' and jsonb_array_length(ch) > 0
+                       and not exists (select 1 from jsonb_array_elements(ch) e where e->>'k' not in ('ord', 'order')));
+    insert into public.audit_log (uid, coll, doc_id, op, label, ch, lk)
+    values (auth.uid(), c, i, tg_op, nullif(lab, ''), case when jsonb_array_length(ch) > 0 then ch end, counts);
+    if counts and auth.uid() is not null and not public.compta_has(array['Président', 'Vice-Président']) then
+      select count(*) into n6 from public.audit_log
+        where uid = auth.uid() and lk and at > now() - interval '1 minute';
+      if n6 > 5 and not exists (select 1 from public.write_lock where uid = auth.uid() and not released) then
+        insert into public.write_lock (uid, n) values (auth.uid(), n6);
+        insert into public.audit_log (uid, coll, doc_id, op, label, lk)
+        values (auth.uid(), 'securite', auth.uid()::text, 'LOCK',
+                'Compte bloqué automatiquement : ' || n6 || ' modifications en moins d''une minute', false);
+      end if;
+    end if;
     if random() < 0.002 then
       delete from public.audit_log where at < now() - interval '2 years';
     end if;
@@ -84,13 +117,13 @@ create trigger audit_docs_t after insert or update or delete on public.docs
 -- Données déjà présentes avant l'installation du journal : une ligne « Déjà présent » par fiche, datée de sa dernière
 -- modification (l'auteur et les anciennes versions n'ont jamais été conservés, ils ne peuvent pas être retrouvés).
 -- Peut être relancé : une fiche déjà dans le journal n'est pas ajoutée une seconde fois.
-insert into public.audit_log (at, uid, coll, doc_id, op, label, ch)
+insert into public.audit_log (at, uid, coll, doc_id, op, label, ch, lk)
 select coalesce(d.updated_at, now()), null, d.collection, d.id, 'EXISTING',
        nullif(left(coalesce(d.data->>'label', d.data->>'name', d.data->>'pseudo', d.data->>'title', d.data->>'structure',
                             d.data->>'who', d.data->>'n', d.data->>'opp', ''), 120), ''),
        case when jsonb_typeof(d.data) = 'object' then (
          select jsonb_agg(public.audit_chg(t.k, null, d.data->t.k)->0)
-         from (select jk as k from jsonb_object_keys(d.data) jk limit 40) t) end
+         from (select jk as k from jsonb_object_keys(d.data) jk limit 40) t) end, false
 from public.docs d
 where d.collection <> 'perso'
   and not exists (select 1 from public.audit_log a where a.coll = d.collection and a.doc_id = d.id);
@@ -112,3 +145,50 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.audit_list(int, bigint) from public, anon;
 grant execute on function public.audit_list(int, bigint) to authenticated;
+
+-- Blocage : un compte bloqué ne peut plus rien écrire (le Président et le Vice-Président ne sont jamais bloqués).
+create or replace function public.write_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and exists (select 1 from public.write_lock where uid = auth.uid() and not released) then
+    raise exception 'Compte bloqué : trop de modifications d''un coup. Contacte le Président.' using errcode = '42501';
+  end if;
+  return coalesce(new, old);
+end;
+$$;
+drop trigger if exists write_guard_t on public.docs;
+create trigger write_guard_t before insert or update or delete on public.docs
+  for each row execute function public.write_guard();
+
+-- Comptes actuellement bloqués (pour la page Logs).
+create or replace function public.audit_locks() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when not public.compta_access() then null else coalesce((
+    select jsonb_agg(jsonb_build_object('uid', l.uid, 'at', (extract(epoch from l.at) * 1000)::bigint, 'n', l.n,
+             'who', coalesce(m.pseudo, 'Compte sans fiche membre')) order by l.at desc)
+    from public.write_lock l
+    left join lateral (select d.data->>'pseudo' as pseudo from public.docs d
+                        where d.collection = 'members' and d.data->>'uid' = l.uid::text limit 1) m on true
+    where not l.released), '[]'::jsonb) end;
+$$;
+revoke all on function public.audit_locks() from public, anon;
+grant execute on function public.audit_locks() to authenticated;
+
+-- Débloquer un compte (Président / Vice-Président / admin).
+create or replace function public.audit_unlock(p_uid uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare nm text;
+begin
+  if not public.compta_access() then return false; end if;
+  update public.write_lock set released = true, released_at = now() where uid = p_uid and not released;
+  -- le compteur repart de zéro : sinon les modifications de la dernière minute re-bloqueraient le compte aussitôt
+  update public.audit_log set lk = false where uid = p_uid and lk and at > now() - interval '1 minute';
+  select d.data->>'pseudo' into nm from public.docs d
+    where d.collection = 'members' and d.data->>'uid' = p_uid::text limit 1;
+  insert into public.audit_log (uid, coll, doc_id, op, label, lk)
+  values (auth.uid(), 'securite', p_uid::text, 'UNLOCK', 'Compte débloqué : ' || coalesce(nm, 'sans fiche membre'), false);
+  return true;
+end;
+$$;
+revoke all on function public.audit_unlock(uuid) from public, anon;
+grant execute on function public.audit_unlock(uuid) to authenticated;
