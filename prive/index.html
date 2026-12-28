@@ -2797,7 +2797,7 @@ function tournRow(e,past){
   {
     const ti=topInfo(e),ms=tnMs(e),nv=ms.filter(x=>x.result==="Victoire").length,nd=ms.filter(x=>x.result==="Défaite").length,op=ptOpen.has(e.id);
     const dateTxt=ok?esc(multi?fmtDate(e.date)+" → "+fmtDate(e.dend):fmtDate(e.date)):"";
-    const sub=[dateTxt,multi?"":hr,lan?esc(e.place||"LAN"):"En ligne"].filter(Boolean).join(" · ");
+    const sub=[dateTxt,multi?"":hr,lan?"LAN"+(e.place?" "+esc(e.place):""):"En ligne"].filter(Boolean).join(" · ");
     const pill=(t,c)=>`<span style="font-weight:800;font-size:13px;color:${c};border:1px solid ${c};border-radius:99px;padding:2px 11px;white-space:nowrap">${t}</span>`;
     const bil=ms.length?`<span class="mut" style="font-size:13px;white-space:nowrap">${ms.length} match${ms.length>1?"s":""}${nv||nd?` · <b style="color:#2ea44f">${nv}V</b> <b style="color:#e5484d">${nd}D</b>`:""}</span>`:`<span class="mut" style="font-size:13px;white-space:nowrap">Aucun match</span>`;
     return `<details class="ptrow" data-pt="${esc(e.id)}"${op?" open":""} style="border-left:5px solid ${fin?"#2ea44f":"#3b82f6"}"><summary>
