@@ -95,7 +95,7 @@ begin
                        and not exists (select 1 from jsonb_array_elements(ch) e where e->>'k' not in ('ord', 'order')));
     insert into public.audit_log (uid, coll, doc_id, op, label, ch, lk, old)
     values (auth.uid(), c, i, tg_op, nullif(lab, ''), case when jsonb_array_length(ch) > 0 then ch end, counts,
-            case when counts and tg_op in ('UPDATE', 'DELETE') and length(old.data::text) <= 200000 then old.data end);
+            case when tg_op in ('UPDATE', 'DELETE') and length(old.data::text) <= 200000 then old.data end);
     if counts and auth.uid() is not null and not public.compta_has(array['Président', 'Vice-Président']) then
       select count(*) into n6 from public.audit_log
         where uid = auth.uid() and lk and at > now() - interval '1 minute';
@@ -143,6 +143,7 @@ language sql stable security definer set search_path = public as $$
   select case when not public.compta_access() then null else coalesce((
     select jsonb_agg(to_jsonb(x) order by x.at desc, x.id desc) from (
       select a.id, (extract(epoch from a.at) * 1000)::bigint as at, a.coll, a.doc_id, a.op, a.label, a.ch, a.rv,
+             (not a.rv and (a.op = 'INSERT' or (a.op in ('UPDATE', 'DELETE') and a.old is not null))) as can,
              coalesce(m.pseudo, case when a.op = 'EXISTING' then 'Avant les logs' when a.uid is null then 'Système' else 'Compte sans fiche membre' end) as who
       from public.audit_log a
       left join lateral (select d.data->>'pseudo' as pseudo from public.docs d
@@ -240,3 +241,31 @@ end;
 $$;
 revoke all on function public.audit_revert(uuid) from public, anon;
 grant execute on function public.audit_revert(uuid) to authenticated;
+
+-- Remettre UNE entrée du journal comme avant (Président / Vice-Président / admin) :
+-- un ajout est supprimé, une modification est remise à l'ancienne valeur, une suppression est recréée.
+create or replace function public.audit_restore(p_id bigint) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  if not public.compta_access() then return false; end if;
+  select * into r from public.audit_log where id = p_id and not rv and op in ('INSERT', 'UPDATE', 'DELETE');
+  if not found then return false; end if;
+  if r.op = 'INSERT' then
+    delete from public.docs where collection = r.coll and id = r.doc_id;
+  elsif r.old is not null then
+    insert into public.docs (collection, id, data, updated_at) values (r.coll, r.doc_id, r.old, now())
+    on conflict (collection, id) do update set data = excluded.data, updated_at = now();
+  else
+    return false;
+  end if;
+  update public.audit_log set rv = true where id = r.id;
+  insert into public.audit_log (uid, coll, doc_id, op, label, lk)
+  values (auth.uid(), 'securite', r.doc_id, 'REVERT',
+          'Remis comme avant : ' || case r.op when 'INSERT' then 'ajout' when 'UPDATE' then 'modification' else 'suppression' end
+          || ' annulé(e)' || coalesce(' · ' || r.label, ''), false);
+  return true;
+end;
+$$;
+revoke all on function public.audit_restore(bigint) from public, anon;
+grant execute on function public.audit_restore(bigint) to authenticated;
