@@ -81,18 +81,33 @@ drop trigger if exists audit_docs_t on public.docs;
 create trigger audit_docs_t after insert or update or delete on public.docs
   for each row execute function public.audit_docs();
 
+-- Données déjà présentes avant l'installation du journal : une ligne « Déjà présent » par fiche, datée de sa dernière
+-- modification (l'auteur et les anciennes versions n'ont jamais été conservés, ils ne peuvent pas être retrouvés).
+-- Peut être relancé : une fiche déjà dans le journal n'est pas ajoutée une seconde fois.
+insert into public.audit_log (at, uid, coll, doc_id, op, label, ch)
+select coalesce(d.updated_at, now()), null, d.collection, d.id, 'EXISTING',
+       nullif(left(coalesce(d.data->>'label', d.data->>'name', d.data->>'pseudo', d.data->>'title', d.data->>'structure',
+                            d.data->>'who', d.data->>'n', d.data->>'opp', ''), 120), ''),
+       case when jsonb_typeof(d.data) = 'object' then (
+         select jsonb_agg(public.audit_chg(t.k, null, d.data->t.k)->0)
+         from (select jk as k from jsonb_object_keys(d.data) jk limit 40) t) end
+from public.docs d
+where d.collection <> 'perso'
+  and not exists (select 1 from public.audit_log a where a.coll = d.collection and a.doc_id = d.id);
+
 -- Lecture du journal (les plus récentes d'abord) : réservée au Président et au Vice-Président.
+-- p_before : date (en millisecondes) de la dernière entrée déjà reçue, pour charger les plus anciennes.
 create or replace function public.audit_list(p_limit int default 200, p_before bigint default null) returns jsonb
 language sql stable security definer set search_path = public as $$
   select case when not public.compta_access() then null else coalesce((
-    select jsonb_agg(to_jsonb(x) order by x.id desc) from (
+    select jsonb_agg(to_jsonb(x) order by x.at desc, x.id desc) from (
       select a.id, (extract(epoch from a.at) * 1000)::bigint as at, a.coll, a.doc_id, a.op, a.label, a.ch,
-             coalesce(m.pseudo, case when a.uid is null then 'Système' else 'Compte sans fiche membre' end) as who
+             coalesce(m.pseudo, case when a.op = 'EXISTING' then 'Avant les logs' when a.uid is null then 'Système' else 'Compte sans fiche membre' end) as who
       from public.audit_log a
       left join lateral (select d.data->>'pseudo' as pseudo from public.docs d
                           where d.collection = 'members' and d.data->>'uid' = a.uid::text limit 1) m on true
-      where p_before is null or a.id < p_before
-      order by a.id desc limit least(greatest(p_limit, 1), 500)
+      where p_before is null or a.at < to_timestamp(p_before / 1000.0)
+      order by a.at desc, a.id desc limit least(greatest(p_limit, 1), 500)
     ) x), '[]'::jsonb) end;
 $$;
 revoke all on function public.audit_list(int, bigint) from public, anon;
