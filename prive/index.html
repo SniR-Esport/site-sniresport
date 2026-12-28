@@ -2764,7 +2764,7 @@ function formResult(x){
     d=>{const m=/(\d+)\s*[-–:]\s*(\d+)/.exec(d.score||"");d.result=m?(+m[1]>+m[2]?"Victoire":+m[1]<+m[2]?"Défaite":"Égalité"):"";d.when=(d.wd||ymd(new Date()))+"T"+(d.wt||"21:00");delete d.wd;delete d.wt;d.players=fmtPlayers(d.players);d.eloM=!!d.elo;return x?db.doc("scrimres/"+x.id).update(d):db.collection("scrimres").add({...d,pole:cur})},
     x&&(()=>db.doc("scrimres/"+x.id).delete()));
 }
-const TIMPC={"Pas d’importance / Entraînement":"#a37f2c","Important":"#b4612e","Très important":"#b14a4a","Cruciale":"#7e5fa8"};
+const TIMPC={"Pas d’importance / Entraînement":"#a37f2c","Important":"#b4612e","Très important":"#b14a4a"};
 const TOPCOL={gold:"#e8b923",silver:"#c4ccd9",bronze:"#cd7f32"};
 const topParts=e=>{const v=String((e&&e.top)||"").trim(),m=/^(.*?)\s+sur\s+(\d+)\s*$/i.exec(v);return m?{t:m[1].trim(),n:String((e&&e.topn)||m[2])}:{t:v,n:String((e&&e.topn)||"").trim()}};
 const topInfo=e=>{const p=topParts(e),t=/^\d+(?!\d|\s*(?:er|e|ème|eme|nd|nde)\b)/i.test(p.t)?"Top "+p.t:p.t;return{t,n:p.n,c:TOPCOL[e&&e.topc]||"var(--tx)"}};
