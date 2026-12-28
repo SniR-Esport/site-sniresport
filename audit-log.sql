@@ -65,8 +65,8 @@ begin
   begin
     c := coalesce(new.collection, old.collection);
     i := coalesce(new.id, old.id);
-    -- tout est enregistré, sauf les espaces personnels (privés à chaque membre)
-    if c = 'perso' then return coalesce(new, old); end if;
+    -- uniquement l'espace privé (pas les données du site public : decks, quêtes…, ni les espaces personnels)
+    if c not in ('poles','members','events','links','goals','scrimres','valmatch','teaminfo','requests','compta','tnreg','pubres','rosterarch','avail','sniredecks','concept','msgs','posts','gcmd','grnd','com') then return coalesce(new, old); end if;
     o := case when tg_op = 'INSERT' then null else old.data end;
     n := case when tg_op = 'DELETE' then null else new.data end;
     if tg_op = 'UPDATE' and o is not distinct from n then return new; end if;
@@ -133,7 +133,7 @@ select coalesce(d.updated_at, now()), null, d.collection, d.id, 'EXISTING',
          select jsonb_agg(public.audit_chg(t.k, null, d.data->t.k)->0)
          from (select jk as k from jsonb_object_keys(d.data) jk limit 40) t) end, false
 from public.docs d
-where d.collection <> 'perso'
+where d.collection in ('poles','members','events','links','goals','scrimres','valmatch','teaminfo','requests','compta','tnreg','pubres','rosterarch','avail','sniredecks','concept','msgs','posts','gcmd','grnd','com')
   and not exists (select 1 from public.audit_log a where a.coll = d.collection and a.doc_id = d.id);
 
 -- Lecture du journal (les plus récentes d'abord) : réservée au Président et au Vice-Président.
@@ -269,3 +269,6 @@ end;
 $$;
 revoke all on function public.audit_restore(bigint) from public, anon;
 grant execute on function public.audit_restore(bigint) to authenticated;
+
+-- Nettoyage : retire du journal ce qui concerne le site public (decks, quêtes…), enregistré avant cette règle.
+delete from public.audit_log where coll not in ('poles','members','events','links','goals','scrimres','valmatch','teaminfo','requests','compta','tnreg','pubres','rosterarch','avail','sniredecks','concept','msgs','posts','gcmd','grnd','com','securite');
