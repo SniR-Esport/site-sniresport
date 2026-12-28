@@ -2,8 +2,8 @@
 -- À coller dans Supabase > SQL Editor > Run (peut être relancé sans risque, aucune donnée n'est effacée).
 --  * chaque ajout / modification / suppression dans l'espace privé est enregistré par la base elle-même
 --    (impossible à contourner ou à falsifier depuis le navigateur), avec le compte qui l'a fait ;
---  * on garde les champs modifiés, avec l'ancienne et la nouvelle valeur ; ils sont masqués pour la trésorerie,
---    les contrats et les demandes d'accès (seul le fait qu'ils ont changé est noté) ;
+--  * on garde tous les champs ajoutés, modifiés ou supprimés, avec l'ancienne et la nouvelle valeur (seuls les clés de
+--    chiffrement des contrats, les fichiers et les mots de passe sont masqués) ; les espaces personnels ne sont pas suivis ;
 --  * seuls le Président, le Vice-Président et l'admin du site peuvent lire le journal ; personne ne peut le modifier ;
 --  * les entrées de plus de 2 ans sont effacées automatiquement.
 -- Nécessite d'avoir déjà lancé compta.sql (fonction compta_access).
@@ -23,39 +23,46 @@ alter table public.audit_log enable row level security;
 revoke all on public.audit_log from anon, authenticated;
 revoke all on sequence public.audit_log_id_seq from anon, authenticated;
 
+-- Une ligne du journal : champ, ancienne valeur, nouvelle valeur (clés de chiffrement, mots de passe et fichiers masqués).
+create or replace function public.audit_chg(k text, ov jsonb, nv jsonb) returns jsonb
+language sql immutable as $$
+  select case when k ~* '^(key|iv|files?|token|pass|password|secret|iban)$'
+    then jsonb_build_array(jsonb_build_object('k', k, 'h', true))
+    else jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('k', k,
+      'o', left(case when ov is null then null when jsonb_typeof(ov) = 'string' then ov #>> '{}' else ov::text end, 100),
+      'n', left(case when nv is null then null when jsonb_typeof(nv) = 'string' then nv #>> '{}' else nv::text end, 100)))) end;
+$$;
+
 create or replace function public.audit_docs() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
   o jsonb; n jsonb; src jsonb; k text; ch jsonb := '[]'::jsonb;
-  lab text; c text; i text; hide boolean; ov text; nv text; cnt int := 0;
+  lab text; c text; i text; cnt int := 0;
 begin
   begin
     c := coalesce(new.collection, old.collection);
     i := coalesce(new.id, old.id);
-    if c not in ('poles','members','events','links','goals','scrimres','valmatch','teaminfo','requests','compta',
-                 'tnreg','pubres','rosterarch','avail','sniredecks','concept','msgs','posts','gcmd','grnd','com') then
-      return coalesce(new, old);
-    end if;
+    -- tout est enregistré, sauf les espaces personnels (privés à chaque membre)
+    if c = 'perso' then return coalesce(new, old); end if;
     o := case when tg_op = 'INSERT' then null else old.data end;
     n := case when tg_op = 'DELETE' then null else new.data end;
     if tg_op = 'UPDATE' and o is not distinct from n then return new; end if;
     src := coalesce(n, o);
     lab := left(coalesce(src->>'label', src->>'name', src->>'pseudo', src->>'title', src->>'structure',
                          src->>'who', src->>'n', src->>'opp', ''), 120);
-    hide := c in ('compta', 'requests', 'tnreg');
     if tg_op = 'UPDATE' and jsonb_typeof(o) = 'object' and jsonb_typeof(n) = 'object' then
       for k in select jsonb_object_keys(o || n) loop
         if o->k is distinct from n->k then
           cnt := cnt + 1;
           exit when cnt > 40;
-          if hide or k ~* '^(key|iv|files?|mail|email|token|pass|password|secret|iban|phone|tel)$' then
-            ch := ch || jsonb_build_array(jsonb_build_object('k', k, 'h', true));
-          else
-            ov := case when o->k is null then null when jsonb_typeof(o->k) = 'string' then o->>k else (o->k)::text end;
-            nv := case when n->k is null then null when jsonb_typeof(n->k) = 'string' then n->>k else (n->k)::text end;
-            ch := ch || jsonb_build_array(jsonb_build_object('k', k, 'o', left(ov, 100), 'n', left(nv, 100)));
-          end if;
+          ch := ch || public.audit_chg(k, o->k, n->k);
         end if;
+      end loop;
+    elsif tg_op in ('INSERT', 'DELETE') and jsonb_typeof(src) = 'object' then
+      for k in select jsonb_object_keys(src) loop
+        cnt := cnt + 1;
+        exit when cnt > 40;
+        ch := ch || public.audit_chg(k, o->k, n->k);
       end loop;
     end if;
     insert into public.audit_log (uid, coll, doc_id, op, label, ch)
