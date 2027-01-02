@@ -2889,7 +2889,7 @@ function formTournMatch(e,x){
     {k:"format",l:"Format",type:"select",v:x?x.format:"BO3",o:FORMATS.map(v=>[v,v])},
     {k:"score",l:"Score (le nôtre en premier, ex. 3-1 = victoire, 1-3 = défaite)",v:x&&x.score},
     ...(lg?[{k:"mdate",l:"Date du match",t:"date",v:x&&x.when?String(x.when).slice(0,10):dfl},{k:"mtime",l:"Heure du match",type:"select",v:x&&x.when&&String(x.when).slice(11,16)||e.time||"21:00",o:timeOpts(x&&x.when&&String(x.when).slice(11,16)||e.time||"21:00")}]:nd>1?[{k:"dayn",l:"Jour du tournoi",type:"select",v:String(tnDayOf(e,x)),o:Array.from({length:nd},(_,i)=>[String(i+1),"Day "+(i+1)])}]:[])],
-    async d=>{const m=/(\d+)\s*[-–:]\s*(\d+)/.exec(d.score||"");d.result=m?(+m[1]>+m[2]?"Victoire":+m[1]<+m[2]?"Défaite":"Égalité"):"";
+    async d=>{if(!x){if(window.__tmBusy)return;window.__tmBusy=1;setTimeout(()=>{window.__tmBusy=0},2500)}const m=/(\d+)\s*[-–:]\s*(\d+)/.exec(d.score||"");d.result=m?(+m[1]>+m[2]?"Victoire":+m[1]<+m[2]?"Défaite":"Égalité"):"";
       const dn=!lg&&nd>1?+d.dayn||1:0;delete d.dayn;delete d.tmlg;
       if(lg){d.when=(d.mdate||e.date||ymd(new Date()))+"T"+(d.mtime||e.time||"21:00");d.day=0;delete d.mdate;delete d.mtime}else{
       d.when=(nd>1?tnAddD(e.date,dn-1):(e.date||ymd(new Date())))+"T"+(x&&x.when?String(x.when).slice(11,16)||"12:00":"12:00");d.day=dn}
