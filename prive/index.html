@@ -2849,7 +2849,7 @@ function tournRow(e,past){
   const lan=e.kind==="lan",cs=cashTxt(e.cash),ic=TIMPC[e.imp]||"#3b4260",d=new Date((e.date||"")+"T12:00"),ok=!isNaN(d),multi=e.dend&&e.dend!==e.date;
   const wd=ok?d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(/\./g,"").toUpperCase():"",mo=ok?d.toLocaleDateString("fr-FR",{month:"short"}).replace(/\./g,"").toUpperCase():"";
   const t0=todayS(),a=e.date||t0,b=e.dend||a,dd=Math.round((new Date(a+"T12:00")-new Date(t0+"T12:00"))/864e5);
-  const fin=b<t0,st=b<t0?"Terminé":a<=t0?"En cours":dd===1?"Demain":"Dans "+dd+" j",stc=b<t0?"var(--mut)":a<=t0?"#2ea44f":"var(--ac)";
+  const fin=b<t0,st=b<t0?"Terminé":a<=t0?"En cours":dd===1?(tnLong(e)?"Commence demain":"Demain"):(tnLong(e)?"Commence dans ":"Dans ")+dd+" j",stc=b<t0?"var(--mut)":a<=t0?"#2ea44f":"var(--ac)";
   const tile=(w,l,v,c)=>v?`<div class="ptst"><div class="mut" style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase">${l}</div><div style="font-size:17px;font-weight:700;margin-top:4px;white-space:nowrap${c?";color:"+c:""}">${v}</div></div>`:"";
   const hr=e.time?esc(tl(e.time))+(e.end?" – "+esc(tl(e.end)):""):"",dh=Array.isArray(e.dh)?e.dh:[],hrx=multi&&dh.some(x=>x&&x.s)?dh.map((x,i)=>x&&x.s?`<div style="font-size:13px;font-weight:700"><span class="mut" style="font-weight:600">Day ${i+1}</span> ${esc(tl(x.s))}${x.e?" – "+esc(tl(x.e)):""}</div>`:"").join(""):"";
   {
@@ -2899,9 +2899,9 @@ function formTournMatch(e,x){
     x&&(()=>db.doc("scrimres/"+x.id).delete()));
 }
 function renderTourn(){
-  const all=events.filter(e=>e.pole===cur&&e.title==="Tournoi"),k=e=>(e.date||"")+(e.time||""),up=all.filter(e=>(e.dend||e.date)>=todayS()).sort((a,b)=>k(a).localeCompare(k(b))),past=all.filter(e=>(e.dend||e.date)<todayS()).sort((a,b)=>k(b).localeCompare(k(a)));
+  const all=events.filter(e=>e.pole===cur&&e.title==="Tournoi"),k=e=>(e.date||"")+(e.time||""),run=all.filter(e=>tnLong(e)&&e.date&&e.date<=todayS()&&(e.dend||e.date)>=todayS()).sort((a,b)=>k(a).localeCompare(k(b))),up=all.filter(e=>(e.dend||e.date)>=todayS()&&!run.includes(e)).sort((a,b)=>k(a).localeCompare(k(b))),past=all.filter(e=>(e.dend||e.date)<todayS()).sort((a,b)=>k(b).localeCompare(k(a)));
   const sec=(t,l,p)=>`<h3 style="font-size:15px;margin:18px 0 8px">${t} <span class="mut" style="font-weight:400">(${l.length})</span></h3><div style="display:flex;flex-direction:column;gap:10px">${l.map(e=>tournRow(e,p)).join("")}</div>`;
-  return `<div class="bar"><button class="pri" data-a="newTo">+ Tournoi</button></div>`+(up.length?sec("À venir",up,false):`<h3 style="font-size:15px;margin:18px 0 8px">À venir</h3><div class="empty card">Aucun tournoi à venir.</div>`)+(past.length?sec("Passés",past,true):"");
+  return `<div class="bar"><button class="pri" data-a="newTo">+ Tournoi</button></div>`+(run.length?sec("En cours",run,false):"")+(up.length?sec("À venir",up,false):`<h3 style="font-size:15px;margin:18px 0 8px">À venir</h3><div class="empty card">Aucun tournoi à venir.</div>`)+(past.length?sec("Passés",past,true):"");
 }
 function renderGoals(){
   const g=goals.filter(x=>x.pole===cur).sort((a,b)=>(a.done?1:0)-(b.done?1:0));
