@@ -2971,6 +2971,8 @@ function avhDlg(mid){
   $("#fa").innerHTML=`<button type="button" class="pri" id="bc">Fermer</button>`;
   $("#bc").onclick=()=>dlg.close();dlg.showModal();
 }
+const avOrd=()=>{const d=teams.find(x=>x.id==="ord_"+cur);return(d&&d.ids)||[]};
+const avHid=()=>{const d=teams.find(x=>x.id==="ord_"+cur);return(d&&d.hidden)||[]};
 let avDelId="";
 const avPeople=()=>{const l=[...polesOf(cur),...avGuests()].filter(m=>!avHid().includes(m.id)),o=avOrd();return l.map((m,i)=>[m,i]).sort((a,b)=>{const x=o.indexOf(a[0].id),y=o.indexOf(b[0].id);return(x<0?1e6+a[1]:x)-(y<0?1e6+b[1]:y)}).map(v=>v[0])};
 async function avRemove(id){const m=[...polesOf(cur),...avGuests()].find(x=>x.id===id);if(!m)return;try{if(m.guest){for(const a of avail.filter(v=>v.pole===cur&&v.member===id))await db.doc("avail/"+a.id).delete()}else await db.doc("teaminfo/ord_"+cur).set({ids:avOrd(),hidden:[...avHid(),id]})}catch(e){$("#sync").textContent="Suppression impossible."}}
